@@ -1,0 +1,117 @@
+# Render Tasks
+
+**The workflow stdlib.** Namespaced, versioned durable tasks that any [Render Workflow](https://render.com/docs/workflows) can import and call. Turn "write a workflow" into "assemble a workflow."
+
+This repo is the **Layer 1 proof-of-concept** for [proposal.md](proposal.md) (see also [poc-plan.md](poc-plan.md)): official task packages a user installs, imports, and composes into a working durable workflow with far less code than starting from scratch.
+
+## What's in the box
+
+```
+render-tasks/
+  packages/
+    tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
+    tasks-github/   # github.listNewIssues, github.applyLabels
+    tasks-slack/    # slack.postMessage
+  examples/
+    issue-triage/   # the demo workflow that composes all three
+```
+
+| Package | Tasks | Vendor dep | Docs |
+| --- | --- | --- | --- |
+| [`@render-lab/tasks-llm`](packages/tasks-llm) | `llm.classify`, `llm.summarize`, `llm.complete` | `@anthropic-ai/sdk`, `openai` | [README](packages/tasks-llm/README.md) |
+| [`@render-lab/tasks-github`](packages/tasks-github) | `github.listNewIssues`, `github.applyLabels` | `@octokit/rest` | [README](packages/tasks-github/README.md) |
+| [`@render-lab/tasks-slack`](packages/tasks-slack) | `slack.postMessage` | — (`fetch`) | [README](packages/tasks-slack/README.md) |
+
+The demo: [`examples/issue-triage`](examples/issue-triage) — a cron-triggered agent that pulls open issues, classifies each in parallel with an LLM, labels them, and posts a digest to Slack.
+
+## The package contract
+
+Every task package follows the same rules (from the [proposal](proposal.md)):
+
+- **`@renderinc/sdk` is a peer dependency**, pinned exactly, so all tasks register into one shared `TaskRegistry` singleton. Vendor SDKs are regular deps, fully encapsulated inside task functions.
+- **Namespaced names** (`llm.classify`, `github.listNewIssues`) — just unique strings per workflow service.
+- **JSON-serializable DTOs** in and out; never a vendor SDK object across a task boundary.
+- **Wrapped task + raw `*Impl`** exported per operation, so you can wrap, reuse the impl under your own name/retry, or eject.
+- **Documented env contract** per package (`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `SLACK_WEBHOOK_URL`, …).
+- **Vendor-appropriate retry** baked into each task; vendor SDK retries are off so the durable task retry is the single source of truth.
+
+## Quickstart
+
+```bash
+# Node 18+ and pnpm 10+. Render CLI 2.11+ for local dev.
+pnpm install
+pnpm -r build      # build the task packages
+pnpm -r test       # 33 unit tests, no secrets needed
+```
+
+Run the demo locally against the dev task server:
+
+```bash
+cp examples/issue-triage/.env.example examples/issue-triage/.env   # fill in ANTHROPIC_API_KEY + TRIAGE_REPO
+render workflows dev -- pnpm -C examples/issue-triage dev
+# in another terminal:
+render workflows tasks list --local                                # all 8 tasks
+render workflows start triage.runTriage --local --input='[{}]'     # config from .env
+```
+
+With `DRY_RUN=true` (default) and no `SLACK_WEBHOOK_URL`, it classifies and prints the digest to the console without writing anything back to GitHub.
+
+## Why this proves the idea
+
+`triage.runTriage` is one small file ([`src/triage.ts`](examples/issue-triage/src/triage.ts)) — the composition is just these `await`s (the rest of the ~90-line task is the empty-issue branch, the digest string, and the result shape):
+
+```ts
+const issues = await listNewIssues({ repo, limit });                    // chained run
+const results = await Promise.all(issues.map((i) => classify({ ... }))); // parallel fan-out
+if (!dryRun) await Promise.all(labeled.map((i) => applyLabels({ ... }))); // parallel
+const { summary } = await summarize({ text: digest });                   // chained run
+await postMessage({ text: summary });                                     // chained run
+```
+
+Each `await` on a package task is a **separate durable run on its own instance**, with that package's retry policy, tracked in the dashboard. Three namespaces compose in one file; the parallel `classify` calls fan out into independent chained runs. You can't get that from a plain npm helper library.
+
+## Success criteria (from the plan)
+
+| Criterion | Status |
+| --- | --- |
+| Fresh repo → deployed workflow in ~15 min, mostly `install` + ~40 lines of glue | composition is ~6 `await`s; the full `runTriage` is ~90 lines (a bit over the ~40 target — the extra is empty-issue handling + the result DTO). Deploy runbook below. |
+| Dashboard shows the parallel chained-run graph | via deploy + proof pass below |
+| A killed/failed run retries per package policy with no user retry code | retry policies ship in each package; see proof pass |
+| `tasks-llm` reused across demos with zero changes | provider-agnostic; stretch demo reuses it untouched |
+
+## Verified locally
+
+- `pnpm -r test` — 33 unit tests across the three packages (impls tested with injected fakes; no network, no secrets).
+- `render workflows dev` registers all **8 tasks** (the 7 package/demo tasks + `ping`) in one shared registry — proving the `@renderinc/sdk` peer-dependency singleton works across every package boundary.
+- `ping`, `github.listNewIssues` (live, against a public repo, no token), and `slack.postMessage` (console fallback) run to completion on the local task server.
+
+## Deploy runbook
+
+Workflows deploy from the Dashboard — **Blueprints (`render.yaml`) don't support Workflows yet**, and Workflows have no built-in scheduler.
+
+1. Push this repo to GitHub/GitLab/Bitbucket.
+2. Render Dashboard → **New > Workflow**, link the repo.
+3. **Root Directory:** repo root (leave blank — the pnpm workspace lives here).
+   **Build:** `pnpm install && pnpm -r build` (builds all packages and the example)
+   **Start:** `node examples/issue-triage/dist/main.js`
+4. Add env vars: `ANTHROPIC_API_KEY`, `TRIAGE_REPO`, `GITHUB_TOKEN` (only if `DRY_RUN=false`), optional `SLACK_WEBHOOK_URL`. Keep `DRY_RUN=true` for the first deploy.
+5. **Deploy Workflow.** Confirm the 8 tasks appear on the service's Tasks page. Note the workflow slug.
+6. **Schedule it** with a separate Render **cron job** (same repo, same root): Start `node examples/issue-triage/dist/cron-trigger.js`, env `RENDER_API_KEY` + `WORKFLOW_SLUG=<your slug>`, schedule e.g. `0 * * * *`.
+
+## Proof pass
+
+- **Composability:** trigger `triage.runTriage` and open the run in the dashboard — the parallel `llm.classify` subtasks appear as chained runs fanning out from the parent.
+- **Durability:** cancel a mid-flight run (`render workflows tasks runs cancel <id>`), or point at a temporarily bad `SLACK_WEBHOOK_URL`; the task retries per its package policy (e.g. Slack: 4 retries, ~1→8s backoff) with zero retry code in the workflow.
+
+## Extending a package task
+
+Three mechanisms, in order of depth (details in the [proposal](proposal.md#extending-and-overriding-package-tasks)):
+
+1. **Wrap** — chain the package task from your own task and add logic around it. Keeps upgrades.
+2. **Reuse the impl** — build your own task around the exported `*Impl` (with your name, your retry). The impls accept injected deps, which is also how the tests run.
+3. **Eject** — copy the source (one task per file) into your repo and own it. **Always rename** — never re-register under the package's namespaced name.
+
+## Notes
+
+- Built and verified against **`@renderinc/sdk@0.6.0`** (pinned exactly). Workflows is in beta; the SDK may introduce breaking changes.
+- TypeScript-only for the POC. `tasks-core` / `invokeRemote` (cross-service calls) are intentionally out of scope — a single service is enough to prove Layer 1.
