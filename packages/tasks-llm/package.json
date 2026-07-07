@@ -1,0 +1,33 @@
+{
+  "name": "@render-lab/tasks-llm",
+  "version": "0.1.0",
+  "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@renderinc/sdk": "0.6.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.110.0",
+    "openai": "^6.45.0"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}

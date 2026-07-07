@@ -1,0 +1,80 @@
+# @render-lab/tasks-llm
+
+Durable, provider-agnostic LLM tasks for [Render Workflows](https://render.com/docs/workflows). Import the tasks, call them from your own workflow, get retries and dashboard lineage for free.
+
+```ts
+import { classify, summarize, complete } from "@render-lab/tasks-llm";
+```
+
+Three namespaced tasks:
+
+| Task            | Input                                                  | Output                                    |
+| --------------- | ------------------------------------------------------ | ----------------------------------------- |
+| `llm.classify`  | `{ text, labels: {name, description?}[], maxLabels? }` | `{ labels: string[], reasoning?, model }` |
+| `llm.summarize` | `{ text, instructions?, maxWords? }`                   | `{ summary, model }`                       |
+| `llm.complete`  | `{ prompt, system?, maxTokens? }`                      | `{ text, model }`                          |
+
+Every task also takes an optional `model` field (see below) and returns the resolved model id.
+
+## Install
+
+```bash
+pnpm add @render-lab/tasks-llm @renderinc/sdk
+```
+
+`@renderinc/sdk` is a **peer dependency** — you install one copy, and every task package registers against that single copy's `TaskRegistry`. The vendor SDKs (`@anthropic-ai/sdk`, `openai`) are regular dependencies, fully encapsulated inside the task functions.
+
+## Environment contract
+
+| Variable            | Required                        | Purpose                                                                 |
+| ------------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY` | for `anthropic/*` models        | Anthropic API key (read by the Anthropic SDK).                          |
+| `OPENAI_API_KEY`    | for `openai/*` models           | OpenAI API key (read by the OpenAI SDK).                                 |
+| `LLM_BASE_URL`      | optional                        | Route **all** calls through an OpenAI-compatible gateway (OpenRouter, LiteLLM proxy, self-hosted). |
+| `LLM_API_KEY`       | optional                        | Key for the gateway when `LLM_BASE_URL` is set (falls back to `OPENAI_API_KEY`). |
+| `LLM_MODEL`         | optional                        | Default model when a call doesn't pass one. Defaults to `anthropic/claude-opus-4-8`. |
+
+## Provider-agnostic by design
+
+The model is a **provider-prefixed string**, so the same `llm.*` task names work across vendors without changing your workflow:
+
+```ts
+await classify({ text, labels, model: "anthropic/claude-opus-4-8" }); // Anthropic SDK
+await classify({ text, labels, model: "openai/gpt-4o" });             // OpenAI SDK
+// With LLM_BASE_URL set, the full string is passed through to the gateway:
+await classify({ text, labels, model: "anthropic/claude-3.5-sonnet" }); // via OpenRouter, etc.
+```
+
+Agnosticism lives in the task signature, not the caller — the impl can swap providers without breaking the task names your other workflows depend on.
+
+## Durability & retries
+
+Each task ships a retry policy tuned for provider rate limits (`maxRetries: 5`, `waitDurationMs: 2000`, `backoffScaling: 2` → ~2s, 4s, 8s, 16s, 32s). The vendor SDK's own client-side retries are **disabled** so the durable Workflows retry is the single source of truth: a 429 throws, the run fails, and Render re-runs it with the backoff above — every attempt a visible run in the dashboard.
+
+## Extending
+
+Every operation exports the wrapped task **and** the raw impl:
+
+```ts
+import { classify, classifyImpl } from "@render-lab/tasks-llm";
+```
+
+- **Wrap** — chain `classify(...)` from your own task and add logic around it. Keeps upgrades.
+- **Reuse the impl** — build your own task around `classifyImpl` with your own name and retry policy. The impl accepts an optional second argument `{ chat }` for dependency injection.
+- **Eject** — copy the source (one task per file) into your repo and own it. Never re-register under the `llm.*` name; always rename.
+
+## Testing
+
+The impls take an injectable `chat` function, so they unit-test with no network and no API keys:
+
+```ts
+import { classifyImpl } from "@render-lab/tasks-llm";
+
+const res = await classifyImpl(
+  { text: "app crashes on launch", labels: [{ name: "bug" }] },
+  { chat: async () => ({ text: '{"labels":["bug"]}', model: "test", provider: "anthropic" }) },
+);
+// res.labels === ["bug"]
+```
+
+Run the package tests with `pnpm -C packages/tasks-llm test`.

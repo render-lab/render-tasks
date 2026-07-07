@@ -1,0 +1,144 @@
+import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
+
+export type ChatProvider = "anthropic" | "openai";
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatRequest {
+  /** Provider-prefixed model id: "anthropic/claude-opus-4-8" or "openai/gpt-4o". */
+  model: string;
+  system?: string;
+  messages: ChatMessage[];
+  maxTokens?: number;
+}
+
+export interface ChatResult {
+  text: string;
+  /** Resolved model id sent to the provider (prefix stripped for direct calls). */
+  model: string;
+  provider: ChatProvider;
+  usage?: { inputTokens?: number; outputTokens?: number };
+}
+
+/** A pluggable chat function. Task impls depend on this; tests inject a fake. */
+export type ChatFn = (req: ChatRequest) => Promise<ChatResult>;
+
+/** Injectable dependencies shared by every llm.* impl. */
+export interface LlmDeps {
+  chat: ChatFn;
+}
+
+/** Default model when a task doesn't specify one. Overridable via LLM_MODEL. */
+export const DEFAULT_MODEL = "anthropic/claude-opus-4-8";
+
+interface Resolved {
+  provider: ChatProvider;
+  /** Model id to send to the provider. Kept whole when routing via a gateway. */
+  model: string;
+  baseURL?: string;
+}
+
+/**
+ * Decide which provider a model string targets. Agnosticism lives here, in the
+ * task signature — the impls never name a vendor, so the provider can change
+ * without breaking the `llm.*` task names.
+ *
+ * - `LLM_BASE_URL` set  -> route through the OpenAI-compatible client at that
+ *   URL, passing the model string through unchanged (gateways such as OpenRouter
+ *   and the LiteLLM proxy expect the "anthropic/claude-..." form).
+ * - "anthropic/<model>" -> Anthropic SDK with "<model>".
+ * - "openai/<model>"    -> OpenAI SDK with "<model>".
+ */
+export function resolveProvider(
+  model: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Resolved {
+  const baseURL = env.LLM_BASE_URL;
+  if (baseURL) return { provider: "openai", model, baseURL };
+
+  const slash = model.indexOf("/");
+  if (slash === -1) {
+    throw new Error(
+      `Model "${model}" is missing a provider prefix. Use "anthropic/${model}" or ` +
+        `"openai/${model}", or set LLM_BASE_URL to route through an OpenAI-compatible gateway.`,
+    );
+  }
+  const prefix = model.slice(0, slash);
+  const rest = model.slice(slash + 1);
+  if (prefix === "anthropic") return { provider: "anthropic", model: rest };
+  if (prefix === "openai") return { provider: "openai", model: rest };
+  throw new Error(
+    `Unknown model provider "${prefix}" in "${model}". Supported prefixes: ` +
+      `"anthropic/", "openai/". For other gateways set LLM_BASE_URL.`,
+  );
+}
+
+/**
+ * Provider-agnostic chat over the official vendor SDKs.
+ *
+ * Vendor SDK retries are disabled (maxRetries: 0) on purpose: the durable
+ * Workflows task retry is the single source of truth. A rate-limit (429) or 5xx
+ * surfaces as a thrown error, the run fails, and the SDK re-runs it with the
+ * task's own backoff policy — no double-retrying, and every attempt is a visible
+ * run in the dashboard.
+ */
+export const chat: ChatFn = async (req) => {
+  const { provider, model, baseURL } = resolveProvider(req.model);
+  const maxTokens = req.maxTokens ?? 1024;
+
+  if (provider === "anthropic") {
+    const client = new Anthropic({ maxRetries: 0 });
+    const resp = await client.messages.create({
+      model,
+      max_tokens: maxTokens,
+      ...(req.system ? { system: req.system } : {}),
+      messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
+    });
+    const text = resp.content
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    return {
+      text,
+      model,
+      provider,
+      usage: {
+        inputTokens: resp.usage.input_tokens,
+        outputTokens: resp.usage.output_tokens,
+      },
+    };
+  }
+
+  // openai, plus any OpenAI-compatible gateway reached via LLM_BASE_URL
+  const apiKey = process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY;
+  const client = new OpenAI({
+    maxRetries: 0,
+    ...(baseURL ? { baseURL } : {}),
+    ...(apiKey ? { apiKey } : {}),
+  });
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
+  if (req.system) messages.push({ role: "system", content: req.system });
+  for (const m of req.messages) messages.push({ role: m.role, content: m.content });
+
+  const resp = await client.chat.completions.create({
+    model,
+    max_tokens: maxTokens,
+    messages,
+  });
+  return {
+    text: resp.choices[0]?.message?.content ?? "",
+    model,
+    provider,
+    usage: {
+      inputTokens: resp.usage?.prompt_tokens,
+      outputTokens: resp.usage?.completion_tokens,
+    },
+  };
+};
+
+/** Default deps used by the wrapped tasks in production. */
+export const defaultDeps: LlmDeps = { chat };
