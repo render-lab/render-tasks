@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Local secrets — never commit
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.render/
