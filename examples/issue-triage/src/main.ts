@@ -1,13 +1,14 @@
 // Entry point for the issue-triage Workflow service.
 //
-// Tasks register as a side-effect of import: each `task(...)` call runs at
-// module load and adds itself to the SDK's singleton TaskRegistry. In the
-// Render runtime the task server auto-starts once RENDER_SDK_SOCKET_PATH is
-// set, so this file just needs to import every module that defines a task.
+// Importing ./triage registers triage.runTriage AND, transitively, every task
+// it composes — llm.classify/summarize/complete, github.listNewIssues/applyLabels,
+// slack.postMessage — because each package calls task(...) at module load. All of
+// them register into the one shared @renderinc/sdk TaskRegistry (the peerDependency
+// guarantees a single copy), so subtask dispatch by name works across packages.
 import { task } from "@renderinc/sdk/workflows";
+import "./triage.js";
 
-// Smoke task: zero-argument, no external deps. Proves the service builds,
-// registers, and executes before any vendor integration is involved.
+// Zero-dep smoke task, handy for verifying the service is live.
 task({ name: "ping" }, function ping(): string {
   return "pong";
 });

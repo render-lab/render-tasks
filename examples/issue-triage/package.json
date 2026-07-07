@@ -8,9 +8,13 @@
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
+    "trigger": "node dist/cron-trigger.js",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@render-lab/tasks-github": "workspace:*",
+    "@render-lab/tasks-llm": "workspace:*",
+    "@render-lab/tasks-slack": "workspace:*",
     "@renderinc/sdk": "0.6.0"
   },
   "devDependencies": {

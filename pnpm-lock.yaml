@@ -17,6 +17,15 @@ importers:
 
   examples/issue-triage:
     dependencies:
+      '@render-lab/tasks-github':
+        specifier: workspace:*
+        version: link:../../packages/tasks-github
+      '@render-lab/tasks-llm':
+        specifier: workspace:*
+        version: link:../../packages/tasks-llm
+      '@render-lab/tasks-slack':
+        specifier: workspace:*
+        version: link:../../packages/tasks-slack
       '@renderinc/sdk':
         specifier: 0.6.0
         version: 0.6.0
