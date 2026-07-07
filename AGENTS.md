@@ -81,8 +81,12 @@ preferences; violating them breaks durability, registration, or upgrades.
    ([ADR-0005](docs/adr/0005-baked-in-retry-vendor-retries-off.md))
 
 6. **Each package documents its env contract** (`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`,
-   `SLACK_WEBHOOK_URL`, …) and validates required vars, failing fast at registration with
-   a helpful message — never a 401 buried 40 minutes into a run.
+   `SLACK_WEBHOOK_URL`, …) in its README, and the example's `.env.example` derives from it.
+   Credentials are read **lazily at first use, never at import** — pulling in a package for
+   one task must not require another task's secret. So a missing var fails close to the task
+   that needs it: `tasks-llm` errors (via the SDK) on the first `chat` call, `tasks-github`
+   reads unauthenticated (a token is only needed for writes / higher limits), and
+   `tasks-slack` degrades to console when its webhook is unset.
    ([ADR-0007](docs/adr/0007-env-contract-and-fail-fast.md))
 
 7. **LLM tasks are provider-agnostic**: the provider is chosen by a model-prefixed

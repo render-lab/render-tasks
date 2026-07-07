@@ -16,7 +16,7 @@ Consequences. All are **Accepted** as of the POC.
 | [0004](0004-export-wrapped-task-and-raw-impl.md) | Export both the wrapped task and the raw `*Impl` |
 | [0005](0005-baked-in-retry-vendor-retries-off.md) | Each task bakes in a retry policy; vendor SDK retries are off |
 | [0006](0006-provider-agnostic-llm-contract.md) | LLM tasks are provider-agnostic via model-prefixed strings |
-| [0007](0007-env-contract-and-fail-fast.md) | Each package declares an env contract and fails fast at registration |
+| [0007](0007-env-contract-and-fail-fast.md) | Each package declares an env contract; credentials are read lazily at first use |
 | [0008](0008-layer-1-typescript-only-poc-scope.md) | Scope the POC to Layer 1, TypeScript, and a single service |
 
 ## Adding an ADR
