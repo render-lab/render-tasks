@@ -1,0 +1,146 @@
+import { describe, expect, it, vi } from "vitest";
+import { createDispatchServer } from "../src/server.js";
+import type { WorkflowDispatcher } from "../src/dispatch.js";
+import type { WebhookAdapter } from "../src/webhooks/types.js";
+
+function fakeDispatcher(over: Partial<WorkflowDispatcher> = {}): WorkflowDispatcher {
+  return {
+    start: vi.fn(async () => ({ runId: "run-1" })),
+    run: vi.fn(async () => ({
+      runId: "run-1",
+      status: "completed",
+      results: ["ok"],
+      timedOut: false,
+    })),
+    ...over,
+  };
+}
+
+const bearer = { authorization: "Bearer secret" };
+
+describe("createDispatchServer", () => {
+  it("GET /healthz -> 200 ok", async () => {
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher: fakeDispatcher() });
+    const res = await app.request("/healthz");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("ok");
+  });
+
+  it("rejects a missing or wrong bearer token on /tasks", async () => {
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher: fakeDispatcher() });
+    const noAuth = await app.request("/tasks/ping", { method: "POST", body: "{}" });
+    expect(noAuth.status).toBe(401);
+    const wrong = await app.request("/tasks/ping", {
+      method: "POST",
+      headers: { authorization: "Bearer nope" },
+      body: "{}",
+    });
+    expect(wrong.status).toBe(401);
+  });
+
+  it("dispatches async by default -> 202 {runId}, forwarding the body as one arg", async () => {
+    const dispatcher = fakeDispatcher();
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
+    const res = await app.request("/tasks/triage.runTriage", {
+      method: "POST",
+      headers: bearer,
+      body: JSON.stringify({ repo: "a/b" }),
+    });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ runId: "run-1" });
+    expect(dispatcher.start).toHaveBeenCalledWith("triage.runTriage", [{ repo: "a/b" }]);
+  });
+
+  it("treats a JSON array body as positional args", async () => {
+    const dispatcher = fakeDispatcher();
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
+    await app.request("/tasks/x", { method: "POST", headers: bearer, body: "[1,2]" });
+    expect(dispatcher.start).toHaveBeenCalledWith("x", [1, 2]);
+  });
+
+  it("?wait=1 returns the result when the run finishes in time", async () => {
+    const dispatcher = fakeDispatcher({
+      run: vi.fn(async () => ({ runId: "r", status: "completed", results: ["done"], timedOut: false })),
+    });
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
+    const res = await app.request("/tasks/x?wait=1", { method: "POST", headers: bearer, body: "{}" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ runId: "r", status: "completed", results: ["done"] });
+  });
+
+  it("?wait=1 falls back to 202 when the run times out", async () => {
+    const dispatcher = fakeDispatcher({
+      run: vi.fn(async () => ({ runId: "r", status: "running", timedOut: true })),
+    });
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
+    const res = await app.request("/tasks/x?wait=1", { method: "POST", headers: bearer, body: "{}" });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ runId: "r", status: "running" });
+  });
+
+  it("returns 400 on invalid JSON", async () => {
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher: fakeDispatcher() });
+    const res = await app.request("/tasks/x", { method: "POST", headers: bearer, body: "{not json" });
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 502 when dispatch throws", async () => {
+    const dispatcher = fakeDispatcher({
+      start: vi.fn(async () => {
+        throw new Error("boom");
+      }),
+    });
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
+    const res = await app.request("/tasks/x", { method: "POST", headers: bearer, body: "{}" });
+    expect(res.status).toBe(502);
+  });
+
+  describe("webhooks", () => {
+    const okAdapter: WebhookAdapter = {
+      verify: () => true,
+      map: () => ({ task: "triage.runTriage", args: [{ repo: "a/b" }] }),
+    };
+
+    it("verified webhook dispatches async -> 202", async () => {
+      const dispatcher = fakeDispatcher();
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher,
+        webhooks: { github: okAdapter },
+      });
+      const res = await app.request("/webhooks/github", {
+        method: "POST",
+        body: JSON.stringify({ action: "opened" }),
+      });
+      expect(res.status).toBe(202);
+      expect(dispatcher.start).toHaveBeenCalledWith("triage.runTriage", [{ repo: "a/b" }]);
+    });
+
+    it("rejects a bad signature -> 401 without dispatching", async () => {
+      const dispatcher = fakeDispatcher();
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher,
+        webhooks: { github: { verify: () => false, map: () => null } },
+      });
+      const res = await app.request("/webhooks/github", { method: "POST", body: "{}" });
+      expect(res.status).toBe(401);
+      expect(dispatcher.start).not.toHaveBeenCalled();
+    });
+
+    it("ignored event (map -> null) -> 204, no dispatch", async () => {
+      const dispatcher = fakeDispatcher();
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher,
+        webhooks: { github: { verify: () => true, map: () => null } },
+      });
+      const res = await app.request("/webhooks/github", { method: "POST", body: "{}" });
+      expect(res.status).toBe(204);
+      expect(dispatcher.start).not.toHaveBeenCalled();
+    });
+  });
+});

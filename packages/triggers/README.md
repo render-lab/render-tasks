@@ -1,0 +1,73 @@
+# @render-lab/triggers
+
+The **trigger layer** for [Render Workflows](https://render.com/docs/workflows). Workflows have no built-in scheduler or HTTP entry point — a run is started by an SDK/API call. This package gives you the two triggers you deploy *alongside* a workflow:
+
+- **`createDispatchServer` / `serveDispatchServer`** — a [Hono](https://hono.dev) web service: an on-demand HTTP dispatcher plus signed inbound webhooks.
+- **`runCron`** — a one-shot dispatch for a Render cron job.
+
+Both are thin clients over the Render SDK's workflow dispatch (`Render().workflows.startTask`). Unlike the task packages, this is **not** a task package — it depends on `@renderinc/sdk` as a regular dependency and never calls `task()`, because it runs as its *own* service (see [ADR-0009](../../docs/adr/0009-trigger-layer.md)).
+
+## HTTP dispatch server
+
+```ts
+import { serveDispatchServer, githubAdapter } from "@render-lab/triggers";
+
+serveDispatchServer({
+  // workflowSlug, token default from env (WORKFLOW_SLUG, DISPATCH_TOKEN)
+  webhooks: { github: githubAdapter() },
+});
+```
+
+| Route | Auth | Behavior |
+| --- | --- | --- |
+| `GET /healthz` | — | `200 ok` (Render health check) |
+| `POST /tasks/:task` | `Authorization: Bearer $DISPATCH_TOKEN` | Dispatch a task. Body → args (a JSON array is positional args; any other value is a single arg). Async by default → `202 {runId}`; `?wait=1` waits up to 25s → `200 {status,results}` or falls back to `202 {runId}`. |
+| `POST /webhooks/:name` | provider signature | Registered adapter verifies the signature, maps the event to a task, dispatches **async** → `202 {runId}` (or `204` if the event is ignored). |
+
+Errors: `401` bad token/signature · `400` bad JSON · `502` dispatch failure.
+
+## Webhook adapters
+
+An adapter is `{ verify(req), map(ctx) }`. The server reads the **raw body** (needed for HMAC), verifies, parses, and maps the event to `{ task, args }` (or `null` to ignore). The shipped `githubAdapter` verifies `X-Hub-Signature-256` (HMAC-SHA256, constant-time) and, by default, maps `issues.opened` → `triage.runTriage({ repo })`:
+
+```ts
+githubAdapter({
+  // secret defaults to env GITHUB_WEBHOOK_SECRET
+  onEvent: ({ event, payload }) =>
+    event === "issues" && payload.action === "opened"
+      ? { task: "triage.runTriage", args: [{ repo: payload.repository.full_name }] }
+      : null,
+});
+```
+
+## Cron trigger
+
+```ts
+import { runCron } from "@render-lab/triggers";
+// reads WORKFLOW_SLUG / CRON_TASK / CRON_INPUT from env
+await runCron();
+```
+
+Async by default (a cron job's job is to *trigger* the run, which then proceeds durably up to 24h in the workflow service). Pass `wait: true` for short tasks whose result you want in the cron logs.
+
+## Environment contract
+
+| Variable                | Used by            | Purpose                                                  |
+| ----------------------- | ------------------ | -------------------------------------------------------- |
+| `RENDER_API_KEY`        | both               | Auth for the Render SDK dispatch call.                   |
+| `WORKFLOW_SLUG`         | both               | The target Workflow service's slug.                      |
+| `DISPATCH_TOKEN`        | server             | Bearer token required on `POST /tasks/*`.                |
+| `GITHUB_WEBHOOK_SECRET` | server (github)    | HMAC secret for the GitHub webhook adapter.              |
+| `CRON_TASK`             | cron               | Task to dispatch (e.g. `triage.runTriage`).              |
+| `CRON_INPUT`            | cron               | JSON args (array = positional, else one arg). Default `{}`. |
+| `PORT`                  | server             | Set by Render; the server binds it.                      |
+
+Note the trigger services only need dispatch credentials — the *vendor* keys (`ANTHROPIC_API_KEY`, etc.) live on the Workflow service, not here.
+
+## Deploy
+
+The trigger services are ordinary Render web/cron services, so — unlike the Workflow itself — they can be a `render.yaml` Blueprint. See the repo root [`render.yaml`](../../render.yaml) and the [deploy runbook](../../README.md#deploy-runbook).
+
+## Testing
+
+Both surfaces take an injected dispatcher (a fake `WorkflowDispatcher`), and the Hono app is exercised via `app.request()` — so the tests run with no network and no secrets. `pnpm -C packages/triggers test`.
