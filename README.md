@@ -13,6 +13,7 @@ render-tasks/
     tasks-github/   # github.listNewIssues, github.applyLabels
     tasks-slack/    # slack.postMessage
     tasks-notion/   # notion.queryDatabase, upsertPage, appendBlock, pageToMarkdown
+    triggers/       # trigger layer: HTTP/webhook dispatch server + cron helper
   examples/
     issue-triage/   # the demo workflow that composes all three
 ```
@@ -74,6 +75,15 @@ await postMessage({ text: summary });                                     // cha
 
 Each `await` on a package task is a **separate durable run on its own instance**, with that package's retry policy, tracked in the dashboard. Three namespaces compose in one file; the parallel `classify` calls fan out into independent chained runs. You can't get that from a plain npm helper library.
 
+## Triggering
+
+A workflow is inert until something starts a run — and Render Workflows have no built-in scheduler or HTTP trigger. [`@render-lab/triggers`](packages/triggers) provides both, as ordinary Render services you deploy alongside the workflow:
+
+- **Cron** — `runCron()` dispatches a task on a schedule (a Render cron job).
+- **On-demand HTTP** — `createDispatchServer()` (Hono) exposes a bearer-authed `POST /tasks/:task` (async, with a bounded `?wait=1`) plus signed `POST /webhooks/:name` adapters. It ships a GitHub adapter mapping `issues.opened` → `triage.runTriage`, closing the loop: open an issue → webhook → triage.
+
+Because the trigger services are ordinary web/cron services (unlike the Workflow itself), they ship as a real [`render.yaml`](render.yaml) Blueprint. Verified locally end-to-end: the dispatch server boots, enforces the bearer token (`401` without it), and a `POST /tasks/ping` runs `ping` on the workflow via the SDK (`202 {runId}` → `output ["pong"]`).
+
 ## Success criteria (from the plan)
 
 | Criterion | Status |
@@ -100,7 +110,7 @@ Workflows deploy from the Dashboard — **Blueprints (`render.yaml`) don't suppo
    **Start:** `node examples/issue-triage/dist/main.js`
 4. Add env vars: `ANTHROPIC_API_KEY`, `TRIAGE_REPO`, `GITHUB_TOKEN` (only if `DRY_RUN=false`), optional `SLACK_WEBHOOK_URL`. Keep `DRY_RUN=true` for the first deploy.
 5. **Deploy Workflow.** Confirm the 8 tasks appear on the service's Tasks page. Note the workflow slug.
-6. **Schedule it** with a separate Render **cron job** (same repo, same root): Start `node examples/issue-triage/dist/cron-trigger.js`, env `RENDER_API_KEY` + `WORKFLOW_SLUG=<your slug>`, schedule e.g. `0 * * * *`.
+6. **Add the trigger layer** (schedule + on-demand HTTP) with the [`render.yaml`](render.yaml) Blueprint — the trigger services *are* Blueprint-supported even though the Workflow isn't. Render Dashboard → **New > Blueprint**, link the repo; it creates the web service (`/healthz`, bearer-authed `POST /tasks/:task`, signed `POST /webhooks/github`) and an hourly cron job. Set `WORKFLOW_SLUG` (from step 5) and `RENDER_API_KEY` in the `issue-triage-triggers` env group; `DISPATCH_TOKEN` is generated — read it from the Dashboard to call the API. Point a GitHub webhook (with `GITHUB_WEBHOOK_SECRET`) at `/webhooks/github` to triage on new issues.
 
 ## Proof pass
 
@@ -118,4 +128,4 @@ Three mechanisms, in order of depth (details in the [proposal](proposal.md#exten
 ## Notes
 
 - Built and verified against **`@renderinc/sdk@0.6.0`** (pinned exactly). Workflows is in beta; the SDK may introduce breaking changes.
-- TypeScript-only for the POC. `tasks-core` / `invokeRemote` (cross-service calls) are intentionally out of scope — a single service is enough to prove Layer 1.
+- TypeScript-only for the POC. A generic `tasks-core` / `invokeRemote` helper is out of scope — though the trigger layer already dispatches cross-service via the SDK (the `invokeRemote` shape, papered over; see [ADR-0009](docs/adr/0009-trigger-layer.md)).

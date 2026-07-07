@@ -18,6 +18,7 @@ Consequences. All are **Accepted** as of the POC.
 | [0006](0006-provider-agnostic-llm-contract.md) | LLM tasks are provider-agnostic via model-prefixed strings |
 | [0007](0007-env-contract-and-fail-fast.md) | Each package declares an env contract; credentials are read lazily at first use |
 | [0008](0008-layer-1-typescript-only-poc-scope.md) | Scope the POC to Layer 1, TypeScript, and a single service |
+| [0009](0009-trigger-layer.md) | The trigger layer is separate cron + HTTP services, not part of the workflow |
 
 ## Adding an ADR
 

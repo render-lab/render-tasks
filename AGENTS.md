@@ -23,13 +23,18 @@ render-tasks/
     tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
     tasks-github/   # github.listNewIssues, github.applyLabels
     tasks-slack/    # slack.postMessage
+    triggers/       # trigger layer: HTTP/webhook dispatch server + cron helper
   examples/
     issue-triage/   # demo workflow composing all three packages
   docs/adr/         # architecture decision records — the "why"
 ```
 
 Each package is a pnpm workspace with the same shape: `src/` (one task per file),
-`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`.
+`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`triggers` is the
+exception** — a *client* package that dispatches to workflows via the Render SDK rather
+than defining tasks, so the task-package rules below don't apply to it (it depends on
+`@renderinc/sdk` as a regular dep and never calls `task()`). See
+[ADR-0009](docs/adr/0009-trigger-layer.md).
 
 ## Commands
 

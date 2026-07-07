@@ -26,6 +26,9 @@ importers:
       '@render-lab/tasks-slack':
         specifier: workspace:*
         version: link:../../packages/tasks-slack
+      '@render-lab/triggers':
+        specifier: workspace:*
+        version: link:../../packages/triggers
       '@renderinc/sdk':
         specifier: 0.6.0
         version: 0.6.0
