@@ -1,0 +1,139 @@
+# AGENTS.md
+
+Guidance for coding agents working in this repository. Humans: this doubles as a
+contributor quickstart. The **why** behind these rules lives in [`docs/adr/`](docs/adr/);
+this file is the **what** and **how**.
+
+## What this repo is
+
+**Render Tasks** — the workflow stdlib. Namespaced, versioned durable tasks that any
+[Render Workflow](https://render.com/docs/workflows) can import and call, turning
+"write a workflow" into "assemble a workflow".
+
+This is the **Layer 1 proof-of-concept** for [`proposal.md`](proposal.md) (plan in
+[`poc-plan.md`](poc-plan.md)): official task packages a user installs, imports, and
+composes into a working durable workflow with far less code than starting from scratch.
+It is a POC — TypeScript only, single-service (see [ADR-0008](docs/adr/0008-layer-1-typescript-only-poc-scope.md)).
+
+## Repo map
+
+```
+render-tasks/
+  packages/
+    tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
+    tasks-github/   # github.listNewIssues, github.applyLabels
+    tasks-slack/    # slack.postMessage
+  examples/
+    issue-triage/   # demo workflow composing all three packages
+  docs/adr/         # architecture decision records — the "why"
+```
+
+Each package is a pnpm workspace with the same shape: `src/` (one task per file),
+`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`.
+
+## Commands
+
+```bash
+pnpm install          # Node 18+, pnpm 10+
+pnpm -r build         # build every package (tsc)
+pnpm -r test          # unit tests — no secrets, no network
+pnpm -r typecheck     # type-check without emitting
+
+# Local dev against the Render dev task server (Render CLI 2.11+):
+render workflows dev -- pnpm -C examples/issue-triage dev
+render workflows tasks list --local                                # list registered tasks
+render workflows start triage.runTriage --local --input='[{}]'     # run the demo
+```
+
+Run `pnpm -r build` before `render workflows dev` — the example imports the built packages.
+
+## The package contract (hard rules)
+
+When adding or changing a task or package, follow these. They are not stylistic
+preferences; violating them breaks durability, registration, or upgrades.
+
+1. **`@renderinc/sdk` is a peer dependency, pinned to an exact version.** Never add it
+   as a regular dependency. A second physical copy means tasks register against a
+   different `TaskRegistry` and silently fail. Vendor SDKs (`@anthropic-ai/sdk`,
+   `@octokit/rest`, …) are regular deps, fully encapsulated inside task functions.
+   ([ADR-0001](docs/adr/0001-sdk-peer-dependency-shared-registry.md))
+
+2. **Task names are namespaced** as `namespace.taskName` (`llm.classify`,
+   `github.listNewIssues`). One namespace per package. Names are global strings within
+   a workflow service. ([ADR-0002](docs/adr/0002-namespaced-task-names.md))
+
+3. **Only JSON-serializable DTOs cross a task boundary** — in and out. Never return a
+   vendor SDK object (a `Stripe.Invoice`, an Octokit response). Map it to a plain object
+   in the impl. ([ADR-0003](docs/adr/0003-json-serializable-dtos.md))
+
+4. **Export both the wrapped task and the raw `*Impl`** for every operation:
+   ```ts
+   export async function classifyImpl(input, deps = defaultDeps) { /* logic */ }
+   export const classify = task({ name: "llm.classify", retry: LLM_RETRY }, classifyImpl);
+   ```
+   The impl takes injected deps (default to real ones) so callers can wrap it, re-register
+   it under their own name/retry, or unit-test it with a fake.
+   ([ADR-0004](docs/adr/0004-export-wrapped-task-and-raw-impl.md))
+
+5. **Every task ships a vendor-appropriate retry policy; vendor SDK retries are off.**
+   The durable task retry is the single source of truth so every attempt is one
+   observable run. Keep the policy in the package's `retry.ts`.
+   ([ADR-0005](docs/adr/0005-baked-in-retry-vendor-retries-off.md))
+
+6. **Each package documents its env contract** (`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`,
+   `SLACK_WEBHOOK_URL`, …) and validates required vars, failing fast at registration with
+   a helpful message — never a 401 buried 40 minutes into a run.
+   ([ADR-0007](docs/adr/0007-env-contract-and-fail-fast.md))
+
+7. **LLM tasks are provider-agnostic**: the provider is chosen by a model-prefixed
+   string (`anthropic/…`, `openai/…`), resolved by a thin in-package adapter. Do not
+   reach for a provider SDK directly in a task signature.
+   ([ADR-0006](docs/adr/0006-provider-agnostic-llm-contract.md))
+
+## Conventions
+
+- **One task per file.** `src/classify.ts` exports `classify` + `classifyImpl`. This keeps
+  tasks easy to read, test, and (later) eject. `index.ts` re-exports and its import is what
+  registers the tasks.
+- **Rename on override — never shadow.** Re-registering a task under an existing package
+  name (`llm.classify`) is a collision that silently changes behavior for every caller.
+  When you extend or eject a task, give it your own namespaced name.
+- **Follow the existing package as the template.** A new package should look like
+  `tasks-slack` (thin) or `tasks-llm` (with an adapter). Match its file layout, its
+  `tsconfig.json` extending `../../tsconfig.base.json`, and its test style (impls tested
+  with injected fakes, no network).
+- **Tests need no secrets.** If a change makes `pnpm -r test` require a key or network
+  call, reconsider — inject a fake instead.
+
+## Recording decisions (ADRs)
+
+The **why** behind this repo's structure lives in [`docs/adr/`](docs/adr/). When your work
+involves an architectural decision, record it — future agents and contributors read these
+instead of re-deriving the reasoning from the diff.
+
+**Log a new ADR when you:**
+
+- change or add to a **hard rule** above (e.g. loosen the peer-dep pin, add an env-contract
+  requirement, alter the retry convention);
+- make a **non-obvious choice with alternatives you rejected** — the kind of thing someone
+  would later ask "why did we do it this way?" (e.g. adding a new provider to the LLM
+  adapter, picking a serialization approach, choosing a new package's shape);
+- **reverse or supersede** an existing decision. Never edit an Accepted ADR to flip it —
+  add a new one and mark the old `Superseded by ADR-XXXX`.
+
+**Don't** write an ADR for routine work: adding a task that follows the existing contract,
+bug fixes, dependency bumps, doc edits, or anything already covered by ADRs 0001–0008.
+
+**How:** copy [`docs/adr/0000-adr-template.md`](docs/adr/0000-adr-template.md) to the next
+number (`NNNN-kebab-title.md`), fill in Context / Decision / Consequences, add a row to the
+[ADR index](docs/adr/README.md), and — if the decision changes a hard rule — update this
+file too. Keep it to about half a page. If you're unsure whether a decision is ADR-worthy,
+flag it to the user rather than silently deciding either way.
+
+## Before you finish
+
+- `pnpm -r build && pnpm -r test` pass.
+- New tasks are exported from the package `index.ts` (otherwise they never register).
+- New env vars are added to the package README's env contract and the example's
+  `.env.example`.
+- Any architectural decision (per the ADR guidance above) is recorded in `docs/adr/`.

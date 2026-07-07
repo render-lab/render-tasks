@@ -1,0 +1,30 @@
+# Architecture Decision Records
+
+These ADRs record the load-bearing decisions behind Render Tasks — the *why* that
+[`AGENTS.md`](../../AGENTS.md) turns into rules. They capture decisions already made (mostly
+in [`proposal.md`](../../proposal.md) and [`poc-plan.md`](../../poc-plan.md)) in one durable,
+linkable place so a new contributor or coding agent doesn't re-litigate them.
+
+Format is lightweight [MADR](https://adr.github.io/madr/)/Nygard-style: Context, Decision,
+Consequences. All are **Accepted** as of the POC.
+
+| # | Decision |
+| --- | --- |
+| [0001](0001-sdk-peer-dependency-shared-registry.md) | `@renderinc/sdk` is a peer dependency, so all packages share one TaskRegistry |
+| [0002](0002-namespaced-task-names.md) | Task names are namespaced as `namespace.taskName` |
+| [0003](0003-json-serializable-dtos.md) | Only JSON-serializable DTOs cross a task boundary |
+| [0004](0004-export-wrapped-task-and-raw-impl.md) | Export both the wrapped task and the raw `*Impl` |
+| [0005](0005-baked-in-retry-vendor-retries-off.md) | Each task bakes in a retry policy; vendor SDK retries are off |
+| [0006](0006-provider-agnostic-llm-contract.md) | LLM tasks are provider-agnostic via model-prefixed strings |
+| [0007](0007-env-contract-and-fail-fast.md) | Each package declares an env contract and fails fast at registration |
+| [0008](0008-layer-1-typescript-only-poc-scope.md) | Scope the POC to Layer 1, TypeScript, and a single service |
+
+## Adding an ADR
+
+1. Copy [`0000-adr-template.md`](0000-adr-template.md) to the next number,
+   `NNNN-kebab-title.md`.
+2. Write Context / Decision / Consequences; keep it to about half a page.
+3. Add a row to the table above.
+4. If the decision changes a rule in [`AGENTS.md`](../../AGENTS.md), update that file too.
+5. Never edit an Accepted ADR to reverse it — add a new one and mark the old one
+   `Superseded by ADR-XXXX`.
