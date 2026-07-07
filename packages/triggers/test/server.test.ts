@@ -84,6 +84,14 @@ describe("createDispatchServer", () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects an oversized body with 413 before dispatching", async () => {
+    const dispatcher = fakeDispatcher();
+    const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher, maxBodyBytes: 10 });
+    const res = await app.request("/tasks/x", { method: "POST", headers: bearer, body: "x".repeat(50) });
+    expect(res.status).toBe(413);
+    expect(dispatcher.start).not.toHaveBeenCalled();
+  });
+
   it("returns 502 when dispatch throws", async () => {
     const dispatcher = fakeDispatcher({
       start: vi.fn(async () => {
@@ -140,6 +148,22 @@ describe("createDispatchServer", () => {
       });
       const res = await app.request("/webhooks/github", { method: "POST", body: "{}" });
       expect(res.status).toBe(204);
+      expect(dispatcher.start).not.toHaveBeenCalled();
+    });
+
+    it("rejects an oversized webhook body with 413 before verifying or dispatching", async () => {
+      const dispatcher = fakeDispatcher();
+      const verify = vi.fn(() => true);
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher,
+        maxBodyBytes: 10,
+        webhooks: { github: { verify, map: () => null } },
+      });
+      const res = await app.request("/webhooks/github", { method: "POST", body: "x".repeat(50) });
+      expect(res.status).toBe(413);
+      expect(verify).not.toHaveBeenCalled();
       expect(dispatcher.start).not.toHaveBeenCalled();
     });
   });

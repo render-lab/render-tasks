@@ -24,7 +24,7 @@ serveDispatchServer({
 | `POST /tasks/:task` | `Authorization: Bearer $DISPATCH_TOKEN` | Dispatch a task. Body → args (a JSON array is positional args; any other value is a single arg). Async by default → `202 {runId}`; `?wait=1` waits up to 25s → `200 {status,results}` or falls back to `202 {runId}`. |
 | `POST /webhooks/:name` | provider signature | Registered adapter verifies the signature, maps the event to a task, dispatches **async** → `202 {runId}` (or `204` if the event is ignored). |
 
-Errors: `401` bad token/signature · `400` bad JSON · `502` dispatch failure.
+Errors: `401` bad token/signature · `400` bad JSON · `413` body over the size cap · `500` `WORKFLOW_SLUG` not configured · `502` dispatch failure.
 
 ## Webhook adapters
 

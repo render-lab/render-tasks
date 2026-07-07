@@ -3,11 +3,16 @@ import { renderDispatcher } from "../src/dispatch.js";
 import type { Render } from "@renderinc/sdk";
 
 function fakeClient(get: () => Promise<{ status: string; results?: unknown }>) {
-  const startTask = vi.fn(async (_slug: string, _args: unknown[]) => ({
-    taskRunId: "run-9",
-    get,
-  }));
-  return { client: { workflows: { startTask } } as unknown as Render, startTask };
+  let signal: AbortSignal | undefined;
+  const startTask = vi.fn(async (_slug: string, _args: unknown[], sig?: AbortSignal) => {
+    signal = sig;
+    return { taskRunId: "run-9", get };
+  });
+  return {
+    client: { workflows: { startTask } } as unknown as Render,
+    startTask,
+    getSignal: () => signal,
+  };
 }
 
 describe("renderDispatcher", () => {
@@ -29,13 +34,16 @@ describe("renderDispatcher", () => {
     });
   });
 
-  it("run reports timedOut when the run does not finish in time", async () => {
-    const { client } = fakeClient(() => new Promise(() => {})); // never resolves
+  it("run reports timedOut and aborts the SSE stream when the run does not finish in time", async () => {
+    const { client, getSignal } = fakeClient(() => new Promise(() => {})); // never resolves
     const d = renderDispatcher({ slug: "wf", client });
     expect(await d.run("ping", [], 10)).toEqual({
       runId: "run-9",
       status: "running",
       timedOut: true,
     });
+    // The abort signal was passed to startTask and fired on timeout — this is
+    // what closes the SDK's EventSource so the connection/process doesn't leak.
+    expect(getSignal()?.aborted).toBe(true);
   });
 });

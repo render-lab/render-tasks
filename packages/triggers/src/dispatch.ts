@@ -37,7 +37,12 @@ export function renderDispatcher(opts: { slug: string; client?: Render }): Workf
     },
 
     async run(task, args, timeoutMs) {
-      const started = await client.workflows.startTask(slugFor(task), args);
+      // Pass an abort signal so we can close the SDK's SSE stream if the wait
+      // times out — otherwise the underlying EventSource stays open until the run
+      // finishes (up to 24h), leaking a connection per timed-out web request and
+      // keeping a `wait: true` cron process alive past its timeout.
+      const controller = new AbortController();
+      const started = await client.workflows.startTask(slugFor(task), args, controller.signal);
       const runId = started.taskRunId;
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<null>((resolve) => {
@@ -49,6 +54,10 @@ export function renderDispatcher(opts: { slug: string; client?: Render }): Workf
         return { runId, status: details.status, results: details.results, timedOut: false };
       } finally {
         if (timer) clearTimeout(timer);
+        // Closes the SSE stream. No-op if get() already resolved; on timeout it
+        // frees the connection. Promise.race keeps a reject handler on the losing
+        // get(), so the resulting abort rejection is handled, not unhandled.
+        controller.abort();
       }
     },
   };
