@@ -41,10 +41,13 @@ export async function classifyImpl(
 
   const parsed = extractJson<{ labels?: unknown; reasoning?: unknown }>(res.text);
   const rawLabels = Array.isArray(parsed?.labels) ? parsed.labels : [];
-  const labels = rawLabels
-    .filter((l): l is string => typeof l === "string")
-    .filter((l) => allowed.has(l)) // drop any label the model invented
-    .slice(0, maxLabels);
+  const labels = [
+    ...new Set(
+      rawLabels
+        .filter((l): l is string => typeof l === "string")
+        .filter((l) => allowed.has(l)), // drop any label the model invented
+    ), // de-duplicate so a repeated label doesn't waste the maxLabels budget
+  ].slice(0, maxLabels);
   const reasoning =
     typeof parsed?.reasoning === "string" ? parsed.reasoning : undefined;
 

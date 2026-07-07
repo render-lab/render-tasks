@@ -30,7 +30,7 @@ pnpm add @render-lab/tasks-slack @renderinc/sdk
 
 ## Extending & testing
 
-`postMessage` exports its raw `postMessageImpl`, which depends on a `SlackPort`. `webhookPort` accepts an injected `fetch` and `env`, so both the impl and the transport unit-test without network access:
+`postMessage` exports its raw `postMessageImpl`, which depends on a `SlackPort`. `webhookPort` accepts an injected `fetchImpl` and `env`, so both the impl and the transport unit-test without network access:
 
 ```ts
 import { webhookPort } from "@render-lab/tasks-slack";

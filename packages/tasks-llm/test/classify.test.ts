@@ -52,6 +52,14 @@ describe("classifyImpl", () => {
     expect(res.labels).toEqual(["bug"]);
   });
 
+  it("de-duplicates repeated labels before capping", async () => {
+    const res = await classifyImpl(
+      { text: "x", labels, maxLabels: 2 },
+      { chat: reply('{"labels":["bug","bug","feature"]}') },
+    );
+    expect(res.labels).toEqual(["bug", "feature"]);
+  });
+
   it("returns an empty array when the model returns non-JSON", async () => {
     const res = await classifyImpl(
       { text: "x", labels },

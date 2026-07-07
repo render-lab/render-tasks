@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isPullRequest, parseRepo, toIssueDTO } from "../src/client.js";
+import { collectIssues, isPullRequest, parseRepo, toIssueDTO } from "../src/client.js";
+import type { RawIssue } from "../src/client.js";
 
 describe("parseRepo", () => {
   it("parses owner/name", () => {
@@ -56,5 +57,45 @@ describe("toIssueDTO", () => {
       labels: [],
     });
     expect(dto.author).toBeNull();
+  });
+});
+
+function issue(number: number, isPr = false): RawIssue {
+  return {
+    number,
+    title: `#${number}`,
+    html_url: `u/${number}`,
+    created_at: "c",
+    labels: [],
+    ...(isPr ? { pull_request: { url: "p" } } : {}),
+  };
+}
+
+async function* pagesOf(...batches: RawIssue[][]): AsyncGenerator<{ data: RawIssue[] }> {
+  for (const b of batches) yield { data: b };
+}
+
+describe("collectIssues", () => {
+  it("skips PRs and stops at limit within a page", async () => {
+    const res = await collectIssues(pagesOf([issue(1, true), issue(2), issue(3), issue(4)]), 2);
+    expect(res.map((i) => i.number)).toEqual([2, 3]);
+  });
+
+  it("accumulates across pages when the first page is mostly PRs", async () => {
+    // Page 1 has only one real issue among PRs — the fix must pull from page 2.
+    const res = await collectIssues(
+      pagesOf([issue(1, true), issue(2, true), issue(3)], [issue(4), issue(5)]),
+      3,
+    );
+    expect(res.map((i) => i.number)).toEqual([3, 4, 5]);
+  });
+
+  it("returns all non-PR issues when limit exceeds the total", async () => {
+    const res = await collectIssues(pagesOf([issue(1), issue(2, true)], [issue(3)]), 100);
+    expect(res.map((i) => i.number)).toEqual([1, 3]);
+  });
+
+  it("returns [] for a non-positive limit", async () => {
+    expect(await collectIssues(pagesOf([issue(1)]), 0)).toEqual([]);
   });
 });

@@ -11,7 +11,7 @@ triage.runTriage(input)
   └─ slack.postMessage            chained run — posts the digest
 ```
 
-The whole workflow is ~40 lines of glue in [`src/triage.ts`](src/triage.ts); every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/triage.ts`](src/triage.ts) — the composition is a handful of `await`s (the rest is the empty-issue branch and result shaping). Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 ## Run it locally
 
@@ -45,4 +45,4 @@ Per-run overrides: `--input='[{"repo":"acme/api","dryRun":false,"maxIssues":10}]
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + cron + proof runbook. In short: **New > Workflow**, root directory `examples/issue-triage`, build `pnpm install && pnpm -r build && pnpm -C examples/issue-triage build`, start `node dist/main.js`; then a separate cron job runs `node dist/cron-trigger.js` on a schedule.
+Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + cron + proof runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/issue-triage/dist/main.js`; then a separate cron job runs `node examples/issue-triage/dist/cron-trigger.js` on a schedule.
