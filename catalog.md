@@ -72,7 +72,7 @@ Each of these leans on per-task durable retry + dashboard lineage — impossible
 | `tasks-agent` | cap | `agent.plan/step/loop/reflect` | uses `tasks-llm` | **P2 (flagship)** | **Durable ReAct loop** — survives a crash mid-loop, resumes where it left off. The moat, made concrete. Hold until a sink (Notion) exists so the demo lands. |
 | `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | `tasks-llm` + `tasks-vectordb` | P2 | Fan-out embedding across thousands of chunks as parallel durable runs. |
 | `tasks-vectordb` | cap | `vector.upsert/query/delete` | Pinecone, Qdrant, pgvector | P2 | Provider-agnostic like `tasks-llm` is for models. |
-| `tasks-scrape` | cap | `scrape.fetch/extract/crawl/screenshot` | fetch, Firecrawl, Browserbase | **P1** | Durable crawling, per-URL retry + rate limit. Input side of deep-research. |
+| `tasks-scrape` | cap | `scrape.fetch/extract` (+`crawl/screenshot`) | fetch, Firecrawl, Browserbase | ✅ (fetch/extract) | Durable fetching, per-URL retry, parallel fan-out. Input side of deep-research. |
 | `tasks-browser` | cap | `browser.navigate/act/extract` | Playwright, Browserbase | P3 | Agentic browser automation; each action a checkpointed step. |
 | `tasks-eval` | cap | `eval.runSuite/gradePair/regressionGate` | `tasks-llm` | P2 | CI for prompts/agents; fan-out grading with lineage per case. |
 | `tasks-mcp` | cap | `mcp.callTool/listTools/bridge` | any MCP server | P2 | Turn any MCP server into durable tasks — instant huge surface. |
@@ -158,8 +158,9 @@ Sequenced by dev-love × demo-unlock × effort — not raw desirability.
    that reuses `tasks-llm` untouched — the proposal's stretch proof, "two demos from one package."
 2. **`tasks-linear`** (P1) — the tool devs live in; instant "I want this." Its best demo
    overlaps the github-triage shape, so it comes after Notion opens a genuinely new surface.
-3. **`tasks-scrape` + `tasks-http`** (P1) — the input side of deep-research; cheap to build,
-   used everywhere.
+3. **`tasks-scrape`** ✅ *shipped* (`scrape.fetch`/`scrape.extract`) — the input side of
+   deep-research. Composed with tasks-llm + tasks-notion in [`examples/deep-research`](examples/deep-research),
+   the second demo that reuses tasks-llm untouched. (`tasks-http` next, same theme.)
 4. **`tasks-stripe`** (P1) — the canonical durable-retry story on one slide.
 5. **`tasks-agent`** (P2, flagship) — the moat made concrete. Held until a sink exists so the
    "agent that survives a restart" demo has somewhere real to land. Highest wow, highest risk

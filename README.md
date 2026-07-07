@@ -13,9 +13,11 @@ render-tasks/
     tasks-github/   # github.listNewIssues, github.applyLabels
     tasks-slack/    # slack.postMessage
     tasks-notion/   # notion.queryDatabase, upsertPage, appendBlock, pageToMarkdown
+    tasks-scrape/   # scrape.fetch, scrape.extract
     triggers/       # trigger layer: HTTP/webhook dispatch server + cron helper
   examples/
-    issue-triage/   # the demo workflow that composes all three
+    issue-triage/   # triage demo: github + llm + slack
+    deep-research/  # research demo: scrape + llm + notion (reuses tasks-llm)
 ```
 
 | Package | Tasks | Vendor dep | Docs |
@@ -24,8 +26,11 @@ render-tasks/
 | [`@render-lab/tasks-github`](packages/tasks-github) | `github.listNewIssues`, `github.applyLabels` | `@octokit/rest` | [README](packages/tasks-github/README.md) |
 | [`@render-lab/tasks-slack`](packages/tasks-slack) | `slack.postMessage` | — (`fetch`) | [README](packages/tasks-slack/README.md) |
 | [`@render-lab/tasks-notion`](packages/tasks-notion) | `notion.queryDatabase`, `notion.upsertPage`, `notion.appendBlock`, `notion.pageToMarkdown` | `@notionhq/client` | [README](packages/tasks-notion/README.md) |
+| [`@render-lab/tasks-scrape`](packages/tasks-scrape) | `scrape.fetch`, `scrape.extract` | — (`fetch`) | [README](packages/tasks-scrape/README.md) |
 
-The demo: [`examples/issue-triage`](examples/issue-triage) — a cron-triggered agent that pulls open issues, classifies each in parallel with an LLM, labels them, and posts a digest to Slack.
+The demos:
+- [`examples/issue-triage`](examples/issue-triage) — a cron-triggered agent that pulls open issues, classifies each in parallel with an LLM, labels them, and posts a digest to Slack (github + llm + slack).
+- [`examples/deep-research`](examples/deep-research) — a durable research agent that fans out to fetch + summarize sources and writes a report to Notion (scrape + llm + notion). It **reuses `tasks-llm` untouched** — two workflows, one LLM package.
 
 **Roadmap:** [`catalog.md`](catalog.md) — the full candidate package catalog (~45 packages across dev tools, agent primitives, payments, comms, and data/infra), each tagged brand vs capability with the demo it unlocks and a recommended build order.
 
