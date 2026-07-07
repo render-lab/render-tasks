@@ -12,6 +12,7 @@ render-tasks/
     tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
     tasks-github/   # github.listNewIssues, github.applyLabels
     tasks-slack/    # slack.postMessage
+    tasks-notion/   # notion.queryDatabase, upsertPage, appendBlock, pageToMarkdown
   examples/
     issue-triage/   # the demo workflow that composes all three
 ```
@@ -21,8 +22,11 @@ render-tasks/
 | [`@render-lab/tasks-llm`](packages/tasks-llm) | `llm.classify`, `llm.summarize`, `llm.complete` | `@anthropic-ai/sdk`, `openai` | [README](packages/tasks-llm/README.md) |
 | [`@render-lab/tasks-github`](packages/tasks-github) | `github.listNewIssues`, `github.applyLabels` | `@octokit/rest` | [README](packages/tasks-github/README.md) |
 | [`@render-lab/tasks-slack`](packages/tasks-slack) | `slack.postMessage` | — (`fetch`) | [README](packages/tasks-slack/README.md) |
+| [`@render-lab/tasks-notion`](packages/tasks-notion) | `notion.queryDatabase`, `notion.upsertPage`, `notion.appendBlock`, `notion.pageToMarkdown` | `@notionhq/client` | [README](packages/tasks-notion/README.md) |
 
 The demo: [`examples/issue-triage`](examples/issue-triage) — a cron-triggered agent that pulls open issues, classifies each in parallel with an LLM, labels them, and posts a digest to Slack.
+
+**Roadmap:** [`catalog.md`](catalog.md) — the full candidate package catalog (~45 packages across dev tools, agent primitives, payments, comms, and data/infra), each tagged brand vs capability with the demo it unlocks and a recommended build order.
 
 ## The package contract
 
