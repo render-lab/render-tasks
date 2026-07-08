@@ -1,0 +1,29 @@
+{
+  "name": "@render-lab/order-ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo Render Workflow: Shopify order ops composing @render-lab/tasks-shopify + tasks-email + tasks-slack.",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "trigger:cron": "node dist/cron-trigger.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "dependencies": {
+    "@render-lab/tasks-shopify": "workspace:*",
+    "@render-lab/tasks-email": "workspace:*",
+    "@render-lab/tasks-slack": "workspace:*",
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}
