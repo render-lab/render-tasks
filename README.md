@@ -2,7 +2,7 @@
 
 **The workflow stdlib.** Namespaced, versioned durable tasks that any [Render Workflow](https://render.com/docs/workflows) can import and call. Turn "write a workflow" into "assemble a workflow."
 
-This repo is the **Layer 1 proof-of-concept** for [proposal.md](proposal.md) (see also [poc-plan.md](poc-plan.md)): official task packages a user installs, imports, and composes into a working durable workflow with far less code than starting from scratch.
+This repo is the **proof-of-concept** for [proposal.md](proposal.md) (see also [poc-plan.md](poc-plan.md)): official task packages a user installs, imports, and composes into a working durable workflow with far less code than starting from scratch.
 
 ## What's in the box
 
@@ -51,7 +51,7 @@ Every task package follows the same rules (from the [proposal](proposal.md)):
 # Node 18+ and pnpm 10+. Render CLI 2.11+ for local dev.
 pnpm install
 pnpm -r build      # build the task packages
-pnpm -r test       # 33 unit tests, no secrets needed
+pnpm -r test       # 103 unit tests, no secrets needed
 ```
 
 Run the demo locally against the dev task server:
@@ -100,7 +100,7 @@ Because the trigger services are ordinary web/cron services (unlike the Workflow
 
 ## Verified locally
 
-- `pnpm -r test` — 33 unit tests across the three packages (impls tested with injected fakes; no network, no secrets).
+- `pnpm -r test` — 103 unit tests across the five task packs and the trigger layer (impls and adapters tested with injected fakes; no network, no secrets).
 - `render workflows dev` registers all **8 tasks** (the 7 package/demo tasks + `ping`) in one shared registry — proving the `@renderinc/sdk` peer-dependency singleton works across every package boundary.
 - `ping`, `github.listNewIssues` (live, against a public repo, no token), and `slack.postMessage` (console fallback) run to completion on the local task server.
 

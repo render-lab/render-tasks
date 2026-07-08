@@ -42,8 +42,8 @@ credentials (`RENDER_API_KEY`, `WORKFLOW_SLUG`, `DISPATCH_TOKEN`,
   cron job + web service and an env group. The one part we *can* express as IaC.
 - Triggering a run from the web/cron service is a **cross-service** call over the
   API (the deferred `invokeRemote` shape from
-  [ADR-0008](0008-layer-1-typescript-only-poc-scope.md)) — it's untyped and not
-  tracked as chaining in the dashboard. That's the known Layer-3 gap, papered over
+  [ADR-0008](0008-poc-scope-task-packs-only.md)) — it's untyped and not
+  tracked as chaining in the dashboard. That's the known cross-service lineage gap, papered over
   here for real use.
 - Auth is the trigger's responsibility: a bearer token for the generic API, HMAC
   for provider webhooks. Getting this wrong exposes an open dispatch endpoint.
@@ -53,7 +53,7 @@ credentials (`RENDER_API_KEY`, `WORKFLOW_SLUG`, `DISPATCH_TOKEN`,
 
 ## References
 
-- `proposal.md` — hard problem #3 (missing trigger layer); Layer 2 generator "owns
+- `proposal.md` — hard problem #3 (missing trigger layer); the agent generator "owns
   triggers (webhook/cron)".
 - `packages/triggers/` (`server.ts`, `cron.ts`, `webhooks/github.ts`), `render.yaml`,
   and `examples/issue-triage/src/{trigger-server,cron-trigger}.ts`.

@@ -1,10 +1,9 @@
-# Proposal: Render Tasks
+# Render Tasks: the workflow stdlib
 
-The workflow stdlib.
-
-**Status:** ideation draft
-**Author:** Raph
-**Date:** 2026-07-07
+**Status:** draft
+**Author:** Raph Terrier
+**Date:** July 7, 2026
+**GitHub:** [github.com/render-lab/render-tasks](https://github.com/render-lab/render-tasks)
 
 ## One-liner
 
@@ -16,125 +15,120 @@ Workflows (public beta) gives users durable primitives, but every user starts fr
 
 Zapier's real asset is its connector catalog, thousands of integrations with managed auth. Its templates only work because those connectors exist underneath. We're not going to rebuild that catalog, and we don't have to: the role a connector plays for Zapier, a reusable named building block for a vendor, is played in our world by a task with a stable name. The difference is that our building blocks are code the user owns and can extend.
 
-## The idea, in layers
+## The idea
 
-### Layer 1: Official task packs (DX can ship now)
+### Official task packs
 
 - Publish npm/PyPI packages exporting decorated tasks with namespaced names: `@render/tasks-stripe`, `@render/tasks-slack`, `render-tasks-etl`.
 - Packages rather than vendored files, because packages come with versioning, lockfiles, and types, and vendored copies drift out of date.
 - Naming convention: `namespace.task_name` (e.g. `stripe.retry_failed_charges`), with the `render/*` namespace reserved for official tasks.
 - The user flow is `npm install @render/tasks-stripe`, import, call from their own workflow. Adding a new file and calling it from another workflow works the same way, since there's no new concept beyond plain code.
-- Include a `@render/tasks-core` package with an `invokeRemote(serviceId, taskName, args)` helper that wraps the Render API for cross-workflow calls: auth from env, dispatch, poll to completion. Cross-workflow invocation already exists via the API today; this makes it one line. It enables the target architecture now: many small independent workflow services, each publishing named tasks, calling each other.
 
-### Layer 2: Agent generator
+The full candidate backlog (every pack with kind, priority, providers, and the demo it unlocks) lives in the catalog:
+
+[Task Pack Catalog](catalog.md)
+
+### Agent generation
 
 - The user describes their workflow and the agent composes imports from the task library, then scaffolds the glue code, triggers (webhook/cron), and env var stubs.
-- Not a form-based UI configurator. Codegen can't round-trip once the user edits the output, so regeneration by an agent is the better model.
-- Ship as a prompt pack, agent skill, and MCP-friendly metadata so Claude, Cursor, and similar tools can compose from the library.
+- We already ship agent skills for Workflows. Concretely, extend those skills to compose from installed task packs instead of scaffolding raw SDK code, or add a task-packs skill alongside them.
+- No pack manifest. The skill reads what already exists: the catalog, each pack's exported tasks and types, and its env contract (the README plus `.env.example`), then writes the glue task and emits `render.yaml` and `.env.example` stubs. Agents read source, so Claude, Cursor, and similar tools can compose from the library without anything Render-specific, and there's no metadata format to keep in sync.
 
-### Layer 3: Cross-service ergonomics (later, not a blocker)
+## Worked example: GitHub issue triage (the working POC)
 
-- Cross-workflow invocation already works today via the Render SDK/API, so nothing here blocks on the platform team.
-- The gap is ergonomics and observability rather than capability. Within a service, chaining gives you a typed `await`, durability, and dashboard lineage. Across services you get untyped JSON args, API key management, polling for results, and no chaining visualization (the docs call this out explicitly).
-- The eventual platform ask is to make cross-service calls as good as local chaining: typed stubs, tracked lineage across services, task discovery.
-- `invokeRemote` in Layer 1 papers over this in the short term and doubles as the demand signal for doing it properly.
+Grounded in the actual SDK (`@renderinc/sdk` 0.6.0, pinned exactly): `task({ name }, fn)`, calling a task function chains a durable run on its own instance, and registration is a side effect of import. This is not hypothetical: it's the [issue-triage demo](https://github.com/render-lab/render-tasks/tree/main/examples/issue-triage) running in the render-tasks repo today, composing three shipped packs (`tasks-github`, `tasks-llm`, `tasks-slack`).
 
-## Hard problems
-
-Being honest about where this gets difficult:
-
-1. Versioning under durable execution. If a shared task changes while runs are in flight, replay breaks. We need pinned task versions per run plus deprecation windows. Ignoring this is what kills composable workflow libraries.
-2. Namespace ownership and supply chain. Shared tasks run with the user's secrets, so we start official-only (`render/*`) and treat community publishing as a later, separate decision.
-3. The missing trigger layer. Tasks are dispatched via SDK/API, so every composed workflow still needs webhook/cron scaffolding to feel complete. The generator should own this.
-4. Maintenance rot. The SDK is beta and moving, and every pack needs CI against SDK releases. Start with 5-10 packs, not 50.
-
-## Worked example: failed Stripe payment, retry, Slack alert
-
-Grounded in the actual SDK (`@renderinc/sdk` ^0.5.0): `task({ name }, fn)`, calling a task function chains a durable run on its own instance, and registration is a side effect of import.
-
-### Inside `@render/tasks-stripe`
+### Inside `@render-lab/tasks-github`
 
 ```ts
-import { task } from '@renderinc/sdk/workflows'
-import Stripe from 'stripe' // regular dep of the package
+import { task } from "@renderinc/sdk/workflows";
+import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
+import { GITHUB_RETRY } from "./retry.js";
+import type { IssueDTO, ListNewIssuesInput } from "./types.js";
 
-const client = () => new Stripe(process.env.STRIPE_SECRET_KEY!)
+/** Raw implementation of github.listNewIssues. */
+export async function listNewIssuesImpl(
+  input: ListNewIssuesInput,
+  deps: GitHubDeps = defaultDeps,
+): Promise<IssueDTO[]> {
+  const { owner, repo } = parseRepo(input.repo);
+  return deps.github.listIssues(owner, repo, input.sinceISO, input.limit ?? 50);
+}
 
-export const getFailedInvoice = task(
-  { name: 'stripe.getFailedInvoice' },
-  async function getFailedInvoice(invoiceId: string) {
-    const inv = await client().invoices.retrieve(invoiceId, { expand: ['customer'] })
-    // return JSON-serializable DTOs, never Stripe objects
-    return {
-      id: inv.id,
-      amountDue: inv.amount_due,
-      customerEmail: (inv.customer as Stripe.Customer).email,
-      attemptCount: inv.attempt_count,
-    }
-  }
-)
-
-export const retryCharge = task(
-  {
-    name: 'stripe.retryCharge',
-    // vendor-appropriate retry policy ships with the task
-    retry: { maxRetries: 5, waitDurationMs: 60_000, backoffScaling: 3 },
-  },
-  async function retryCharge(invoiceId: string): Promise<{ paid: boolean }> {
-    const inv = await client().invoices.pay(invoiceId)
-    return { paid: inv.status === 'paid' }
-  }
-)
+/** github.listNewIssues — open issues in a repo, newest first. */
+export const listNewIssues = task(
+  { name: "github.listNewIssues", retry: GITHUB_RETRY },
+  listNewIssuesImpl,
+);
 ```
 
-`@render/tasks-slack` is the same shape: `slack.postMessage(channel, text)` reading `SLACK_BOT_TOKEN` internally.
+Vendor-appropriate retry ships with the task (`GITHUB_RETRY`), JSON-serializable DTOs in and out, and the raw `listNewIssuesImpl` is exported alongside the wrapped task (the wrap / reuse-impl / eject contract). `@render-lab/tasks-llm` and `@render-lab/tasks-slack` are the same shape: `llm.classify` / `llm.summarize` reading `ANTHROPIC_API_KEY`, `slack.postMessage` reading `SLACK_WEBHOOK_URL`.
 
 ### The user's workflow, composing them
 
 ```ts
-// src/dunning.ts
-import { task } from '@renderinc/sdk/workflows'
-import { getFailedInvoice, retryCharge } from '@render/tasks-stripe'
-import { postMessage } from '@render/tasks-slack'
+// examples/issue-triage/src/triage.ts (condensed; full file is ~40 lines of glue)
+import { task } from "@renderinc/sdk/workflows";
+import { classify, summarize } from "@render-lab/tasks-llm";
+import { listNewIssues, applyLabels } from "@render-lab/tasks-github";
+import { postMessage } from "@render-lab/tasks-slack";
 
-export const handleFailedPayment = task(
-  { name: 'dunning.handleFailedPayment' },
-  async function handleFailedPayment(invoiceId: string) {
-    const invoice = await getFailedInvoice(invoiceId) // chained run, own instance
-    const result = await retryCharge(invoice.id)      // durable, retries per its own policy
-    await postMessage(
-      '#payments',
-      result.paid
-        ? `Recovered $${invoice.amountDue / 100} from ${invoice.customerEmail}`
-        : `Failed after retries: ${invoice.customerEmail}, escalate`
-    )
-    return result
-  }
-)
+export const runTriage = task(
+  { name: "triage.runTriage" },
+  async function runTriage(input: TriageInput = {}) {
+    const cfg = loadConfig(input);
+
+    // 1) Chained run: pull open issues from GitHub.
+    const issues = await listNewIssues({ repo: cfg.repo, sinceISO: cfg.sinceISO, limit: cfg.maxIssues });
+
+    // 2) Fan-out: classify every issue in parallel — one chained run each.
+    const classifications = await Promise.all(
+      issues.map((issue) =>
+        classify({ text: `${issue.title}\n\n${issue.body}`, labels: cfg.labels, maxLabels: cfg.maxLabelsPerIssue }),
+      ),
+    );
+    const perIssue = issues.map((issue, i) => ({ number: issue.number, title: issue.title, labels: classifications[i]!.labels }));
+
+    // 3) Apply labels in parallel — unless this is a dry run (the default).
+    if (!cfg.dryRun) {
+      await Promise.all(
+        perIssue
+          .filter((it) => it.labels.length > 0)
+          .map((it) => applyLabels({ repo: cfg.repo, issueNumber: it.number, labels: it.labels })),
+      );
+    }
+
+    // 4) Summarize the triage into a digest, then post it to Slack.
+    const { summary } = await summarize({
+      text: perIssue.map((it) => `#${it.number} ${it.title} -> [${it.labels.join(", ")}]`).join("\n"),
+      instructions: `Write a short triage digest for ${cfg.repo}. Group by theme and call out anything urgent.`,
+    });
+    await postMessage({ text: `Issue triage - ${cfg.repo}`, markdown: summary, channel: cfg.slackChannel });
+
+    return { repo: cfg.repo, issuesProcessed: issues.length, perIssue };
+  },
+);
 ```
 
-`index.ts` is `import './dunning'`. For the trigger, a small web service catches the Stripe webhook and dispatches `dunning.handleFailedPayment` via the Render API.
+`main.ts` imports the file; registration is a side effect. Triggers are separate small services (`@render-lab/triggers`): a web service catches the GitHub webhook, and a cron job dispatches `triage.runTriage` on a schedule via the Render API. With `DRY_RUN=true` (the default) it classifies issues and prints the digest without writing anything back to GitHub.
 
 ### What the exercise proves
 
-1. This works today with zero platform changes. Dot-namespaced names are just strings, unique per workflow service, so Layer 1 amounts to "npm install + import".
+1. This works today with zero platform changes. Dot-namespaced names are just strings, unique per workflow service, so the packs amount to "npm install + import".
 2. `@renderinc/sdk` has to be a peerDependency of every task pack. Two SDK copies means tasks registering against different runtimes, and that breaks silently. Vendor SDKs like `stripe` can stay regular deps since they're fully encapsulated inside task functions.
-3. This is also the selling point: each vendor call is a separate durable run with a retry policy tuned by whoever wrote the pack, which a plain npm helper library can't offer.
-4. Env var names are part of the pack contract (`STRIPE_SECRET_KEY`, `SLACK_BOT_TOKEN`) and need a documented convention per pack.
+3. This is also the selling point: each vendor call is a separate durable run with a retry policy tuned by whoever wrote the pack, which a plain npm helper library can't offer. The `Promise.all` fan-out means one durable run per issue, each with its own retry and dashboard lineage.
+4. Env var names are part of the pack contract (`GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `SLACK_WEBHOOK_URL`) and need a documented convention per pack.
 5. On granularity: every chained run spins up its own instance, so packs should expose coarse tasks per vendor operation rather than micro-tasks.
-6. Cross-workflow calls work but are clunky. Calling a task in a different workflow goes through the API and isn't tracked as chaining in the dashboard. `invokeRemote` (Layer 1) covers it short term, and making it first-class is the Layer 3 ask.
 
 ## Secrets & env UX
 
 Every pack needs vendor credentials via env vars. This has to be as close to zero-friction as possible, and most of it can be built on platform features that already exist.
 
-1. A machine-readable env contract per pack. Each pack ships metadata: var name, purpose, where to get the key (`GITHUB_TOKEN: repo scope, github.com/settings/tokens`), required or optional. Everything below builds on this, and it doubles as the agent-discovery metadata (which resolves an open question: this is where task metadata lives).
-2. Fail fast at registration. The pack validates its vars at boot and errors with instructions and links. A helpful error at startup beats a 401 buried in a chained run 40 minutes in, and a good boot error is most of what makes setup feel easy.
+1. A documented env contract per pack. Each pack's README and `.env.example` declare var name, purpose, where to get the key (`GITHUB_TOKEN: repo scope, github.com/settings/tokens`), and whether it's required or optional. Everything below builds on this. No separate manifest: agents discover the library by reading the source, the types, and the README.
+2. Fail close to the task that needs the key, not at import. Credentials are read lazily at first use, so pulling in a package for one task never requires another task's secret ([ADR-0007](docs/adr/0007-env-contract-and-fail-fast.md)). A missing var surfaces right where it's needed: `tasks-llm` errors on the first LLM call, `tasks-github` reads public repos unauthenticated, `tasks-slack` degrades to console. Keeping a one-task import from demanding an unrelated pack's credentials is most of what makes setup feel easy.
 3. Env groups for shared keys. One `task-packs` env group, keys set once, linked to every workflow service, so the many-small-workflows architecture costs nothing extra per service. This is a docs pattern using an existing feature.
 4. Blueprint prompts at deploy. `render.yaml` `envVars` with `sync: false` makes the dashboard prompt for exactly the needed keys at deploy time, so the Deploy to Render button flow becomes click, paste three keys, running. Also an existing feature.
 5. The generator wires it all. Because packs declare contracts, the scaffold/agent emits the `render.yaml` entries and a `.env.example` computed from the imports, and the user never has to read a setup doc.
-
-The endgame (a platform product, not the POC) is dashboard-managed vendor OAuth, where Render holds the Slack/GitHub tokens. That would be the real equivalent of Zapier's connector moat, noted here for the Layer 3 conversation.
 
 POC scope: items 1, 2, 5. Items 3 and 4 are documentation patterns.
 
@@ -189,17 +183,22 @@ One hard convention: rename on override. Registering a user task under a pack na
 - Agent-native distribution matches how devs start projects in 2026.
 - It's cheap to validate. One pack plus one generated workflow is enough for a demo.
 
+## Naming
+
+- Product: Render Tasks. Tagline: "the workflow stdlib", durable tasks that snap together.
+- "Packs" is the noun for per-vendor bundles (the Stripe pack, the LLM pack). Repo: `render-task-packs`.
+- npm names stay short: `@render/tasks-llm` eventually, `@render-lab/tasks-*` for the POC.
+
 ## Open questions (ideation)
 
 - Which 5 task namespaces first? (stripe, slack, github, etl, llm?)
 - TS first, or TS+Python from day one?
-- ~~Where does task metadata live so agents can discover the library?~~ Decided: in each pack's machine-readable manifest (tasks + env contract), see Secrets & env UX.
+- ~~Where does task metadata live so agents can discover the library?~~ Decided: in the pack source itself (exports, types, env declaration, `.env.example`). No separate manifest.
 - Does the reserved `render/*` namespace need platform enforcement, or is convention enough for v1?
-- Is there internal appetite on the Workflows team for first-class cross-service chaining (typed stubs, tracked lineage), or is this net-new to them?
 - Pricing/packaging implications, if any?
 
 ## Next steps
 
-1. Build the POC: one task pack plus an agent-generated workflow that composes it. A working demo will convince people faster than this doc.
+1. Build the POC: one task pack plus an agent-generated workflow that composes it. A working demo will convince people faster than this doc. POC in progress in the render-tasks repo (issue-triage demo, tasks-llm / tasks-github / tasks-slack packs).
 2. Sanity-check the versioning story with the Workflows team.
-3. Float Layer 3 as a roadmap conversation, using the POC as the demand signal.
+3. Ship the agent-generation step: extend the Workflows agent skills to compose from installed packs, so "describe your workflow" scaffolds the glue, triggers, and env stubs.
