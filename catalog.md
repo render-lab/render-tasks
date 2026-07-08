@@ -7,6 +7,11 @@ Lens for the whole catalog: **things developers would love** — the tools they 
 (Linear, Notion, GitHub) and the agent-focused primitives that make Render Workflows the
 obvious place to run durable, composable automation.
 
+> **Deepening existing packs:** this catalog is about *which packages* to build. For the
+> per-package **task surface** — the shipped tasks plus curated high-value additions that
+> make each thin pack genuinely useful — see
+> [`docs/task-surface-roadmap.md`](docs/task-surface-roadmap.md).
+
 ## The one rule that decides a package's shape
 
 > **Would a workflow author ever want to swap the provider without rewriting their logic?**
