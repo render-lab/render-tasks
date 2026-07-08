@@ -1,256 +1,293 @@
 # Task Surface Roadmap
 
-Most packs shipped with a thin 3–5 task surface — enough to prove the contract and
-anchor a demo, not enough to be a package a dev reaches for by default. This doc
-enumerates, per package, the **shipped** tasks and a **curated** set of high-value
-additions that would make each pack genuinely useful.
+Most packs shipped with a thin 3–5 task surface — enough to prove the contract and anchor
+a demo, not enough to be a package a dev reaches for by default. This doc defines the
+**target surface** for each package: the full set of tasks it should expose to feel
+complete for the common workflows (roughly 8–14 tasks each — full CRUD + list/search + the
+key vendor actions), without mirroring the entire vendor SDK.
 
-It is a backlog, not a sprint. Priorities:
-
-| Mark | Meaning |
-| --- | --- |
-| **P1** | Build next — closes an obvious gap the demos already bump into (reads for existing writes, the missing half of a pair). |
-| **P2** | Soon — clearly useful, no demo blocked on it yet. |
-| **P3** | Later — nice to have / niche. |
-
-Scope discipline (per [`AGENTS.md`](../AGENTS.md) and [`catalog.md`](../catalog.md)):
-these are curated by dev-value, **not** exhaustive API coverage. A pack should feel
-complete for the 80% workflow, not mirror the whole vendor SDK. Cross-package overlaps
-are flagged rather than duplicated. When built, each task follows the same contract
-(port-injected, `*Impl` + wrapped task, JSON DTOs, baked-in retry, lazy creds) and gets
-a hermetic test; new writes should ship with the matching read.
+Legend: **✅ shipped** · **⬜ to build**. When built, each task follows the same contract
+([`AGENTS.md`](../AGENTS.md)): port-injected, `*Impl` + wrapped task, JSON DTOs, baked-in
+retry, lazy creds, and a hermetic test. New writes ship with their matching read. Cross-pack
+overlaps are flagged rather than duplicated.
 
 ---
 
 ## Capability packages
 
-### tasks-llm  *(shipped: classify, summarize, complete)*
-| Proposed | P | Why |
+### tasks-llm
+| Task | Status | Note |
 | --- | --- | --- |
-| `llm.extract` | P1 | Structured extraction to a caller-supplied JSON schema. The single most-reused LLM primitive; underpins triage/enrichment/RAG. |
-| `llm.chat` | P1 | Multi-turn chat as a first-class durable task (today `chat` is an internal helper). |
-| `llm.rerank` | P2 | Reorder candidates by relevance — the retrieval half of RAG. |
-| `llm.moderate` | P2 | Safety/policy classification before acting on user text. |
-| `llm.translate` | P3 | Straightforward, occasionally essential. |
+| `llm.classify` | ✅ | |
+| `llm.summarize` | ✅ | |
+| `llm.complete` | ✅ | |
+| `llm.extract` | ⬜ | Structured extraction to a caller JSON schema — the most-reused LLM primitive. |
+| `llm.chat` | ⬜ | Multi-turn chat as a durable task. |
+| `llm.rerank` | ⬜ | Reorder candidates by relevance (retrieval half of RAG). |
+| `llm.moderate` | ⬜ | Safety/policy classification. |
+| `llm.translate` | ⬜ | Translate text between languages. |
 
-### tasks-scrape  *(shipped: fetch, extract)*
-| Proposed | P | Why |
+### tasks-scrape
+| Task | Status | Note |
 | --- | --- | --- |
-| `scrape.toMarkdown` | P1 | Fetch + readability → clean markdown. The input format RAG/agents actually want. |
-| `scrape.crawl` | P1 | Bounded multi-page crawl (catalog-listed); fan-out per URL as durable runs. |
-| `scrape.extractLinks` | P2 | Feed a crawl or a link audit. |
-| `scrape.screenshot` | P2 | Visual capture (Browserbase/Firecrawl driver). |
-| `scrape.sitemap` | P3 | Seed a crawl from sitemap.xml. |
+| `scrape.fetch` | ✅ | |
+| `scrape.extract` | ✅ | |
+| `scrape.toMarkdown` | ⬜ | Fetch + readability → clean markdown (RAG/agent input format). |
+| `scrape.crawl` | ⬜ | Bounded multi-page crawl; per-URL durable fan-out. |
+| `scrape.extractLinks` | ⬜ | Pull links to feed a crawl/audit. |
+| `scrape.screenshot` | ⬜ | Visual capture (Browserbase/Firecrawl driver). |
+| `scrape.extractMetadata` | ⬜ | Title/OG/meta tags. |
+| `scrape.sitemap` | ⬜ | Seed a crawl from sitemap.xml. |
 
-### tasks-http  *(shipped: request, poll, webhookVerify)*
-| Proposed | P | Why |
+### tasks-http  *(keep lean — an escape hatch, not a client lib)*
+| Task | Status | Note |
 | --- | --- | --- |
-| `http.paginate` | P2 | Follow cursor/`Link` pagination and accumulate — the tedious part of REST. |
-| `http.graphql` | P2 | First-class GraphQL query/mutation with variables. |
-| `http.download` | P3 | Stream a URL to `tasks-storage` (compose, don't duplicate). |
+| `http.request` | ✅ | |
+| `http.poll` | ✅ | |
+| `http.webhookVerify` | ✅ | |
+| `http.graphql` | ⬜ | GraphQL query/mutation with variables. |
+| `http.paginate` | ⬜ | Follow cursor/`Link` pagination and accumulate. |
+| `http.download` | ⬜ | Stream a URL to `tasks-storage` (compose, don't duplicate). |
 
-Keep this one lean — it's the universal escape hatch, not a client library.
-
-### tasks-email  *(shipped: send, template, awaitReply)*
-| Proposed | P | Why |
+### tasks-email  *(capability — needs a 2nd driver)*
+| Task | Status | Note |
 | --- | --- | --- |
-| **SendGrid driver** | P1 | Second real driver to honestly justify the capability abstraction (catalog's ≥2-driver rule). |
-| `email.sendBatch` | P2 | Bulk send with per-recipient substitutions. |
-| `email.manageAudience` | P2 | Add/remove contacts (Resend audiences / SendGrid lists). |
-| `email.getDeliveryStatus` | P2 | Poll delivery/bounce state (durable). |
+| `email.send` | ✅ | |
+| `email.template` | ✅ | |
+| `email.awaitReply` | ✅ | |
+| **SendGrid driver** | ⬜ | 2nd real driver via `EMAIL_PROVIDER` — honors the ≥2-driver capability rule. |
+| `email.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
+| `email.addContact` | ⬜ | Manage audiences/lists. |
+| `email.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
 
-### tasks-agent  *(shipped: plan, step, reflect, loop)*
-| Proposed | P | Why |
+### tasks-agent
+| Task | Status | Note |
 | --- | --- | --- |
-| `agent.runTool` | P2 | Execute one named tool as its own durable subtask (finer lineage than `loop`). |
-| `agent.compressHistory` | P2 | Summarize the ReAct trace to fit context on long loops. |
-| `agent.route` | P2 | Pick a sub-workflow/tool-set from the goal (router pattern). |
-| `agent.memory` | P3 | KV-backed scratchpad across runs (composes `tasks-keyvalue`). |
+| `agent.plan` | ✅ | |
+| `agent.step` | ✅ | |
+| `agent.reflect` | ✅ | |
+| `agent.loop` | ✅ | |
+| `agent.runTool` | ⬜ | Execute one named tool as its own durable subtask. |
+| `agent.compressHistory` | ⬜ | Summarize the ReAct trace to fit context. |
+| `agent.route` | ⬜ | Pick a tool-set/sub-workflow from the goal. |
+| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `tasks-keyvalue`). |
 
 ---
 
 ## Dev-tools brand packages
 
-### tasks-github  *(shipped: listNewIssues, applyLabels, openPR, reviewPR, mergeWhenGreen, dispatchWorkflow, searchCode)*
-| Proposed | P | Why |
+### tasks-github
+| Task | Status | Note |
 | --- | --- | --- |
-| `github.createIssue` | P1 | The obvious missing write next to `applyLabels`. |
-| `github.commentOnIssue` | P1 | Triage/automation needs to comment. |
-| `github.updateIssue` | P1 | Close/reopen/edit (state + body + assignees). |
-| `github.getPR` / `github.listPRFiles` | P2 | Reads that feed `reviewPR`/LLM review. |
-| `github.getFileContents` / `github.commitFile` | P2 | Agentic-coding substrate (read → edit → PR). |
-| `github.createRelease` | P2 | Release automation. |
-| `github.requestReviewers` | P3 | Round out PR flow. |
+| `github.listNewIssues` · `applyLabels` · `openPR` · `reviewPR` · `mergeWhenGreen` · `dispatchWorkflow` · `searchCode` | ✅ | shipped |
+| `github.createIssue` | ⬜ | |
+| `github.getIssue` | ⬜ | |
+| `github.commentOnIssue` | ⬜ | |
+| `github.updateIssue` | ⬜ | State/body/assignees. |
+| `github.getPR` | ⬜ | Read PR state/diff for review. |
+| `github.getFileContents` | ⬜ | Agentic-coding read. |
+| `github.commitFile` | ⬜ | Agentic-coding write (read → edit → PR). |
 
-### tasks-slack  *(shipped: postMessage, openThread, updateMessage, awaitReaction, uploadFile)*
-| Proposed | P | Why |
+### tasks-slack
+| Task | Status | Note |
 | --- | --- | --- |
-| `slack.awaitReply` | P1 | Durable wait on a threaded text reply (not just a reaction) — richer human-in-the-loop. |
-| `slack.addReaction` | P2 | Ack/acknowledge patterns. |
-| `slack.scheduleMessage` | P2 | Send later (digests, reminders). |
-| `slack.listChannelHistory` | P2 | Read context before acting. |
-| `slack.getPermalink` | P3 | Deep-link a message into other tools. |
+| `slack.postMessage` · `openThread` · `updateMessage` · `awaitReaction` · `uploadFile` | ✅ | shipped |
+| `slack.awaitReply` | ⬜ | Durable wait on a threaded text reply. |
+| `slack.addReaction` | ⬜ | Ack patterns. |
+| `slack.scheduleMessage` | ⬜ | Send later. |
+| `slack.listChannelHistory` | ⬜ | Read context before acting. |
+| `slack.getPermalink` | ⬜ | Deep-link a message elsewhere. |
 
-### tasks-linear  *(shipped: createIssue, moveIssue, commentOnIssue, listCycleIssues, linkPR)*
-| Proposed | P | Why |
+### tasks-linear
+| Task | Status | Note |
 | --- | --- | --- |
-| `linear.getIssue` | P1 | Read the issue you just created/moved. |
-| `linear.searchIssues` | P1 | Filter-based lookup (dedupe before create). |
-| `linear.assignIssue` | P1 | Routing. |
-| `linear.listTeams` / `linear.listLabels` | P2 | Discover `teamId`/`labelId` (today callers must know them). |
-| `linear.setPriority` | P2 | Triage. |
-| `linear.createProject` / `listProjects` | P3 | Project-level automation. |
+| `linear.createIssue` · `moveIssue` · `commentOnIssue` · `listCycleIssues` · `linkPR` | ✅ | shipped |
+| `linear.getIssue` | ⬜ | |
+| `linear.searchIssues` | ⬜ | Filter-based; dedupe before create. |
+| `linear.assignIssue` | ⬜ | |
+| `linear.setPriority` | ⬜ | |
+| `linear.addLabel` | ⬜ | |
+| `linear.listTeams` | ⬜ | Discover `teamId`. |
+| `linear.createProject` | ⬜ | Project-level automation. |
 
-### tasks-jira  *(shipped: createIssue, transition, comment, jql)*
-| Proposed | P | Why |
+### tasks-jira
+| Task | Status | Note |
 | --- | --- | --- |
-| `jira.getIssue` | P1 | Read back created/updated issues. |
-| `jira.updateIssue` | P1 | Edit fields (summary/description/labels/priority). |
-| `jira.assignIssue` | P1 | Routing. |
-| `jira.listTransitions` | P2 | Discover valid transitions (today `transition` guesses). |
-| `jira.linkIssues` | P2 | Relate duplicates/blockers. |
-| `jira.addAttachment` | P3 | Attach logs/screenshots. |
+| `jira.createIssue` · `transition` · `comment` · `jql` | ✅ | shipped |
+| `jira.getIssue` | ⬜ | |
+| `jira.updateIssue` | ⬜ | Fields. |
+| `jira.assignIssue` | ⬜ | |
+| `jira.listTransitions` | ⬜ | Discover valid transitions. |
+| `jira.linkIssues` | ⬜ | Relate duplicates/blockers. |
+| `jira.addAttachment` | ⬜ | |
 
-### tasks-gitlab  *(shipped: listMergeRequests, mergeWhenGreen, createIssue, comment)*
-| Proposed | P | Why |
+### tasks-gitlab
+| Task | Status | Note |
 | --- | --- | --- |
-| `gitlab.createMergeRequest` | P1 | The write half next to `mergeWhenGreen`. |
-| `gitlab.getMergeRequest` | P2 | Read MR state/diffs. |
-| `gitlab.triggerPipeline` / `getPipelineStatus` | P2 | CI orchestration (mirror `github.dispatchWorkflow`). |
-| `gitlab.closeIssue` / `transitionIssue` | P2 | Issue lifecycle. |
-| `gitlab.addLabel` | P3 | Triage. |
+| `gitlab.listMergeRequests` · `mergeWhenGreen` · `createIssue` · `comment` | ✅ | shipped |
+| `gitlab.createMergeRequest` | ⬜ | |
+| `gitlab.getMergeRequest` | ⬜ | |
+| `gitlab.triggerPipeline` | ⬜ | |
+| `gitlab.getPipelineStatus` | ⬜ | |
+| `gitlab.getIssue` | ⬜ | |
+| `gitlab.closeIssue` | ⬜ | |
 
-### tasks-sentry  *(shipped: listNewErrors, getIssue, resolveIssue, assignIssue)*
-| Proposed | P | Why |
+### tasks-sentry
+| Task | Status | Note |
 | --- | --- | --- |
-| `sentry.getLatestEvent` | P1 | Pull the stacktrace/context an LLM needs to triage (the incident demo wants this). |
-| `sentry.ignoreIssue` | P2 | Mute noisy groups. |
-| `sentry.addComment` | P2 | Annotate during triage. |
-| `sentry.listProjects` | P3 | Discovery. |
-| `sentry.createRelease` | P3 | Release health tracking. |
+| `sentry.listNewErrors` · `getIssue` · `resolveIssue` · `assignIssue` | ✅ | shipped |
+| `sentry.getLatestEvent` | ⬜ | Stacktrace/context for LLM triage. |
+| `sentry.ignoreIssue` | ⬜ | Mute noisy groups. |
+| `sentry.addComment` | ⬜ | Annotate during triage. |
+| `sentry.listEvents` | ⬜ | Events of an issue. |
+| `sentry.listProjects` | ⬜ | Discovery. |
 
-### tasks-pagerduty  *(shipped: trigger, acknowledge, resolve, addNote)*
-| Proposed | P | Why |
+### tasks-pagerduty
+| Task | Status | Note |
 | --- | --- | --- |
-| `pagerduty.listIncidents` | P1 | See what's open before paging. |
-| `pagerduty.listOnCall` | P2 | Know who to notify. |
-| `pagerduty.assignIncident` | P2 | Route to the right responder. |
-| `pagerduty.getIncident` | P2 | Read status/details. |
-| `pagerduty.snooze` | P3 | Defer low-priority pages. |
+| `pagerduty.trigger` · `acknowledge` · `resolve` · `addNote` | ✅ | shipped |
+| `pagerduty.listIncidents` | ⬜ | |
+| `pagerduty.getIncident` | ⬜ | |
+| `pagerduty.assignIncident` | ⬜ | |
+| `pagerduty.listOnCall` | ⬜ | Who to notify. |
+| `pagerduty.snooze` | ⬜ | |
 
-### tasks-figma  *(shipped: getFile, exportFrame, listComments)*
-| Proposed | P | Why |
+### tasks-figma
+| Task | Status | Note |
 | --- | --- | --- |
-| `figma.postComment` | P1 | Close the loop — write feedback back into the file. |
-| `figma.getFileNodes` | P2 | Fetch specific nodes (targeted export/handoff). |
-| `figma.getComponents` | P2 | Design-system inventory. |
-| `figma.getVersions` | P3 | Track file history. |
+| `figma.getFile` · `exportFrame` · `listComments` | ✅ | shipped |
+| `figma.postComment` | ⬜ | Write feedback back into the file. |
+| `figma.getFileNodes` | ⬜ | Fetch specific nodes. |
+| `figma.getComponents` | ⬜ | Design-system inventory. |
+| `figma.getStyles` | ⬜ | |
+| `figma.getVersions` | ⬜ | |
 
 ---
 
 ## Product / SaaS brand packages
 
-### tasks-stripe  *(shipped: getFailedInvoice, retryCharge, dunningStep, refund)*
-| Proposed | P | Why |
+### tasks-stripe
+| Task | Status | Note |
 | --- | --- | --- |
-| `stripe.verifyWebhook` | P1 | Signature verification — the front door for any Stripe-driven workflow. |
-| `stripe.getCustomer` / `createCustomer` | P1 | Core object every flow touches. |
-| `stripe.listSubscriptions` / `cancelSubscription` | P1 | Subscription lifecycle (churn/dunning). |
-| `stripe.createInvoice` / `finalizeInvoice` | P2 | Billing automation. |
-| `stripe.createPaymentIntent` | P2 | Charge flows. |
-| `stripe.createCheckoutSession` | P2 | Hosted checkout links. |
+| `stripe.getFailedInvoice` · `retryCharge` · `dunningStep` · `refund` | ✅ | shipped |
+| `stripe.verifyWebhook` | ⬜ | Signature verify — the front door for Stripe workflows. |
+| `stripe.getCustomer` | ⬜ | |
+| `stripe.createCustomer` | ⬜ | |
+| `stripe.listSubscriptions` | ⬜ | |
+| `stripe.cancelSubscription` | ⬜ | |
+| `stripe.createInvoice` | ⬜ | |
+| `stripe.createPaymentIntent` | ⬜ | |
+| `stripe.createCheckoutSession` | ⬜ | Hosted checkout link. |
 
-### tasks-notion  *(shipped: queryDatabase, upsertPage, appendBlock, pageToMarkdown)*
-| Proposed | P | Why |
+### tasks-notion
+| Task | Status | Note |
 | --- | --- | --- |
-| `notion.getPage` | P1 | Read a page's properties/metadata. |
-| `notion.search` | P1 | Find pages/databases by title (dedupe before upsert). |
-| `notion.updateProperties` | P1 | Update DB row fields without rewriting the body. |
-| `notion.createDatabase` | P2 | Bootstrap a tracker from a workflow. |
-| `notion.archivePage` | P2 | Cleanup/lifecycle. |
-| `notion.listUsers` | P3 | Resolve assignees. |
+| `notion.queryDatabase` · `upsertPage` · `appendBlock` · `pageToMarkdown` | ✅ | shipped |
+| `notion.getPage` | ⬜ | Properties/metadata. |
+| `notion.search` | ⬜ | Find by title; dedupe before upsert. |
+| `notion.updateProperties` | ⬜ | Update row fields without rewriting body. |
+| `notion.createDatabase` | ⬜ | Bootstrap a tracker. |
+| `notion.archivePage` | ⬜ | Cleanup. |
+| `notion.listUsers` | ⬜ | Resolve assignees. |
 
-### tasks-intercom  *(shipped: getConversation, reply, tagUser, createTicket)*
-| Proposed | P | Why |
+### tasks-intercom
+| Task | Status | Note |
 | --- | --- | --- |
-| `intercom.searchConversations` | P1 | Find conversations to act on (the support demo wants a source). |
-| `intercom.assignConversation` | P1 | Route to a teammate/team. |
-| `intercom.closeConversation` / `snooze` | P1 | Lifecycle. |
-| `intercom.getContact` / `updateContact` | P2 | Enrichment. |
-| `intercom.addNote` | P2 | Internal annotation. |
+| `intercom.getConversation` · `reply` · `tagUser` · `createTicket` | ✅ | shipped |
+| `intercom.searchConversations` | ⬜ | Find conversations to act on. |
+| `intercom.assignConversation` | ⬜ | Route. |
+| `intercom.closeConversation` | ⬜ | Lifecycle. |
+| `intercom.getContact` | ⬜ | |
+| `intercom.updateContact` | ⬜ | Enrichment. |
+| `intercom.addNote` | ⬜ | Internal annotation. |
 
-### tasks-hubspot  *(shipped: upsertContact, logActivity, createDeal)*
-| Proposed | P | Why |
+### tasks-hubspot
+| Task | Status | Note |
 | --- | --- | --- |
-| `hubspot.searchContacts` / `getContact` | P1 | Read before write; dedupe. |
-| `hubspot.updateDeal` / `moveDealStage` | P1 | The write half next to `createDeal`. |
-| `hubspot.createCompany` / `associate` | P2 | Company/contact graph. |
-| `hubspot.createTask` | P2 | Follow-up automation. |
-| `hubspot.addToList` | P2 | Segmentation. |
+| `hubspot.upsertContact` · `logActivity` · `createDeal` | ✅ | shipped |
+| `hubspot.getContact` | ⬜ | |
+| `hubspot.searchContacts` | ⬜ | Read/dedupe before write. |
+| `hubspot.updateDeal` | ⬜ | |
+| `hubspot.moveDealStage` | ⬜ | |
+| `hubspot.createCompany` | ⬜ | |
+| `hubspot.createTask` | ⬜ | Follow-up automation. |
+| `hubspot.addToList` | ⬜ | Segmentation. |
 
-### tasks-shopify  *(shipped: getOrder, listOrders, fulfillOrder, updateInventory)*
-| Proposed | P | Why |
+### tasks-shopify
+| Task | Status | Note |
 | --- | --- | --- |
-| `shopify.refundOrder` | P1 | The obvious money-path complement to fulfill. |
-| `shopify.cancelOrder` | P2 | Order lifecycle. |
-| `shopify.getProduct` / `updateProduct` / `createProduct` | P2 | Catalog ops. |
-| `shopify.searchCustomers` / `getCustomer` | P2 | CRM-lite. |
-| `shopify.createDiscount` | P3 | Promotions. |
+| `shopify.getOrder` · `listOrders` · `fulfillOrder` · `updateInventory` | ✅ | shipped |
+| `shopify.refundOrder` | ⬜ | Money-path complement to fulfill. |
+| `shopify.cancelOrder` | ⬜ | |
+| `shopify.getProduct` | ⬜ | |
+| `shopify.listProducts` | ⬜ | |
+| `shopify.createProduct` | ⬜ | |
+| `shopify.updateProduct` | ⬜ | |
+| `shopify.getCustomer` | ⬜ | |
+| `shopify.searchCustomers` | ⬜ | |
 
 ---
 
 ## Productivity (Google Workspace) brand packages
 
-### tasks-gmail  *(shipped: search, draft, label, send)*
-| Proposed | P | Why |
+### tasks-gmail
+| Task | Status | Note |
 | --- | --- | --- |
-| `gmail.getMessage` / `getThread` | P1 | Read full bodies (search returns metadata only). |
-| `gmail.reply` | P1 | Reply in-thread (the natural next action after triage). |
-| `gmail.archive` / `trash` | P2 | Inbox cleanup. |
-| `gmail.createLabel` | P2 | Set up taxonomy before labeling. |
-| `gmail.awaitReply` | P2 | Durable wait for a human email reply (mirror `email.awaitReply`). |
+| `gmail.search` · `draft` · `label` · `send` | ✅ | shipped |
+| `gmail.getMessage` | ⬜ | Full body (search returns metadata only). |
+| `gmail.getThread` | ⬜ | |
+| `gmail.reply` | ⬜ | In-thread reply. |
+| `gmail.forward` | ⬜ | |
+| `gmail.createLabel` | ⬜ | |
+| `gmail.archive` | ⬜ | |
+| `gmail.trash` | ⬜ | |
+| `gmail.awaitReply` | ⬜ | Durable wait for a human email reply. |
 
-### tasks-gcal  *(shipped: createEvent, suggestTime, respond, listEvents)*
-| Proposed | P | Why |
+### tasks-gcal
+| Task | Status | Note |
 | --- | --- | --- |
-| `gcal.updateEvent` | P1 | Reschedule/edit — obvious complement to create. |
-| `gcal.deleteEvent` | P1 | Cancel. |
-| `gcal.getEvent` | P2 | Read a single event. |
-| `gcal.findFreeBusy` | P2 | Free/busy across multiple attendees (better `suggestTime`). |
-| `gcal.quickAdd` | P3 | Natural-language event creation. |
+| `gcal.createEvent` · `suggestTime` · `respond` · `listEvents` | ✅ | shipped |
+| `gcal.updateEvent` | ⬜ | Reschedule/edit. |
+| `gcal.deleteEvent` | ⬜ | Cancel. |
+| `gcal.getEvent` | ⬜ | |
+| `gcal.findFreeBusy` | ⬜ | Free/busy across attendees. |
+| `gcal.quickAdd` | ⬜ | Natural-language create. |
 
-### tasks-gdrive  *(shipped: upload, search, export)*
-| Proposed | P | Why |
+### tasks-gdrive
+| Task | Status | Note |
 | --- | --- | --- |
-| `gdrive.getFile` / `download` | P1 | Read back what you uploaded/found. |
-| `gdrive.share` | P1 | Set permissions — essential for hand-off workflows. |
-| `gdrive.createFolder` | P2 | Organize outputs. |
-| `gdrive.move` / `copy` | P2 | File management. |
-| `gdrive.delete` | P2 | Cleanup. |
+| `gdrive.upload` · `search` · `export` | ✅ | shipped |
+| `gdrive.getFile` | ⬜ | Metadata. |
+| `gdrive.download` | ⬜ | Content. |
+| `gdrive.share` | ⬜ | Permissions — essential for hand-off. |
+| `gdrive.createFolder` | ⬜ | |
+| `gdrive.move` | ⬜ | |
+| `gdrive.copy` | ⬜ | |
+| `gdrive.delete` | ⬜ | |
 
 ---
 
 ## Infra brand packages
 
-### tasks-cloudflare  *(shipped: purgeCache, dnsUpsert, deployWorker)*
-| Proposed | P | Why |
+### tasks-cloudflare
+| Task | Status | Note |
 | --- | --- | --- |
-| `cloudflare.listDnsRecords` / `deleteDnsRecord` | P2 | Round out DNS management (read + delete next to upsert). |
-| `cloudflare.workersKvPut` / `Get` | P2 | Edge state (note: overlaps `tasks-keyvalue` semantics — Workers KV is a distinct store). |
-| `cloudflare.uploadToR2` | P2 | R2 object storage (overlaps `tasks-storage`'s S3 driver — prefer `tasks-storage` unless CF-specific). |
-| `cloudflare.tailWorkerLogs` | P3 | Observability. |
+| `cloudflare.purgeCache` · `dnsUpsert` · `deployWorker` | ✅ | shipped |
+| `cloudflare.listDnsRecords` | ⬜ | |
+| `cloudflare.deleteDnsRecord` | ⬜ | |
+| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `tasks-keyvalue`). |
+| `cloudflare.workersKvGet` | ⬜ | |
+| `cloudflare.uploadToR2` | ⬜ | Prefer `tasks-storage` unless CF-specific. |
 
 ---
 
 ## Cross-cutting notes
 
-- **Reads for writes.** The most common gap is a write task with no matching read
-  (`createIssue` without `getIssue`, `createDeal` without `getContact`). P1s above are
-  mostly these — they unblock dedupe-before-create and read-after-write in real workflows.
-- **Discovery tasks.** Several packs make callers hardcode ids (`teamId`, transition
-  names, label ids). The `list*` P1/P2s remove that friction.
-- **Durable waits.** New `await*` tasks (`slack.awaitReply`, `gmail.awaitReply`) reuse the
-  established poll-with-retry + injected-port pattern ([ADR-0012] neighbours).
-- **Don't duplicate across packs.** Storage (`tasks-storage`) vs `cloudflare.uploadToR2`,
-  KV (`tasks-keyvalue`) vs Workers KV, embeddings (`tasks-llm` vs a future `tasks-embed`) —
-  flagged inline; pick one home per capability.
+- **Reads for writes / discovery** are the bulk of the additions — dedupe-before-create,
+  read-after-write, and `list*` tasks so callers stop hardcoding ids.
+- **Durable waits** (`slack.awaitReply`, `gmail.awaitReply`) reuse the poll-with-retry +
+  injected-port pattern from `slack.awaitReaction` / `email.awaitReply` / `discord.awaitButton`.
+- **No duplication across packs:** storage vs `cloudflare.uploadToR2`, KV vs Workers KV,
+  embeddings (`tasks-llm` vs a future `tasks-embed`) — flagged inline; one home per capability.
+- **Build order:** the reads/searches and signature-verify tasks are the highest leverage;
+  everything here is worth building, sequenced by which demos and real workflows need it first.
