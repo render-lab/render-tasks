@@ -21,6 +21,7 @@ Consequences. All are **Accepted** as of the POC.
 | [0009](0009-trigger-layer.md) | The trigger layer is separate cron + HTTP services, not part of the workflow |
 | [0010](0010-two-tier-testing.md) | Two-tier testing: hermetic unit tests by default, opt-in live integration tests |
 | [0011](0011-composition-tests-in-example-package.md) | Composition tests and their fakes live in the example package that composes them |
+| [0012](0012-durable-agent-loop.md) | The durable agent loop drives tasks — steps and tool calls are Render subtasks |
 
 ## Adding an ADR
 

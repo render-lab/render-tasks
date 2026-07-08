@@ -96,6 +96,40 @@ importers:
         specifier: ^4.1.0
         version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
 
+  examples/durable-agent:
+    dependencies:
+      '@render-lab/tasks-agent':
+        specifier: workspace:*
+        version: link:../../packages/tasks-agent
+      '@render-lab/tasks-http':
+        specifier: workspace:*
+        version: link:../../packages/tasks-http
+      '@render-lab/tasks-llm':
+        specifier: workspace:*
+        version: link:../../packages/tasks-llm
+      '@render-lab/tasks-notion':
+        specifier: workspace:*
+        version: link:../../packages/tasks-notion
+      '@render-lab/triggers':
+        specifier: workspace:*
+        version: link:../../packages/triggers
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      tsx:
+        specifier: ^4.23.0
+        version: 4.23.0
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
   examples/error-to-linear:
     dependencies:
       '@render-lab/tasks-linear':
@@ -155,11 +189,60 @@ importers:
         specifier: ^6.0.0
         version: 6.0.3
 
+  packages/tasks-agent:
+    dependencies:
+      '@render-lab/tasks-llm':
+        specifier: workspace:*
+        version: link:../tasks-llm
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-email:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
   packages/tasks-github:
     dependencies:
       '@octokit/rest':
         specifier: ^22.0.1
         version: 22.0.1
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-http:
     devDependencies:
       '@renderinc/sdk':
         specifier: 0.6.0
