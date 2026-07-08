@@ -10,8 +10,7 @@ this file is the **what** and **how**.
 [Render Workflow](https://render.com/docs/workflows) can import and call, turning
 "write a workflow" into "assemble a workflow".
 
-This is the **proof-of-concept** for [`proposal.md`](proposal.md) (plan in
-[`poc-plan.md`](poc-plan.md)): official task packages a user installs, imports, and
+This is the **proof-of-concept** for [`proposal.md`](proposal.md): official task packages a user installs, imports, and
 composes into a working durable workflow with far less code than starting from scratch.
 It is a POC — TypeScript only, single-service (see [ADR-0008](docs/adr/0008-poc-scope-task-packs-only.md)).
 

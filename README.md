@@ -2,7 +2,7 @@
 
 **The workflow stdlib.** Namespaced, versioned durable tasks that any [Render Workflow](https://render.com/docs/workflows) can import and call. Turn "write a workflow" into "assemble a workflow."
 
-This repo is the **proof-of-concept** for [proposal.md](proposal.md) (see also [poc-plan.md](poc-plan.md)): official task packages a user installs, imports, and composes into a working durable workflow with far less code than starting from scratch.
+This repo is the **proof-of-concept** for [proposal.md](proposal.md): official task packages a user installs, imports, and composes into a working durable workflow with far less code than starting from scratch.
 
 ## What's in the box
 

@@ -59,6 +59,5 @@ never call.
 ## References
 
 - `proposal.md` — env var names as part of the package contract; "Secrets & env UX".
-- `poc-plan.md` — "Documented env contract per package".
 - Each `packages/*/README.md` env section; `examples/issue-triage/.env.example`; the lazy
   client construction in `packages/tasks-llm/src/chat.ts` and `packages/tasks-github/src/client.ts`.

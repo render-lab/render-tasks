@@ -47,5 +47,4 @@ and ejected tasks always get a new name.
 
 - `proposal.md` — "Extending and overriding package tasks" (wrap / reuse impl / eject),
   "Hard convention: rename on override".
-- `poc-plan.md` — "Export wrapped task + raw impl (`classifyImpl`) per operation".
 - `packages/*/src/*.ts` (each exports `foo` and `fooImpl`), `packages/*/test/`.

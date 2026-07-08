@@ -37,5 +37,4 @@ field, to keep instance count and serialization sane.
 ## References
 
 - `proposal.md` — "return JSON-serializable DTOs, never Stripe objects"; granularity caution.
-- `poc-plan.md` — "JSON-serializable DTOs in and out, never SDK objects".
 - `packages/*/src/types.ts`, and the mapping in each `*Impl`.

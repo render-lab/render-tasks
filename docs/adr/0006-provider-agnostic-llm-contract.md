@@ -38,6 +38,4 @@ stay regular deps, encapsulated inside the adapter ([ADR-0003](0003-json-seriali
 
 ## References
 
-- `poc-plan.md` — "LLM provider surface — Decided: provider-agnostic contract … via
-  model-prefixed strings … no LiteLLM … no Vercel AI SDK … `LLM_BASE_URL` override".
 - `packages/tasks-llm/src/chat.ts` (`resolveProvider`, `DEFAULT_MODEL`), `README`.

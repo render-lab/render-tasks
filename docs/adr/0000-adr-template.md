@@ -22,4 +22,4 @@ keep doing to honor this decision. Note the failure mode if the rule is broken.
 
 ## References
 
-- Links to `proposal.md` / `poc-plan.md` sections and the code that embodies the decision.
+- Links to `proposal.md` sections and the code that embodies the decision.

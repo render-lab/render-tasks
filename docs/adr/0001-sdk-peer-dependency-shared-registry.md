@@ -47,5 +47,4 @@ copies are harmless.
 ## References
 
 - `proposal.md` — "must be a peerDependency of every task package".
-- `poc-plan.md` — package rules; milestone 1 proves the peer-dep + registration mechanics.
 - `.npmrc`, and the `peerDependencies` block in each `packages/*/package.json`.

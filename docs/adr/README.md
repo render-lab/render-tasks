@@ -2,7 +2,7 @@
 
 These ADRs record the load-bearing decisions behind Render Tasks — the *why* that
 [`AGENTS.md`](../../AGENTS.md) turns into rules. They capture decisions already made (mostly
-in [`proposal.md`](../../proposal.md) and [`poc-plan.md`](../../poc-plan.md)) in one durable,
+in [`proposal.md`](../../proposal.md)) in one durable,
 linkable place so a new contributor or coding agent doesn't re-litigate them.
 
 Format is lightweight [MADR](https://adr.github.io/madr/)/Nygard-style: Context, Decision,

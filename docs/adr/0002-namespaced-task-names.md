@@ -36,5 +36,4 @@ community publishing is a later, separate decision.
 ## References
 
 - `proposal.md` — naming convention `namespace.task_name`, reserved `render/*`.
-- `poc-plan.md` — namespaced task names in the package rules.
 - `name:` fields in `packages/*/src/*.ts`.

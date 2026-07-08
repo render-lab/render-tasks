@@ -38,6 +38,5 @@ distinct, observable run. Each package keeps its policy in `retry.ts` (e.g.
 ## References
 
 - `proposal.md` — retry policy ships with the task; "durability sell writes itself".
-- `poc-plan.md` — "Vendor-appropriate retry policy baked into each task".
 - `packages/*/src/retry.ts`, and the client construction in each package's `client.ts` /
   `chat.ts`.

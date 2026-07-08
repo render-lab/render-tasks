@@ -41,6 +41,5 @@ compose, and run durably with far less code than from scratch.
 ## References
 
 - `proposal.md` — "The idea"; cross-service ergonomics out of scope.
-- `poc-plan.md` — "prove the task packs"; "Skip `tasks-core`/`invokeRemote` for the POC".
 - `README.md` — "Notes": TypeScript-only, `tasks-core`/`invokeRemote` out of scope; deploy
   runbook (Blueprints don't support Workflows yet).
