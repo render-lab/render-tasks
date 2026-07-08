@@ -229,6 +229,71 @@ importers:
         specifier: ^6.0.0
         version: 6.0.3
 
+  examples/meeting-prep:
+    dependencies:
+      '@render-lab/tasks-gcal':
+        specifier: workspace:*
+        version: link:../../packages/tasks-gcal
+      '@render-lab/tasks-gdrive':
+        specifier: workspace:*
+        version: link:../../packages/tasks-gdrive
+      '@render-lab/tasks-gmail':
+        specifier: workspace:*
+        version: link:../../packages/tasks-gmail
+      '@render-lab/tasks-llm':
+        specifier: workspace:*
+        version: link:../../packages/tasks-llm
+      '@render-lab/triggers':
+        specifier: workspace:*
+        version: link:../../packages/triggers
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      tsx:
+        specifier: ^4.23.0
+        version: 4.23.0
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  examples/order-ops:
+    dependencies:
+      '@render-lab/tasks-email':
+        specifier: workspace:*
+        version: link:../../packages/tasks-email
+      '@render-lab/tasks-shopify':
+        specifier: workspace:*
+        version: link:../../packages/tasks-shopify
+      '@render-lab/tasks-slack':
+        specifier: workspace:*
+        version: link:../../packages/tasks-slack
+      '@render-lab/triggers':
+        specifier: workspace:*
+        version: link:../../packages/triggers
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      tsx:
+        specifier: ^4.23.0
+        version: 4.23.0
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
   examples/support-to-crm:
     dependencies:
       '@render-lab/tasks-hubspot':
@@ -282,6 +347,21 @@ importers:
         specifier: ^4.1.0
         version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
 
+  packages/tasks-cloudflare:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
   packages/tasks-discord:
     devDependencies:
       '@renderinc/sdk':
@@ -312,11 +392,86 @@ importers:
         specifier: ^4.1.0
         version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
 
+  packages/tasks-figma:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-gcal:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-gdrive:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
   packages/tasks-github:
     dependencies:
       '@octokit/rest':
         specifier: ^22.0.1
         version: 22.0.1
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-gitlab:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-gmail:
     devDependencies:
       '@renderinc/sdk':
         specifier: 0.6.0
@@ -486,6 +641,21 @@ importers:
         version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
 
   packages/tasks-sentry:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 0.6.0
+        version: 0.6.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.0
+        version: 4.1.10(@types/node@24.13.2)(vite@8.1.3(@types/node@24.13.2)(esbuild@0.28.1)(tsx@4.23.0))
+
+  packages/tasks-shopify:
     devDependencies:
       '@renderinc/sdk':
         specifier: 0.6.0

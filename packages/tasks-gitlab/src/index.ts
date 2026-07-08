@@ -1,0 +1,21 @@
+// @render-lab/tasks-gitlab — durable GitLab tasks.
+//
+// Importing this module registers gitlab.listMergeRequests, gitlab.mergeWhenGreen,
+// gitlab.createIssue, and gitlab.comment with the Workflows TaskRegistry as a
+// side effect.
+
+export * from "./types.js";
+export {
+  gitlabFetchPort,
+  toMergeRequest,
+  toChecksState,
+  defaultDeps,
+  type GitLabPort,
+  type GitLabDeps,
+  type FetchLike,
+} from "./client.js";
+export { GITLAB_RETRY } from "./retry.js";
+export { listMergeRequests, listMergeRequestsImpl } from "./listMergeRequests.js";
+export { mergeWhenGreen, mergeWhenGreenImpl } from "./mergeWhenGreen.js";
+export { createIssue, createIssueImpl } from "./createIssue.js";
+export { comment, commentImpl } from "./comment.js";
