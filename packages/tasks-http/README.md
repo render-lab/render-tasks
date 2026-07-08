@@ -1,0 +1,80 @@
+# @render-lab/tasks-http
+
+Durable HTTP tasks for [Render Workflows](https://render.com/docs/workflows). No
+vendor SDK — everything runs on the built-in `fetch`.
+
+```ts
+import { request, poll, webhookVerify } from "@render-lab/tasks-http";
+```
+
+| Task                 | Input                                                        | Output                                      | Notes                    |
+| -------------------- | ----------------------------------------------------------- | ------------------------------------------- | ------------------------ |
+| `http.request`       | `{ method?, url, headers?, query?, body?, timeoutMs? }`      | `{ status, ok, headers, body, json? }`      | throws on 5xx to retry   |
+| `http.poll`          | `{ url, method?, headers?, until, intervalHintMs? }`         | `{ status, body, json?, matched: true }`    | durable wait-until       |
+| `http.webhookVerify` | `{ payload, signature, secret, algorithm?, scheme? }`        | `{ valid }`                                 | pure HMAC check, no retry |
+
+### `http.request`
+
+Builds the URL from `query`, serializes an object `body` as JSON (setting
+`content-type: application/json` when you don't), and reads the response body as
+text — parsing `json` when the response is `application/json`. It **throws on a
+network error or `status >= 500`** so the durable `HTTP_RETRY` policy (backoff
+~1s, 2s, 4s) handles transient failures. A 4xx is returned as-is (not transient).
+
+### Durable wait-until: `http.poll`
+
+`http.poll` is a **poll-with-retry** task. SDK 0.6.0 has no native sleep/await,
+so the task does one fetch per attempt and **throws when the `until` predicate is
+not yet satisfied**; the durable `POLL_RETRY` policy (poll ~every 5s for up to
+~30m) re-runs it until the condition holds. The run parks on this task across
+restarts — the durable wait, made concrete.
+
+`until` is a declarative, JSON-serializable predicate:
+
+```ts
+await poll({ url: "https://api/job/123", until: { status: 200 } });
+await poll({
+  url: "https://api/job/123",
+  until: { jsonEquals: { path: "job.state", value: "done" } },
+});
+```
+
+`jsonEquals.path` is a dot-path into the parsed JSON body. Provide `status`,
+`jsonEquals`, or both (both must hold). An empty predicate never matches.
+
+### `http.webhookVerify`
+
+Computes an HMAC over `payload` with `secret` (`algorithm` default `sha256`,
+`scheme` default `hex`) and timing-safe compares it to `signature`. Returns
+`{ valid }` — it never throws on a mismatch, so it carries no retry.
+
+## Install
+
+```bash
+pnpm add @render-lab/tasks-http @renderinc/sdk
+```
+
+`@renderinc/sdk` is a peer dependency. This package has no vendor SDK.
+
+## Environment contract
+
+None. These tasks require no credentials. Pass any auth via the `headers` input.
+
+## Extending & testing
+
+Each task exports its raw `*Impl`, which depends on an `HttpPort` (`{ fetch }`).
+Inject a fake `fetch` to unit-test without network access:
+
+```ts
+import { requestImpl } from "@render-lab/tasks-http";
+
+const fetch = async () => ({
+  status: 200,
+  ok: true,
+  headers: new Map([["content-type", "application/json"]]),
+  text: async () => '{"ok":true}',
+});
+await requestImpl({ url: "https://x" }, { http: { fetch } } as any);
+```
+
+Run the tests with `pnpm -C packages/tasks-http test`.
