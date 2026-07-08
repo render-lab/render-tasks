@@ -3,15 +3,30 @@
 Durable GitHub tasks for [Render Workflows](https://render.com/docs/workflows).
 
 ```ts
-import { listNewIssues, applyLabels } from "@render-lab/tasks-github";
+import {
+  listNewIssues,
+  applyLabels,
+  openPR,
+  reviewPR,
+  mergeWhenGreen,
+  dispatchWorkflow,
+  searchCode,
+} from "@render-lab/tasks-github";
 ```
 
-| Task                   | Input                                    | Output                          |
-| ---------------------- | ---------------------------------------- | ------------------------------- |
-| `github.listNewIssues` | `{ repo, sinceISO?, limit? }`            | `IssueDTO[]`                    |
-| `github.applyLabels`   | `{ repo, issueNumber, labels }`          | `{ issueNumber, labels }`       |
+| Task                     | Input                                              | Output              |
+| ------------------------ | -------------------------------------------------- | ------------------- |
+| `github.listNewIssues`   | `{ repo, sinceISO?, limit? }`                      | `IssueDTO[]`        |
+| `github.applyLabels`     | `{ repo, issueNumber, labels }`                    | `{ issueNumber, labels }` |
+| `github.openPR`          | `{ repo, title, head, base, body?, draft? }`       | `PullRequestDTO`    |
+| `github.reviewPR`        | `{ repo, number, event, body? }`                   | `ReviewResult`      |
+| `github.mergeWhenGreen`  | `{ repo, number, method? }`                        | `MergeResult`       |
+| `github.dispatchWorkflow`| `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
+| `github.searchCode`      | `{ query, limit? }`                                | `CodeHitDTO[]`      |
 
 `repo` is `"owner/name"`. `listNewIssues` returns open issues, newest first, with pull requests filtered out. `applyLabels` is a **pure writer** — dry-run behavior belongs in the caller, not this task, so it never silently no-ops on other consumers.
+
+`mergeWhenGreen` is a **durable wait**: SDK 0.6.0 has no native await primitive, so it polls PR check state via throw-to-retry — it throws (`checks pending`) while checks run, which the baked-in `GITHUB_RETRY` re-runs until they resolve. Green → it merges; failing → it throws `checks failing` so a human is alerted instead of the PR silently merging.
 
 ## Install
 
@@ -25,7 +40,7 @@ pnpm add @render-lab/tasks-github @renderinc/sdk
 
 | Variable       | Required                              | Purpose                                                             |
 | -------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| `GITHUB_TOKEN` | for writes and higher read rate limits | GitHub token. Reads on public repos work unauthenticated (rate-limited); `applyLabels` needs a token with `issues: write`. |
+| `GITHUB_TOKEN` | for writes and higher read rate limits | GitHub token, read lazily at first API call. Reads (`listNewIssues`, `searchCode` on public repos) work unauthenticated (rate-limited); the write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
 
 ## Extending & testing
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { collectIssues, isPullRequest, parseRepo, toIssueDTO } from "../src/client.js";
+import {
+  collectIssues,
+  combineChecksState,
+  isPullRequest,
+  parseRepo,
+  toIssueDTO,
+} from "../src/client.js";
 import type { RawIssue } from "../src/client.js";
 
 describe("parseRepo", () => {
@@ -97,5 +103,56 @@ describe("collectIssues", () => {
 
   it("returns [] for a non-positive limit", async () => {
     expect(await collectIssues(pagesOf([issue(1)]), 0)).toEqual([]);
+  });
+});
+
+describe("combineChecksState", () => {
+  const green = { state: "success", total: 1 };
+
+  it("is pending while any check run is not completed", () => {
+    expect(
+      combineChecksState(
+        [{ status: "in_progress", conclusion: null }],
+        green,
+      ),
+    ).toBe("pending");
+  });
+
+  it("is failing when a check run concludes in failure", () => {
+    expect(
+      combineChecksState(
+        [{ status: "completed", conclusion: "failure" }],
+        green,
+      ),
+    ).toBe("failing");
+  });
+
+  it("is failing when the combined commit status failed", () => {
+    expect(
+      combineChecksState(
+        [{ status: "completed", conclusion: "success" }],
+        { state: "failure", total: 2 },
+      ),
+    ).toBe("failing");
+  });
+
+  it("is green when check runs pass and no statuses are reported", () => {
+    // combined-status API reports "pending" with total 0 when only check runs
+    // gate the PR — that must not wedge the merge gate forever.
+    expect(
+      combineChecksState(
+        [{ status: "completed", conclusion: "success" }],
+        { state: "pending", total: 0 },
+      ),
+    ).toBe("green");
+  });
+
+  it("is green when everything passes", () => {
+    expect(
+      combineChecksState(
+        [{ status: "completed", conclusion: "success" }],
+        green,
+      ),
+    ).toBe("green");
   });
 });

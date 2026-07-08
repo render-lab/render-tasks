@@ -1,5 +1,15 @@
 import { Octokit } from "@octokit/rest";
-import type { IssueDTO } from "./types.js";
+import type {
+  CodeHitDTO,
+  DispatchResult,
+  IssueDTO,
+  MergeResult,
+  PullRequestDTO,
+  ReviewResult,
+} from "./types.js";
+
+/** Aggregate CI state of a PR's head commit. */
+export type ChecksState = "green" | "pending" | "failing";
 
 /**
  * The slice of GitHub the tasks need. Impls depend on this port so they can be
@@ -18,6 +28,43 @@ export interface GitHubPort {
     issueNumber: number,
     labels: string[],
   ): Promise<void>;
+  openPR(
+    owner: string,
+    repo: string,
+    input: {
+      title: string;
+      head: string;
+      base: string;
+      body?: string;
+      draft?: boolean;
+    },
+  ): Promise<PullRequestDTO>;
+  reviewPR(
+    owner: string,
+    repo: string,
+    number: number,
+    event: "APPROVE" | "REQUEST_CHANGES" | "COMMENT",
+    body: string | undefined,
+  ): Promise<ReviewResult>;
+  getPRChecksState(
+    owner: string,
+    repo: string,
+    number: number,
+  ): Promise<ChecksState>;
+  mergePR(
+    owner: string,
+    repo: string,
+    number: number,
+    method: "merge" | "squash" | "rebase",
+  ): Promise<MergeResult>;
+  dispatchWorkflow(
+    owner: string,
+    repo: string,
+    workflowId: string,
+    ref: string,
+    inputs: Record<string, string> | undefined,
+  ): Promise<DispatchResult>;
+  searchCode(query: string, limit: number): Promise<CodeHitDTO[]>;
 }
 
 export interface GitHubDeps {
@@ -90,6 +137,41 @@ export async function collectIssues(
 }
 
 /**
+ * Reduce a PR head's check runs + combined commit status into a single state.
+ *
+ * A run that hasn't completed → pending; any failing conclusion → failing; a
+ * reported commit status of failure/error → failing, pending → pending.
+ * Everything else → green. Extracted as a pure function so the merge-gate logic
+ * is unit-testable without Octokit. `status.total` guards the common case where
+ * the combined-status API reports "pending" simply because no legacy statuses
+ * exist (a PR gated only by check runs), which would otherwise never go green.
+ */
+export function combineChecksState(
+  checkRuns: Array<{ status: string; conclusion: string | null }>,
+  status: { state: string; total: number },
+): ChecksState {
+  for (const run of checkRuns) {
+    if (run.status !== "completed") return "pending";
+  }
+  for (const run of checkRuns) {
+    const c = run.conclusion;
+    if (
+      c === "failure" ||
+      c === "timed_out" ||
+      c === "cancelled" ||
+      c === "action_required"
+    ) {
+      return "failing";
+    }
+  }
+  if (status.total > 0) {
+    if (status.state === "failure" || status.state === "error") return "failing";
+    if (status.state === "pending") return "pending";
+  }
+  return "green";
+}
+
+/**
  * Default GitHub port backed by Octokit. The client is constructed lazily on
  * first use, so importing the package never requires a GITHUB_TOKEN (reads on
  * public repos work unauthenticated, subject to rate limits).
@@ -121,6 +203,89 @@ export function octokitPort(): GitHubPort {
         issue_number: issueNumber,
         labels,
       });
+    },
+    async openPR(owner, repo, input) {
+      const { data } = await get().pulls.create({
+        owner,
+        repo,
+        title: input.title,
+        head: input.head,
+        base: input.base,
+        ...(input.body != null ? { body: input.body } : {}),
+        ...(input.draft != null ? { draft: input.draft } : {}),
+      });
+      return {
+        number: data.number,
+        url: data.html_url,
+        state: data.state,
+        merged: data.merged ?? false,
+        head: data.head.ref,
+        base: data.base.ref,
+      };
+    },
+    async reviewPR(owner, repo, number, event, body) {
+      const { data } = await get().pulls.createReview({
+        owner,
+        repo,
+        pull_number: number,
+        event,
+        ...(body != null ? { body } : {}),
+      });
+      return { number, reviewId: data.id, event };
+    },
+    async getPRChecksState(owner, repo, number) {
+      const { data: pr } = await get().pulls.get({
+        owner,
+        repo,
+        pull_number: number,
+      });
+      const ref = pr.head.sha;
+      const [checks, combined] = await Promise.all([
+        get().checks.listForRef({ owner, repo, ref, per_page: 100 }),
+        get().repos.getCombinedStatusForRef({ owner, repo, ref }),
+      ]);
+      return combineChecksState(
+        checks.data.check_runs.map((r) => ({
+          status: r.status,
+          conclusion: r.conclusion,
+        })),
+        {
+          state: combined.data.state,
+          total: combined.data.total_count,
+        },
+      );
+    },
+    async mergePR(owner, repo, number, method) {
+      const { data } = await get().pulls.merge({
+        owner,
+        repo,
+        pull_number: number,
+        merge_method: method,
+      });
+      return {
+        number,
+        merged: data.merged,
+        state: data.merged ? "closed" : "open",
+        ...(data.sha ? { sha: data.sha } : {}),
+      };
+    },
+    async dispatchWorkflow(owner, repo, workflowId, ref, inputs) {
+      await get().actions.createWorkflowDispatch({
+        owner,
+        repo,
+        workflow_id: workflowId,
+        ref,
+        ...(inputs ? { inputs } : {}),
+      });
+      return { workflowId, ref, dispatched: true };
+    },
+    async searchCode(query, limit) {
+      const { data } = await get().search.code({ q: query, per_page: limit });
+      return data.items.slice(0, limit).map((item) => ({
+        repo: item.repository.full_name,
+        path: item.path,
+        url: item.html_url,
+      }));
     },
   };
 }
