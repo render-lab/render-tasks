@@ -43,7 +43,8 @@ than defining tasks, so the task-package rules below don't apply to it (it depen
 ```bash
 pnpm install          # Node 18+, pnpm 10+
 pnpm -r build         # build every package (tsc)
-pnpm -r test          # unit tests — no secrets, no network
+pnpm -r test          # Tier 1: hermetic unit/composition tests — no secrets, no network
+pnpm test:live        # Tier 2: opt-in live integration tests — needs RUN_LIVE=1 + real secrets
 pnpm -r typecheck     # type-check without emitting
 
 # Local dev against the Render dev task server (Render CLI 2.11+):
@@ -113,8 +114,13 @@ preferences; violating them breaks durability, registration, or upgrades.
   `tasks-slack` (thin) or `tasks-llm` (with an adapter). Match its file layout, its
   `tsconfig.json` extending `../../tsconfig.base.json`, and its test style (impls tested
   with injected fakes, no network).
-- **Tests need no secrets.** If a change makes `pnpm -r test` require a key or network
-  call, reconsider — inject a fake instead.
+- **Two tiers of tests** ([ADR-0010](docs/adr/0010-two-tier-testing.md)). Tier 1 —
+  `*.test.ts` — is hermetic (no secrets, no network; fakes injected at the port boundary)
+  and runs on every `pnpm -r test`; if a change makes it need a key or network, inject a
+  fake instead. Tier 2 — `*.live.test.ts`, guarded by `describe.skipIf(!process.env.RUN_LIVE)`
+  — hits real vendors, runs only via `pnpm test:live` (`RUN_LIVE=1`), and never gates
+  `pnpm -r test`. Cross-package composition tests live in the example package that composes
+  them ([ADR-0011](docs/adr/0011-composition-tests-in-example-package.md)).
 
 ## Recording decisions (ADRs)
 

@@ -12,6 +12,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
+    "test:live": "RUN_LIVE=1 pnpm -r --if-present test:live",
     "clean": "pnpm -r exec rm -rf dist",
     "triage:dev": "render workflows dev -- pnpm -C examples/issue-triage dev"
   },
