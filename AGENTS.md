@@ -154,3 +154,6 @@ flag it to the user rather than silently deciding either way.
 - New env vars are added to the package README's env contract and the example's
   `.env.example`.
 - Any architectural decision (per the ADR guidance above) is recorded in `docs/adr/`.
+- If you ran a task/example against a real service and saw it work, tick its **E2E**
+  box in [`docs/verification-tracker.md`](docs/verification-tracker.md). Unit tests passing
+  is *not* E2E-verified — that tracker is the source of truth for what's actually proven.

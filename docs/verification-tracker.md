@@ -1,0 +1,226 @@
+# Verification Tracker
+
+Tracks how far each task has been *proven to work*, beyond the code compiling.
+
+Three independent levels — a task can have the first two and still not be trusted
+until the third:
+
+| Mark | Level | Meaning |
+| --- | --- | --- |
+| ✅ | **Unit (Tier 1)** | Hermetic vitest test with a fake at the port boundary — no secrets, no network. Gates `pnpm -r test`. |
+| ✅ | **Live test written (Tier 2)** | A `*.live.test.ts` exists (guarded by `RUN_LIVE`), but has **not** been run against the real API yet. |
+| ✅ | **E2E verified** | Actually run against the real service (via an example workflow or a live test) and observed working. **This is the column that matters for "does it really work."** |
+
+> **How to promote a task to E2E verified:** run the example that composes it
+> (or its `pnpm test:live` with real creds), confirm the real-world effect, then
+> tick its **E2E** box here in the same PR.
+
+## Summary
+
+- **E2E verified: 5 / 86 tasks** — only the tasks exercised by `examples/issue-triage`.
+- Unit (Tier 1): 86 / 86.
+- Live tests written but unrun: the `*.live.test.ts` in dunning, error-to-linear, approval-gate, durable-agent, incident-response, support-to-crm, meeting-prep, order-ops.
+
+Everything not ticked in **E2E** below is "compiles + unit-tested, not yet run for real."
+
+---
+
+## Task packages
+
+Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example that verified it.
+
+### tasks-llm
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `llm.classify` | ✅ | ✅ | issue-triage |
+| `llm.summarize` | ✅ | ✅ | issue-triage |
+| `llm.complete` | ✅ | ⬜ | |
+
+### tasks-github
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `github.listNewIssues` | ✅ | ✅ | issue-triage |
+| `github.applyLabels` | ✅ | ✅ | issue-triage (write path; runs only when `DRY_RUN=false`) |
+| `github.openPR` | ✅ | ⬜ | |
+| `github.reviewPR` | ✅ | ⬜ | |
+| `github.mergeWhenGreen` | ✅ | ⬜ | |
+| `github.dispatchWorkflow` | ✅ | ⬜ | |
+| `github.searchCode` | ✅ | ⬜ | |
+
+### tasks-slack
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `slack.postMessage` | ✅ | ✅ | issue-triage |
+| `slack.openThread` | ✅ | ⬜ | |
+| `slack.updateMessage` | ✅ | ⬜ | |
+| `slack.awaitReaction` | ✅ | ⬜ | (approval-gate) |
+| `slack.uploadFile` | ✅ | ⬜ | |
+
+### tasks-notion
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `notion.queryDatabase` | ✅ | ⬜ | (deep-research) |
+| `notion.upsertPage` | ✅ | ⬜ | (deep-research) |
+| `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
+| `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
+
+### tasks-scrape
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `scrape.fetch` | ✅ | ⬜ | (deep-research) |
+| `scrape.extract` | ✅ | ⬜ | (deep-research) |
+
+### tasks-linear
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `linear.createIssue` | ✅ | ⬜ | (error-to-linear) |
+| `linear.moveIssue` | ✅ | ⬜ | |
+| `linear.commentOnIssue` | ✅ | ⬜ | |
+| `linear.listCycleIssues` | ✅ | ⬜ | |
+| `linear.linkPR` | ✅ | ⬜ | |
+
+### tasks-stripe
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `stripe.getFailedInvoice` | ✅ | ⬜ | (dunning) |
+| `stripe.retryCharge` | ✅ | ⬜ | |
+| `stripe.dunningStep` | ✅ | ⬜ | (dunning) |
+| `stripe.refund` | ✅ | ⬜ | |
+
+### tasks-http
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `http.request` | ✅ | ⬜ | (durable-agent) |
+| `http.poll` | ✅ | ⬜ | |
+| `http.webhookVerify` | ✅ | ⬜ | |
+
+### tasks-email
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `email.send` | ✅ | ⬜ | (order-ops) |
+| `email.template` | ✅ | ⬜ | |
+| `email.awaitReply` | ✅ | ⬜ | |
+
+### tasks-agent
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `agent.plan` | ✅ | ⬜ | |
+| `agent.step` | ✅ | ⬜ | (durable-agent) |
+| `agent.reflect` | ✅ | ⬜ | |
+| `agent.loop` | ✅ | ⬜ | (durable-agent) |
+
+### tasks-sentry
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `sentry.listNewErrors` | ✅ | ⬜ | (incident-response) |
+| `sentry.getIssue` | ✅ | ⬜ | |
+| `sentry.resolveIssue` | ✅ | ⬜ | |
+| `sentry.assignIssue` | ✅ | ⬜ | |
+
+### tasks-pagerduty
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `pagerduty.trigger` | ✅ | ⬜ | (incident-response) |
+| `pagerduty.acknowledge` | ✅ | ⬜ | |
+| `pagerduty.resolve` | ✅ | ⬜ | |
+| `pagerduty.addNote` | ✅ | ⬜ | |
+
+### tasks-jira
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `jira.createIssue` | ✅ | ⬜ | (incident-response) |
+| `jira.transition` | ✅ | ⬜ | |
+| `jira.comment` | ✅ | ⬜ | |
+| `jira.jql` | ✅ | ⬜ | |
+
+### tasks-discord
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `discord.postMessage` | ✅ | ⬜ | (incident-response) |
+| `discord.createThread` | ✅ | ⬜ | |
+| `discord.awaitButton` | ✅ | ⬜ | |
+
+### tasks-intercom
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `intercom.getConversation` | ✅ | ⬜ | (support-to-crm) |
+| `intercom.reply` | ✅ | ⬜ | |
+| `intercom.tagUser` | ✅ | ⬜ | |
+| `intercom.createTicket` | ✅ | ⬜ | |
+
+### tasks-hubspot
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `hubspot.upsertContact` | ✅ | ⬜ | (support-to-crm) |
+| `hubspot.logActivity` | ✅ | ⬜ | (support-to-crm) |
+| `hubspot.createDeal` | ✅ | ⬜ | |
+
+### tasks-shopify
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `shopify.getOrder` | ✅ | ⬜ | (order-ops) |
+| `shopify.listOrders` | ✅ | ⬜ | |
+| `shopify.fulfillOrder` | ✅ | ⬜ | (order-ops) |
+| `shopify.updateInventory` | ✅ | ⬜ | (order-ops) |
+
+### tasks-gitlab
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `gitlab.listMergeRequests` | ✅ | ⬜ | |
+| `gitlab.mergeWhenGreen` | ✅ | ⬜ | |
+| `gitlab.createIssue` | ✅ | ⬜ | |
+| `gitlab.comment` | ✅ | ⬜ | |
+
+### tasks-figma
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `figma.getFile` | ✅ | ⬜ | |
+| `figma.exportFrame` | ✅ | ⬜ | |
+| `figma.listComments` | ✅ | ⬜ | |
+
+### tasks-cloudflare
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `cloudflare.purgeCache` | ✅ | ⬜ | |
+| `cloudflare.dnsUpsert` | ✅ | ⬜ | |
+| `cloudflare.deployWorker` | ✅ | ⬜ | |
+
+### tasks-gmail
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `gmail.search` | ✅ | ⬜ | (meeting-prep) |
+| `gmail.draft` | ✅ | ⬜ | |
+| `gmail.label` | ✅ | ⬜ | |
+| `gmail.send` | ✅ | ⬜ | |
+
+### tasks-gcal
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `gcal.createEvent` | ✅ | ⬜ | (meeting-prep) |
+| `gcal.suggestTime` | ✅ | ⬜ | |
+| `gcal.respond` | ✅ | ⬜ | |
+| `gcal.listEvents` | ✅ | ⬜ | (meeting-prep) |
+
+### tasks-gdrive
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `gdrive.upload` | ✅ | ⬜ | (meeting-prep) |
+| `gdrive.search` | ✅ | ⬜ | |
+| `gdrive.export` | ✅ | ⬜ | |
+
+---
+
+## Example workflows
+
+| Example | Composes | Tier 1 test | E2E run |
+| --- | --- | --- | --- |
+| `issue-triage` | github + llm + slack | ✅ | ✅ **verified** |
+| `deep-research` | scrape + llm + notion | (n/a) | ⬜ |
+| `dunning` | stripe + slack | ✅ | ⬜ |
+| `error-to-linear` | llm + linear + slack | ✅ | ⬜ |
+| `approval-gate` | slack (awaitReaction) | ✅ | ⬜ |
+| `durable-agent` | agent + llm + notion + http | ✅ | ⬜ |
+| `incident-response` | sentry + llm + jira + pagerduty + discord + slack | ✅ | ⬜ |
+| `support-to-crm` | intercom + llm + hubspot + slack | ✅ | ⬜ |
+| `meeting-prep` | gmail + llm + gdrive + gcal | ✅ | ⬜ |
+| `order-ops` | shopify + email + slack | ✅ | ⬜ |
