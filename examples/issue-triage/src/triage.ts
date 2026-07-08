@@ -56,6 +56,7 @@ export const runTriage = task(
         }),
       ),
     );
+
     const perIssue = issues.map((issue, i) => ({
       number: issue.number,
       title: issue.title,
@@ -92,11 +93,16 @@ export const runTriage = task(
       model: cfg.model,
     });
 
-    const header = `*Issue triage — ${cfg.repo}* (${issues.length} issue${
-      issues.length === 1 ? "" : "s"
-    }${cfg.dryRun ? ", dry-run" : ""})`;
+    const issueLabel = `${issues.length} issue${issues.length === 1 ? "" : "s"}`;
     const { delivered } = await postMessage({
-      text: `${header}\n\n${summary}`,
+      text: `Issue triage - ${cfg.repo} (${issueLabel}${cfg.dryRun ? ", dry-run" : ""})`,
+      title: "Issue triage",
+      context: [
+        `Repo: ${cfg.repo}`,
+        `Issues: ${issues.length}`,
+        `Mode: ${cfg.dryRun ? "dry-run" : "live"}`,
+      ],
+      markdown: summary,
       channel: cfg.slackChannel,
     });
 

@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SlackDeps } from "./client.js";
+import { renderBlocks } from "./render.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { PostMessageInput, PostMessageResult } from "./types.js";
 
@@ -10,6 +11,8 @@ export async function postMessageImpl(
 ): Promise<PostMessageResult> {
   const delivered = await deps.slack.post({
     text: input.text,
+    blocks: renderBlocks(input),
+    attachments: input.attachments,
     username: input.username,
     channel: input.channel,
   });

@@ -11,5 +11,6 @@ export {
   type SlackDeps,
   type FetchLike,
 } from "./client.js";
+export { renderBlocks } from "./render.js";
 export { SLACK_RETRY } from "./retry.js";
 export { postMessage, postMessageImpl } from "./postMessage.js";

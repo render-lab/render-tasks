@@ -1,7 +1,11 @@
+import type { SlackAttachment, SlackBlock } from "./types.js";
+
 /** The slice of Slack the tasks need. Impls depend on this port; tests fake it. */
 export interface SlackPort {
   post(payload: {
     text: string;
+    blocks?: SlackBlock[];
+    attachments?: SlackAttachment[];
     username?: string;
     channel?: string;
   }): Promise<boolean>;
@@ -42,7 +46,12 @@ export function webhookPort(
       const res = await doFetch(url, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: payload.text, username: payload.username }),
+        body: JSON.stringify({
+          text: payload.text,
+          blocks: payload.blocks,
+          attachments: payload.attachments,
+          username: payload.username,
+        }),
       });
       if (!res.ok) {
         const detail = await res.text().catch(() => "");

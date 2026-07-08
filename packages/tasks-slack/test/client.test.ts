@@ -40,6 +40,38 @@ describe("webhookPort", () => {
     });
   });
 
+  it("passes Slack-native blocks and attachments through to the webhook", async () => {
+    const fetchImpl = vi.fn(
+      async (
+        _url: string,
+        _init: { method: string; headers: Record<string, string>; body: string },
+      ): Promise<FetchResult> => ({ ok: true, status: 200, text: async () => "ok" }),
+    );
+    const port = webhookPort({
+      env: { SLACK_WEBHOOK_URL: "https://hooks.example/x" },
+      fetchImpl,
+    });
+
+    const delivered = await port.post({
+      text: "Issue triage fallback",
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: "Issue triage" } },
+        { type: "section", text: { type: "mrkdwn", text: "*Bug* fixed" } },
+      ],
+      attachments: [{ color: "good", text: "Fallback attachment" }],
+    });
+
+    expect(delivered).toBe(true);
+    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).toEqual({
+      text: "Issue triage fallback",
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: "Issue triage" } },
+        { type: "section", text: { type: "mrkdwn", text: "*Bug* fixed" } },
+      ],
+      attachments: [{ color: "good", text: "Fallback attachment" }],
+    });
+  });
+
   it("throws on a non-ok response so the durable task retry kicks in", async () => {
     const fetchImpl = vi.fn(
       async (): Promise<FetchResult> => ({
