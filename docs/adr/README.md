@@ -22,6 +22,7 @@ Consequences. All are **Accepted** as of the POC.
 | [0010](0010-two-tier-testing.md) | Two-tier testing: hermetic unit tests by default, opt-in live integration tests |
 | [0011](0011-composition-tests-in-example-package.md) | Composition tests and their fakes live in the example package that composes them |
 | [0012](0012-durable-agent-loop.md) | The durable agent loop drives tasks — steps and tool calls are Render subtasks |
+| [0013](0013-vendor-first-package-shape.md) | Default to vendor (brand) packs; capability packs only for an enumerated list of commodities |
 
 ## Adding an ADR
 

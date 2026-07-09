@@ -14,15 +14,29 @@ obvious place to run durable, composable automation.
 
 ## The one rule that decides a package's shape
 
-> **Would a workflow author ever want to swap the provider without rewriting their logic?**
-> - **Yes** → **capability** package (`sms.send`, `llm.classify`, `blob.put`). Provider is an env/config choice; multiple drivers live inside one package behind one surface.
-> - **No — the whole point is this product's object model** → **brand** package (`notion.upsertPage`, `linear.moveIssue`, `stripe.dunningStep`).
+> **Default to a vendor (brand) package — one pack per product.** Build a *capability*
+> package (swappable drivers behind one surface) only for a short, enumerated list of
+> commodities. ([ADR-0013](docs/adr/0013-vendor-first-package-shape.md))
 
-Corollary: only build a *capability* abstraction when you have **≥2 real drivers** and the
-interface is honestly shared. A `tasks-sms` with a Twilio driver only is just `tasks-twilio`
-in a costume — ship the brand pack and promote it later. `tasks-llm` is the reference
-capability package (Anthropic ↔ OpenAI, zero workflow changes); `tasks-github` / `tasks-slack`
-are the reference brand packages.
+Decide with one tell: **do people *choose* this tool, or *swap* it?**
+
+- **Choose it** — for its differentiated features, or because there's a partnership to be had
+  → **vendor/brand pack** (`tasks-elevenlabs`, `tasks-firecrawl`, `notion.upsertPage`,
+  `stripe.dunningStep`). Full-fidelity to that product's object model; a clean unit a vendor
+  can co-market and even co-maintain.
+- **Swap it** freely because it's a commodity with an honest shared interface → **capability
+  pack**. This is the *exception*, and the list is closed: `tasks-llm`, `tasks-embed`,
+  `tasks-storage`, `tasks-keyvalue`, `tasks-http`, `tasks-scrape` (plain fetch), `tasks-email`
+  (transactional delivery), plus orchestration primitives with no vendor to name
+  (`tasks-agent`, `tasks-eval`, `tasks-mcp`, native `tasks-rag`).
+
+Corollary: **differentiated agentic tools are vendor packs, not drivers.** Firecrawl is
+`tasks-firecrawl`, not a driver inside `tasks-scrape`; ElevenLabs is `tasks-elevenlabs`, not a
+driver inside a `voice` capability. A vendor that also offers a commodity endpoint keeps that
+endpoint in the capability pack (OpenAI's chat/embeddings live in `tasks-llm` / `tasks-embed`)
+while its differentiated products get their own vendor packs. `tasks-llm` is the reference
+capability exception (Anthropic ↔ OpenAI, zero workflow changes); `tasks-github` /
+`tasks-slack` / `tasks-stripe` are the reference vendor packs.
 
 ## What a package must ship (the contract)
 
@@ -72,40 +86,53 @@ The daily-driver surface. High "I want this," mostly brand packages.
 Where Workflows beats a Lambda-and-glue setup: durable, resumable, observable agent steps.
 Each of these leans on per-task durable retry + dashboard lineage — impossible with a plain helper.
 
-> **Drivers, not packs.** The modern agent-tool list (Firecrawl, Browserbase, Exa, Tavily,
-> ElevenLabs, Deepgram, E2B, Fal, Replicate, LlamaIndex, …) is long — but per
-> [the shape rule](#the-one-rule-that-decides-a-packages-shape) almost none of them is its
-> own package. They are **drivers** inside a capability pack whose surface you'd keep while
-> swapping the vendor:
-> Firecrawl → `tasks-scrape` · Browserbase → `tasks-browser` · Exa/Tavily → `tasks-search` ·
-> ElevenLabs/Deepgram → `tasks-voice` · Fal/Replicate → `tasks-image` ·
-> LlamaIndex/LangChain → `tasks-rag` · E2B/Modal → `tasks-sandbox`.
-> A vendor earns its own brand pack only when its object model is the point and there's no real
-> substitute — none of the above qualify today, so we add **capabilities**, not vendor packs.
+> **Vendor packs, not drivers** ([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)).
+> The modern agent-tool list (Firecrawl, Browserbase, Exa, Tavily, ElevenLabs, Deepgram, E2B,
+> Fal, Replicate, LlamaIndex, Pinecone, …) is long — and these are things you **choose** for
+> their differentiated features, not commodities you swap. So each is **its own vendor pack**
+> (`tasks-firecrawl`, `tasks-exa`, `tasks-elevenlabs`, …), full-fidelity to its API and
+> partnership-ready. Only genuine commodities stay capability packs: the orchestration
+> primitives (`tasks-agent`, `tasks-eval`, `tasks-mcp`, native `tasks-rag`) and `tasks-embed`
+> / `tasks-scrape` (plain fetch).
 
-| Package | Kind | Namespace · tasks | Drivers | Priority | Notes |
+**Orchestration & commodity capabilities**
+
+| Package | Kind | Namespace · tasks | Providers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-agent` | cap | `agent.plan/step/reflect/loop` (+`runTool/route/memory`) | uses `tasks-llm` | ✅ | **Durable ReAct loop** — survives a crash mid-loop, resumes from checkpoint. Agent memory folds in here (over `tasks-keyvalue`/`tasks-vectordb`) rather than a separate pack. |
-| `tasks-search` | cap | `search.web/news/answer` | Exa, Tavily, Serper, Brave | **P1** | Web search for agents — the retrieval front door. Provider-agnostic like `tasks-llm`. |
-| `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | LlamaIndex, LangChain, native (+`tasks-embed`/`tasks-vectordb`) | P2 | Fan-out embedding across thousands of chunks as parallel durable runs. LlamaIndex is a driver, not a pack. |
-| `tasks-vectordb` | cap | `vector.upsert/query/delete/createIndex` | Pinecone, Qdrant, pgvector, Weaviate | P2 | Provider-agnostic vector store. |
-| `tasks-embed` | cap | `embed.text/image` | OpenAI, Cohere, Voyage | P2 | Embeddings behind one surface; the input side of `tasks-rag`. |
-| `tasks-scrape` | cap | `scrape.fetch/extract` (+`toMarkdown/crawl`) | fetch, Firecrawl | ✅ (fetch/extract) | Durable fetching, per-URL retry, parallel fan-out. Firecrawl = driver. |
-| `tasks-browser` | cap | `browser.navigate/act/extract/screenshot` | Playwright, Browserbase, Steel | P2 | Agentic browsing; each action a checkpointed step. Browserbase = driver. |
-| `tasks-sandbox` | cap | `sandbox.runCode/runCommand/writeFiles` | E2B, Modal, Daytona | P2 | Durable, isolated code/command execution — the agent's hands. |
-| `tasks-mcp` | cap | `mcp.callTool/listTools/bridge` | any MCP server | P2 | Turn any MCP server into durable tasks — instant huge surface. |
+| `tasks-agent` | cap | `agent.plan/step/reflect/loop` (+`runTool/route/memory`) | uses `tasks-llm` | ✅ | **Durable ReAct loop** — survives a crash mid-loop, resumes from checkpoint. Agent memory folds in here (over `tasks-keyvalue` / a vector pack), not a separate pack. |
+| `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | `tasks-embed` + a vector pack + `tasks-llm` | P2 | Native retrieval orchestration; fan-out embedding as parallel durable runs. Frameworks (LlamaIndex) are their own vendor packs. |
+| `tasks-embed` | cap | `embed.text/image` | OpenAI, Cohere, Voyage | P2 | Commodity embeddings behind one surface; input side of `tasks-rag`. |
 | `tasks-eval` | cap | `eval.runSuite/gradePair/regressionGate` | `tasks-llm` | P2 | CI for prompts/agents; fan-out grading with lineage per case. |
+| `tasks-mcp` | cap | `mcp.callTool/listTools/bridge` | any MCP server | P2 | Protocol bridge (not a vendor) — turn any MCP server into durable tasks. |
+| `tasks-scrape` | cap | `scrape.fetch/extract` (+`toMarkdown/crawl`) | plain fetch | ✅ (fetch/extract) | Commodity fetching, per-URL retry, parallel fan-out. Firecrawl is its own pack below. |
+
+**Vendor packs — retrieval, browsing, execution, vectors**
+
+| Package | Kind | Namespace · tasks | Vendor | Priority | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `tasks-firecrawl` | brand | `firecrawl.scrape/crawl/map/extract` | Firecrawl | **P1** | Managed crawl + schema extraction — chosen for its extract object model. |
+| `tasks-exa` | brand | `exa.search/findSimilar/getContents/answer` | Exa | **P1** | Neural web search for agents — the retrieval front door. |
+| `tasks-tavily` | brand | `tavily.search/extract` | Tavily | P2 | Search + extract tuned for LLMs. |
+| `tasks-browserbase` | brand | `browserbase.createSession/act/extract/screenshot` | Browserbase | P2 | Managed headless browser; each action a checkpointed step. |
+| `tasks-e2b` | brand | `e2b.runCode/runCommand/writeFiles/uploadFile` | E2B | P2 | Isolated code/command sandbox — the agent's hands. |
+| `tasks-pinecone` | brand | `pinecone.upsert/query/delete/createIndex` | Pinecone | P2 | Managed vectors. (pgvector-backed vectors: via `tasks-postgres`.) |
+| `tasks-qdrant` | brand | `qdrant.upsert/query/delete/createCollection` | Qdrant | P2 | OSS/self-host vectors. |
+| `tasks-llamaindex` | brand | `llamaindex.buildIndex/query/retrieve` | LlamaIndex | P2 | RAG framework as a pack; alternative to native `tasks-rag`. |
 
 ### Multimodal generation
 
-Generation and understanding across image, audio, and vision — each a capability with swappable
-model providers, the same shape as `tasks-llm`.
+Generate/understand image, audio, and video. These are **vendor packs** — you pick a model
+provider for its quality, not to swap it. (Image/audio *understanding* — "describe this
+screenshot" — is just multimodal LLM input → `tasks-llm`, not a separate pack.)
 
-| Package | Kind | Namespace · tasks | Drivers | Priority | Notes |
+| Package | Kind | Namespace · tasks | Vendor | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-image` | cap | `image.generate/edit/variation/upscale/removeBackground` | OpenAI, Stability, Fal, Replicate, Ideogram | **P1** | Text→image + edits; durable per-image runs, parallel fan-out. Fal/Replicate are model-hosting drivers. |
-| `tasks-voice` | cap | `voice.transcribe/synthesize/cloneVoice/call` | ElevenLabs, Deepgram, OpenAI, Cartesia, Vapi | P2 | STT + TTS + voice cloning + durable call agents. (Supersedes the §3 stub.) |
-| `tasks-vision` | cap | `vision.ocr/describe/detect/extractDocument` | Anthropic, OpenAI, Textract, Google Vision | P2 | Invoice/receipt/document pipelines; image understanding for agents. (Supersedes the §8 stub.) |
+| `tasks-elevenlabs` | brand | `elevenlabs.tts/stt/cloneVoice/dub/soundEffect` | ElevenLabs | **P1** | Flagship voice; partnership-ready. Supersedes the §3 stub. |
+| `tasks-deepgram` | brand | `deepgram.transcribe/diarize/detectLanguage/summarize` | Deepgram | P2 | STT + audio analysis. |
+| `tasks-fal` | brand | `fal.run/generateImage/upscale` | Fal | **P1** | Fast image/model hosting. |
+| `tasks-replicate` | brand | `replicate.run/predict/getPrediction` | Replicate | P2 | Run any hosted model by id. |
+| `tasks-stability` | brand | `stability.generate/upscale/edit` | Stability AI | P2 | Image generation & editing. |
+| `tasks-textract` | brand | `textract.analyzeDocument/detectText` | AWS Textract | P2 | OCR / structured document extraction. Supersedes the §8 vision stub. |
 
 ## 3. Communications
 
@@ -116,7 +143,7 @@ Reliable delivery that never drops on a downstream blip; `await*` tasks = durabl
 | `tasks-email` | cap | `email.send/template/awaitReply` | Resend, SendGrid, SES, Postmark | **P1** | `awaitReply` gates a run on a human replying. |
 | `tasks-sms` | cap | `sms.send/awaitReply` | Twilio, Vonage, MessageBird | P2 | 2FA / notifications with retry. |
 | `tasks-push` | cap | `push.send/subscribe` | FCM, APNs, Expo, Web Push | P3 | Mobile/web notifications. |
-| `tasks-voice` | cap | → see [§2 Multimodal generation](#multimodal-generation) | ElevenLabs, Deepgram, Vapi | P2 | Full voice surface (transcribe/synthesize/clone/call) is specced in §2. |
+| voice (STT/TTS) | brand | → vendor packs in [§2 Multimodal generation](#multimodal-generation) | ElevenLabs, Deepgram | P1–P2 | `tasks-elevenlabs` / `tasks-deepgram`; real-time call agents would be `tasks-vapi`. |
 
 ## 4. Payments, billing & finance
 
@@ -169,7 +196,7 @@ Unglamorous, high-leverage. `tasks-http` is the universal escape hatch — cheap
 | `tasks-gcal` | brand | `gcal.createEvent/suggestTime/respond` | Google Calendar | P3 | Scheduling assistants. |
 | `tasks-gmail` | brand | `gmail.search/draft/label/send` | Gmail API | P3 | Inbox automation. |
 | `tasks-gdrive` | brand | `gdrive.upload/search/export` | Google Drive | P3 | Doc pipelines. |
-| `tasks-vision` | cap | → see [§2 Multimodal generation](#multimodal-generation) | Anthropic, OpenAI, Textract | P2 | OCR/describe/detect/extractDocument is specced in §2. |
+| vision | brand/cap | → [§2](#multimodal-generation) | Textract, `tasks-llm` | P2 | OCR/doc-extraction = `tasks-textract`; "describe this image" = multimodal `tasks-llm`, not a pack. |
 | `tasks-pdf` | cap | `pdf.extract/render/merge/split` | pdf-lib / poppler | P3 | Document processing. |
 | `tasks-social` | cap | `social.post/schedule` | X, LinkedIn | P3 | Draft-and-post workflows. |
 | `tasks-shopify` | brand | `shopify.getOrder/fulfill/updateInventory` | Shopify | P3 | Commerce ops. |

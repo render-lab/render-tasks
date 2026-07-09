@@ -114,6 +114,12 @@ preferences; violating them breaks durability, registration, or upgrades.
   `tasks-slack` (thin) or `tasks-llm` (with an adapter). Match its file layout, its
   `tsconfig.json` extending `../../tsconfig.base.json`, and its test style (impls tested
   with injected fakes, no network).
+- **Vendor-first package shape** ([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)).
+  Default to a **brand pack per product** (one vendor = one pack, full-fidelity to its API,
+  partnership-ready). Build a **capability** pack only for the enumerated commodities
+  (`tasks-llm`, `tasks-embed`, `tasks-storage`, `tasks-keyvalue`, `tasks-http`, `tasks-scrape`,
+  `tasks-email`, and orchestration primitives like `tasks-agent`). The tell: do people *choose*
+  the tool (→ vendor pack) or *swap* it (→ capability)?
 - **Two tiers of tests** ([ADR-0010](docs/adr/0010-two-tier-testing.md)). Tier 1 —
   `*.test.ts` — is hermetic (no secrets, no network; fakes injected at the port boundary)
   and runs on every `pnpm -r test`; if a change makes it need a key or network, inject a
