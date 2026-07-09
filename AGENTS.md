@@ -120,8 +120,12 @@ preferences; violating them breaks durability, registration, or upgrades.
 - **Vendor-first package shape** ([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)).
   Default to a **brand pack per product** (one vendor = one pack, full-fidelity to its API,
   partnership-ready). Build a **capability** pack only for the enumerated commodities
-  (`tasks-llm`, `tasks-embed`, `tasks-storage`, `tasks-keyvalue`, `tasks-http`, `tasks-scrape`,
-  `tasks-email`, and orchestration primitives like `tasks-agent`). The tell: do people *choose*
+  (`tasks-llm`, `tasks-embed`, `tasks-storage`, `tasks-http`, `tasks-scrape`, and orchestration
+  primitives like `tasks-agent`). Render's own primitives are **first-party** packs
+  (`render-postgres`, `render-kv`, `render`; [ADR-0015](docs/adr/0015-render-first-party-primitive-packs.md)),
+  and transactional **communications — email, SMS, push — are vendor-first** (`tasks-resend`,
+  `tasks-twilio`, `tasks-fcm`, …; no generic `tasks-email`/`tasks-sms`/`tasks-push` capability;
+  [ADR-0016](docs/adr/0016-transactional-comms-vendor-first.md)). The tell: do people *choose*
   the tool (→ vendor pack) or *swap* it (→ capability)?
 - **Two tiers of tests** ([ADR-0010](docs/adr/0010-two-tier-testing.md)). Tier 1 —
   `*.test.ts` — is hermetic (no secrets, no network; fakes injected at the port boundary)

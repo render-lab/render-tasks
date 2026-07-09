@@ -24,6 +24,8 @@ Consequences. All are **Accepted** as of the POC.
 | [0012](0012-durable-agent-loop.md) | The durable agent loop drives tasks — steps and tool calls are Render subtasks |
 | [0013](0013-vendor-first-package-shape.md) | Default to vendor (brand) packs; capability packs only for an enumerated list of commodities |
 | [0014](0014-shared-task-core-mechanism-library.md) | A shared `tasks-core` library holds mechanism (HTTP client, poll helpers); retry tuning and DTO mapping stay per-package |
+| [0015](0015-render-first-party-primitive-packs.md) | Render primitives are first-party packs (`render-postgres`, `render-kv`, `render` control-plane), superseding the generic `tasks-postgres`/`tasks-keyvalue` |
+| [0016](0016-transactional-comms-vendor-first.md) | Transactional comms (email, SMS, push) are vendor-first (`tasks-resend`, `tasks-twilio`, `tasks-fcm`); removes the `tasks-email` capability exception |
 
 ## Adding an ADR
 

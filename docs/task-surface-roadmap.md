@@ -6,14 +6,25 @@ a demo, not enough to be a package a dev reaches for by default. This doc define
 complete for the common workflows (roughly 8–14 tasks each — full CRUD + list/search + the
 key vendor actions), without mirroring the entire vendor SDK.
 
+**Shape follows [ADR-0013](adr/0013-vendor-first-package-shape.md): vendor-first.** The
+default is a **vendor (brand) pack — one pack per product**, full-fidelity to that product's
+object model. A **capability** pack (swappable drivers behind one surface) is the *exception*,
+built only for a short, closed list of commodities. The tell: **do people *choose* this tool
+(→ vendor pack) or *swap* it (→ capability)?** Render's own primitives are **first-party
+packs** ([ADR-0015](adr/0015-render-first-party-primitive-packs.md)).
+
 Legend: **✅ shipped** · **⬜ to build**. When built, each task follows the same contract
 ([`AGENTS.md`](../AGENTS.md)): port-injected, `*Impl` + wrapped task, JSON DTOs, baked-in
-retry, lazy creds, and a hermetic test. New writes ship with their matching read. Cross-pack
-overlaps are flagged rather than duplicated.
+retry, lazy creds, a hermetic test, and — where it does HTTP — the shared `@render-lab/tasks-core`
+client/poll helpers ([ADR-0014](adr/0014-shared-task-core-mechanism-library.md)). New writes
+ship with their matching read. Cross-pack overlaps are flagged rather than duplicated.
 
 ---
 
-## Capability packages
+## Capability packages *(the closed exception list — ADR-0013)*
+
+These are the only capability packs. The list is closed; adding to it needs an ADR. Everything
+else is a vendor pack.
 
 ### tasks-llm
 | Task | Status | Note |
@@ -27,40 +38,29 @@ overlaps are flagged rather than duplicated.
 | `llm.moderate` | ⬜ | Safety/policy classification. |
 | `llm.translate` | ⬜ | Translate text between languages. |
 
-### tasks-scrape
+### tasks-scrape  *(plain fetch/extract only — differentiated crawl/render is a vendor pack)*
 | Task | Status | Note |
 | --- | --- | --- |
 | `scrape.fetch` | ✅ | |
 | `scrape.extract` | ✅ | |
 | `scrape.toMarkdown` | ⬜ | Fetch + readability → clean markdown (RAG/agent input format). |
-| `scrape.crawl` | ⬜ | Bounded multi-page crawl; per-URL durable fan-out. |
+| `scrape.crawl` | ⬜ | Bounded multi-page crawl over plain fetch; per-URL durable fan-out. |
 | `scrape.extractLinks` | ⬜ | Pull links to feed a crawl/audit. |
-| `scrape.screenshot` | ⬜ | Visual capture (Browserbase/Firecrawl driver). |
 | `scrape.extractMetadata` | ⬜ | Title/OG/meta tags. |
 | `scrape.sitemap` | ⬜ | Seed a crawl from sitemap.xml. |
+| ~~`scrape.screenshot`~~ | — | **Moved out.** JS-render, screenshots, and managed crawl are differentiated — they belong in vendor packs (`tasks-firecrawl`, `tasks-browserbase`), not a driver here (ADR-0013 corollary). |
 
 ### tasks-http  *(keep lean — an escape hatch, not a client lib)*
 | Task | Status | Note |
 | --- | --- | --- |
-| `http.request` | ✅ | |
+| `http.request` | ✅ | Returns the full response incl. 4xx (escape hatch); keeps its own fetch, not `tasks-core`'s client. |
 | `http.poll` | ✅ | |
 | `http.webhookVerify` | ✅ | |
 | `http.graphql` | ⬜ | GraphQL query/mutation with variables. |
 | `http.paginate` | ⬜ | Follow cursor/`Link` pagination and accumulate. |
 | `http.download` | ⬜ | Stream a URL to `tasks-storage` (compose, don't duplicate). |
 
-### tasks-email  *(capability — needs a 2nd driver)*
-| Task | Status | Note |
-| --- | --- | --- |
-| `email.send` | ✅ | |
-| `email.template` | ✅ | |
-| `email.awaitReply` | ✅ | |
-| **SendGrid driver** | ⬜ | 2nd real driver via `EMAIL_PROVIDER` — honors the ≥2-driver capability rule. |
-| `email.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
-| `email.addContact` | ⬜ | Manage audiences/lists. |
-| `email.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
-
-### tasks-agent
+### tasks-agent  *(orchestration primitive — no vendor to name)*
 | Task | Status | Note |
 | --- | --- | --- |
 | `agent.plan` | ✅ | |
@@ -70,13 +70,67 @@ overlaps are flagged rather than duplicated.
 | `agent.runTool` | ⬜ | Execute one named tool as its own durable subtask. |
 | `agent.compressHistory` | ⬜ | Summarize the ReAct trace to fit context. |
 | `agent.route` | ⬜ | Pick a tool-set/sub-workflow from the goal. |
-| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `tasks-keyvalue`). |
+| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `render-kv`). |
+
+> Other enumerated capability exceptions not yet built: `tasks-embed`, `tasks-storage`
+> (blob over S3/R2/GCS), plus orchestration primitives `tasks-eval`, `tasks-mcp`, native
+> `tasks-rag`. See [`catalog.md`](../catalog.md). **`tasks-keyvalue` and the generic
+> `tasks-postgres` are superseded** by the first-party `render-kv` / `render-postgres` packs
+> below for the Render-native case (ADR-0015); a provider-agnostic facade returns only if
+> real swap-demand appears.
 
 ---
 
-## Dev-tools brand packages
+## First-party Render packs *(ADR-0015)*
 
-### tasks-github
+Render's own primitives are first-party packs — not generic capabilities. They own the
+zero-config **private-network** connection (Render injects `DATABASE_URL` / `REDIS_URL`),
+read lazily at first use (ADR-0007), and are the reference "runs on the platform it targets"
+packs. Namespaces are reserved first-party (`render/*`, ADR-0002).
+
+### render-postgres  *(data-plane — talk to your Render Postgres; `pg` driver)*
+| Task | Status | Note |
+| --- | --- | --- |
+| `postgres.query` | ⬜ | Parameterized SELECT → JSON rows. The everyday read. |
+| `postgres.execute` | ⬜ | INSERT/UPDATE/DELETE → `rowCount`. |
+| `postgres.upsert` | ⬜ | Insert-or-update by key — the common workflow write. |
+| `postgres.transaction` | ⬜ | Run statements atomically; one durable attempt = one tx. |
+| `postgres.batchInsert` | ⬜ | Bulk insert (fan-in sink for pipelines). |
+| `postgres.migrate` | ⬜ | Apply an idempotent schema migration (bootstrap). |
+| `postgres.snapshotToStorage` | ⬜ | Dump a query/table to blob (composes `tasks-storage`). |
+
+### render-kv  *(data-plane — Valkey/Redis-compatible Render Key Value; `ioredis` driver)*
+| Task | Status | Note |
+| --- | --- | --- |
+| `kv.get` · `kv.set` | ⬜ | With optional TTL. Workflow scratch state. |
+| `kv.incr` | ⬜ | Atomic counters (rate/quotas). |
+| `kv.expire` · `kv.delete` | ⬜ | TTL management / cleanup. |
+| `kv.lock` | ⬜ | **Distributed lock** — dedupe / idempotency guard. The headline workflow primitive. |
+| `kv.getJson` · `kv.setJson` | ⬜ | Typed convenience over get/set. |
+
+### render  *(control-plane — Render API; durable orchestration verbs only, not an API mirror)*
+Scope is the **async ops that benefit from durability**; read-only browsing and config CRUD
+stay with the Dashboard / CLI / [Render MCP](../README.md). Lower priority than the data-plane
+packs above.
+| Task | Status | Note |
+| --- | --- | --- |
+| `render.triggerDeploy` | ⬜ | Kick a service deploy. |
+| `render.awaitDeploy` | ⬜ | Durably poll until a deploy is live/failed (`pollGate`, like `mergeWhenGreen`). CI/CD promote-or-rollback. |
+| `render.scaleService` | ⬜ | Set instance count / plan — scale up before a batch job, down after. |
+| `render.suspendService` · `render.resumeService` | ⬜ | Cost/ops automation. |
+| `render.provisionPostgres` · `render.provisionKeyValue` | ⬜ | Create data primitives + wait ready (ephemeral envs). |
+| `render.createPrivateService` | ⬜ | Provision a **private service** (the "pserv" ask) + wait ready. A private service is reached over plain private-network HTTP; the only pack-worthy verb is provisioning it. |
+| `render.getService` | ⬜ | Minimal read to resolve ids / poll state (not a full listing API). |
+
+---
+
+## Vendor (brand) packages
+
+The default shape. Grouped by domain; each targets full-fidelity to its product.
+
+### Dev tools & incident
+
+#### tasks-github
 | Task | Status | Note |
 | --- | --- | --- |
 | `github.listNewIssues` · `applyLabels` · `openPR` · `reviewPR` · `mergeWhenGreen` · `dispatchWorkflow` · `searchCode` | ✅ | shipped |
@@ -88,17 +142,18 @@ overlaps are flagged rather than duplicated.
 | `github.getFileContents` | ⬜ | Agentic-coding read. |
 | `github.commitFile` | ⬜ | Agentic-coding write (read → edit → PR). |
 
-### tasks-slack
+#### tasks-gitlab
 | Task | Status | Note |
 | --- | --- | --- |
-| `slack.postMessage` · `openThread` · `updateMessage` · `awaitReaction` · `uploadFile` | ✅ | shipped |
-| `slack.awaitReply` | ⬜ | Durable wait on a threaded text reply. |
-| `slack.addReaction` | ⬜ | Ack patterns. |
-| `slack.scheduleMessage` | ⬜ | Send later. |
-| `slack.listChannelHistory` | ⬜ | Read context before acting. |
-| `slack.getPermalink` | ⬜ | Deep-link a message elsewhere. |
+| `gitlab.listMergeRequests` · `mergeWhenGreen` · `createIssue` · `comment` | ✅ | shipped |
+| `gitlab.createMergeRequest` | ⬜ | |
+| `gitlab.getMergeRequest` | ⬜ | |
+| `gitlab.triggerPipeline` | ⬜ | |
+| `gitlab.getPipelineStatus` | ⬜ | |
+| `gitlab.getIssue` | ⬜ | |
+| `gitlab.closeIssue` | ⬜ | |
 
-### tasks-linear
+#### tasks-linear
 | Task | Status | Note |
 | --- | --- | --- |
 | `linear.createIssue` · `moveIssue` · `commentOnIssue` · `listCycleIssues` · `linkPR` | ✅ | shipped |
@@ -110,7 +165,7 @@ overlaps are flagged rather than duplicated.
 | `linear.listTeams` | ⬜ | Discover `teamId`. |
 | `linear.createProject` | ⬜ | Project-level automation. |
 
-### tasks-jira
+#### tasks-jira
 | Task | Status | Note |
 | --- | --- | --- |
 | `jira.createIssue` · `transition` · `comment` · `jql` | ✅ | shipped |
@@ -121,18 +176,7 @@ overlaps are flagged rather than duplicated.
 | `jira.linkIssues` | ⬜ | Relate duplicates/blockers. |
 | `jira.addAttachment` | ⬜ | |
 
-### tasks-gitlab
-| Task | Status | Note |
-| --- | --- | --- |
-| `gitlab.listMergeRequests` · `mergeWhenGreen` · `createIssue` · `comment` | ✅ | shipped |
-| `gitlab.createMergeRequest` | ⬜ | |
-| `gitlab.getMergeRequest` | ⬜ | |
-| `gitlab.triggerPipeline` | ⬜ | |
-| `gitlab.getPipelineStatus` | ⬜ | |
-| `gitlab.getIssue` | ⬜ | |
-| `gitlab.closeIssue` | ⬜ | |
-
-### tasks-sentry
+#### tasks-sentry
 | Task | Status | Note |
 | --- | --- | --- |
 | `sentry.listNewErrors` · `getIssue` · `resolveIssue` · `assignIssue` | ✅ | shipped |
@@ -142,7 +186,7 @@ overlaps are flagged rather than duplicated.
 | `sentry.listEvents` | ⬜ | Events of an issue. |
 | `sentry.listProjects` | ⬜ | Discovery. |
 
-### tasks-pagerduty
+#### tasks-pagerduty
 | Task | Status | Note |
 | --- | --- | --- |
 | `pagerduty.trigger` · `acknowledge` · `resolve` · `addNote` | ✅ | shipped |
@@ -152,21 +196,48 @@ overlaps are flagged rather than duplicated.
 | `pagerduty.listOnCall` | ⬜ | Who to notify. |
 | `pagerduty.snooze` | ⬜ | |
 
-### tasks-figma
+### Comms
+
+#### tasks-slack
 | Task | Status | Note |
 | --- | --- | --- |
-| `figma.getFile` · `exportFrame` · `listComments` | ✅ | shipped |
-| `figma.postComment` | ⬜ | Write feedback back into the file. |
-| `figma.getFileNodes` | ⬜ | Fetch specific nodes. |
-| `figma.getComponents` | ⬜ | Design-system inventory. |
-| `figma.getStyles` | ⬜ | |
-| `figma.getVersions` | ⬜ | |
+| `slack.postMessage` · `openThread` · `updateMessage` · `awaitReaction` · `uploadFile` | ✅ | shipped |
+| `slack.awaitReply` | ⬜ | Durable wait on a threaded text reply. |
+| `slack.addReaction` | ⬜ | Ack patterns. |
+| `slack.scheduleMessage` | ⬜ | Send later. |
+| `slack.listChannelHistory` | ⬜ | Read context before acting. |
+| `slack.getPermalink` | ⬜ | Deep-link a message elsewhere. |
 
----
+#### tasks-discord
+| Task | Status | Note |
+| --- | --- | --- |
+| `discord.postMessage` · `createThread` · `awaitButton` | ✅ | shipped |
+| `discord.editMessage` | ⬜ | Update a posted message. |
+| `discord.addReaction` | ⬜ | Ack patterns. |
+| `discord.awaitReaction` | ⬜ | Durable wait on an emoji reaction. |
+| `discord.createWebhookMessage` | ⬜ | Post via channel webhook (no bot presence). |
+| `discord.listMessages` | ⬜ | Read channel context. |
 
-## Product / SaaS brand packages
+#### tasks-resend  *(email — vendor-first per [ADR-0016](adr/0016-transactional-comms-vendor-first.md); currently shipped as `tasks-email`, rename pending)*
+| Task | Status | Note |
+| --- | --- | --- |
+| `email.send` · `email.template` · `email.awaitReply` | ✅ | Shipped under `tasks-email`; move to `tasks-resend` on rename. |
+| `email.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
+| `email.createBroadcast` · `email.sendBroadcast` | ⬜ | Resend broadcasts — the differentiated surface a capability would have hidden. |
+| `email.addContact` · `email.listAudiences` | ⬜ | Audiences/contacts. |
+| `email.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
+| `email.verifyWebhook` | ⬜ | Verify Resend event webhooks. |
 
-### tasks-stripe
+> **Transactional comms are vendor-first, not capabilities** ([ADR-0016](adr/0016-transactional-comms-vendor-first.md)):
+> each provider is its own pack, full-fidelity to its API. Candidate packs (not yet built):
+> other **email** (`tasks-sendgrid`, `tasks-postmark`), **SMS** (`tasks-twilio`, `tasks-vonage`),
+> and **push** (`tasks-fcm`, `tasks-onesignal`, `tasks-expo`). No generic `tasks-email` /
+> `tasks-sms` / `tasks-push` capability; a thin `notify.*` facade comes later only on real
+> swap-demand.
+
+### Product / SaaS
+
+#### tasks-stripe
 | Task | Status | Note |
 | --- | --- | --- |
 | `stripe.getFailedInvoice` · `retryCharge` · `dunningStep` · `refund` | ✅ | shipped |
@@ -179,7 +250,7 @@ overlaps are flagged rather than duplicated.
 | `stripe.createPaymentIntent` | ⬜ | |
 | `stripe.createCheckoutSession` | ⬜ | Hosted checkout link. |
 
-### tasks-notion
+#### tasks-notion
 | Task | Status | Note |
 | --- | --- | --- |
 | `notion.queryDatabase` · `upsertPage` · `appendBlock` · `pageToMarkdown` | ✅ | shipped |
@@ -190,7 +261,7 @@ overlaps are flagged rather than duplicated.
 | `notion.archivePage` | ⬜ | Cleanup. |
 | `notion.listUsers` | ⬜ | Resolve assignees. |
 
-### tasks-intercom
+#### tasks-intercom
 | Task | Status | Note |
 | --- | --- | --- |
 | `intercom.getConversation` · `reply` · `tagUser` · `createTicket` | ✅ | shipped |
@@ -201,7 +272,7 @@ overlaps are flagged rather than duplicated.
 | `intercom.updateContact` | ⬜ | Enrichment. |
 | `intercom.addNote` | ⬜ | Internal annotation. |
 
-### tasks-hubspot
+#### tasks-hubspot
 | Task | Status | Note |
 | --- | --- | --- |
 | `hubspot.upsertContact` · `logActivity` · `createDeal` | ✅ | shipped |
@@ -213,7 +284,7 @@ overlaps are flagged rather than duplicated.
 | `hubspot.createTask` | ⬜ | Follow-up automation. |
 | `hubspot.addToList` | ⬜ | Segmentation. |
 
-### tasks-shopify
+#### tasks-shopify
 | Task | Status | Note |
 | --- | --- | --- |
 | `shopify.getOrder` · `listOrders` · `fulfillOrder` · `updateInventory` | ✅ | shipped |
@@ -226,11 +297,9 @@ overlaps are flagged rather than duplicated.
 | `shopify.getCustomer` | ⬜ | |
 | `shopify.searchCustomers` | ⬜ | |
 
----
+### Productivity (Google Workspace)
 
-## Productivity (Google Workspace) brand packages
-
-### tasks-gmail
+#### tasks-gmail
 | Task | Status | Note |
 | --- | --- | --- |
 | `gmail.search` · `draft` · `label` · `send` | ✅ | shipped |
@@ -243,7 +312,7 @@ overlaps are flagged rather than duplicated.
 | `gmail.trash` | ⬜ | |
 | `gmail.awaitReply` | ⬜ | Durable wait for a human email reply. |
 
-### tasks-gcal
+#### tasks-gcal
 | Task | Status | Note |
 | --- | --- | --- |
 | `gcal.createEvent` · `suggestTime` · `respond` · `listEvents` | ✅ | shipped |
@@ -253,7 +322,7 @@ overlaps are flagged rather than duplicated.
 | `gcal.findFreeBusy` | ⬜ | Free/busy across attendees. |
 | `gcal.quickAdd` | ⬜ | Natural-language create. |
 
-### tasks-gdrive
+#### tasks-gdrive
 | Task | Status | Note |
 | --- | --- | --- |
 | `gdrive.upload` · `search` · `export` | ✅ | shipped |
@@ -265,29 +334,60 @@ overlaps are flagged rather than duplicated.
 | `gdrive.copy` | ⬜ | |
 | `gdrive.delete` | ⬜ | |
 
----
+### Infra
 
-## Infra brand packages
-
-### tasks-cloudflare
+#### tasks-cloudflare
 | Task | Status | Note |
 | --- | --- | --- |
 | `cloudflare.purgeCache` · `dnsUpsert` · `deployWorker` | ✅ | shipped |
 | `cloudflare.listDnsRecords` | ⬜ | |
 | `cloudflare.deleteDnsRecord` | ⬜ | |
-| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `tasks-keyvalue`). |
+| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `render-kv`). |
 | `cloudflare.workersKvGet` | ⬜ | |
 | `cloudflare.uploadToR2` | ⬜ | Prefer `tasks-storage` unless CF-specific. |
+
+#### tasks-figma
+| Task | Status | Note |
+| --- | --- | --- |
+| `figma.getFile` · `exportFrame` · `listComments` | ✅ | shipped |
+| `figma.postComment` | ⬜ | Write feedback back into the file. |
+| `figma.getFileNodes` | ⬜ | Fetch specific nodes. |
+| `figma.getComponents` | ⬜ | Design-system inventory. |
+| `figma.getStyles` | ⬜ | |
+| `figma.getVersions` | ⬜ | |
+
+---
+
+## Candidate vendor packs *(not yet built — vendor-first expansion)*
+
+Under ADR-0013 the differentiated / agentic tools are their own vendor packs, not drivers.
+Prioritized in [`catalog.md`](../catalog.md); highlights: `tasks-firecrawl`,
+`tasks-browserbase` (JS-render / managed crawl / screenshot — the surface pulled out of
+`tasks-scrape`), `tasks-exa` / `tasks-tavily` (search), `tasks-e2b` (code sandbox),
+`tasks-elevenlabs` / `tasks-deepgram` (voice), `tasks-pinecone` (managed vectors; pgvector
+lives in `render-postgres`).
 
 ---
 
 ## Cross-cutting notes
 
+- **Vendor-first is the default; the capability list is closed.** New packs are vendor packs
+  unless the thing is one of the enumerated commodities (ADR-0013). A vendor's commodity
+  endpoint (e.g. OpenAI chat) lives in the capability pack (`tasks-llm`); its differentiated
+  products get their own vendor packs.
+- **Render primitives are first-party** (ADR-0015): `render-postgres` / `render-kv` own the
+  zero-config private-network connection; `render` control-plane is scoped to durable
+  orchestration verbs (deploy/provision/scale), not an API mirror. They supersede the generic
+  `tasks-postgres` / `tasks-keyvalue`.
 - **Reads for writes / discovery** are the bulk of the additions — dedupe-before-create,
-  read-after-write, and `list*` tasks so callers stop hardcoding ids.
-- **Durable waits** (`slack.awaitReply`, `gmail.awaitReply`) reuse the poll-with-retry +
-  injected-port pattern from `slack.awaitReaction` / `email.awaitReply` / `discord.awaitButton`.
-- **No duplication across packs:** storage vs `cloudflare.uploadToR2`, KV vs Workers KV,
-  embeddings (`tasks-llm` vs a future `tasks-embed`) — flagged inline; one home per capability.
-- **Build order:** the reads/searches and signature-verify tasks are the highest leverage;
-  everything here is worth building, sequenced by which demos and real workflows need it first.
+  read-after-write, and `list*`/`get*` tasks so callers stop hardcoding ids.
+- **Durable waits** (`slack.awaitReply`, `gmail.awaitReply`, `discord.awaitReaction`,
+  `render.awaitDeploy`) reuse `tasks-core`'s `pollUntil` / `pollGate` + injected-port pattern
+  (ADR-0014), the same shape as `slack.awaitReaction` / `email.awaitReply` /
+  `discord.awaitButton` / `*.mergeWhenGreen`.
+- **No duplication across packs:** blob storage vs `cloudflare.uploadToR2`, `render-kv` vs
+  Cloudflare Workers KV, embeddings (`tasks-llm` vs a future `tasks-embed`) — flagged inline;
+  one home per capability.
+- **Build order:** the reads/searches and signature-verify tasks are the highest leverage,
+  then the first-party `render-postgres` / `render-kv` data-plane packs (unlock stateful
+  pipelines), with the `render` control-plane pack last.

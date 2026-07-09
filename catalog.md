@@ -26,9 +26,12 @@ Decide with one tell: **do people *choose* this tool, or *swap* it?**
   can co-market and even co-maintain.
 - **Swap it** freely because it's a commodity with an honest shared interface → **capability
   pack**. This is the *exception*, and the list is closed: `tasks-llm`, `tasks-embed`,
-  `tasks-storage`, `tasks-keyvalue`, `tasks-http`, `tasks-scrape` (plain fetch), `tasks-email`
-  (transactional delivery), plus orchestration primitives with no vendor to name
-  (`tasks-agent`, `tasks-eval`, `tasks-mcp`, native `tasks-rag`).
+  `tasks-storage`, `tasks-http`, `tasks-scrape` (plain fetch), plus orchestration primitives
+  with no vendor to name (`tasks-agent`, `tasks-eval`, `tasks-mcp`, native `tasks-rag`).
+  Transactional comms (email/SMS/push) are **not** here — they're vendor-first (ADR-0016).
+- **Run it on Render** → **first-party pack** (`render-postgres`, `render-kv`, `render`
+  control-plane). Render's own primitives own the zero-config private-network connection;
+  they supersede the generic `tasks-postgres` / `tasks-keyvalue` (ADR-0015).
 
 Corollary: **differentiated agentic tools are vendor packs, not drivers.** Firecrawl is
 `tasks-firecrawl`, not a driver inside `tasks-scrape`; ElevenLabs is `tasks-elevenlabs`, not a
@@ -99,7 +102,7 @@ Each of these leans on per-task durable retry + dashboard lineage — impossible
 
 | Package | Kind | Namespace · tasks | Providers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-agent` | cap | `agent.plan/step/reflect/loop` (+`runTool/route/memory`) | uses `tasks-llm` | ✅ | **Durable ReAct loop** — survives a crash mid-loop, resumes from checkpoint. Agent memory folds in here (over `tasks-keyvalue` / a vector pack), not a separate pack. |
+| `tasks-agent` | cap | `agent.plan/step/reflect/loop` (+`runTool/route/memory`) | uses `tasks-llm` | ✅ | **Durable ReAct loop** — survives a crash mid-loop, resumes from checkpoint. Agent memory folds in here (over `render-kv` / a vector pack), not a separate pack. |
 | `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | `tasks-embed` + a vector pack + `tasks-llm` | P2 | Native retrieval orchestration; fan-out embedding as parallel durable runs. Frameworks (LlamaIndex) are their own vendor packs. |
 | `tasks-embed` | cap | `embed.text/image` | OpenAI, Cohere, Voyage | P2 | Commodity embeddings behind one surface; input side of `tasks-rag`. |
 | `tasks-eval` | cap | `eval.runSuite/gradePair/regressionGate` | `tasks-llm` | P2 | CI for prompts/agents; fan-out grading with lineage per case. |
@@ -115,7 +118,7 @@ Each of these leans on per-task durable retry + dashboard lineage — impossible
 | `tasks-tavily` | brand | `tavily.search/extract` | Tavily | P2 | Search + extract tuned for LLMs. |
 | `tasks-browserbase` | brand | `browserbase.createSession/act/extract/screenshot` | Browserbase | P2 | Managed headless browser; each action a checkpointed step. |
 | `tasks-e2b` | brand | `e2b.runCode/runCommand/writeFiles/uploadFile` | E2B | P2 | Isolated code/command sandbox — the agent's hands. |
-| `tasks-pinecone` | brand | `pinecone.upsert/query/delete/createIndex` | Pinecone | P2 | Managed vectors. (pgvector-backed vectors: via `tasks-postgres`.) |
+| `tasks-pinecone` | brand | `pinecone.upsert/query/delete/createIndex` | Pinecone | P2 | Managed vectors. (pgvector-backed vectors: via `render-postgres`.) |
 | `tasks-qdrant` | brand | `qdrant.upsert/query/delete/createCollection` | Qdrant | P2 | OSS/self-host vectors. |
 | `tasks-llamaindex` | brand | `llamaindex.buildIndex/query/retrieve` | LlamaIndex | P2 | RAG framework as a pack; alternative to native `tasks-rag`. |
 
@@ -140,9 +143,9 @@ Reliable delivery that never drops on a downstream blip; `await*` tasks = durabl
 
 | Package | Kind | Namespace · tasks | Providers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-email` | cap | `email.send/template/awaitReply` | Resend, SendGrid, SES, Postmark | **P1** | `awaitReply` gates a run on a human replying. |
-| `tasks-sms` | cap | `sms.send/awaitReply` | Twilio, Vonage, MessageBird | P2 | 2FA / notifications with retry. |
-| `tasks-push` | cap | `push.send/subscribe` | FCM, APNs, Expo, Web Push | P3 | Mobile/web notifications. |
+| `tasks-resend` | brand | `email.send/template/awaitReply` (+`sendBatch/broadcast/audiences`) | Resend | **P1** | Email is vendor-first (ADR-0016); shipped as `tasks-email`, rename pending. `awaitReply` gates a run on a human replying. Other email vendors: `tasks-sendgrid`, `tasks-postmark`. |
+| `tasks-twilio` | brand | `sms.send/awaitReply` (+ messaging services, verify) | Twilio | P2 | SMS is vendor-first (ADR-0016). Others: `tasks-vonage`, `tasks-messagebird`. |
+| `tasks-fcm` | brand | `push.send/subscribe` (+ topics/devices) | Firebase Cloud Messaging | P3 | Push is vendor-first (ADR-0016). Others: `tasks-onesignal`, `tasks-expo`, `tasks-apns`. |
 | voice (STT/TTS) | brand | → vendor packs in [§2 Multimodal generation](#multimodal-generation) | ElevenLabs, Deepgram | P1–P2 | `tasks-elevenlabs` / `tasks-deepgram`; real-time call agents would be `tasks-vapi`. |
 
 ## 4. Payments, billing & finance
@@ -163,9 +166,10 @@ Unglamorous, high-leverage. `tasks-http` is the universal escape hatch — cheap
 | Package | Kind | Namespace · tasks | Providers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `tasks-http` | cap | `http.request/poll/webhookVerify` | fetch | **P1** | Any REST API as a durable task; `poll` = durable wait-until. |
-| `tasks-postgres` | brand-ish | `pg.query/upsert/migrate/snapshotToBlob` | node-postgres | P2 | Render Postgres first-class. |
-| `tasks-storage` | cap | `blob.put/get/presign/list` | S3, R2, GCS | P2 | Provider-agnostic blob. |
-| `tasks-keyvalue` | cap | `kv.get/set/incr/lock` | Redis/Valkey (Render KV) | P2 | Distributed locks + state for workflows. |
+| `render-postgres` | first-party | `postgres.query/execute/upsert/transaction/migrate/snapshotToStorage` | `pg` (Render Postgres, private net) | P2 | First-party data-plane pack; supersedes the generic `tasks-postgres` (ADR-0015). |
+| `tasks-storage` | cap | `blob.put/get/presign/list` | S3, R2, GCS | P2 | Provider-agnostic blob (no first-party Render object store to name). |
+| `render-kv` | first-party | `kv.get/set/incr/expire/lock` | `ioredis` (Render Key Value, private net) | P2 | First-party data-plane pack; supersedes the generic `tasks-keyvalue` (ADR-0015). Distributed locks + workflow state. |
+| `render` | first-party | `render.triggerDeploy/awaitDeploy/scaleService/provision*` | Render API | P3 | Control-plane — durable orchestration verbs (deploy/provision/scale), not an API mirror (ADR-0015). |
 | `tasks-queue` | cap | `queue.enqueue/fanOut/awaitAll` | KV / SQS | P2 | Fan-out / fan-in as a package. |
 | `tasks-etl` | cap | `etl.extract/transform/load/dedupe` | — | P3 | Data-pipeline steps. |
 | `tasks-search` | cap | `search.index/query/suggest` | Typesense, Meilisearch, Elastic | P3 | Full-text indexing. |
