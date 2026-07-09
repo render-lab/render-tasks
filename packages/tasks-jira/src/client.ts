@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { Json, JiraIssue } from "./types.js";
+
+export type { FetchLike };
 
 /** A Jira issue `fields` object as posted to the REST API (JSON-serializable). */
 export type JiraFields = { [key: string]: Json };
@@ -17,21 +20,6 @@ export interface JiraPort {
 export interface JiraDeps {
   jira: JiraPort;
 }
-
-/** Minimal fetch shape the default port uses (keeps the port unit-testable). */
-export type FetchLike = (
-  url: string,
-  init: {
-    method: string;
-    headers: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /**
  * Wrap plain text as a minimal Atlassian Document Format (ADF) doc. Jira Cloud
@@ -61,7 +49,6 @@ export function textToAdf(text: string): Json {
 export function httpPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): JiraPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const required = (name: string): string => {
@@ -80,25 +67,30 @@ export function httpPort(
     return `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`;
   };
 
+  // HTTP Basic auth read lazily per call; `accept` rounds out the request the
+  // Jira Cloud REST v3 API expects. `content-type: application/json` is the
+  // shared client's default.
+  const { call: httpCall } = createHttpClient({
+    baseUrl: () => `${base()}/rest/api/3`,
+    auth: () => ({ authorization: authHeader(), accept: "application/json" }),
+    label: "Jira API",
+    fetchImpl: opts.fetchImpl,
+  });
+
+  // Adapt the shared client to this port's `(method, path, body)` shape. Read
+  // the response as text so an empty body (e.g. a 204 from a transition) never
+  // hits `res.json()`; `callJson` reproduces the old `text ? parse : {}`.
   const call = async (
     method: string,
     path: string,
     body?: unknown,
-  ): Promise<{ status: number; text: string }> => {
-    const res = await doFetch(`${base()}/rest/api/3${path}`, {
+  ): Promise<{ text: string }> => {
+    const text: string = await httpCall(path, {
       method,
-      headers: {
-        "content-type": "application/json",
-        accept: "application/json",
-        authorization: authHeader(),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      responseType: "text",
+      ...(body === undefined ? {} : { body }),
     });
-    const text = await res.text().catch(() => "");
-    if (!res.ok) {
-      throw new Error(`Jira ${method} ${path} failed: ${res.status} ${text}`.trim());
-    }
-    return { status: res.status, text };
+    return { text };
   };
 
   const callJson = async (

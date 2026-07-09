@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { Order, OrderLineItem } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Shopify the tasks need. Impls depend on this port so they can be
@@ -22,21 +25,6 @@ export interface ShopifyPort {
 export interface ShopifyDeps {
   shopify: ShopifyPort;
 }
-
-/** Minimal fetch shape the Shopify port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** Shape of a raw Shopify line item as returned by the Admin REST API. */
 interface RawLineItem {
@@ -96,7 +84,6 @@ export function toOrder(raw: RawOrder): Order {
 export function shopifyFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): ShopifyPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -121,28 +108,12 @@ export function shopifyFetchPort(
     return `https://${store}/admin/api/2024-10`;
   };
 
-  const call = async (
-    path: string,
-    init?: { method?: string; body?: unknown },
-  ): Promise<any> => {
-    const res = await doFetch(`${baseUrl()}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        "X-Shopify-Access-Token": token(),
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined
-        ? { body: JSON.stringify(init.body) }
-        : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(
-        `Shopify API ${path} failed: ${res.status} ${detail}`.trim(),
-      );
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl,
+    auth: () => ({ "X-Shopify-Access-Token": token() }),
+    label: "Shopify API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async getOrder(id) {

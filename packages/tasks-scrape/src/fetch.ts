@@ -1,4 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
+import { isRetryable } from "@render-lab/tasks-core";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
 import { SCRAPE_RETRY } from "./retry.js";
 import type { FetchInput, FetchResult } from "./types.js";
@@ -13,7 +14,7 @@ export async function fetchUrlImpl(
   deps: ScrapeDeps = defaultDeps,
 ): Promise<FetchResult> {
   const res = await deps.scrape.fetch(input.url, input.headers);
-  if (res.status === 429 || res.status >= 500) {
+  if (isRetryable(res.status)) {
     throw new Error(`scrape.fetch ${input.url} failed: ${res.status}`);
   }
   return res;

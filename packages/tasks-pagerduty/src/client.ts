@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { EventResult, Severity } from "./types.js";
+
+export type { FetchLike };
 
 /** Fields the enqueue port needs to build an Events API v2 request. */
 export interface EnqueuePayload {
@@ -26,18 +29,7 @@ export interface PagerDutyDeps {
   pagerduty: PagerDutyPort;
 }
 
-/** Minimal fetch shape the port uses (keeps it unit-testable, no network). */
-export type FetchLike = (
-  url: string,
-  init: { method: string; headers: Record<string, string>; body: string },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
-
-const EVENTS_URL = "https://events.pagerduty.com/v2/enqueue";
+const EVENTS_BASE = "https://events.pagerduty.com";
 const REST_BASE = "https://api.pagerduty.com";
 
 /**
@@ -51,7 +43,6 @@ const REST_BASE = "https://api.pagerduty.com";
 export function pagerDutyHttpPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): PagerDutyPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const routingKey = (): string => {
@@ -75,6 +66,23 @@ export function pagerDutyHttpPort(
     return t;
   };
 
+  // Two clients: the Events API v2 endpoint is unauthenticated (the routing key
+  // travels in the body), while the REST API needs a token + versioned accept.
+  const events = createHttpClient({
+    baseUrl: EVENTS_BASE,
+    label: "PagerDuty Events",
+    fetchImpl: opts.fetchImpl,
+  });
+  const rest = createHttpClient({
+    baseUrl: REST_BASE,
+    auth: () => ({
+      accept: "application/vnd.pagerduty+json;version=2",
+      authorization: `Token token=${apiToken()}`,
+    }),
+    label: "PagerDuty addNote",
+    fetchImpl: opts.fetchImpl,
+  });
+
   return {
     async enqueue(action, payload) {
       const body: Record<string, unknown> = {
@@ -90,40 +98,17 @@ export function pagerDutyHttpPort(
           ...(payload.details ? { custom_details: payload.details } : {}),
         };
       }
-      const res = await doFetch(EVENTS_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `PagerDuty Events ${action} failed: ${res.status} ${detail}`.trim(),
-        );
-      }
-      const data = await res.json();
+      const data = await events.call("/v2/enqueue", { method: "POST", body });
       return {
         dedupKey: data?.dedup_key ?? payload.dedupKey ?? "",
         status: data?.status ?? "",
       };
     },
     async addNote(incidentId, note) {
-      const res = await doFetch(`${REST_BASE}/incidents/${incidentId}/notes`, {
+      const data = await rest.call(`/incidents/${incidentId}/notes`, {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          accept: "application/vnd.pagerduty+json;version=2",
-          authorization: `Token token=${apiToken()}`,
-        },
-        body: JSON.stringify({ note: { content: note } }),
+        body: { note: { content: note } },
       });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `PagerDuty addNote failed: ${res.status} ${detail}`.trim(),
-        );
-      }
-      const data = await res.json();
       return { noteId: data?.note?.id ?? "" };
     },
   };

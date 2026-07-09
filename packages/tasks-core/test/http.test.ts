@@ -75,6 +75,31 @@ describe("createHttpClient", () => {
     await expect(client.call("/p")).rejects.toThrow(/TOKEN is required/);
   });
 
+  it("sends rawBody verbatim (no JSON re-encoding) and honors a content-type override", async () => {
+    const { impl, calls } = fakeFetch({ ok: true, status: 200, body: {} });
+    const client = createHttpClient({ baseUrl: "https://x.test", fetchImpl: impl });
+
+    await client.call("/upload", {
+      method: "POST",
+      rawBody: "a=1&b=2",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    });
+
+    expect(calls[0]!.init.body).toBe("a=1&b=2");
+    expect(calls[0]!.init.headers["content-type"]).toBe(
+      "application/x-www-form-urlencoded",
+    );
+  });
+
+  it("returns the raw text body when responseType is 'text'", async () => {
+    const { impl } = fakeFetch({ ok: true, status: 200, text: "ok" });
+    const client = createHttpClient({ baseUrl: "https://x.test", fetchImpl: impl });
+
+    const out = await client.call("/webhook", { method: "POST", responseType: "text" });
+
+    expect(out).toBe("ok");
+  });
+
   it("throws with vendor + path + status + body on a non-2xx response", async () => {
     const { impl } = fakeFetch({ ok: false, status: 500, text: "boom" });
     const client = createHttpClient({

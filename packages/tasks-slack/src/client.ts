@@ -1,3 +1,4 @@
+import { throwIfNotOk } from "@render-lab/tasks-core";
 import type {
   SlackAttachment,
   SlackBlock,
@@ -103,10 +104,7 @@ export function webhookPort(
           username: payload.username,
         }),
       });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(`Slack webhook failed: ${res.status} ${detail}`.trim());
-      }
+      await throwIfNotOk(res, "Slack webhook");
       return true;
     },
   };
@@ -160,10 +158,7 @@ export function webApiPort(
       },
       body: JSON.stringify(body),
     });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Slack API ${method} failed: ${res.status} ${detail}`.trim());
-    }
+    await throwIfNotOk(res, `Slack API ${method}`);
     const data = await res.json();
     if (!data?.ok) {
       throw new Error(`Slack API ${method} error: ${data?.error ?? "unknown"}`);
@@ -214,12 +209,7 @@ export function webApiPort(
         },
         body: form.toString(),
       });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `Slack API files.upload failed: ${res.status} ${detail}`.trim(),
-        );
-      }
+      await throwIfNotOk(res, "Slack API files.upload");
       const data = await res.json();
       if (!data?.ok) {
         throw new Error(

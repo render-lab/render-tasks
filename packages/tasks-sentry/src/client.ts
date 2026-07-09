@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { SentryIssue } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Sentry the tasks need. Impls depend on this port so they can be
@@ -21,21 +24,6 @@ export interface SentryPort {
 export interface SentryDeps {
   sentry: SentryPort;
 }
-
-/** Minimal fetch shape the Sentry port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** Shape of a raw Sentry issue as returned by the REST API. */
 interface RawSentryIssue {
@@ -78,7 +66,6 @@ export function toSentryIssue(raw: RawSentryIssue): SentryIssue {
 export function sentryFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): SentryPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -107,26 +94,12 @@ export function sentryFetchPort(
     return `https://${host}/api/0`;
   };
 
-  const call = async (
-    path: string,
-    init?: { method?: string; body?: unknown },
-  ): Promise<any> => {
-    const res = await doFetch(`${baseUrl()}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${token()}`,
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined
-        ? { body: JSON.stringify(init.body) }
-        : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Sentry API ${path} failed: ${res.status} ${detail}`.trim());
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl,
+    auth: () => ({ authorization: `Bearer ${token()}` }),
+    label: "Sentry API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async listIssues(project, query, limit) {

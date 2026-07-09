@@ -12,7 +12,7 @@ mechanism-vs-policy boundary and what deliberately stays per-package.
 
 | Export | Purpose |
 | --- | --- |
-| `createHttpClient({ baseUrl, auth, label, fetchImpl })` | A `fetch`-backed JSON REST client: URL building, lazy auth headers, `content-type`, JSON body serialization, and a `!res.ok` throw. The default for raw-fetch vendor packs. |
+| `createHttpClient({ baseUrl, auth, label, fetchImpl })` | A `fetch`-backed REST client: URL building, lazy auth headers, `content-type`, JSON body serialization, and a `!res.ok` throw. Per-call `rawBody` (multipart/form) and `responseType: "text"` cover non-JSON endpoints. The default for raw-fetch vendor packs. |
 | `throwIfNotOk(res, label)` | The `res.text().catch(() => "")` + `.trim()` non-2xx throw, standalone. |
 | `FetchLike`, `CallInit`, `HttpClient`, `HttpClientOptions` | The canonical fetch/client types (replaces the copies each package used to declare). |
 | `isRetryable(status)` | `429 || status >= 500`. For the escape-hatch packs (`tasks-http`, `tasks-scrape`) that return 4xx but must still throw on transient failures. |

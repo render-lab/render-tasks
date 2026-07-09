@@ -1,4 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
+import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { MergeResult, MergeWhenGreenInput } from "./types.js";
@@ -16,14 +17,15 @@ export async function mergeWhenGreenImpl(
   deps: GitHubDeps = defaultDeps,
 ): Promise<MergeResult> {
   const { owner, repo } = parseRepo(input.repo);
-  const state = await deps.github.getPRChecksState(owner, repo, input.number);
-  if (state === "pending") {
-    throw new Error(`PR #${input.number} checks pending`);
-  }
-  if (state === "failing") {
-    throw new Error(`PR #${input.number} checks failing`);
-  }
-  return deps.github.mergePR(owner, repo, input.number, input.method ?? "merge");
+  return pollGate({
+    state: async () => {
+      const checks = await deps.github.getPRChecksState(owner, repo, input.number);
+      return checks === "green" ? "done" : checks === "failing" ? "fail" : "wait";
+    },
+    onDone: () => deps.github.mergePR(owner, repo, input.number, input.method ?? "merge"),
+    waitMessage: `PR #${input.number} checks pending`,
+    failMessage: `PR #${input.number} checks failing`,
+  });
 }
 
 /** github.mergeWhenGreen — merge a PR once its checks pass (durable wait). */

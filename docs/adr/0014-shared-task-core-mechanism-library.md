@@ -34,7 +34,11 @@ the line at mechanism vs. policy/content:
 
 **In core** (generic, identical everywhere):
 - `createHttpClient({ baseUrl, auth, label, fetchImpl })` → `call(path, init)`, plus
-  the canonical `FetchLike`/`throwIfNotOk` and `isRetryable(status)`.
+  the canonical `FetchLike`/`throwIfNotOk` and `isRetryable(status)`. `call` takes a
+  per-request `rawBody` (send a pre-serialized multipart/form body verbatim) and
+  `responseType: "text" | "json"` — two generic HTTP concerns (not vendor quirks) that
+  let non-JSON endpoints (gdrive multipart upload + text export, slack form upload/webhook)
+  use the same client.
 - `pollUntil(fn, message)` (presence poll) and `pollGate({ state, onDone, waitMessage,
   failMessage })` (tri-state gate that keeps the "fail → alert a human, don't silently
   retry" distinction a boolean poll would lose).
@@ -60,6 +64,22 @@ task-package contract, like `triggers` (ADR-0009).
   Rejected: it would violate ADR-0005 (retry tuning is each package's single source of
   truth) and couple every vendor's field mapping to one package for zero shared body
   (ADR-0003).
+- **Wrapping an HTTP library** (`got`/`ky`/`axios`/`wretch`) instead of `fetch`. Rejected:
+  the library's headline feature — retry/backoff/timeout — is exactly what ADR-0005 says
+  must be OFF (the durable task retry is the single source of truth), so we'd import it to
+  disable it; it becomes a transitive runtime dep of every task package, against the
+  thin/ejectable goal (ADR-0008); and it hides the injectable `FetchLike` seam that keeps
+  tests hermetic. Node 18+ global `fetch` (undici) already gives pooling/keep-alive/
+  redirects. The one thing worth adding — a per-request timeout — is a few lines with
+  `AbortSignal.timeout`, no dependency.
+
+The migration then swept the remaining packages: the clean single-endpoint JSON clients
+(sentry, figma, gcal, gmail, jira, shopify, intercom, cloudflare, gdrive, pagerduty) onto
+`createHttpClient`; the awaiters/gates (email, slack, github) onto `pollUntil`/`pollGate`/
+`awaitRetry`; and `scrape` onto `isRetryable`. Where a package's tests pin an exact non-2xx
+error string (email, slack), it uses `throwIfNotOk(res, label)` rather than the client, so
+the message stays byte-identical. `http` stays on its own fetch (escape hatch that returns
+the full `Response`, including 4xx).
 
 ## Consequences
 

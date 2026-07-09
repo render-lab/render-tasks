@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { FigmaComment, FigmaFile } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Figma the tasks need. Impls depend on this port so they can be
@@ -19,21 +22,6 @@ export interface FigmaPort {
 export interface FigmaDeps {
   figma: FigmaPort;
 }
-
-/** Minimal fetch shape the Figma port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** Shape of a raw Figma file as returned by GET /files/{fileKey}. */
 interface RawFigmaFile {
@@ -84,7 +72,6 @@ export function toFigmaComment(raw: RawFigmaComment): FigmaComment {
 export function figmaFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): FigmaPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -98,22 +85,12 @@ export function figmaFetchPort(
     return t;
   };
 
-  const baseUrl = "https://api.figma.com/v1";
-
-  const call = async (path: string): Promise<any> => {
-    const res = await doFetch(`${baseUrl}${path}`, {
-      method: "GET",
-      headers: {
-        "X-Figma-Token": token(),
-        "content-type": "application/json",
-      },
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Figma API ${path} failed: ${res.status} ${detail}`.trim());
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: "https://api.figma.com/v1",
+    auth: () => ({ "X-Figma-Token": token() }),
+    label: "Figma API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async getFile(fileKey) {

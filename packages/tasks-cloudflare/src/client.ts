@@ -1,8 +1,11 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type {
   DnsUpsertInput,
   DeployWorkerInput,
   PurgeCacheInput,
 } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Cloudflare the tasks need. Impls depend on this port so they can
@@ -22,21 +25,6 @@ export interface CloudflareDeps {
   cloudflare: CloudflarePort;
 }
 
-/** Minimal fetch shape the Cloudflare port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
-
 const BASE = "https://api.cloudflare.com/client/v4";
 
 /**
@@ -50,7 +38,6 @@ const BASE = "https://api.cloudflare.com/client/v4";
 export function cloudflareFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): CloudflarePort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -83,26 +70,29 @@ export function cloudflareFetchPort(
     return a;
   };
 
-  const call = async (
+  const { call } = createHttpClient({
+    baseUrl: BASE,
+    auth: () => ({ authorization: `Bearer ${token()}` }),
+    label: "Cloudflare API",
+    fetchImpl: opts.fetchImpl,
+  });
+
+  /**
+   * Cloudflare returns 200 with `{ success: false, errors: [...] }` on logical
+   * failures, so the non-2xx check in `call` is not enough. Preserve the
+   * envelope check here: a `success: false` throws the same clear error so the
+   * durable task retry fires.
+   */
+  const callCf = async (
     path: string,
     init?: { method?: string; body?: unknown },
   ): Promise<any> => {
-    const res = await doFetch(`${BASE}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${token()}`,
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data?.success === false) {
+    const data = await call(path, init);
+    if (data?.success === false) {
       const detail = Array.isArray(data?.errors)
         ? data.errors.map((e: any) => e?.message ?? "").join("; ")
-        : await res.text().catch(() => "");
-      throw new Error(
-        `Cloudflare API ${path} failed: ${res.status} ${detail}`.trim(),
-      );
+        : "";
+      throw new Error(`Cloudflare API ${path} failed: ${detail}`.trim());
     }
     return data;
   };
@@ -113,7 +103,7 @@ export function cloudflareFetchPort(
       const body = input.files?.length
         ? { files: input.files }
         : { purge_everything: input.everything ?? true };
-      await call(`/zones/${zoneId}/purge_cache`, { method: "POST", body });
+      await callCf(`/zones/${zoneId}/purge_cache`, { method: "POST", body });
       return { zoneId };
     },
 
@@ -123,7 +113,7 @@ export function cloudflareFetchPort(
         type: input.type,
         name: input.name,
       });
-      const existing = await call(`/zones/${zoneId}/dns_records?${params}`);
+      const existing = await callCf(`/zones/${zoneId}/dns_records?${params}`);
       const found = Array.isArray(existing?.result) ? existing.result[0] : undefined;
       const body = {
         type: input.type,
@@ -133,11 +123,11 @@ export function cloudflareFetchPort(
         proxied: input.proxied ?? false,
       };
       const data = found
-        ? await call(`/zones/${zoneId}/dns_records/${found.id}`, {
+        ? await callCf(`/zones/${zoneId}/dns_records/${found.id}`, {
             method: "PUT",
             body,
           })
-        : await call(`/zones/${zoneId}/dns_records`, {
+        : await callCf(`/zones/${zoneId}/dns_records`, {
             method: "POST",
             body,
           });
@@ -146,7 +136,7 @@ export function cloudflareFetchPort(
 
     async deployWorker(input) {
       const accountId = account(input.accountId);
-      await call(
+      await callCf(
         `/accounts/${accountId}/workers/scripts/${input.scriptName}`,
         { method: "PUT", body: { body_part: input.script } },
       );

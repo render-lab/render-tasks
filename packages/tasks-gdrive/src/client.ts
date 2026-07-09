@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { DriveFile } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Google Drive the tasks need. Impls depend on this port so they
@@ -19,21 +22,6 @@ export interface DrivePort {
 export interface DriveDeps {
   drive: DrivePort;
 }
-
-/** Minimal fetch shape the Drive port uses (JSON + text responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** Shape of a raw Drive file as returned by the REST API. */
 interface RawDriveFile {
@@ -67,11 +55,7 @@ export function toDriveFile(raw: RawDriveFile): DriveFile {
 export function driveFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): DrivePort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
-
-  const API_BASE = "https://www.googleapis.com/drive/v3";
-  const UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3/files";
 
   const token = (): string => {
     const t = env.GOOGLE_ACCESS_TOKEN;
@@ -84,6 +68,15 @@ export function driveFetchPort(
     }
     return t;
   };
+
+  // One client for both the API host and the upload host — they share a base
+  // (`https://www.googleapis.com`) and differ only by path.
+  const { call } = createHttpClient({
+    baseUrl: "https://www.googleapis.com",
+    auth: () => ({ authorization: `Bearer ${token()}` }),
+    label: "Google Drive",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async upload(name, content, mimeType, parentId) {
@@ -103,24 +96,15 @@ export function driveFetchPort(
         `${content}\r\n` +
         `--${boundary}--`;
 
-      const res = await doFetch(
-        `${UPLOAD_BASE}?uploadType=multipart&fields=id,webViewLink`,
+      // A pre-built multipart body: send it verbatim with the matching content-type.
+      const data = await call(
+        "/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink",
         {
           method: "POST",
-          headers: {
-            authorization: `Bearer ${token()}`,
-            "content-type": `multipart/related; boundary=${boundary}`,
-          },
-          body,
+          rawBody: body,
+          headers: { "content-type": `multipart/related; boundary=${boundary}` },
         },
       );
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `Google Drive upload failed: ${res.status} ${detail}`.trim(),
-        );
-      }
-      const data = await res.json();
       return { id: data.id ?? "", webViewLink: data.webViewLink ?? "" };
     },
 
@@ -129,33 +113,19 @@ export function driveFetchPort(
       params.set("q", query);
       params.set("fields", "files(id,name,mimeType,webViewLink)");
       if (limit !== undefined) params.set("pageSize", String(limit));
-      const res = await doFetch(`${API_BASE}/files?${params.toString()}`, {
-        headers: { authorization: `Bearer ${token()}` },
-      });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `Google Drive search failed: ${res.status} ${detail}`.trim(),
-        );
-      }
-      const data = await res.json();
+      const data = await call(`/drive/v3/files?${params.toString()}`);
       const rows: RawDriveFile[] = Array.isArray(data?.files) ? data.files : [];
       return rows.map(toDriveFile);
     },
 
     async export(fileId, mimeType) {
       const params = new URLSearchParams({ mimeType });
-      const res = await doFetch(
-        `${API_BASE}/files/${fileId}/export?${params.toString()}`,
-        { headers: { authorization: `Bearer ${token()}` } },
+      // The export endpoint returns the file bytes, not JSON.
+      const content: string = await call(
+        `/drive/v3/files/${fileId}/export?${params.toString()}`,
+        { responseType: "text" },
       );
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(
-          `Google Drive export failed: ${res.status} ${detail}`.trim(),
-        );
-      }
-      return { content: await res.text() };
+      return { content };
     },
   };
 }

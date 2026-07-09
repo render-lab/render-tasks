@@ -1,4 +1,7 @@
+import { throwIfNotOk, type FetchLike } from "@render-lab/tasks-core";
 import type { ReplyDTO, SendInput } from "./types.js";
+
+export type { FetchLike };
 
 /** The slice of an email provider the tasks need. Impls depend on this port; tests fake it. */
 export interface EmailPort {
@@ -30,17 +33,6 @@ export function requireInbox(deps: EmailDeps): InboxPort {
   }
   return deps.inbox;
 }
-
-/** Minimal fetch shape the Resend port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init: { method: string; headers: Record<string, string>; body: string },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /**
  * Default email port backed by Resend (`RESEND_API_KEY`).
@@ -81,10 +73,7 @@ export function resendPort(
           ...(msg.headers !== undefined ? { headers: msg.headers } : {}),
         }),
       });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(`Resend send failed: ${res.status} ${detail}`.trim());
-      }
+      await throwIfNotOk(res, "Resend send");
       const data = await res.json();
       return { id: data?.id ?? null, delivered: true };
     },

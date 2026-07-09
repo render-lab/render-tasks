@@ -39,8 +39,16 @@ export interface CallInit {
   method?: string;
   /** Serialized as JSON when present; omitted entirely when `undefined`. */
   body?: unknown;
+  /**
+   * A pre-serialized body sent verbatim (multipart, form-urlencoded, …). Set the
+   * matching `content-type` via `headers`. Takes precedence over `body`; use one
+   * or the other.
+   */
+  rawBody?: string;
   /** Per-call headers, merged over the client's default + auth headers. */
   headers?: Record<string, string>;
+  /** How to parse the response body. Defaults to `"json"`; use `"text"` for non-JSON APIs. */
+  responseType?: "json" | "text";
 }
 
 export interface HttpClientOptions {
@@ -78,6 +86,12 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
 
   return {
     async call(path, init) {
+      const body =
+        init?.rawBody !== undefined
+          ? init.rawBody
+          : init?.body !== undefined
+            ? JSON.stringify(init.body)
+            : undefined;
       const res = await doFetch(`${resolveBase()}${path}`, {
         method: init?.method ?? "GET",
         headers: {
@@ -85,10 +99,10 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
           ...(opts.auth?.() ?? {}),
           ...(init?.headers ?? {}),
         },
-        ...(init?.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+        ...(body !== undefined ? { body } : {}),
       });
       await throwIfNotOk(res, `${label} ${path}`);
-      return res.json();
+      return (init?.responseType ?? "json") === "text" ? res.text() : res.json();
     },
   };
 }

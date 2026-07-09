@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { Conversation, CreateTicketInput } from "./types.js";
+
+export type { FetchLike };
 
 /** The slice of Intercom the tasks need. Impls depend on this port; tests fake it. */
 export interface IntercomPort {
@@ -15,21 +18,6 @@ export interface IntercomPort {
 export interface IntercomDeps {
   intercom: IntercomPort;
 }
-
-/** Minimal fetch shape the default port uses (keeps the port unit-testable). */
-export type FetchLike = (
-  url: string,
-  init: {
-    method: string;
-    headers: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 const BASE_URL = "https://api.intercom.io";
 
@@ -57,7 +45,6 @@ function authorLabel(author: RawPart["author"]): string {
 export function fetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): IntercomPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -70,32 +57,19 @@ export function fetchPort(
     return t;
   };
 
-  const call = async (
-    method: string,
-    path: string,
-    body?: Record<string, unknown>,
-  ): Promise<any> => {
-    const res = await doFetch(`${BASE_URL}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${token()}`,
-        accept: "application/json",
-        "content-type": "application/json",
-      },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(
-        `Intercom ${method} ${path} failed: ${res.status} ${detail}`.trim(),
-      );
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: BASE_URL,
+    auth: () => ({
+      authorization: `Bearer ${token()}`,
+      accept: "application/json",
+    }),
+    label: "Intercom API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async getConversation(id) {
-      const data = await call("GET", `/conversations/${id}`);
+      const data = await call(`/conversations/${id}`);
       const rawParts: RawPart[] = data?.conversation_parts?.conversation_parts ?? [];
       const contacts: Array<{ id?: string }> = data?.contacts?.contacts ?? [];
       const parts = rawParts
@@ -110,12 +84,14 @@ export function fetchPort(
     },
     async reply(conversationId, body, type) {
       const data = await call(
-        "POST",
         `/conversations/${conversationId}/reply`,
         {
-          message_type: type,
-          type: "admin",
-          body,
+          method: "POST",
+          body: {
+            message_type: type,
+            type: "admin",
+            body,
+          },
         },
       );
       const rawParts: RawPart[] = data?.conversation_parts?.conversation_parts ?? [];
@@ -123,17 +99,23 @@ export function fetchPort(
       return { id: String(last?.id ?? data?.id ?? "") };
     },
     async tagContact(contactId, tag) {
-      await call("POST", `/contacts/${contactId}/tags`, { id: tag });
+      await call(`/contacts/${contactId}/tags`, {
+        method: "POST",
+        body: { id: tag },
+      });
     },
     async createTicket(input) {
-      const data = await call("POST", "/tickets", {
-        ticket_attributes: {
-          _default_title_: input.title,
-          _default_description_: input.description,
+      const data = await call("/tickets", {
+        method: "POST",
+        body: {
+          ticket_attributes: {
+            _default_title_: input.title,
+            _default_description_: input.description,
+          },
+          ...(input.contactId
+            ? { contacts: [{ id: input.contactId }] }
+            : {}),
         },
-        ...(input.contactId
-          ? { contacts: [{ id: input.contactId }] }
-          : {}),
       });
       return { id: String(data?.id ?? "") };
     },

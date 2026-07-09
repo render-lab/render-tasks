@@ -1,4 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
+import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireInbox, type EmailDeps } from "./client.js";
 import { AWAIT_REPLY_RETRY } from "./retry.js";
 import type { AwaitReplyInput, AwaitReplyResult } from "./types.js";
@@ -17,16 +18,15 @@ export async function awaitReplyImpl(
   deps: EmailDeps = defaultDeps,
 ): Promise<AwaitReplyResult> {
   const inbox = requireInbox(deps);
-  const reply = await inbox.findReply({
-    toAddress: input.toAddress,
-    correlationId: input.correlationId,
-    sinceISO: input.sinceISO,
-  });
-  if (!reply) {
-    throw new Error(
-      `awaitReply: no reply yet for ${input.correlationId} to ${input.toAddress}`,
-    );
-  }
+  const reply = await pollUntil(
+    () =>
+      inbox.findReply({
+        toAddress: input.toAddress,
+        correlationId: input.correlationId,
+        sinceISO: input.sinceISO,
+      }),
+    `awaitReply: no reply yet for ${input.correlationId} to ${input.toAddress}`,
+  );
   return {
     replied: true,
     from: reply.from,

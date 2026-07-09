@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { CalEvent, CreateEventInput } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Google Calendar the tasks need. Impls depend on this port so they
@@ -26,21 +29,6 @@ export interface GcalPort {
 export interface GcalDeps {
   gcal: GcalPort;
 }
-
-/** Minimal fetch shape the port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /**
  * Pure slot finder: given `busy` intervals (ISO start/end), return the first gap
@@ -108,7 +96,6 @@ const BASE = "https://www.googleapis.com/calendar/v3";
 export function gcalFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): GcalPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -124,24 +111,12 @@ export function gcalFetchPort(
   const cal = (given?: string): string =>
     encodeURIComponent(given ?? env.GCAL_CALENDAR_ID ?? "primary");
 
-  const call = async (
-    path: string,
-    init?: { method?: string; body?: unknown },
-  ): Promise<any> => {
-    const res = await doFetch(`${BASE}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${token()}`,
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Google Calendar API ${path} failed: ${res.status} ${detail}`.trim());
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: BASE,
+    auth: () => ({ authorization: `Bearer ${token()}` }),
+    label: "Google Calendar API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async listEvents(calendarId, timeMin, timeMax, limit) {

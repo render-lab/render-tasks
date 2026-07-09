@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { GmailMessage } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of Gmail the tasks need. Impls depend on this port so they can be
@@ -20,21 +23,6 @@ export interface GmailPort {
 export interface GmailDeps {
   gmail: GmailPort;
 }
-
-/** Minimal fetch shape the Gmail port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** A raw Gmail message as returned by users.messages.get. */
 interface RawGmailMessage {
@@ -102,7 +90,6 @@ export function buildRawMessage(
 export function gmailFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): GmailPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -116,28 +103,12 @@ export function gmailFetchPort(
     return t;
   };
 
-  const baseUrl = "https://gmail.googleapis.com/gmail/v1/users/me";
-
-  const call = async (
-    path: string,
-    init?: { method?: string; body?: unknown },
-  ): Promise<any> => {
-    const res = await doFetch(`${baseUrl}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${token()}`,
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined
-        ? { body: JSON.stringify(init.body) }
-        : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Gmail API ${path} failed: ${res.status} ${detail}`.trim());
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: "https://gmail.googleapis.com/gmail/v1/users/me",
+    auth: () => ({ authorization: `Bearer ${token()}` }),
+    label: "Gmail API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async search(query, limit) {
