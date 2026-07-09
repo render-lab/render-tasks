@@ -19,6 +19,7 @@ It is a POC — TypeScript only, single-service (see [ADR-0008](docs/adr/0008-po
 ```
 render-tasks/
   packages/
+    tasks-core/     # shared mechanism: HTTP client, poll helpers, isRetryable (no tasks)
     tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
     tasks-github/   # github.listNewIssues, github.applyLabels
     tasks-slack/    # slack.postMessage
@@ -32,11 +33,13 @@ render-tasks/
 ```
 
 Each package is a pnpm workspace with the same shape: `src/` (one task per file),
-`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`triggers` is the
-exception** — a *client* package that dispatches to workflows via the Render SDK rather
-than defining tasks, so the task-package rules below don't apply to it (it depends on
-`@renderinc/sdk` as a regular dep and never calls `task()`). See
-[ADR-0009](docs/adr/0009-trigger-layer.md).
+`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`triggers` and
+`tasks-core` are the exceptions** — client/utility packages that don't define tasks, so
+the task-package rules below don't apply to them. `triggers` dispatches to workflows via
+the Render SDK ([ADR-0009](docs/adr/0009-trigger-layer.md)); `tasks-core` is shared
+mechanism (HTTP client, poll-by-throwing helpers, `isRetryable`) that task packages import
+as a regular dep — it never calls `task()` and holds no vendor deps, retry tuning, or DTO
+mapping ([ADR-0014](docs/adr/0014-shared-task-core-mechanism-library.md)).
 
 ## Commands
 

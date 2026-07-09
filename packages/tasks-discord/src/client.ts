@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { Json } from "./types.js";
+
+export type { FetchLike };
 
 /** The slice of the Discord REST API the tasks need. Impls depend on this port; tests fake it. */
 export interface DiscordPort {
@@ -47,17 +50,6 @@ export function requireInteractions(deps: DiscordDeps): InteractionPort {
   return deps.interactions;
 }
 
-/** Minimal fetch shape the Discord port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init: { method: string; headers: Record<string, string>; body: string },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
-
 const BASE_URL = "https://discord.com/api/v10";
 
 /**
@@ -71,7 +63,6 @@ const BASE_URL = "https://discord.com/api/v10";
 export function botPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): DiscordPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -85,28 +76,19 @@ export function botPort(
     return t;
   };
 
-  const call = async (
-    path: string,
-    body: Record<string, unknown>,
-  ): Promise<any> => {
-    const res = await doFetch(`${BASE_URL}${path}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bot ${token()}`,
-      },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Discord API ${path} failed: ${res.status} ${detail}`.trim());
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: BASE_URL,
+    auth: () => ({ authorization: `Bot ${token()}` }),
+    label: "Discord API",
+    fetchImpl: opts.fetchImpl,
+  });
+
+  const post = (path: string, body: Record<string, unknown>) =>
+    call(path, { method: "POST", body });
 
   return {
     async postMessage(channelId, content, components) {
-      const data = await call(`/channels/${channelId}/messages`, {
+      const data = await post(`/channels/${channelId}/messages`, {
         content,
         ...(components ? { components } : {}),
       });
@@ -118,7 +100,7 @@ export function botPort(
       const path = messageId
         ? `/channels/${channelId}/messages/${messageId}/threads`
         : `/channels/${channelId}/threads`;
-      const data = await call(path, {
+      const data = await post(path, {
         name,
         ...(messageId ? {} : { type: 11 }),
       });

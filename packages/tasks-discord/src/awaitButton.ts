@@ -1,4 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
+import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireInteractions, type DiscordDeps } from "./client.js";
 import { AWAIT_BUTTON_RETRY } from "./retry.js";
 import type { AwaitButtonInput, AwaitButtonResult } from "./types.js";
@@ -19,14 +20,12 @@ export async function awaitButtonImpl(
   deps: DiscordDeps = defaultDeps,
 ): Promise<AwaitButtonResult> {
   const interactions = requireInteractions(deps);
-  const hit = await interactions.findClick(input.messageId, input.customId);
-  if (!hit) {
-    throw new Error(
-      `awaitButton: no click yet on ${input.messageId}${
-        input.customId ? ` for ${input.customId}` : ""
-      }`,
-    );
-  }
+  const hit = await pollUntil(
+    () => interactions.findClick(input.messageId, input.customId),
+    `awaitButton: no click yet on ${input.messageId}${
+      input.customId ? ` for ${input.customId}` : ""
+    }`,
+  );
   return { clicked: true, userId: hit.userId, customId: hit.customId };
 }
 

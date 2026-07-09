@@ -1,4 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
+import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { MergeResult, MergeWhenGreenInput } from "./types.js";
@@ -15,14 +16,15 @@ export async function mergeWhenGreenImpl(
   input: MergeWhenGreenInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<MergeResult> {
-  const state = await deps.gitlab.getMrChecksState(input.project, input.iid);
-  if (state === "pending") {
-    throw new Error(`MR !${input.iid} checks pending`);
-  }
-  if (state === "failing") {
-    throw new Error(`MR !${input.iid} checks failing`);
-  }
-  return deps.gitlab.mergeMr(input.project, input.iid);
+  return pollGate({
+    state: async () => {
+      const checks = await deps.gitlab.getMrChecksState(input.project, input.iid);
+      return checks === "green" ? "done" : checks === "failing" ? "fail" : "wait";
+    },
+    onDone: () => deps.gitlab.mergeMr(input.project, input.iid),
+    waitMessage: `MR !${input.iid} checks pending`,
+    failMessage: `MR !${input.iid} checks failing`,
+  });
 }
 
 /** gitlab.mergeWhenGreen — merge an MR once its pipeline passes (durable wait). */

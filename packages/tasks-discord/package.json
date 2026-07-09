@@ -18,6 +18,9 @@
     "test": "vitest run",
     "test:live": "vitest run"
   },
+  "dependencies": {
+    "@render-lab/tasks-core": "workspace:*"
+  },
   "peerDependencies": {
     "@renderinc/sdk": "0.6.0"
   },

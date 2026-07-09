@@ -1,4 +1,7 @@
+import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type { MergeRequest, MergeResult } from "./types.js";
+
+export type { FetchLike };
 
 /**
  * The slice of GitLab the tasks need. Impls depend on this port so they can be
@@ -32,21 +35,6 @@ export interface GitLabPort {
 export interface GitLabDeps {
   gitlab: GitLabPort;
 }
-
-/** Minimal fetch shape the GitLab port uses (JSON responses). */
-export type FetchLike = (
-  url: string,
-  init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  },
-) => Promise<{
-  ok: boolean;
-  status: number;
-  text(): Promise<string>;
-  json(): Promise<any>;
-}>;
 
 /** Shape of a raw GitLab merge request as returned by the REST API. */
 interface RawMergeRequest {
@@ -103,7 +91,6 @@ export function toChecksState(
 export function gitlabFetchPort(
   opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
 ): GitLabPort {
-  const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const env = opts.env ?? process.env;
 
   const token = (): string => {
@@ -117,36 +104,15 @@ export function gitlabFetchPort(
     return t;
   };
 
-  const baseUrl = (): string => {
-    const url = env.GITLAB_URL || "https://gitlab.com";
-    return `${url.replace(/\/+$/, "")}/api/v4`;
-  };
-
   /** Project ids must be URL-encoded (`group/name` → `group%2Fname`). */
   const enc = (project: string): string => encodeURIComponent(project);
 
-  const call = async (
-    path: string,
-    init?: { method?: string; body?: unknown },
-  ): Promise<any> => {
-    const res = await doFetch(`${baseUrl()}${path}`, {
-      method: init?.method ?? "GET",
-      headers: {
-        "PRIVATE-TOKEN": token(),
-        "content-type": "application/json",
-      },
-      ...(init?.body !== undefined
-        ? { body: JSON.stringify(init.body) }
-        : {}),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(
-        `GitLab API ${path} failed: ${res.status} ${detail}`.trim(),
-      );
-    }
-    return res.json();
-  };
+  const { call } = createHttpClient({
+    baseUrl: () => `${(env.GITLAB_URL || "https://gitlab.com").replace(/\/+$/, "")}/api/v4`,
+    auth: () => ({ "PRIVATE-TOKEN": token() }),
+    label: "GitLab API",
+    fetchImpl: opts.fetchImpl,
+  });
 
   return {
     async listMergeRequests(project, state, limit) {
