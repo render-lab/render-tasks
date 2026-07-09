@@ -72,16 +72,40 @@ The daily-driver surface. High "I want this," mostly brand packages.
 Where Workflows beats a Lambda-and-glue setup: durable, resumable, observable agent steps.
 Each of these leans on per-task durable retry + dashboard lineage — impossible with a plain helper.
 
-| Package | Kind | Namespace · tasks | Providers | Priority | Notes |
+> **Drivers, not packs.** The modern agent-tool list (Firecrawl, Browserbase, Exa, Tavily,
+> ElevenLabs, Deepgram, E2B, Fal, Replicate, LlamaIndex, …) is long — but per
+> [the shape rule](#the-one-rule-that-decides-a-packages-shape) almost none of them is its
+> own package. They are **drivers** inside a capability pack whose surface you'd keep while
+> swapping the vendor:
+> Firecrawl → `tasks-scrape` · Browserbase → `tasks-browser` · Exa/Tavily → `tasks-search` ·
+> ElevenLabs/Deepgram → `tasks-voice` · Fal/Replicate → `tasks-image` ·
+> LlamaIndex/LangChain → `tasks-rag` · E2B/Modal → `tasks-sandbox`.
+> A vendor earns its own brand pack only when its object model is the point and there's no real
+> substitute — none of the above qualify today, so we add **capabilities**, not vendor packs.
+
+| Package | Kind | Namespace · tasks | Drivers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-agent` | cap | `agent.plan/step/loop/reflect` | uses `tasks-llm` | **P2 (flagship)** | **Durable ReAct loop** — survives a crash mid-loop, resumes where it left off. The moat, made concrete. Hold until a sink (Notion) exists so the demo lands. |
-| `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | `tasks-llm` + `tasks-vectordb` | P2 | Fan-out embedding across thousands of chunks as parallel durable runs. |
-| `tasks-vectordb` | cap | `vector.upsert/query/delete` | Pinecone, Qdrant, pgvector | P2 | Provider-agnostic like `tasks-llm` is for models. |
-| `tasks-scrape` | cap | `scrape.fetch/extract` (+`crawl/screenshot`) | fetch, Firecrawl, Browserbase | ✅ (fetch/extract) | Durable fetching, per-URL retry, parallel fan-out. Input side of deep-research. |
-| `tasks-browser` | cap | `browser.navigate/act/extract` | Playwright, Browserbase | P3 | Agentic browser automation; each action a checkpointed step. |
-| `tasks-eval` | cap | `eval.runSuite/gradePair/regressionGate` | `tasks-llm` | P2 | CI for prompts/agents; fan-out grading with lineage per case. |
+| `tasks-agent` | cap | `agent.plan/step/reflect/loop` (+`runTool/route/memory`) | uses `tasks-llm` | ✅ | **Durable ReAct loop** — survives a crash mid-loop, resumes from checkpoint. Agent memory folds in here (over `tasks-keyvalue`/`tasks-vectordb`) rather than a separate pack. |
+| `tasks-search` | cap | `search.web/news/answer` | Exa, Tavily, Serper, Brave | **P1** | Web search for agents — the retrieval front door. Provider-agnostic like `tasks-llm`. |
+| `tasks-rag` | cap | `rag.chunk/embed/index/retrieve/answer` | LlamaIndex, LangChain, native (+`tasks-embed`/`tasks-vectordb`) | P2 | Fan-out embedding across thousands of chunks as parallel durable runs. LlamaIndex is a driver, not a pack. |
+| `tasks-vectordb` | cap | `vector.upsert/query/delete/createIndex` | Pinecone, Qdrant, pgvector, Weaviate | P2 | Provider-agnostic vector store. |
+| `tasks-embed` | cap | `embed.text/image` | OpenAI, Cohere, Voyage | P2 | Embeddings behind one surface; the input side of `tasks-rag`. |
+| `tasks-scrape` | cap | `scrape.fetch/extract` (+`toMarkdown/crawl`) | fetch, Firecrawl | ✅ (fetch/extract) | Durable fetching, per-URL retry, parallel fan-out. Firecrawl = driver. |
+| `tasks-browser` | cap | `browser.navigate/act/extract/screenshot` | Playwright, Browserbase, Steel | P2 | Agentic browsing; each action a checkpointed step. Browserbase = driver. |
+| `tasks-sandbox` | cap | `sandbox.runCode/runCommand/writeFiles` | E2B, Modal, Daytona | P2 | Durable, isolated code/command execution — the agent's hands. |
 | `tasks-mcp` | cap | `mcp.callTool/listTools/bridge` | any MCP server | P2 | Turn any MCP server into durable tasks — instant huge surface. |
-| `tasks-embed` | cap | `embed.text/image` | Anthropic/OpenAI/Cohere | P3 | Could fold into `tasks-llm`. |
+| `tasks-eval` | cap | `eval.runSuite/gradePair/regressionGate` | `tasks-llm` | P2 | CI for prompts/agents; fan-out grading with lineage per case. |
+
+### Multimodal generation
+
+Generation and understanding across image, audio, and vision — each a capability with swappable
+model providers, the same shape as `tasks-llm`.
+
+| Package | Kind | Namespace · tasks | Drivers | Priority | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `tasks-image` | cap | `image.generate/edit/variation/upscale/removeBackground` | OpenAI, Stability, Fal, Replicate, Ideogram | **P1** | Text→image + edits; durable per-image runs, parallel fan-out. Fal/Replicate are model-hosting drivers. |
+| `tasks-voice` | cap | `voice.transcribe/synthesize/cloneVoice/call` | ElevenLabs, Deepgram, OpenAI, Cartesia, Vapi | P2 | STT + TTS + voice cloning + durable call agents. (Supersedes the §3 stub.) |
+| `tasks-vision` | cap | `vision.ocr/describe/detect/extractDocument` | Anthropic, OpenAI, Textract, Google Vision | P2 | Invoice/receipt/document pipelines; image understanding for agents. (Supersedes the §8 stub.) |
 
 ## 3. Communications
 
@@ -92,7 +116,7 @@ Reliable delivery that never drops on a downstream blip; `await*` tasks = durabl
 | `tasks-email` | cap | `email.send/template/awaitReply` | Resend, SendGrid, SES, Postmark | **P1** | `awaitReply` gates a run on a human replying. |
 | `tasks-sms` | cap | `sms.send/awaitReply` | Twilio, Vonage, MessageBird | P2 | 2FA / notifications with retry. |
 | `tasks-push` | cap | `push.send/subscribe` | FCM, APNs, Expo, Web Push | P3 | Mobile/web notifications. |
-| `tasks-voice` | cap | `voice.transcribe/synthesize/call` | Whisper, ElevenLabs, Vapi | P3 | Durable phone-call agents. |
+| `tasks-voice` | cap | → see [§2 Multimodal generation](#multimodal-generation) | ElevenLabs, Deepgram, Vapi | P2 | Full voice surface (transcribe/synthesize/clone/call) is specced in §2. |
 
 ## 4. Payments, billing & finance
 
@@ -145,7 +169,7 @@ Unglamorous, high-leverage. `tasks-http` is the universal escape hatch — cheap
 | `tasks-gcal` | brand | `gcal.createEvent/suggestTime/respond` | Google Calendar | P3 | Scheduling assistants. |
 | `tasks-gmail` | brand | `gmail.search/draft/label/send` | Gmail API | P3 | Inbox automation. |
 | `tasks-gdrive` | brand | `gdrive.upload/search/export` | Google Drive | P3 | Doc pipelines. |
-| `tasks-vision` | cap | `vision.ocr/describe/detect` | Anthropic, GPT-4o, Textract | P3 | Invoice/receipt/document pipelines. |
+| `tasks-vision` | cap | → see [§2 Multimodal generation](#multimodal-generation) | Anthropic, OpenAI, Textract | P2 | OCR/describe/detect/extractDocument is specced in §2. |
 | `tasks-pdf` | cap | `pdf.extract/render/merge/split` | pdf-lib / poppler | P3 | Document processing. |
 | `tasks-social` | cap | `social.post/schedule` | X, LinkedIn | P3 | Draft-and-post workflows. |
 | `tasks-shopify` | brand | `shopify.getOrder/fulfill/updateInventory` | Shopify | P3 | Commerce ops. |
