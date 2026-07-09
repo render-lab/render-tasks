@@ -3,7 +3,7 @@ import { defaultDeps, type EmailDeps } from "./client.js";
 import { EMAIL_RETRY } from "./retry.js";
 import type { SendInput, SendResult } from "./types.js";
 
-/** Raw implementation of email.send. */
+/** Raw implementation of resend.send. */
 export async function sendImpl(
   input: SendInput,
   deps: EmailDeps = defaultDeps,
@@ -12,5 +12,5 @@ export async function sendImpl(
   return { id, delivered };
 }
 
-/** email.send — send via the provider (console fallback if no key set). */
-export const send = task({ name: "email.send", retry: EMAIL_RETRY }, sendImpl);
+/** resend.send — send via Resend (console fallback if no key set). */
+export const send = task({ name: "resend.send", retry: EMAIL_RETRY }, sendImpl);

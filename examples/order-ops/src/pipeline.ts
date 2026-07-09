@@ -10,7 +10,7 @@ import {
   type UpdateInventoryInput,
   type UpdateInventoryResult,
 } from "@render-lab/tasks-shopify";
-import { send, type SendInput, type SendResult } from "@render-lab/tasks-email";
+import { send, type SendInput, type SendResult } from "@render-lab/tasks-resend";
 import {
   postMessage,
   type PostMessageInput,

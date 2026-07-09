@@ -143,7 +143,7 @@ Reliable delivery that never drops on a downstream blip; `await*` tasks = durabl
 
 | Package | Kind | Namespace · tasks | Providers | Priority | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tasks-resend` | brand | `email.send/template/awaitReply` (+`sendBatch/broadcast/audiences`) | Resend | **P1** | Email is vendor-first (ADR-0016); shipped as `tasks-email`, rename pending. `awaitReply` gates a run on a human replying. Other email vendors: `tasks-sendgrid`, `tasks-postmark`. |
+| `tasks-resend` | brand | `resend.send/template/awaitReply` (+`sendBatch/broadcast/audiences`) | Resend | **P1** | Email is vendor-first (ADR-0016); renamed from `tasks-email`. `awaitReply` gates a run on a human replying. Other email vendors: `tasks-sendgrid`, `tasks-postmark`. |
 | `tasks-twilio` | brand | `sms.send/awaitReply` (+ messaging services, verify) | Twilio | P2 | SMS is vendor-first (ADR-0016). Others: `tasks-vonage`, `tasks-messagebird`. |
 | `tasks-fcm` | brand | `push.send/subscribe` (+ topics/devices) | Firebase Cloud Messaging | P3 | Push is vendor-first (ADR-0016). Others: `tasks-onesignal`, `tasks-expo`, `tasks-apns`. |
 | voice (STT/TTS) | brand | → vendor packs in [§2 Multimodal generation](#multimodal-generation) | ElevenLabs, Deepgram | P1–P2 | `tasks-elevenlabs` / `tasks-deepgram`; real-time call agents would be `tasks-vapi`. |

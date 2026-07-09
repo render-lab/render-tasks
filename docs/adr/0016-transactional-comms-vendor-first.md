@@ -45,14 +45,15 @@ native `tasks-rag`). ADR-0013's "capability facade only on real swap-demand, nev
 speculatively" clause still applies: a thin `notify.*` facade over the vendor packs can be
 added later **if** that demand actually shows up.
 
-### Migration (code is a follow-up, not this pass)
+### Migration (done)
 
-The shipped **`tasks-email` → `tasks-resend`** rename (package dir, `@render-lab/*` name,
-namespace stays `email.*` or moves to `resend.*` — TBD at rename time) and updating its example
-dependents is tracked as a separate, verified change. This ADR + the docs
-([`catalog.md`](../../catalog.md), [roadmap](../task-surface-roadmap.md)) record the policy now.
-`tasks-resend`'s target surface grows past send/template/awaitReply into Resend's real object
-model (broadcasts, audiences, contacts, domains).
+The shipped **`tasks-email` → `tasks-resend`** rename is complete: package dir + `@render-lab/*`
+name, task names `email.*` → **`resend.*`** (vendor-as-namespace, so `tasks-sendgrid` /
+`tasks-postmark` can coexist without a task-name collision — ADR-0002), and the one example
+dependent (`examples/order-ops`) updated. Exported symbols (`send`, `sendImpl`, `SendInput`, …)
+kept their names, so caller code changed only its import path. `tasks-resend`'s target surface
+grows past send/template/awaitReply into Resend's real object model (broadcasts, audiences,
+contacts, domains) — see the [roadmap](../task-surface-roadmap.md).
 
 ### Rejected alternatives
 

@@ -8,7 +8,7 @@ export interface EmailPort {
   send(msg: SendInput): Promise<{ id: string | null; delivered: boolean }>;
 }
 
-/** Optional inbox port that `email.awaitReply` polls for a matching reply. */
+/** Optional inbox port that `resend.awaitReply` polls for a matching reply. */
 export interface InboxPort {
   findReply(input: {
     toAddress: string;
@@ -19,7 +19,7 @@ export interface InboxPort {
 
 export interface EmailDeps {
   email: EmailPort;
-  /** Present when an inbox is configured; required by `email.awaitReply`. */
+  /** Present when an inbox is configured; required by `resend.awaitReply`. */
   inbox?: InboxPort;
 }
 
@@ -27,7 +27,7 @@ export interface EmailDeps {
 export function requireInbox(deps: EmailDeps): InboxPort {
   if (!deps.inbox) {
     throw new Error(
-      "No inbox configured for email.awaitReply. Inject deps.inbox with an " +
+      "No inbox configured for resend.awaitReply. Inject deps.inbox with an " +
         "InboxPort (POC limitation: there is no default inbox provider).",
     );
   }

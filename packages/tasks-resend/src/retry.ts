@@ -14,7 +14,7 @@ export const EMAIL_RETRY: Retry = {
 
 /**
  * Durable "wait until a human replies" policy. SDK 0.6.0 has no native
- * sleep/await, so `email.awaitReply` polls by throwing until a matching reply is
+ * sleep/await, so `resend.awaitReply` polls by throwing until a matching reply is
  * found and the durable retry re-runs it — every 15s for up to ~1h. Built from
  * cadence via the shared `awaitRetry` helper (240 attempts × 15s).
  */

@@ -1,0 +1,34 @@
+{
+  "name": "@render-lab/render-postgres",
+  "version": "0.1.0",
+  "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "peerDependencies": {
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}

@@ -5,7 +5,7 @@ import { AWAIT_REPLY_RETRY } from "./retry.js";
 import type { AwaitReplyInput, AwaitReplyResult } from "./types.js";
 
 /**
- * Raw implementation of email.awaitReply — a durable human wait.
+ * Raw implementation of resend.awaitReply — a durable human wait.
  *
  * SDK 0.6.0 has no native sleep/await, so this is a poll-with-retry: it throws
  * when no matching reply is present yet, and the durable `AWAIT_REPLY_RETRY`
@@ -35,8 +35,8 @@ export async function awaitReplyImpl(
   };
 }
 
-/** email.awaitReply — durably block until a matching reply arrives. */
+/** resend.awaitReply — durably block until a matching reply arrives. */
 export const awaitReply = task(
-  { name: "email.awaitReply", retry: AWAIT_REPLY_RETRY },
+  { name: "resend.awaitReply", retry: AWAIT_REPLY_RETRY },
   awaitReplyImpl,
 );

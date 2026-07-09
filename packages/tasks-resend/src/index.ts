@@ -1,7 +1,7 @@
-// @render-lab/tasks-email — durable email tasks.
+// @render-lab/tasks-resend — durable Resend email tasks.
 //
-// Importing this module registers email.send, email.template, and
-// email.awaitReply with the Workflows TaskRegistry as a side effect.
+// Importing this module registers resend.send, resend.template, and
+// resend.awaitReply with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {

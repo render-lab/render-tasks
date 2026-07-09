@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ShopifyDeps, ShopifyPort, Order } from "@render-lab/tasks-shopify";
 import { getOrderImpl, fulfillOrderImpl, updateInventoryImpl } from "@render-lab/tasks-shopify";
-import type { EmailDeps, EmailPort } from "@render-lab/tasks-email";
-import { sendImpl } from "@render-lab/tasks-email";
+import type { EmailDeps, EmailPort } from "@render-lab/tasks-resend";
+import { sendImpl } from "@render-lab/tasks-resend";
 import type { SlackDeps, SlackPort } from "@render-lab/tasks-slack";
 import { postMessageImpl } from "@render-lab/tasks-slack";
 import { runOrderOps, type OrderOpsConfig, type OrderOpsSteps } from "../src/pipeline.js";

@@ -91,21 +91,21 @@ packs. Namespaces are reserved first-party (`render/*`, ADR-0002).
 ### render-postgres  *(data-plane — talk to your Render Postgres; `pg` driver)*
 | Task | Status | Note |
 | --- | --- | --- |
-| `postgres.query` | ⬜ | Parameterized SELECT → JSON rows. The everyday read. |
-| `postgres.execute` | ⬜ | INSERT/UPDATE/DELETE → `rowCount`. |
-| `postgres.upsert` | ⬜ | Insert-or-update by key — the common workflow write. |
-| `postgres.transaction` | ⬜ | Run statements atomically; one durable attempt = one tx. |
+| `postgres.query` | ✅ | Parameterized SELECT → JSON rows. The everyday read. |
+| `postgres.execute` | ✅ | INSERT/UPDATE/DELETE → `rowCount`. |
+| `postgres.upsert` | ✅ | Insert-or-update by key — the common workflow write. |
+| `postgres.transaction` | ✅ | Run statements atomically; one durable attempt = one tx. |
+| `postgres.migrate` | ✅ | Apply named, idempotent migrations at most once (ledger-tracked). |
 | `postgres.batchInsert` | ⬜ | Bulk insert (fan-in sink for pipelines). |
-| `postgres.migrate` | ⬜ | Apply an idempotent schema migration (bootstrap). |
 | `postgres.snapshotToStorage` | ⬜ | Dump a query/table to blob (composes `tasks-storage`). |
 
 ### render-kv  *(data-plane — Valkey/Redis-compatible Render Key Value; `ioredis` driver)*
 | Task | Status | Note |
 | --- | --- | --- |
-| `kv.get` · `kv.set` | ⬜ | With optional TTL. Workflow scratch state. |
-| `kv.incr` | ⬜ | Atomic counters (rate/quotas). |
-| `kv.expire` · `kv.delete` | ⬜ | TTL management / cleanup. |
-| `kv.lock` | ⬜ | **Distributed lock** — dedupe / idempotency guard. The headline workflow primitive. |
+| `kv.get` · `kv.set` | ✅ | With optional TTL. Workflow scratch state. |
+| `kv.incr` | ✅ | Atomic counters (rate/quotas). |
+| `kv.expire` · `kv.delete` | ✅ | TTL management / cleanup. |
+| `kv.lock` · `kv.unlock` | ✅ | **Distributed lock** (SET NX EX) + token-checked release — dedupe / idempotency guard. The headline workflow primitive. |
 | `kv.getJson` · `kv.setJson` | ⬜ | Typed convenience over get/set. |
 
 ### render  *(control-plane — Render API; durable orchestration verbs only, not an API mirror)*
@@ -218,15 +218,15 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | `discord.createWebhookMessage` | ⬜ | Post via channel webhook (no bot presence). |
 | `discord.listMessages` | ⬜ | Read channel context. |
 
-#### tasks-resend  *(email — vendor-first per [ADR-0016](adr/0016-transactional-comms-vendor-first.md); currently shipped as `tasks-email`, rename pending)*
+#### tasks-resend  *(email — vendor-first per [ADR-0016](adr/0016-transactional-comms-vendor-first.md))*
 | Task | Status | Note |
 | --- | --- | --- |
-| `email.send` · `email.template` · `email.awaitReply` | ✅ | Shipped under `tasks-email`; move to `tasks-resend` on rename. |
-| `email.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
-| `email.createBroadcast` · `email.sendBroadcast` | ⬜ | Resend broadcasts — the differentiated surface a capability would have hidden. |
-| `email.addContact` · `email.listAudiences` | ⬜ | Audiences/contacts. |
-| `email.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
-| `email.verifyWebhook` | ⬜ | Verify Resend event webhooks. |
+| `resend.send` · `resend.template` · `resend.awaitReply` | ✅ | Renamed from `tasks-email` / `email.*`. |
+| `resend.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
+| `resend.createBroadcast` · `resend.sendBroadcast` | ⬜ | Resend broadcasts — the differentiated surface a capability would have hidden. |
+| `resend.addContact` · `resend.listAudiences` | ⬜ | Audiences/contacts. |
+| `resend.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
+| `resend.verifyWebhook` | ⬜ | Verify Resend event webhooks. |
 
 > **Transactional comms are vendor-first, not capabilities** ([ADR-0016](adr/0016-transactional-comms-vendor-first.md)):
 > each provider is its own pack, full-fidelity to its API. Candidate packs (not yet built):
