@@ -3,8 +3,14 @@ import { createIssueImpl } from "../src/createIssue.js";
 import { transitionImpl } from "../src/transition.js";
 import { commentImpl } from "../src/comment.js";
 import { jqlImpl } from "../src/jql.js";
+import { getIssueImpl } from "../src/getIssue.js";
+import { updateIssueImpl } from "../src/updateIssue.js";
+import { assignIssueImpl } from "../src/assignIssue.js";
+import { listTransitionsImpl } from "../src/listTransitions.js";
+import { linkIssuesImpl } from "../src/linkIssues.js";
+import { addAttachmentImpl } from "../src/addAttachment.js";
 import type { JiraDeps } from "../src/client.js";
-import type { JiraIssue } from "../src/types.js";
+import type { JiraIssue, JiraIssueDetail, JiraTransition } from "../src/types.js";
 
 /** A fake JiraPort that records calls and returns canned data. */
 function fakeDeps(
@@ -16,6 +22,21 @@ function fakeDeps(
     transition: vi.fn(async () => {}),
     comment: vi.fn(async () => ({ id: "c-99" })),
     search: vi.fn(async () => []),
+    getIssue: vi.fn(
+      async (): Promise<JiraIssueDetail> => ({
+        key: "ENG-42",
+        summary: "Login is broken",
+        status: "In Progress",
+        assignee: "Ada Lovelace",
+        issueType: "Bug",
+        url: "https://acme.atlassian.net/browse/ENG-42",
+      }),
+    ),
+    updateIssue: vi.fn(async () => {}),
+    assignIssue: vi.fn(async () => {}),
+    listTransitions: vi.fn(async () => []),
+    linkIssues: vi.fn(async () => {}),
+    addAttachment: vi.fn(async () => ({ id: "att-1", filename: "log.txt" })),
     ...overrides,
   };
   return { deps: { jira }, jira };
@@ -113,5 +134,104 @@ describe("jqlImpl", () => {
     const { deps, jira } = fakeDeps();
     await jqlImpl({ jql: "assignee = currentUser()", limit: 10 }, deps);
     expect(jira.search).toHaveBeenCalledWith("assignee = currentUser()", 10);
+  });
+});
+
+describe("getIssueImpl", () => {
+  it("delegates to the port and returns the mapped issue DTO", async () => {
+    const { deps, jira } = fakeDeps();
+
+    const res = await getIssueImpl({ issueKey: "ENG-42" }, deps);
+
+    expect(jira.getIssue).toHaveBeenCalledWith("ENG-42");
+    expect(res).toEqual({
+      key: "ENG-42",
+      summary: "Login is broken",
+      status: "In Progress",
+      assignee: "Ada Lovelace",
+      issueType: "Bug",
+      url: "https://acme.atlassian.net/browse/ENG-42",
+    });
+  });
+});
+
+describe("updateIssueImpl", () => {
+  it("forwards the fields and echoes { key, updated }", async () => {
+    const { deps, jira } = fakeDeps();
+
+    const res = await updateIssueImpl(
+      { issueKey: "ENG-42", fields: { summary: "New title" } },
+      deps,
+    );
+
+    expect(jira.updateIssue).toHaveBeenCalledWith("ENG-42", {
+      summary: "New title",
+    });
+    expect(res).toEqual({ key: "ENG-42", updated: true });
+  });
+});
+
+describe("assignIssueImpl", () => {
+  it("forwards the account id and echoes { key, assigned }", async () => {
+    const { deps, jira } = fakeDeps();
+
+    const res = await assignIssueImpl(
+      { issueKey: "ENG-42", accountId: "acc-123" },
+      deps,
+    );
+
+    expect(jira.assignIssue).toHaveBeenCalledWith("ENG-42", "acc-123");
+    expect(res).toEqual({ key: "ENG-42", assigned: true });
+  });
+});
+
+describe("listTransitionsImpl", () => {
+  it("delegates to the port and returns the transition list", async () => {
+    const transitions: JiraTransition[] = [
+      { id: "31", name: "Start Progress", toStatus: "In Progress" },
+      { id: "41", name: "Done", toStatus: "Done" },
+    ];
+    const { deps, jira } = fakeDeps({
+      listTransitions: vi.fn(async () => transitions),
+    });
+
+    const res = await listTransitionsImpl({ issueKey: "ENG-42" }, deps);
+
+    expect(jira.listTransitions).toHaveBeenCalledWith("ENG-42");
+    expect(res).toEqual(transitions);
+  });
+});
+
+describe("linkIssuesImpl", () => {
+  it("forwards type + both keys and echoes { linked }", async () => {
+    const { deps, jira } = fakeDeps();
+
+    const res = await linkIssuesImpl(
+      { type: "Blocks", inwardIssue: "ENG-1", outwardIssue: "ENG-2" },
+      deps,
+    );
+
+    expect(jira.linkIssues).toHaveBeenCalledWith("Blocks", "ENG-1", "ENG-2");
+    expect(res).toEqual({ linked: true });
+  });
+});
+
+describe("addAttachmentImpl", () => {
+  it("delegates to the port and returns the mapped { id, filename }", async () => {
+    const { deps, jira } = fakeDeps({
+      addAttachment: vi.fn(async () => ({ id: "att-9", filename: "trace.log" })),
+    });
+
+    const res = await addAttachmentImpl(
+      { issueKey: "ENG-42", filename: "trace.log", content: "boom" },
+      deps,
+    );
+
+    expect(jira.addAttachment).toHaveBeenCalledWith(
+      "ENG-42",
+      "trace.log",
+      "boom",
+    );
+    expect(res).toEqual({ id: "att-9", filename: "trace.log" });
   });
 });

@@ -4,6 +4,11 @@ import { openThreadImpl } from "../src/openThread.js";
 import { updateMessageImpl } from "../src/updateMessage.js";
 import { awaitReactionImpl } from "../src/awaitReaction.js";
 import { uploadFileImpl } from "../src/uploadFile.js";
+import { awaitReplyImpl } from "../src/awaitReply.js";
+import { addReactionImpl } from "../src/addReaction.js";
+import { scheduleMessageImpl } from "../src/scheduleMessage.js";
+import { listChannelHistoryImpl } from "../src/listChannelHistory.js";
+import { getPermalinkImpl } from "../src/getPermalink.js";
 
 describe("openThreadImpl", () => {
   it("delegates to the Web API port and returns a thread ref", async () => {
@@ -108,6 +113,124 @@ describe("uploadFileImpl", () => {
   });
 });
 
+describe("awaitReplyImpl", () => {
+  it("throws (to retry) when no reply is present yet", async () => {
+    const web = {
+      getThreadReplies: vi.fn(async () => [] as Array<{
+        user: string;
+        text: string;
+        ts: string;
+      }>),
+    } as any;
+    await expect(
+      awaitReplyImpl(
+        { channel: "C1", threadTs: "1.1" },
+        { slack: { post: async () => true }, web },
+      ),
+    ).rejects.toThrow(/no reply/i);
+  });
+
+  it("returns the first reply when one appears", async () => {
+    const web = {
+      getThreadReplies: vi.fn(async () => [
+        { user: "U1", text: "ship it", ts: "1.2" },
+      ]),
+    } as any;
+    const res = await awaitReplyImpl(
+      { channel: "C1", threadTs: "1.1" },
+      { slack: { post: async () => true }, web },
+    );
+    expect(web.getThreadReplies).toHaveBeenCalledWith("C1", "1.1");
+    expect(res).toEqual({
+      channel: "C1",
+      threadTs: "1.1",
+      user: "U1",
+      text: "ship it",
+      ts: "1.2",
+    });
+  });
+});
+
+describe("addReactionImpl", () => {
+  it("delegates the reaction to the Web API port", async () => {
+    const addReaction = vi.fn(async () => ({ ok: true as const }));
+    const web = { addReaction } as any;
+
+    const res = await addReactionImpl(
+      { channel: "C1", ts: "1.1", emoji: "white_check_mark" },
+      { slack: { post: async () => true }, web },
+    );
+
+    expect(addReaction).toHaveBeenCalledWith({
+      channel: "C1",
+      ts: "1.1",
+      emoji: "white_check_mark",
+    });
+    expect(res).toEqual({ ok: true });
+  });
+});
+
+describe("scheduleMessageImpl", () => {
+  it("delegates the schedule to the Web API port and returns the DTO", async () => {
+    const scheduleMessage = vi.fn(async () => ({
+      scheduledMessageId: "Q1",
+      channel: "C1",
+      postAt: 1_800_000_000,
+    }));
+    const web = { scheduleMessage } as any;
+
+    const res = await scheduleMessageImpl(
+      { channel: "C1", text: "reminder", postAt: 1_800_000_000 },
+      { slack: { post: async () => true }, web },
+    );
+
+    expect(scheduleMessage).toHaveBeenCalledWith({
+      channel: "C1",
+      text: "reminder",
+      postAt: 1_800_000_000,
+    });
+    expect(res).toEqual({
+      scheduledMessageId: "Q1",
+      channel: "C1",
+      postAt: 1_800_000_000,
+    });
+  });
+});
+
+describe("listChannelHistoryImpl", () => {
+  it("delegates to the Web API port and returns the messages", async () => {
+    const getChannelHistory = vi.fn(async () => [
+      { ts: "1.2", user: "U1", text: "hi" },
+    ]);
+    const web = { getChannelHistory } as any;
+
+    const res = await listChannelHistoryImpl(
+      { channel: "C1", limit: 5 },
+      { slack: { post: async () => true }, web },
+    );
+
+    expect(getChannelHistory).toHaveBeenCalledWith("C1", 5);
+    expect(res).toEqual([{ ts: "1.2", user: "U1", text: "hi" }]);
+  });
+});
+
+describe("getPermalinkImpl", () => {
+  it("delegates to the Web API port and returns the permalink", async () => {
+    const getPermalink = vi.fn(async () => ({
+      permalink: "https://slack/archives/C1/p1",
+    }));
+    const web = { getPermalink } as any;
+
+    const res = await getPermalinkImpl(
+      { channel: "C1", ts: "1.1" },
+      { slack: { post: async () => true }, web },
+    );
+
+    expect(getPermalink).toHaveBeenCalledWith("C1", "1.1");
+    expect(res).toEqual({ permalink: "https://slack/archives/C1/p1" });
+  });
+});
+
 describe("webApiPort", () => {
   it("throws a clear error on first call when SLACK_BOT_TOKEN is unset", async () => {
     const port = webApiPort({ env: {} });
@@ -166,5 +289,142 @@ describe("webApiPort", () => {
     const reactions = await port.getReactions("C1", "1.1");
 
     expect(reactions).toEqual([{ name: "white_check_mark", users: ["U1", "U2"] }]);
+  });
+
+  it("maps conversations.replies to replies, excluding the parent", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        ok: true,
+        messages: [
+          { user: "U0", text: "Deploy?", ts: "1.1" },
+          { user: "U1", text: "yes", ts: "1.2" },
+        ],
+      }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    const replies = await port.getThreadReplies("C1", "1.1");
+
+    expect(replies).toEqual([{ user: "U1", text: "yes", ts: "1.2" }]);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/conversations.replies",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("adds a reaction via reactions.add and returns ok", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({ ok: true }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    const res = await port.addReaction({
+      channel: "C1",
+      ts: "1.1",
+      emoji: "eyes",
+    });
+
+    expect(res).toEqual({ ok: true });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/reactions.add",
+      expect.objectContaining({
+        body: JSON.stringify({ channel: "C1", timestamp: "1.1", name: "eyes" }),
+      }),
+    );
+  });
+
+  it("maps chat.scheduleMessage to a schedule DTO", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        ok: true,
+        scheduled_message_id: "Q1",
+        channel: "C1",
+        post_at: 1_800_000_000,
+      }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    const res = await port.scheduleMessage({
+      channel: "C1",
+      text: "later",
+      postAt: 1_800_000_000,
+    });
+
+    expect(res).toEqual({
+      scheduledMessageId: "Q1",
+      channel: "C1",
+      postAt: 1_800_000_000,
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/chat.scheduleMessage",
+      expect.objectContaining({
+        body: JSON.stringify({
+          channel: "C1",
+          text: "later",
+          post_at: 1_800_000_000,
+        }),
+      }),
+    );
+  });
+
+  it("maps conversations.history to ts/user/text entries", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        ok: true,
+        messages: [
+          { ts: "1.2", user: "U1", text: "hello", extra: "ignored" },
+          { ts: "1.1", user: "U0", text: "hi" },
+        ],
+      }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    const history = await port.getChannelHistory("C1", 2);
+
+    expect(history).toEqual([
+      { ts: "1.2", user: "U1", text: "hello" },
+      { ts: "1.1", user: "U0", text: "hi" },
+    ]);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/conversations.history",
+      expect.objectContaining({
+        body: JSON.stringify({ channel: "C1", limit: 2 }),
+      }),
+    );
+  });
+
+  it("maps chat.getPermalink to a permalink DTO", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        ok: true,
+        permalink: "https://slack/archives/C1/p1",
+      }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    const res = await port.getPermalink("C1", "1.1");
+
+    expect(res).toEqual({ permalink: "https://slack/archives/C1/p1" });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/chat.getPermalink",
+      expect.objectContaining({
+        body: JSON.stringify({ channel: "C1", message_ts: "1.1" }),
+      }),
+    );
   });
 });

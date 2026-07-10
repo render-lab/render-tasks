@@ -1,5 +1,10 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { SentryIssue } from "./types.js";
+import type {
+  CommentResult,
+  SentryEvent,
+  SentryIssue,
+  SentryProject,
+} from "./types.js";
 
 export type { FetchLike };
 
@@ -19,6 +24,10 @@ export interface SentryPort {
     issueId: string,
     patch: { status?: string; assignedTo?: string },
   ): Promise<SentryIssue>;
+  getLatestEvent(issueId: string): Promise<SentryEvent>;
+  listEvents(issueId: string, limit?: number): Promise<SentryEvent[]>;
+  addComment(issueId: string, text: string): Promise<CommentResult>;
+  listProjects(): Promise<SentryProject[]>;
 }
 
 export interface SentryDeps {
@@ -52,6 +61,78 @@ export function toSentryIssue(raw: RawSentryIssue): SentryIssue {
     firstSeen: raw.firstSeen ?? "",
     lastSeen: raw.lastSeen ?? "",
     status: raw.status ?? "",
+  };
+}
+
+/** A stack frame within a raw Sentry event's exception entry. */
+interface RawSentryFrame {
+  filename?: string;
+  module?: string;
+  function?: string;
+  lineNo?: number;
+}
+
+/** Shape of a raw Sentry event as returned by the REST API. */
+interface RawSentryEvent {
+  id?: string;
+  eventID?: string;
+  message?: string;
+  title?: string;
+  dateCreated?: string;
+  culprit?: string;
+  tags?: Array<{ key?: string; value?: string }>;
+  entries?: Array<{
+    type?: string;
+    data?: {
+      values?: Array<{ stacktrace?: { frames?: RawSentryFrame[] } }>;
+    };
+  }>;
+}
+
+/** Flatten a raw Sentry event into our JSON-serializable DTO. */
+export function toSentryEvent(raw: RawSentryEvent): SentryEvent {
+  const tags: Record<string, string> = {};
+  for (const t of raw.tags ?? []) {
+    if (t.key) tags[t.key] = t.value ?? "";
+  }
+
+  const frames: string[] = [];
+  for (const entry of raw.entries ?? []) {
+    if (entry.type !== "exception") continue;
+    for (const val of entry.data?.values ?? []) {
+      for (const f of val.stacktrace?.frames ?? []) {
+        const loc = f.filename ?? f.module ?? "?";
+        const line = f.lineNo !== undefined ? `:${f.lineNo}` : "";
+        frames.push(`${loc}${line} in ${f.function ?? "?"}`);
+      }
+    }
+  }
+
+  return {
+    id: raw.id ?? "",
+    eventId: raw.eventID ?? "",
+    message: raw.message ?? "",
+    title: raw.title ?? "",
+    dateCreated: raw.dateCreated ?? "",
+    culprit: raw.culprit ?? "",
+    stacktrace: frames.join("\n"),
+    tags,
+  };
+}
+
+/** Shape of a raw Sentry project as returned by the REST API. */
+interface RawSentryProject {
+  id?: string;
+  slug?: string;
+  name?: string;
+}
+
+/** Flatten a raw Sentry project into our JSON-serializable DTO. */
+export function toSentryProject(raw: RawSentryProject): SentryProject {
+  return {
+    id: raw.id ?? "",
+    slug: raw.slug ?? "",
+    name: raw.name ?? "",
   };
 }
 
@@ -125,6 +206,36 @@ export function sentryFetchPort(
         body: patch,
       });
       return toSentryIssue(data);
+    },
+
+    async getLatestEvent(issueId) {
+      const data = await call(`/issues/${issueId}/events/latest/`);
+      return toSentryEvent(data);
+    },
+
+    async listEvents(issueId, limit) {
+      const params = new URLSearchParams();
+      if (limit !== undefined) params.set("limit", String(limit));
+      const qs = params.toString();
+      const data = await call(
+        `/issues/${issueId}/events/${qs ? `?${qs}` : ""}`,
+      );
+      const rows: RawSentryEvent[] = Array.isArray(data) ? data : [];
+      return rows.map(toSentryEvent);
+    },
+
+    async addComment(issueId, text) {
+      const data = await call(`/issues/${issueId}/comments/`, {
+        method: "POST",
+        body: { text },
+      });
+      return { id: String((data as { id?: unknown })?.id ?? "") };
+    },
+
+    async listProjects() {
+      const data = await call(`/organizations/${org()}/projects/`);
+      const rows: RawSentryProject[] = Array.isArray(data) ? data : [];
+      return rows.map(toSentryProject);
     },
   };
 }

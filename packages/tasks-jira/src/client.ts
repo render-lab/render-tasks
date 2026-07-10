@@ -1,5 +1,10 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { Json, JiraIssue } from "./types.js";
+import type {
+  Json,
+  JiraIssue,
+  JiraIssueDetail,
+  JiraTransition,
+} from "./types.js";
 
 export type { FetchLike };
 
@@ -15,6 +20,26 @@ export interface JiraPort {
   transition(issueKey: string, to: string): Promise<void>;
   comment(issueKey: string, body: string): Promise<{ id: string }>;
   search(jql: string, limit: number): Promise<JiraIssue[]>;
+  /** Fetch a single issue by key, mapped to a flat DTO. */
+  getIssue(issueKey: string): Promise<JiraIssueDetail>;
+  /** Set fields on an issue (PUT `/issue/{key}`; empty 204 body). */
+  updateIssue(issueKey: string, fields: JiraFields): Promise<void>;
+  /** Assign an issue to an account (PUT `/issue/{key}/assignee`; empty 204 body). */
+  assignIssue(issueKey: string, accountId: string): Promise<void>;
+  /** List the transitions available on an issue from its current status. */
+  listTransitions(issueKey: string): Promise<JiraTransition[]>;
+  /** Link two issues by link-type name (POST `/issueLink`; empty 204 body). */
+  linkIssues(
+    type: string,
+    inwardIssue: string,
+    outwardIssue: string,
+  ): Promise<void>;
+  /** Attach a file to an issue (multipart POST `/issue/{key}/attachments`). */
+  addAttachment(
+    issueKey: string,
+    filename: string,
+    content: string,
+  ): Promise<{ id: string; filename: string }>;
 }
 
 export interface JiraDeps {
@@ -35,6 +60,24 @@ export function textToAdf(text: string): Json {
       type: "paragraph",
       content: line ? [{ type: "text", text: line }] : [],
     })),
+  };
+}
+
+/**
+ * Map a raw Jira issue payload (from `GET /issue/{key}`) to a flat JSON DTO.
+ * Never leaks the vendor shape: pulls the fields the tasks expose and builds the
+ * browse `url` from the site base.
+ */
+export function toIssueDTO(raw: any, baseUrl: string): JiraIssueDetail {
+  const key = String(raw?.key);
+  const fields = raw?.fields ?? {};
+  return {
+    key,
+    summary: fields.summary ?? "",
+    status: fields.status?.name ?? "",
+    assignee: fields.assignee?.displayName ?? null,
+    issueType: fields.issuetype?.name ?? "",
+    url: `${baseUrl}/browse/${key}`,
   };
 }
 
@@ -144,6 +187,66 @@ export function httpPort(
         status: i.fields?.status?.name ?? "",
         url: `${b}/browse/${i.key}`,
       }));
+    },
+    async getIssue(issueKey) {
+      const data = await callJson(
+        "GET",
+        `/issue/${encodeURIComponent(issueKey)}`,
+      );
+      return toIssueDTO(data, base());
+    },
+    async updateIssue(issueKey, fields) {
+      await call("PUT", `/issue/${encodeURIComponent(issueKey)}`, { fields });
+    },
+    async assignIssue(issueKey, accountId) {
+      await call("PUT", `/issue/${encodeURIComponent(issueKey)}/assignee`, {
+        accountId,
+      });
+    },
+    async listTransitions(issueKey) {
+      const data = await callJson(
+        "GET",
+        `/issue/${encodeURIComponent(issueKey)}/transitions`,
+      );
+      const transitions: any[] = data.transitions ?? [];
+      return transitions.map((t) => ({
+        id: String(t.id),
+        name: String(t.name),
+        toStatus: t.to?.name ?? "",
+      }));
+    },
+    async linkIssues(type, inwardIssue, outwardIssue) {
+      await call("POST", "/issueLink", {
+        type: { name: type },
+        inwardIssue: { key: inwardIssue },
+        outwardIssue: { key: outwardIssue },
+      });
+    },
+    async addAttachment(issueKey, filename, content) {
+      // Jira attachments are multipart/form-data with a single `file` part and
+      // require the CSRF-bypass header. Build the body by hand and send it as a
+      // pre-serialized `rawBody`, overriding the client's JSON content-type.
+      const boundary = `----renderTasksJira${Date.now().toString(16)}`;
+      const rawBody =
+        `--${boundary}\r\n` +
+        `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
+        `Content-Type: application/octet-stream\r\n\r\n` +
+        `${content}\r\n` +
+        `--${boundary}--\r\n`;
+      const data = await httpCall(
+        `/issue/${encodeURIComponent(issueKey)}/attachments`,
+        {
+          method: "POST",
+          rawBody,
+          headers: {
+            "content-type": `multipart/form-data; boundary=${boundary}`,
+            "X-Atlassian-Token": "no-check",
+          },
+        },
+      );
+      // The endpoint returns an array of created attachments; take the first.
+      const first = Array.isArray(data) ? data[0] : data;
+      return { id: String(first?.id), filename: String(first?.filename) };
     },
   };
 }

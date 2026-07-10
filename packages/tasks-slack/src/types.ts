@@ -93,3 +93,67 @@ export interface UploadFileResult {
   fileId: string;
   permalink?: string;
 }
+
+export interface AwaitReplyInput {
+  channel: string;
+  /** Thread anchor ts (the parent message's `ts`) to watch for replies. */
+  threadTs: string;
+}
+
+export interface ReplyResult {
+  channel: string;
+  threadTs: string;
+  /** User id who posted the first reply. */
+  user: string;
+  text: string;
+  /** Timestamp of the reply message. */
+  ts: string;
+}
+
+export interface AddReactionInput {
+  channel: string;
+  /** Timestamp of the message to react to. */
+  ts: string;
+  /** Emoji name (no colons) to add, e.g. `white_check_mark`. */
+  emoji: string;
+}
+
+export interface AddReactionResult {
+  ok: true;
+}
+
+export interface ScheduleMessageInput {
+  channel: string;
+  text: string;
+  /** Unix epoch seconds at which Slack should post the message. */
+  postAt: number;
+}
+
+export interface ScheduleMessageResult {
+  scheduledMessageId: string;
+  channel: string;
+  postAt: number;
+}
+
+export interface ListChannelHistoryInput {
+  channel: string;
+  /** Max messages to return (Slack default is 100 when omitted). */
+  limit?: number;
+}
+
+/** A single channel message, as returned by `conversations.history`/`replies`. */
+export interface ChannelMessage {
+  ts: string;
+  user: string;
+  text: string;
+}
+
+export interface GetPermalinkInput {
+  channel: string;
+  /** Timestamp of the message to link to. */
+  ts: string;
+}
+
+export interface PermalinkResult {
+  permalink: string;
+}

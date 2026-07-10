@@ -6,16 +6,28 @@ Durable Jira tasks for [Render Workflows](https://render.com/docs/workflows), ba
 import { createIssue } from "@render-lab/tasks-jira";
 ```
 
-| Task              | Input                                                              | Output                              |
-| ----------------- | ----------------------------------------------------------------- | ----------------------------------- |
-| `jira.createIssue`| `{ projectKey, summary, description?, issueType?, labels? }`       | `{ id, key, url }`                  |
-| `jira.transition` | `{ issueKey, to }`                                                 | `{ issueKey, to }`                  |
-| `jira.comment`    | `{ issueKey, body }`                                               | `{ issueKey, commentId }`          |
-| `jira.jql`        | `{ jql, limit? }`                                                  | `JiraIssue[]` (`{ key, summary, status, url }`) |
+| Task                  | Input                                                        | Output                                          |
+| --------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
+| `jira.createIssue`    | `{ projectKey, summary, description?, issueType?, labels? }`  | `{ id, key, url }`                              |
+| `jira.getIssue`       | `{ issueKey }`                                                | `JiraIssueDetail` (`{ key, summary, status, assignee, issueType, url }`) |
+| `jira.updateIssue`    | `{ issueKey, fields }`                                        | `{ key, updated: true }`                       |
+| `jira.assignIssue`    | `{ issueKey, accountId }`                                     | `{ key, assigned: true }`                      |
+| `jira.transition`     | `{ issueKey, to }`                                            | `{ issueKey, to }`                             |
+| `jira.listTransitions`| `{ issueKey }`                                                | `JiraTransition[]` (`{ id, name, toStatus }`)  |
+| `jira.comment`        | `{ issueKey, body }`                                          | `{ issueKey, commentId }`                      |
+| `jira.linkIssues`     | `{ type, inwardIssue, outwardIssue }`                         | `{ linked: true }`                             |
+| `jira.addAttachment`  | `{ issueKey, filename, content }`                            | `{ id, filename }`                             |
+| `jira.jql`            | `{ jql, limit? }`                                             | `JiraIssue[]` (`{ key, summary, status, url }`) |
 
 - `createIssue` POSTs to `/rest/api/3/issue`. `issueType` defaults to `"Task"`; `description` is converted to Atlassian Document Format (ADF). The result `url` is `${JIRA_BASE_URL}/browse/${key}`.
+- `getIssue` GETs `/issue/{key}` and maps it to a flat `JiraIssueDetail` (`assignee` is the display name or `null`).
+- `updateIssue` PUTs `{ fields }` to `/issue/{key}` (empty 204 body) and echoes `{ key, updated: true }`.
+- `assignIssue` PUTs `{ accountId }` to `/issue/{key}/assignee` (empty 204 body).
 - `transition` resolves `to` — if it is a transition **name** it is matched against the issue's available transitions (`GET /issue/{key}/transitions`); a transition **id** passes straight through — then POSTs the transition.
+- `listTransitions` GETs `/issue/{key}/transitions` and returns the transitions valid from the issue's current status (`{ id, name, toStatus }`) — useful for discovering a valid `to` before calling `transition`.
 - `comment` POSTs to `/issue/{key}/comment` with the body wrapped as ADF.
+- `linkIssues` POSTs to `/issueLink` with `{ type: { name }, inwardIssue: { key }, outwardIssue: { key } }` (empty 204 body).
+- `addAttachment` POSTs `multipart/form-data` (with the `X-Atlassian-Token: no-check` header) to `/issue/{key}/attachments` and returns the first created attachment `{ id, filename }`.
 - `jql` POSTs to `/search` with `maxResults` (defaults to 50) and maps each hit to a flat `JiraIssue`.
 
 A non-2xx response throws, so the durable task retry (`JIRA_RETRY`) handles transient failures. Vendor-side retries are off — the durable retry is the single source of truth.
@@ -54,6 +66,19 @@ const res = await createIssueImpl(
       transition: async () => {},
       comment: async () => ({ id: "c-1" }),
       search: async () => [],
+      getIssue: async () => ({
+        key: "ENG-42",
+        summary: "Login is broken",
+        status: "To Do",
+        assignee: null,
+        issueType: "Bug",
+        url: "https://acme.atlassian.net/browse/ENG-42",
+      }),
+      updateIssue: async () => {},
+      assignIssue: async () => {},
+      listTransitions: async () => [],
+      linkIssues: async () => {},
+      addAttachment: async () => ({ id: "att-1", filename: "log.txt" }),
     },
   },
 );

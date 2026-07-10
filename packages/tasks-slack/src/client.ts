@@ -1,5 +1,8 @@
 import { throwIfNotOk } from "@render-lab/tasks-core";
 import type {
+  ChannelMessage,
+  PermalinkResult,
+  ScheduleMessageResult,
   SlackAttachment,
   SlackBlock,
   ThreadRef,
@@ -21,6 +24,13 @@ export interface SlackPort {
 export interface SlackReaction {
   name: string;
   users: string[];
+}
+
+/** A single threaded reply, as returned by `conversations.replies`. */
+export interface SlackReply {
+  user: string;
+  text: string;
+  ts: string;
 }
 
 /**
@@ -48,6 +58,20 @@ export interface SlackWebPort {
     title?: string;
     threadTs?: string;
   }): Promise<UploadFileResult>;
+  /** Replies in a thread (excluding the parent), oldest first. */
+  getThreadReplies(channel: string, threadTs: string): Promise<SlackReply[]>;
+  addReaction(input: {
+    channel: string;
+    ts: string;
+    emoji: string;
+  }): Promise<{ ok: true }>;
+  scheduleMessage(input: {
+    channel: string;
+    text: string;
+    postAt: number;
+  }): Promise<ScheduleMessageResult>;
+  getChannelHistory(channel: string, limit?: number): Promise<ChannelMessage[]>;
+  getPermalink(channel: string, ts: string): Promise<PermalinkResult>;
 }
 
 export interface SlackDeps {
@@ -140,7 +164,8 @@ export function webApiPort(
     if (!t) {
       throw new Error(
         "SLACK_BOT_TOKEN is required for the Slack Web API tasks " +
-          "(slack.openThread, updateMessage, awaitReaction, uploadFile).",
+          "(slack.openThread, updateMessage, awaitReaction, uploadFile, " +
+          "awaitReply, addReaction, scheduleMessage, listChannelHistory, getPermalink).",
       );
     }
     return t;
@@ -193,6 +218,62 @@ export function webApiPort(
       const reactions: Array<{ name: string; users?: string[] }> =
         data.message?.reactions ?? [];
       return reactions.map((r) => ({ name: r.name, users: r.users ?? [] }));
+    },
+    async getThreadReplies(channel, threadTs) {
+      const data = await callJson("conversations.replies", {
+        channel,
+        ts: threadTs,
+      });
+      const messages: Array<{ user?: string; text?: string; ts?: string }> =
+        data.messages ?? [];
+      // The parent is the first message; return only the actual replies.
+      return messages
+        .filter((m) => m.ts !== threadTs)
+        .map((m) => ({
+          user: m.user ?? "",
+          text: m.text ?? "",
+          ts: m.ts ?? "",
+        }));
+    },
+    async addReaction(input) {
+      await callJson("reactions.add", {
+        channel: input.channel,
+        timestamp: input.ts,
+        name: input.emoji,
+      });
+      return { ok: true };
+    },
+    async scheduleMessage(input) {
+      const data = await callJson("chat.scheduleMessage", {
+        channel: input.channel,
+        text: input.text,
+        post_at: input.postAt,
+      });
+      return {
+        scheduledMessageId: data.scheduled_message_id,
+        channel: data.channel,
+        postAt: data.post_at,
+      };
+    },
+    async getChannelHistory(channel, limit) {
+      const data = await callJson("conversations.history", {
+        channel,
+        ...(limit ? { limit } : {}),
+      });
+      const messages: Array<{ ts?: string; user?: string; text?: string }> =
+        data.messages ?? [];
+      return messages.map((m) => ({
+        ts: m.ts ?? "",
+        user: m.user ?? "",
+        text: m.text ?? "",
+      }));
+    },
+    async getPermalink(channel, ts) {
+      const data = await callJson("chat.getPermalink", {
+        channel,
+        message_ts: ts,
+      });
+      return { permalink: data.permalink };
     },
     async uploadFile(input) {
       const form = new URLSearchParams();

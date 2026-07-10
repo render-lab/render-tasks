@@ -169,22 +169,22 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `jira.createIssue` · `transition` · `comment` · `jql` | ✅ | shipped |
-| `jira.getIssue` | ⬜ | |
-| `jira.updateIssue` | ⬜ | Fields. |
-| `jira.assignIssue` | ⬜ | |
-| `jira.listTransitions` | ⬜ | Discover valid transitions. |
-| `jira.linkIssues` | ⬜ | Relate duplicates/blockers. |
-| `jira.addAttachment` | ⬜ | |
+| `jira.getIssue` | ✅ | |
+| `jira.updateIssue` | ✅ | Fields. |
+| `jira.assignIssue` | ✅ | |
+| `jira.listTransitions` | ✅ | Discover valid transitions. |
+| `jira.linkIssues` | ✅ | Relate duplicates/blockers. |
+| `jira.addAttachment` | ✅ | |
 
 #### tasks-sentry
 | Task | Status | Note |
 | --- | --- | --- |
 | `sentry.listNewErrors` · `getIssue` · `resolveIssue` · `assignIssue` | ✅ | shipped |
-| `sentry.getLatestEvent` | ⬜ | Stacktrace/context for LLM triage. |
-| `sentry.ignoreIssue` | ⬜ | Mute noisy groups. |
-| `sentry.addComment` | ⬜ | Annotate during triage. |
-| `sentry.listEvents` | ⬜ | Events of an issue. |
-| `sentry.listProjects` | ⬜ | Discovery. |
+| `sentry.getLatestEvent` | ✅ | Stacktrace/context for LLM triage. |
+| `sentry.ignoreIssue` | ✅ | Mute noisy groups. |
+| `sentry.addComment` | ✅ | Annotate during triage. |
+| `sentry.listEvents` | ✅ | Events of an issue. |
+| `sentry.listProjects` | ✅ | Discovery. |
 
 #### tasks-pagerduty
 | Task | Status | Note |
@@ -202,11 +202,11 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `slack.postMessage` · `openThread` · `updateMessage` · `awaitReaction` · `uploadFile` | ✅ | shipped |
-| `slack.awaitReply` | ⬜ | Durable wait on a threaded text reply. |
-| `slack.addReaction` | ⬜ | Ack patterns. |
-| `slack.scheduleMessage` | ⬜ | Send later. |
-| `slack.listChannelHistory` | ⬜ | Read context before acting. |
-| `slack.getPermalink` | ⬜ | Deep-link a message elsewhere. |
+| `slack.awaitReply` | ✅ | Durable wait on a threaded text reply. |
+| `slack.addReaction` | ✅ | Ack patterns. |
+| `slack.scheduleMessage` | ✅ | Send later. |
+| `slack.listChannelHistory` | ✅ | Read context before acting. |
+| `slack.getPermalink` | ✅ | Deep-link a message elsewhere. |
 
 #### tasks-discord
 | Task | Status | Note |

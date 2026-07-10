@@ -8,17 +8,27 @@ import {
   getIssue,
   resolveIssue,
   assignIssue,
+  getLatestEvent,
+  ignoreIssue,
+  addComment,
+  listEvents,
+  listProjects,
 } from "@render-lab/tasks-sentry";
 ```
 
-| Task                  | Input                              | Output          |
-| --------------------- | ---------------------------------- | --------------- |
-| `sentry.listNewErrors` | `{ project, query?, limit? }`     | `SentryIssue[]` |
-| `sentry.getIssue`      | `{ issueId }`                     | `SentryIssue`   |
-| `sentry.resolveIssue`  | `{ issueId }`                     | `ResolveResult` |
-| `sentry.assignIssue`   | `{ issueId, assignee }`          | `AssignResult`  |
+| Task                   | Input                          | Output           |
+| ---------------------- | ------------------------------ | ---------------- |
+| `sentry.listNewErrors` | `{ project, query?, limit? }`  | `SentryIssue[]`  |
+| `sentry.getIssue`      | `{ issueId }`                  | `SentryIssue`    |
+| `sentry.resolveIssue`  | `{ issueId }`                  | `ResolveResult`  |
+| `sentry.assignIssue`   | `{ issueId, assignee }`        | `AssignResult`   |
+| `sentry.getLatestEvent`| `{ issueId }`                  | `SentryEvent`    |
+| `sentry.ignoreIssue`   | `{ issueId }`                  | `SentryIssue`    |
+| `sentry.addComment`    | `{ issueId, text }`            | `CommentResult`  |
+| `sentry.listEvents`    | `{ issueId, limit? }`          | `SentryEvent[]`  |
+| `sentry.listProjects`  | `{}`                           | `SentryProject[]`|
 
-All tasks return JSON-serializable DTOs (`SentryIssue`, `ResolveResult`, `AssignResult`) — never raw Sentry API responses. The default port is `fetch`-backed against the Sentry REST API at `https://<host>/api/0`, authenticated with `Authorization: Bearer $SENTRY_AUTH_TOKEN`.
+All tasks return JSON-serializable DTOs (`SentryIssue`, `SentryEvent`, `SentryProject`, `ResolveResult`, `AssignResult`, `CommentResult`) — never raw Sentry API responses. `sentry.getLatestEvent` / `sentry.listEvents` flatten the exception stacktrace and tags into a summary usable for LLM triage. The default port is `fetch`-backed against the Sentry REST API at `https://<host>/api/0`, authenticated with `Authorization: Bearer $SENTRY_AUTH_TOKEN`.
 
 ## Install
 
@@ -35,7 +45,7 @@ Credentials are read **lazily at the first API call**, never at import (ADR-0007
 | Variable            | Required                       | Purpose                                                        |
 | ------------------- | ------------------------------ | ------------------------------------------------------------- |
 | `SENTRY_AUTH_TOKEN` | yes                            | Sentry auth token, sent as `Authorization: Bearer …`.        |
-| `SENTRY_ORG`        | yes (for `listNewErrors`)      | Organization slug used in the project issues endpoint.        |
+| `SENTRY_ORG`        | yes (for `listNewErrors`, `listProjects`) | Organization slug used in the project/issues endpoints. |
 | `SENTRY_HOST`       | no (default `sentry.io`)       | API host for self-hosted / regional Sentry (e.g. `us.sentry.io`). |
 
 ## Extending & testing

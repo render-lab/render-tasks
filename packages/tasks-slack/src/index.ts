@@ -12,6 +12,7 @@ export {
   type SlackPort,
   type SlackWebPort,
   type SlackReaction,
+  type SlackReply,
   type SlackDeps,
   type FetchLike,
   type WebFetchLike,
@@ -23,3 +24,11 @@ export { openThread, openThreadImpl } from "./openThread.js";
 export { updateMessage, updateMessageImpl } from "./updateMessage.js";
 export { awaitReaction, awaitReactionImpl } from "./awaitReaction.js";
 export { uploadFile, uploadFileImpl } from "./uploadFile.js";
+export { awaitReply, awaitReplyImpl } from "./awaitReply.js";
+export { addReaction, addReactionImpl } from "./addReaction.js";
+export { scheduleMessage, scheduleMessageImpl } from "./scheduleMessage.js";
+export {
+  listChannelHistory,
+  listChannelHistoryImpl,
+} from "./listChannelHistory.js";
+export { getPermalink, getPermalinkImpl } from "./getPermalink.js";
