@@ -38,6 +38,10 @@ The demos:
 
 Every task package follows the same rules (from the [proposal](proposal.md)):
 
+Building a new integration? Follow [Build a Task Pack](docs/build-a-task-pack.md) for
+package structure, implementation steps, webhook adapters, testing, and the pre-PR
+checklist.
+
 - **`@renderinc/sdk` is a peer dependency**, pinned exactly, so all tasks register into one shared `TaskRegistry` singleton. Vendor SDKs are regular deps, fully encapsulated inside task functions.
 - **Namespaced names** (`llm.classify`, `github.listNewIssues`) — just unique strings per workflow service.
 - **JSON-serializable DTOs** in and out; never a vendor SDK object across a task boundary.
