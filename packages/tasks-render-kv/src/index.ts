@@ -1,4 +1,4 @@
-// @render-lab/render-kv — durable Render Key Value tasks (first-party, ADR-0015).
+// @render-lab/tasks-render-kv — durable Render Key Value tasks (first-party, ADR-0015).
 //
 // Importing this module registers kv.get, kv.set, kv.incr, kv.expire, kv.delete,
 // kv.lock, and kv.unlock with the Workflows TaskRegistry as a side effect.

@@ -1,4 +1,4 @@
-# @render-lab/render-postgres
+# @render-lab/tasks-render-postgres
 
 Durable [Render Postgres](https://render.com/docs/postgresql) tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack
@@ -7,7 +7,7 @@ zero-config private-network connection to your Render Postgres, rather than bein
 behind a generic capability.
 
 ```ts
-import { query, upsert, migrate } from "@render-lab/render-postgres";
+import { query, upsert, migrate } from "@render-lab/tasks-render-postgres";
 ```
 
 | Task                   | Input                                                   | Output                  |
@@ -31,7 +31,7 @@ import { query, upsert, migrate } from "@render-lab/render-postgres";
 ## Install
 
 ```bash
-pnpm add @render-lab/render-postgres @renderinc/sdk
+pnpm add @render-lab/tasks-render-postgres @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency. The `pg` driver is a regular dependency, encapsulated
@@ -56,7 +56,7 @@ Every task exports its raw `*Impl`, which depends on a `PostgresPort`. Tests inj
 port — no database, no network:
 
 ```ts
-import { upsertImpl } from "@render-lab/render-postgres";
+import { upsertImpl } from "@render-lab/tasks-render-postgres";
 
 await upsertImpl(
   { table: "users", rows: [{ id: 1, name: "a" }], conflictColumns: ["id"] },
@@ -64,4 +64,4 @@ await upsertImpl(
 );
 ```
 
-Run the tests with `pnpm -C packages/render-postgres test`.
+Run the tests with `pnpm -C packages/tasks-render-postgres test`.

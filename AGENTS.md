@@ -122,7 +122,7 @@ preferences; violating them breaks durability, registration, or upgrades.
   partnership-ready). Build a **capability** pack only for the enumerated commodities
   (`tasks-llm`, `tasks-embed`, `tasks-storage`, `tasks-http`, `tasks-scrape`, and orchestration
   primitives like `tasks-agent`). Render's own primitives are **first-party** packs
-  (`render-postgres`, `render-kv`, `render`; [ADR-0015](docs/adr/0015-render-first-party-primitive-packs.md)),
+  (`tasks-render-postgres`, `tasks-render-kv`, `tasks-render`; [ADR-0015](docs/adr/0015-render-first-party-primitive-packs.md)),
   and transactional **communications — email, SMS, push — are vendor-first** (`tasks-resend`,
   `tasks-twilio`, `tasks-fcm`, …; no generic `tasks-email`/`tasks-sms`/`tasks-push` capability;
   [ADR-0016](docs/adr/0016-transactional-comms-vendor-first.md)). The tell: do people *choose*

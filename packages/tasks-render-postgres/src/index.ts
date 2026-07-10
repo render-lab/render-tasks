@@ -1,4 +1,4 @@
-// @render-lab/render-postgres — durable Render Postgres tasks (first-party, ADR-0015).
+// @render-lab/tasks-render-postgres — durable Render Postgres tasks (first-party, ADR-0015).
 //
 // Importing this module registers postgres.query, postgres.execute,
 // postgres.upsert, postgres.transaction, and postgres.migrate with the Workflows

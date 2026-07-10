@@ -33,11 +33,11 @@ platform the product runs on.
 reserved `render/*` first-party namespace ([ADR-0002](0002-namespaced-task-names.md)) and read
 their Render-injected connection lazily at first use ([ADR-0007](0007-env-contract-and-fail-fast.md)).
 
-- **`render-postgres`** (data-plane, `pg` driver): `postgres.query/execute/upsert/transaction/
+- **`tasks-render-postgres`** (data-plane, `pg` driver): `postgres.query/execute/upsert/transaction/
   batchInsert/migrate/snapshotToStorage` against the workflow's Render Postgres.
-- **`render-kv`** (data-plane, `ioredis` driver): `kv.get/set/incr/expire/delete/lock` against
+- **`tasks-render-kv`** (data-plane, `ioredis` driver): `kv.get/set/incr/expire/delete/lock` against
   Render Key Value; `kv.lock` is the headline workflow idempotency primitive.
-- **`render`** (control-plane, Render API): scoped to the **async, durability-benefiting
+- **`tasks-render`** (control-plane, Render API): scoped to the **async, durability-benefiting
   verbs** — `render.triggerDeploy` + `render.awaitDeploy` (a `pollGate`, like `mergeWhenGreen`),
   `render.scaleService`, `render.suspend/resumeService`, `render.provisionPostgres/KeyValue`,
   `render.createPrivateService` (the "pserv" ask), and a minimal `render.getService`. It is
@@ -45,7 +45,7 @@ their Render-injected connection lazily at first use ([ADR-0007](0007-env-contra
   Dashboard, CLI, Blueprints, and the Render MCP.
 
 This **supersedes** the generic `tasks-postgres` and `tasks-keyvalue` entries (ADR-0013 /
-catalog.md): for the Render-native case those are `render-postgres` / `render-kv`. It narrows
+catalog.md): for the Render-native case those are `tasks-render-postgres` / `tasks-render-kv`. It narrows
 ADR-0013's closed capability list accordingly. `tasks-storage` stays a capability (there is no
 first-party Render object store to name; blob is S3/R2/GCS).
 
@@ -57,22 +57,24 @@ first-party Render object store to name; blob is S3/R2/GCS).
 - **A full Render control-plane API pack.** Rejected: read-only/CRUD API surface has no
   durability payoff and duplicates the MCP/CLI/Dashboard; only the async orchestration verbs
   earn a durable task.
-- **A dedicated `render-pserv` pack.** Rejected: a private service is reached over plain
+- **A dedicated `tasks-render-pserv` pack.** Rejected: a private service is reached over plain
   private-network HTTP (no special pack) — the only pack-worthy verb is *provisioning* one,
-  which belongs in the `render` control-plane pack.
+  which belongs in the `tasks-render` control-plane pack.
 
 ## Consequences
 
 - **Provider-agnostic facade later, if ever.** Per ADR-0013's "facade only on real
   swap-demand" clause, a generic `tasks-postgres`/`tasks-keyvalue` over multiple hosts is
   added only if that demand actually appears — never speculatively.
-- **Clear no-duplication line:** `render-kv` (workflow state on the platform) vs. Cloudflare
-  Workers KV (edge state, in `tasks-cloudflare`); `render-postgres` also hosts pgvector
+- **Clear no-duplication line:** `tasks-render-kv` (workflow state on the platform) vs. Cloudflare
+  Workers KV (edge state, in `tasks-cloudflare`); `tasks-render-postgres` also hosts pgvector
   vectors (managed vectors → `tasks-pinecone`).
-- **Namespace/naming:** first-party packs drop the `tasks-` prefix (`render-postgres`,
-  `render-kv`, `render`) and use short task namespaces (`postgres`, `kv`, `render`), distinct
-  from the third-party `tasks-*` convention.
-- A future contributor must keep the `render` control-plane pack to durable orchestration
+- **Namespace/naming:** first-party packs keep the uniform `tasks-` prefix and mark the
+  product with a `render-` segment (`tasks-render-postgres`, `tasks-render-kv`, `tasks-render`) —
+  the stand-in, under the placeholder `@render-lab` scope, for the real-world `@render/tasks-*`
+  where the scope carries first-party. Task namespaces stay short and per-product (`postgres`,
+  `kv`, `render`); two Render packs can't share one namespace without colliding.
+- A future contributor must keep the `tasks-render` control-plane pack to durable orchestration
   verbs; if a full-API-mirror urge appears, point it at the Render MCP instead.
 
 ## References

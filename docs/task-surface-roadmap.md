@@ -70,12 +70,12 @@ else is a vendor pack.
 | `agent.runTool` | ⬜ | Execute one named tool as its own durable subtask. |
 | `agent.compressHistory` | ⬜ | Summarize the ReAct trace to fit context. |
 | `agent.route` | ⬜ | Pick a tool-set/sub-workflow from the goal. |
-| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `render-kv`). |
+| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `tasks-render-kv`). |
 
 > Other enumerated capability exceptions not yet built: `tasks-embed`, `tasks-storage`
 > (blob over S3/R2/GCS), plus orchestration primitives `tasks-eval`, `tasks-mcp`, native
 > `tasks-rag`. See [`catalog.md`](../catalog.md). **`tasks-keyvalue` and the generic
-> `tasks-postgres` are superseded** by the first-party `render-kv` / `render-postgres` packs
+> `tasks-postgres` are superseded** by the first-party `tasks-render-kv` / `tasks-render-postgres` packs
 > below for the Render-native case (ADR-0015); a provider-agnostic facade returns only if
 > real swap-demand appears.
 
@@ -88,7 +88,7 @@ zero-config **private-network** connection (Render injects `DATABASE_URL` / `RED
 read lazily at first use (ADR-0007), and are the reference "runs on the platform it targets"
 packs. Namespaces are reserved first-party (`render/*`, ADR-0002).
 
-### render-postgres  *(data-plane — talk to your Render Postgres; `pg` driver)*
+### tasks-render-postgres  *(data-plane — talk to your Render Postgres; `pg` driver)*
 | Task | Status | Note |
 | --- | --- | --- |
 | `postgres.query` | ✅ | Parameterized SELECT → JSON rows. The everyday read. |
@@ -99,7 +99,7 @@ packs. Namespaces are reserved first-party (`render/*`, ADR-0002).
 | `postgres.batchInsert` | ⬜ | Bulk insert (fan-in sink for pipelines). |
 | `postgres.snapshotToStorage` | ⬜ | Dump a query/table to blob (composes `tasks-storage`). |
 
-### render-kv  *(data-plane — Valkey/Redis-compatible Render Key Value; `ioredis` driver)*
+### tasks-render-kv  *(data-plane — Valkey/Redis-compatible Render Key Value; `ioredis` driver)*
 | Task | Status | Note |
 | --- | --- | --- |
 | `kv.get` · `kv.set` | ✅ | With optional TTL. Workflow scratch state. |
@@ -108,7 +108,7 @@ packs. Namespaces are reserved first-party (`render/*`, ADR-0002).
 | `kv.lock` · `kv.unlock` | ✅ | **Distributed lock** (SET NX EX) + token-checked release — dedupe / idempotency guard. The headline workflow primitive. |
 | `kv.getJson` · `kv.setJson` | ⬜ | Typed convenience over get/set. |
 
-### render  *(control-plane — Render API; durable orchestration verbs only, not an API mirror)*
+### tasks-render  *(control-plane — Render API; durable orchestration verbs only, not an API mirror)*
 Scope is the **async ops that benefit from durability**; read-only browsing and config CRUD
 stay with the Dashboard / CLI / [Render MCP](../README.md). Lower priority than the data-plane
 packs above.
@@ -342,7 +342,7 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | `cloudflare.purgeCache` · `dnsUpsert` · `deployWorker` | ✅ | shipped |
 | `cloudflare.listDnsRecords` | ⬜ | |
 | `cloudflare.deleteDnsRecord` | ⬜ | |
-| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `render-kv`). |
+| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `tasks-render-kv`). |
 | `cloudflare.workersKvGet` | ⬜ | |
 | `cloudflare.uploadToR2` | ⬜ | Prefer `tasks-storage` unless CF-specific. |
 
@@ -365,7 +365,7 @@ Prioritized in [`catalog.md`](../catalog.md); highlights: `tasks-firecrawl`,
 `tasks-browserbase` (JS-render / managed crawl / screenshot — the surface pulled out of
 `tasks-scrape`), `tasks-exa` / `tasks-tavily` (search), `tasks-e2b` (code sandbox),
 `tasks-elevenlabs` / `tasks-deepgram` (voice), `tasks-pinecone` (managed vectors; pgvector
-lives in `render-postgres`).
+lives in `tasks-render-postgres`).
 
 ---
 
@@ -375,8 +375,8 @@ lives in `render-postgres`).
   unless the thing is one of the enumerated commodities (ADR-0013). A vendor's commodity
   endpoint (e.g. OpenAI chat) lives in the capability pack (`tasks-llm`); its differentiated
   products get their own vendor packs.
-- **Render primitives are first-party** (ADR-0015): `render-postgres` / `render-kv` own the
-  zero-config private-network connection; `render` control-plane is scoped to durable
+- **Render primitives are first-party** (ADR-0015): `tasks-render-postgres` / `tasks-render-kv` own the
+  zero-config private-network connection; `tasks-render` control-plane is scoped to durable
   orchestration verbs (deploy/provision/scale), not an API mirror. They supersede the generic
   `tasks-postgres` / `tasks-keyvalue`.
 - **Reads for writes / discovery** are the bulk of the additions — dedupe-before-create,
@@ -385,9 +385,9 @@ lives in `render-postgres`).
   `render.awaitDeploy`) reuse `tasks-core`'s `pollUntil` / `pollGate` + injected-port pattern
   (ADR-0014), the same shape as `slack.awaitReaction` / `email.awaitReply` /
   `discord.awaitButton` / `*.mergeWhenGreen`.
-- **No duplication across packs:** blob storage vs `cloudflare.uploadToR2`, `render-kv` vs
+- **No duplication across packs:** blob storage vs `cloudflare.uploadToR2`, `tasks-render-kv` vs
   Cloudflare Workers KV, embeddings (`tasks-llm` vs a future `tasks-embed`) — flagged inline;
   one home per capability.
 - **Build order:** the reads/searches and signature-verify tasks are the highest leverage,
-  then the first-party `render-postgres` / `render-kv` data-plane packs (unlock stateful
-  pipelines), with the `render` control-plane pack last.
+  then the first-party `tasks-render-postgres` / `tasks-render-kv` data-plane packs (unlock stateful
+  pipelines), with the `tasks-render` control-plane pack last.

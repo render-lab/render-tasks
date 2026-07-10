@@ -1,4 +1,4 @@
-# @render-lab/render-kv
+# @render-lab/tasks-render-kv
 
 Durable [Render Key Value](https://render.com/docs/key-value) tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack
@@ -7,7 +7,7 @@ zero-config private-network connection to your Render Key Value (Valkey/Redis-co
 instance, rather than being one driver behind a generic capability.
 
 ```ts
-import { lock, unlock, incr } from "@render-lab/render-kv";
+import { lock, unlock, incr } from "@render-lab/tasks-render-kv";
 ```
 
 | Task         | Input                              | Output                |
@@ -31,7 +31,7 @@ for a dedupe / idempotency guard around a run.
 ## Install
 
 ```bash
-pnpm add @render-lab/render-kv @renderinc/sdk
+pnpm add @render-lab/tasks-render-kv @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency. The `ioredis` driver is a regular dependency,
@@ -55,7 +55,7 @@ Every task exports its raw `*Impl`, which depends on a `KvPort`. Tests inject a 
 no server, no network:
 
 ```ts
-import { lockImpl } from "@render-lab/render-kv";
+import { lockImpl } from "@render-lab/tasks-render-kv";
 
 await lockImpl(
   { key: "job:1", token: "t1", ttlSeconds: 30 },
@@ -63,4 +63,4 @@ await lockImpl(
 );
 ```
 
-Run the tests with `pnpm -C packages/render-kv test`.
+Run the tests with `pnpm -C packages/tasks-render-kv test`.

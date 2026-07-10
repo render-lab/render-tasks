@@ -1,7 +1,7 @@
 {
-  "name": "@render-lab/render-postgres",
+  "name": "@render-lab/tasks-render-kv",
   "version": "0.1.0",
-  "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
+  "description": "Durable Render Key Value tasks for Render Workflows: kv.get/set/incr/expire/delete/lock/unlock (ioredis over the private network).",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,7 +19,7 @@
     "test:live": "vitest run"
   },
   "dependencies": {
-    "pg": "^8.13.0"
+    "ioredis": "^5.4.0"
   },
   "peerDependencies": {
     "@renderinc/sdk": "0.6.0"
@@ -27,7 +27,6 @@
   "devDependencies": {
     "@renderinc/sdk": "0.6.0",
     "@types/node": "^24.0.0",
-    "@types/pg": "^8.11.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0"
   }
