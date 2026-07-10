@@ -15,8 +15,9 @@ independent package distribution or release automation.
 Default to one vendor per pack. Capability packs are limited to the exceptions
 listed in `AGENTS.md`: `tasks-llm`, `tasks-embed`, `tasks-storage`,
 `tasks-http`, `tasks-scrape`, and orchestration primitives such as `tasks-agent`.
-Render primitives are first-party packs: `tasks-render-postgres`,
-`tasks-render-kv`, and `tasks-render`.
+Render primitives belong in first-party packs. This repository currently includes
+`tasks-render-postgres` and `tasks-render-kv`; the architecture also calls for a
+future `tasks-render` control-plane pack.
 
 Read these ADRs before you pick a shape:
 
