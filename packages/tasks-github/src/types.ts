@@ -109,6 +109,119 @@ export interface DispatchResult {
   dispatched: boolean;
 }
 
+export interface CreateIssueInput {
+  /** "owner/name". */
+  repo: string;
+  title: string;
+  body?: string;
+  /** Label names to apply on creation. */
+  labels?: string[];
+  /** Logins to assign on creation. */
+  assignees?: string[];
+}
+
+export interface GetIssueInput {
+  /** "owner/name". */
+  repo: string;
+  number: number;
+}
+
+export interface CommentOnIssueInput {
+  /** "owner/name". */
+  repo: string;
+  number: number;
+  body: string;
+}
+
+/** A created issue comment, flattened to JSON-serializable fields. */
+export interface CommentResult {
+  /** Numeric comment id. */
+  id: number;
+  /** html_url of the comment. */
+  url: string;
+}
+
+export interface UpdateIssueInput {
+  /** "owner/name". */
+  repo: string;
+  number: number;
+  /** New state, if changing it. */
+  state?: "open" | "closed";
+  /** Replacement body, if changing it. */
+  body?: string;
+  /** Replacement assignee logins, if changing them. */
+  assignees?: string[];
+  /** Replacement label set, if changing it. */
+  labels?: string[];
+}
+
+export interface GetPRInput {
+  /** "owner/name". */
+  repo: string;
+  number: number;
+}
+
+/** A pull request, flattened to the review-relevant fields a workflow needs. */
+export interface PullRequestDetailDTO {
+  number: number;
+  /** html_url of the PR. */
+  url: string;
+  state: string;
+  merged: boolean;
+  /** GitHub's mergeability verdict; null while it is still being computed. */
+  mergeable: boolean | null;
+  draft: boolean;
+  /** Head branch ref. */
+  head: string;
+  /** Base branch ref. */
+  base: string;
+}
+
+export interface GetFileContentsInput {
+  /** "owner/name". */
+  repo: string;
+  /** Path to the file within the repo. */
+  path: string;
+  /** Git ref (branch, tag, or SHA). Defaults to the repo's default branch. */
+  ref?: string;
+}
+
+/** A file's contents at a ref, decoded to UTF-8. */
+export interface FileContentsDTO {
+  path: string;
+  /** Decoded UTF-8 file contents. */
+  content: string;
+  /** Blob SHA — pass this back to `commitFile` to update the file. */
+  sha: string;
+  /** Encoding of `content` (always "utf-8"; the base64 blob is decoded here). */
+  encoding: string;
+}
+
+export interface CommitFileInput {
+  /** "owner/name". */
+  repo: string;
+  /** Path to the file within the repo. */
+  path: string;
+  /** New file contents (UTF-8); base64-encoded before upload. */
+  content: string;
+  /** Commit message. */
+  message: string;
+  /** Branch to commit to. Defaults to the repo's default branch. */
+  branch?: string;
+  /** Blob SHA of the file being replaced. Omit to create, or to let the task
+   * look up the existing file's SHA so an update doesn't 409. */
+  sha?: string;
+}
+
+/** Result of a create-or-update file commit. */
+export interface CommitFileResult {
+  /** SHA of the commit that was created. */
+  commitSha: string;
+  /** Blob SHA of the written file. */
+  contentSha: string;
+  path: string;
+}
+
 export interface SearchCodeInput {
   query: string;
   /** Max hits to return. Default 30. */

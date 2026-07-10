@@ -9,6 +9,13 @@ import {
   commentOnIssue,
   listCycleIssues,
   linkPR,
+  getIssue,
+  searchIssues,
+  assignIssue,
+  setPriority,
+  addLabel,
+  listTeams,
+  createProject,
 } from "@render-lab/tasks-linear";
 ```
 
@@ -19,8 +26,15 @@ import {
 | `linear.commentOnIssue`  | `{ issueId, body }`                                            | `CommentResult` |
 | `linear.listCycleIssues` | `{ teamId, cycleId?, limit? }`                                 | `IssueRef[]`    |
 | `linear.linkPR`          | `{ issueId, prUrl, title? }`                                   | `LinkPRResult`  |
+| `linear.getIssue`        | `{ id }` (id or identifier, e.g. `ENG-123`)                   | `IssueDetail`   |
+| `linear.searchIssues`    | `{ query?, teamId?, state?, assigneeId?, limit? }`            | `IssueDetail[]` |
+| `linear.assignIssue`     | `{ issueId, assigneeId }`                                      | `IssueDetail`   |
+| `linear.setPriority`     | `{ issueId, priority }` (0 none … 4 low)                      | `IssueDetail`   |
+| `linear.addLabel`        | `{ issueId, labelId }`                                         | `IssueDetail`   |
+| `linear.listTeams`       | `{ limit? }`                                                   | `TeamRef[]`     |
+| `linear.createProject`   | `{ name, teamIds, description? }`                              | `ProjectRef`    |
 
-`listCycleIssues` targets the team's **active cycle** when `cycleId` is omitted. All tasks return JSON-serializable DTOs (`IssueRef`, `CommentResult`, `LinkPRResult`) — never raw `@linear/sdk` objects.
+`listCycleIssues` targets the team's **active cycle** when `cycleId` is omitted. `searchIssues` is handy for **dedupe-before-create**, and `listTeams` for discovering a `teamId`. `addLabel` **merges** with the issue's existing labels rather than replacing them. All tasks return JSON-serializable DTOs (`IssueRef`, `IssueDetail`, `CommentResult`, `LinkPRResult`, `TeamRef`, `ProjectRef`) — never raw `@linear/sdk` objects.
 
 ## Install
 

@@ -1,10 +1,14 @@
 import { Octokit } from "@octokit/rest";
 import type {
   CodeHitDTO,
+  CommentResult,
+  CommitFileResult,
   DispatchResult,
+  FileContentsDTO,
   IssueDTO,
   MergeResult,
   PullRequestDTO,
+  PullRequestDetailDTO,
   ReviewResult,
 } from "./types.js";
 
@@ -65,6 +69,56 @@ export interface GitHubPort {
     inputs: Record<string, string> | undefined,
   ): Promise<DispatchResult>;
   searchCode(query: string, limit: number): Promise<CodeHitDTO[]>;
+  createIssue(
+    owner: string,
+    repo: string,
+    input: {
+      title: string;
+      body?: string;
+      labels?: string[];
+      assignees?: string[];
+    },
+  ): Promise<IssueDTO>;
+  getIssue(owner: string, repo: string, number: number): Promise<IssueDTO>;
+  commentOnIssue(
+    owner: string,
+    repo: string,
+    number: number,
+    body: string,
+  ): Promise<CommentResult>;
+  updateIssue(
+    owner: string,
+    repo: string,
+    number: number,
+    patch: {
+      state?: "open" | "closed";
+      body?: string;
+      assignees?: string[];
+      labels?: string[];
+    },
+  ): Promise<IssueDTO>;
+  getPR(
+    owner: string,
+    repo: string,
+    number: number,
+  ): Promise<PullRequestDetailDTO>;
+  getFileContents(
+    owner: string,
+    repo: string,
+    path: string,
+    ref: string | undefined,
+  ): Promise<FileContentsDTO>;
+  commitFile(
+    owner: string,
+    repo: string,
+    input: {
+      path: string;
+      content: string;
+      message: string;
+      branch?: string;
+      sha?: string;
+    },
+  ): Promise<CommitFileResult>;
 }
 
 export interface GitHubDeps {
@@ -109,6 +163,54 @@ export function toIssueDTO(raw: RawIssue): IssueDTO {
     createdAt: raw.created_at,
     author: raw.user?.login ?? null,
   };
+}
+
+export interface RawPullRequest {
+  number: number;
+  html_url: string;
+  state: string;
+  merged?: boolean;
+  mergeable?: boolean | null;
+  draft?: boolean;
+  head: { ref: string };
+  base: { ref: string };
+}
+
+/** Flatten an Octokit pull request into our review-relevant DTO. */
+export function toPullRequestDetailDTO(
+  raw: RawPullRequest,
+): PullRequestDetailDTO {
+  return {
+    number: raw.number,
+    url: raw.html_url,
+    state: raw.state,
+    merged: raw.merged ?? false,
+    mergeable: raw.mergeable ?? null,
+    draft: raw.draft ?? false,
+    head: raw.head.ref,
+    base: raw.base.ref,
+  };
+}
+
+export interface RawFileContent {
+  path: string;
+  /** File contents, base64-encoded (GitHub's `encoding: "base64"`). */
+  content: string;
+  sha: string;
+  encoding: string;
+}
+
+/**
+ * Decode an Octokit file-content blob into our DTO. GitHub returns file bodies
+ * base64-encoded; we decode to UTF-8 so callers get plain text, and report the
+ * resulting encoding as "utf-8".
+ */
+export function toFileContentsDTO(raw: RawFileContent): FileContentsDTO {
+  const content =
+    raw.encoding === "base64"
+      ? Buffer.from(raw.content, "base64").toString("utf-8")
+      : raw.content;
+  return { path: raw.path, content, sha: raw.sha, encoding: "utf-8" };
 }
 
 /**
@@ -286,6 +388,106 @@ export function octokitPort(): GitHubPort {
         path: item.path,
         url: item.html_url,
       }));
+    },
+    async createIssue(owner, repo, input) {
+      const { data } = await get().issues.create({
+        owner,
+        repo,
+        title: input.title,
+        ...(input.body != null ? { body: input.body } : {}),
+        ...(input.labels ? { labels: input.labels } : {}),
+        ...(input.assignees ? { assignees: input.assignees } : {}),
+      });
+      return toIssueDTO(data);
+    },
+    async getIssue(owner, repo, number) {
+      const { data } = await get().issues.get({
+        owner,
+        repo,
+        issue_number: number,
+      });
+      return toIssueDTO(data);
+    },
+    async commentOnIssue(owner, repo, number, body) {
+      const { data } = await get().issues.createComment({
+        owner,
+        repo,
+        issue_number: number,
+        body,
+      });
+      return { id: data.id, url: data.html_url };
+    },
+    async updateIssue(owner, repo, number, patch) {
+      const { data } = await get().issues.update({
+        owner,
+        repo,
+        issue_number: number,
+        ...(patch.state != null ? { state: patch.state } : {}),
+        ...(patch.body != null ? { body: patch.body } : {}),
+        ...(patch.assignees != null ? { assignees: patch.assignees } : {}),
+        ...(patch.labels != null ? { labels: patch.labels } : {}),
+      });
+      return toIssueDTO(data);
+    },
+    async getPR(owner, repo, number) {
+      const { data } = await get().pulls.get({
+        owner,
+        repo,
+        pull_number: number,
+      });
+      return toPullRequestDetailDTO(data);
+    },
+    async getFileContents(owner, repo, path, ref) {
+      const { data } = await get().repos.getContent({
+        owner,
+        repo,
+        path,
+        ...(ref ? { ref } : {}),
+      });
+      if (Array.isArray(data) || data.type !== "file") {
+        throw new Error(`"${path}" is not a file (got "${
+          Array.isArray(data) ? "directory" : data.type
+        }").`);
+      }
+      return toFileContentsDTO({
+        path: data.path,
+        content: data.content,
+        sha: data.sha,
+        encoding: data.encoding,
+      });
+    },
+    async commitFile(owner, repo, input) {
+      // Read-modify-write: an update needs the current blob SHA, or GitHub 409s.
+      // If the caller didn't supply one, look it up — treating a 404 as "the
+      // file doesn't exist yet" so this doubles as a create.
+      let sha = input.sha;
+      if (sha == null) {
+        try {
+          const { data } = await get().repos.getContent({
+            owner,
+            repo,
+            path: input.path,
+            ...(input.branch ? { ref: input.branch } : {}),
+          });
+          if (!Array.isArray(data) && "sha" in data) sha = data.sha;
+        } catch (err: unknown) {
+          if ((err as { status?: number })?.status !== 404) throw err;
+        }
+      }
+      const { data } = await get().repos.createOrUpdateFileContents({
+        owner,
+        repo,
+        path: input.path,
+        message: input.message,
+        content: Buffer.from(input.content, "utf-8").toString("base64"),
+        ...(input.branch ? { branch: input.branch } : {}),
+        ...(sha ? { sha } : {}),
+      });
+      return {
+        commitSha: data.commit.sha ?? "",
+        contentSha: data.content?.sha ?? "",
+        path: input.path,
+      };
     },
   };
 }

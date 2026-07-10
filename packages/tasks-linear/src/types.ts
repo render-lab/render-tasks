@@ -56,3 +56,73 @@ export interface LinkPRResult {
   attachmentId: string;
   url: string;
 }
+
+/**
+ * A Linear issue with the status fields a workflow reasons about. Superset of
+ * `IssueRef`. Returned by the read/mutate-single-issue tasks.
+ */
+export interface IssueDetail extends IssueRef {
+  /** Workflow state name, e.g. "In Progress". `null` if unset. */
+  state: string | null;
+  /** Assignee display name, or `null` if unassigned. */
+  assignee: string | null;
+  /** 0 = none, 1 = urgent, 2 = high, 3 = normal, 4 = low. */
+  priority: number;
+}
+
+export interface GetIssueInput {
+  /** Issue id (UUID) or human-readable identifier, e.g. "ENG-123". */
+  id: string;
+}
+
+export interface SearchIssuesInput {
+  /** Full-text match against the issue's searchable content. */
+  query?: string;
+  teamId?: string;
+  /** Workflow state name to filter by, e.g. "In Progress". */
+  state?: string;
+  assigneeId?: string;
+  /** Max issues to return. Default 50. */
+  limit?: number;
+}
+
+export interface AssignIssueInput {
+  issueId: string;
+  assigneeId: string;
+}
+
+export interface SetPriorityInput {
+  issueId: string;
+  priority: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface AddLabelInput {
+  issueId: string;
+  labelId: string;
+}
+
+export interface ListTeamsInput {
+  /** Max teams to return. Default 50. */
+  limit?: number;
+}
+
+/** A Linear team, flattened to the fields needed to discover a `teamId`. */
+export interface TeamRef {
+  id: string;
+  /** Short key, e.g. "ENG". */
+  key: string;
+  name: string;
+}
+
+export interface CreateProjectInput {
+  name: string;
+  teamIds: string[];
+  description?: string;
+}
+
+/** A Linear project, flattened to the fields a workflow needs. */
+export interface ProjectRef {
+  id: string;
+  name: string;
+  url: string;
+}

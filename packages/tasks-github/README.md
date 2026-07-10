@@ -11,6 +11,13 @@ import {
   mergeWhenGreen,
   dispatchWorkflow,
   searchCode,
+  createIssue,
+  getIssue,
+  commentOnIssue,
+  updateIssue,
+  getPR,
+  getFileContents,
+  commitFile,
 } from "@render-lab/tasks-github";
 ```
 
@@ -23,10 +30,19 @@ import {
 | `github.mergeWhenGreen`  | `{ repo, number, method? }`                        | `MergeResult`       |
 | `github.dispatchWorkflow`| `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
 | `github.searchCode`      | `{ query, limit? }`                                | `CodeHitDTO[]`      |
+| `github.createIssue`     | `{ repo, title, body?, labels?, assignees? }`      | `IssueDTO`          |
+| `github.getIssue`        | `{ repo, number }`                                 | `IssueDTO`          |
+| `github.commentOnIssue`  | `{ repo, number, body }`                           | `{ id, url }`       |
+| `github.updateIssue`     | `{ repo, number, state?, body?, assignees?, labels? }` | `IssueDTO`      |
+| `github.getPR`           | `{ repo, number }`                                 | `PullRequestDetailDTO` |
+| `github.getFileContents` | `{ repo, path, ref? }`                             | `FileContentsDTO`   |
+| `github.commitFile`      | `{ repo, path, content, message, branch?, sha? }`  | `{ commitSha, contentSha, path }` |
 
 `repo` is `"owner/name"`. `listNewIssues` returns open issues, newest first, with pull requests filtered out. `applyLabels` is a **pure writer** — dry-run behavior belongs in the caller, not this task, so it never silently no-ops on other consumers.
 
 `mergeWhenGreen` is a **durable wait**: SDK 0.6.0 has no native await primitive, so it polls PR check state via throw-to-retry — it throws (`checks pending`) while checks run, which the baked-in `GITHUB_RETRY` re-runs until they resolve. Green → it merges; failing → it throws `checks failing` so a human is alerted instead of the PR silently merging.
+
+`getFileContents` decodes GitHub's base64 blob to UTF-8. `commitFile` is a **read-modify-write**: pass a `sha` to update a known blob, or omit it and the task looks up the current file's SHA first (creating the file if it doesn't exist) so an update never 409s on a stale/absent SHA.
 
 ## Install
 

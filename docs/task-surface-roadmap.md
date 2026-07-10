@@ -134,13 +134,13 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `github.listNewIssues` · `applyLabels` · `openPR` · `reviewPR` · `mergeWhenGreen` · `dispatchWorkflow` · `searchCode` | ✅ | shipped |
-| `github.createIssue` | ⬜ | |
-| `github.getIssue` | ⬜ | |
-| `github.commentOnIssue` | ⬜ | |
-| `github.updateIssue` | ⬜ | State/body/assignees. |
-| `github.getPR` | ⬜ | Read PR state/diff for review. |
-| `github.getFileContents` | ⬜ | Agentic-coding read. |
-| `github.commitFile` | ⬜ | Agentic-coding write (read → edit → PR). |
+| `github.createIssue` | ✅ | |
+| `github.getIssue` | ✅ | |
+| `github.commentOnIssue` | ✅ | |
+| `github.updateIssue` | ✅ | State/body/assignees. |
+| `github.getPR` | ✅ | Read PR state/diff for review. |
+| `github.getFileContents` | ✅ | Agentic-coding read. |
+| `github.commitFile` | ✅ | Agentic-coding write (read → edit → PR). |
 
 #### tasks-gitlab
 | Task | Status | Note |
@@ -157,13 +157,13 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `linear.createIssue` · `moveIssue` · `commentOnIssue` · `listCycleIssues` · `linkPR` | ✅ | shipped |
-| `linear.getIssue` | ⬜ | |
-| `linear.searchIssues` | ⬜ | Filter-based; dedupe before create. |
-| `linear.assignIssue` | ⬜ | |
-| `linear.setPriority` | ⬜ | |
-| `linear.addLabel` | ⬜ | |
-| `linear.listTeams` | ⬜ | Discover `teamId`. |
-| `linear.createProject` | ⬜ | Project-level automation. |
+| `linear.getIssue` | ✅ | |
+| `linear.searchIssues` | ✅ | Filter-based; dedupe before create. |
+| `linear.assignIssue` | ✅ | |
+| `linear.setPriority` | ✅ | |
+| `linear.addLabel` | ✅ | |
+| `linear.listTeams` | ✅ | Discover `teamId`. |
+| `linear.createProject` | ✅ | Project-level automation. |
 
 #### tasks-jira
 | Task | Status | Note |
@@ -241,14 +241,14 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `stripe.getFailedInvoice` · `retryCharge` · `dunningStep` · `refund` | ✅ | shipped |
-| `stripe.verifyWebhook` | ⬜ | Signature verify — the front door for Stripe workflows. |
-| `stripe.getCustomer` | ⬜ | |
-| `stripe.createCustomer` | ⬜ | |
-| `stripe.listSubscriptions` | ⬜ | |
-| `stripe.cancelSubscription` | ⬜ | |
-| `stripe.createInvoice` | ⬜ | |
-| `stripe.createPaymentIntent` | ⬜ | |
-| `stripe.createCheckoutSession` | ⬜ | Hosted checkout link. |
+| `stripe.verifyWebhook` | ✅ | Signature verify — the front door for Stripe workflows. |
+| `stripe.getCustomer` | ✅ | |
+| `stripe.createCustomer` | ✅ | |
+| `stripe.listSubscriptions` | ✅ | |
+| `stripe.cancelSubscription` | ✅ | |
+| `stripe.createInvoice` | ✅ | |
+| `stripe.createPaymentIntent` | ✅ | |
+| `stripe.createCheckoutSession` | ✅ | Hosted checkout link. |
 
 #### tasks-notion
 | Task | Status | Note |

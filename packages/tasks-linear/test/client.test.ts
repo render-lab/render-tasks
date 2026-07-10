@@ -24,6 +24,13 @@ describe("linearSdkPort", () => {
     expect(typeof port.commentOnIssue).toBe("function");
     expect(typeof port.listCycleIssues).toBe("function");
     expect(typeof port.linkPR).toBe("function");
+    expect(typeof port.getIssue).toBe("function");
+    expect(typeof port.searchIssues).toBe("function");
+    expect(typeof port.assignIssue).toBe("function");
+    expect(typeof port.setPriority).toBe("function");
+    expect(typeof port.addLabel).toBe("function");
+    expect(typeof port.listTeams).toBe("function");
+    expect(typeof port.createProject).toBe("function");
   });
 
   it("exports a default deps object wired to the SDK port", () => {

@@ -4,7 +4,9 @@ import {
   combineChecksState,
   isPullRequest,
   parseRepo,
+  toFileContentsDTO,
   toIssueDTO,
+  toPullRequestDetailDTO,
 } from "../src/client.js";
 import type { RawIssue } from "../src/client.js";
 
@@ -63,6 +65,71 @@ describe("toIssueDTO", () => {
       labels: [],
     });
     expect(dto.author).toBeNull();
+  });
+});
+
+describe("toPullRequestDetailDTO", () => {
+  it("flattens PR fields and refs", () => {
+    expect(
+      toPullRequestDetailDTO({
+        number: 12,
+        html_url: "https://github.com/o/r/pull/12",
+        state: "open",
+        merged: false,
+        mergeable: true,
+        draft: true,
+        head: { ref: "feature" },
+        base: { ref: "main" },
+      }),
+    ).toEqual({
+      number: 12,
+      url: "https://github.com/o/r/pull/12",
+      state: "open",
+      merged: false,
+      mergeable: true,
+      draft: true,
+      head: "feature",
+      base: "main",
+    });
+  });
+
+  it("defaults merged/mergeable/draft when absent", () => {
+    const dto = toPullRequestDetailDTO({
+      number: 1,
+      html_url: "u",
+      state: "closed",
+      head: { ref: "h" },
+      base: { ref: "b" },
+    });
+    expect(dto).toMatchObject({ merged: false, mergeable: null, draft: false });
+  });
+});
+
+describe("toFileContentsDTO", () => {
+  it("decodes a base64 blob to UTF-8 and reports encoding utf-8", () => {
+    expect(
+      toFileContentsDTO({
+        path: "README.md",
+        content: Buffer.from("# Hello", "utf-8").toString("base64"),
+        sha: "abc123",
+        encoding: "base64",
+      }),
+    ).toEqual({
+      path: "README.md",
+      content: "# Hello",
+      sha: "abc123",
+      encoding: "utf-8",
+    });
+  });
+
+  it("passes through already-decoded content for a non-base64 encoding", () => {
+    const dto = toFileContentsDTO({
+      path: "a.txt",
+      content: "plain",
+      sha: "s",
+      encoding: "utf-8",
+    });
+    expect(dto.content).toBe("plain");
   });
 });
 
