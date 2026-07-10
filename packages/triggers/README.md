@@ -10,11 +10,21 @@ Both are thin clients over the Render SDK's workflow dispatch (`Render().workflo
 ## HTTP dispatch server
 
 ```ts
-import { serveDispatchServer, githubAdapter } from "@render-lab/triggers";
+import { githubAdapter } from "@render-lab/tasks-github/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
 
 serveDispatchServer({
   // workflowSlug, token default from env (WORKFLOW_SLUG, DISPATCH_TOKEN)
-  webhooks: { github: githubAdapter() },
+  webhooks: {
+    github: githubAdapter({
+      onEvent: ({ event, payload }) => {
+        if (event !== "issues" || payload.action !== "opened") return null;
+        const repo = payload.repository?.full_name;
+        if (typeof repo !== "string") return null;
+        return { task: "triage.runTriage", args: [{ repo }] };
+      },
+    }),
+  },
 });
 ```
 
@@ -28,15 +38,19 @@ Errors: `401` bad token/signature · `400` bad JSON · `413` body over the size 
 
 ## Webhook adapters
 
-An adapter is `{ verify(req), map(ctx) }`. The server reads the **raw body** (needed for HMAC), verifies, parses, and maps the event to `{ task, args }` (or `null` to ignore). The shipped `githubAdapter` verifies `X-Hub-Signature-256` (HMAC-SHA256, constant-time) and, by default, maps `issues.opened` → `triage.runTriage({ repo })`:
+An adapter is `{ verify(req), map(ctx) }`. The server reads the **raw body** (needed for HMAC), verifies it, parses it, and maps the event to `{ task, args }` (or `null` to ignore). `@render-lab/triggers` owns the generic contract. Provider adapters live in vendor packs under registration-free subpaths, for example `@render-lab/tasks-github/webhooks`.
 
 ```ts
+import { githubAdapter } from "@render-lab/tasks-github/webhooks";
+
 githubAdapter({
   // secret defaults to env GITHUB_WEBHOOK_SECRET
-  onEvent: ({ event, payload }) =>
-    event === "issues" && payload.action === "opened"
-      ? { task: "triage.runTriage", args: [{ repo: payload.repository.full_name }] }
-      : null,
+  onEvent: ({ event, payload }) => {
+    if (event !== "issues" || payload.action !== "opened") return null;
+    const repo = payload.repository?.full_name;
+    if (typeof repo !== "string") return null;
+    return { task: "triage.runTriage", args: [{ repo }] };
+  },
 });
 ```
 
@@ -57,12 +71,11 @@ Async by default (a cron job's job is to *trigger* the run, which then proceeds 
 | `RENDER_API_KEY`        | both               | Auth for the Render SDK dispatch call.                   |
 | `WORKFLOW_SLUG`         | both               | The target Workflow service's slug.                      |
 | `DISPATCH_TOKEN`        | server             | Bearer token required on `POST /tasks/*`.                |
-| `GITHUB_WEBHOOK_SECRET` | server (github)    | HMAC secret for the GitHub webhook adapter.              |
 | `CRON_TASK`             | cron               | Task to dispatch (e.g. `triage.runTriage`).              |
 | `CRON_INPUT`            | cron               | JSON args (array = positional, else one arg). Default `{}`. |
 | `PORT`                  | server             | Set by Render; the server binds it.                      |
 
-Note the trigger services only need dispatch credentials — the *vendor* keys (`ANTHROPIC_API_KEY`, etc.) live on the Workflow service, not here.
+Note the trigger services only need dispatch credentials and webhook verification secrets. The *vendor* keys used by tasks (`ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, etc.) live on the Workflow service, not here.
 
 ## Deploy
 

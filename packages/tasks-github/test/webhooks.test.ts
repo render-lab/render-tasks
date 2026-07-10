@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { githubAdapter, verifyGithubSignature } from "../src/webhooks/github.js";
+import { githubAdapter, verifyGithubSignature } from "../src/webhooks/index.js";
 
 function sign(secret: string, body: string): string {
   return "sha256=" + createHmac("sha256", secret).update(body).digest("hex");
@@ -29,13 +29,19 @@ describe("githubAdapter", () => {
 
   it("verifies with the provided secret against x-hub-signature-256", () => {
     const body = '{"action":"opened"}';
-    const adapter = githubAdapter({ secret });
+    const adapter = githubAdapter({ secret, onEvent: () => null });
     expect(adapter.verify({ headers: { "x-hub-signature-256": sign(secret, body) }, rawBody: body })).toBe(true);
     expect(adapter.verify({ headers: {}, rawBody: body })).toBe(false);
   });
 
-  it("default onEvent maps issues.opened to triage.runTriage for the repo", () => {
-    const adapter = githubAdapter({ secret });
+  it("maps an issues.opened event when the caller supplies routing", () => {
+    const adapter = githubAdapter({
+      secret,
+      onEvent: ({ event, payload }) =>
+        event === "issues" && payload.action === "opened" && typeof payload.repository?.full_name === "string"
+          ? { task: "triage.runTriage", args: [{ repo: payload.repository.full_name }] }
+          : null,
+    });
     expect(
       adapter.map({
         headers: { "x-github-event": "issues" },
@@ -44,8 +50,12 @@ describe("githubAdapter", () => {
     ).toEqual({ task: "triage.runTriage", args: [{ repo: "acme/api" }] });
   });
 
-  it("ignores non-opened issue actions and non-issues events", () => {
-    const adapter = githubAdapter({ secret });
+  it("ignores events the caller mapping does not handle", () => {
+    const adapter = githubAdapter({
+      secret,
+      onEvent: ({ event, payload }) =>
+        event === "issues" && payload.action === "opened" ? { task: "notify", args: [] } : null,
+    });
     expect(
       adapter.map({
         headers: { "x-github-event": "issues" },

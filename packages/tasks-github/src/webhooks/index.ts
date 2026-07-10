@@ -1,5 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { WebhookAdapter, WebhookContext, WebhookDispatch, WebhookRequest } from "./types.js";
+import type {
+  WebhookAdapter,
+  WebhookContext,
+  WebhookDispatch,
+  WebhookRequest,
+} from "@render-lab/triggers";
 
 export interface GitHubAdapterOptions {
   /** Webhook secret. Defaults to env GITHUB_WEBHOOK_SECRET. */
@@ -7,12 +12,11 @@ export interface GitHubAdapterOptions {
   /**
    * Map a verified GitHub event to a task dispatch, or null to ignore it.
    * `event` is the X-GitHub-Event header (e.g. "issues"); `payload` is the body.
-   * Defaults to: issues.opened -> triage.runTriage for that repo.
    */
-  onEvent?: (ctx: { event: string; payload: GitHubPayload }) => WebhookDispatch | null;
+  onEvent: (ctx: { event: string; payload: GitHubPayload }) => WebhookDispatch | null;
 }
 
-interface GitHubPayload {
+export interface GitHubPayload {
   action?: string;
   repository?: { full_name?: string };
   [key: string]: unknown;
@@ -37,22 +41,9 @@ export function verifyGithubSignature(
   return timingSafeEqual(a, b);
 }
 
-const defaultOnEvent = (ctx: {
-  event: string;
-  payload: GitHubPayload;
-}): WebhookDispatch | null => {
-  if (ctx.event === "issues" && ctx.payload.action === "opened") {
-    const repo = ctx.payload.repository?.full_name;
-    if (typeof repo === "string") {
-      return { task: "triage.runTriage", args: [{ repo }] };
-    }
-  }
-  return null;
-};
-
 /** A GitHub webhook adapter: HMAC-verified, event-mapped to a task dispatch. */
-export function githubAdapter(options: GitHubAdapterOptions = {}): WebhookAdapter {
-  const onEvent = options.onEvent ?? defaultOnEvent;
+export function githubAdapter(options: GitHubAdapterOptions): WebhookAdapter {
+  const onEvent = options.onEvent;
   return {
     verify(req: WebhookRequest): boolean {
       const secret = options.secret ?? process.env.GITHUB_WEBHOOK_SECRET;

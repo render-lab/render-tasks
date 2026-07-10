@@ -85,7 +85,7 @@ Each `await` on a package task is a **separate durable run on its own instance**
 A workflow is inert until something starts a run — and Render Workflows have no built-in scheduler or HTTP trigger. [`@render-lab/triggers`](packages/triggers) provides both, as ordinary Render services you deploy alongside the workflow:
 
 - **Cron** — `runCron()` dispatches a task on a schedule (a Render cron job).
-- **On-demand HTTP** — `createDispatchServer()` (Hono) exposes a bearer-authed `POST /tasks/:task` (async, with a bounded `?wait=1`) plus signed `POST /webhooks/:name` adapters. It ships a GitHub adapter mapping `issues.opened` → `triage.runTriage`, closing the loop: open an issue → webhook → triage.
+- **On-demand HTTP** — `createDispatchServer()` (Hono) exposes a bearer-authed `POST /tasks/:task` (async, with a bounded `?wait=1`) plus signed `POST /webhooks/:name` adapters. Provider adapters live in vendor packs. The issue-triage demo imports `githubAdapter` from `@render-lab/tasks-github/webhooks` and maps `issues.opened` to `triage.runTriage`, closing the loop: open an issue → webhook → triage.
 
 Because the trigger services are ordinary web/cron services (unlike the Workflow itself), they ship as a real [`render.yaml`](render.yaml) Blueprint. Verified locally end-to-end: the dispatch server boots, enforces the bearer token (`401` without it), and a `POST /tasks/ping` runs `ping` on the workflow via the SDK (`202 {runId}` → `output ["pong"]`).
 
@@ -115,7 +115,7 @@ Workflows deploy from the Dashboard — **Blueprints (`render.yaml`) don't suppo
    **Start:** `node examples/issue-triage/dist/main.js`
 4. Add env vars: `ANTHROPIC_API_KEY`, `TRIAGE_REPO`, `GITHUB_TOKEN` (only if `DRY_RUN=false`), optional `SLACK_WEBHOOK_URL`. Keep `DRY_RUN=true` for the first deploy.
 5. **Deploy Workflow.** Confirm the 8 tasks appear on the service's Tasks page. Note the workflow slug.
-6. **Add the trigger layer** (schedule + on-demand HTTP) with the [`render.yaml`](render.yaml) Blueprint — the trigger services *are* Blueprint-supported even though the Workflow isn't. Render Dashboard → **New > Blueprint**, link the repo; it creates the web service (`/healthz`, bearer-authed `POST /tasks/:task`, signed `POST /webhooks/github`) and an hourly cron job. Set `WORKFLOW_SLUG` (from step 5) and `RENDER_API_KEY` in the `issue-triage-triggers` env group; `DISPATCH_TOKEN` is generated — read it from the Dashboard to call the API. Point a GitHub webhook (with `GITHUB_WEBHOOK_SECRET`) at `/webhooks/github` to triage on new issues.
+6. **Add the trigger layer** (schedule + on-demand HTTP) with the [`render.yaml`](render.yaml) Blueprint. The trigger services *are* Blueprint-supported even though the Workflow isn't. Render Dashboard → **New > Blueprint**, link the repo. It creates the web service (`/healthz`, bearer-authed `POST /tasks/:task`, signed `POST /webhooks/github`) and an hourly cron job. Set `WORKFLOW_SLUG` (from step 5) and `RENDER_API_KEY` in the `issue-triage-triggers` env group. `DISPATCH_TOKEN` is generated, and you can read it from the Dashboard to call the API. Point a GitHub webhook (with `GITHUB_WEBHOOK_SECRET`) at `/webhooks/github` to triage new issues.
 
 ## Proof pass
 

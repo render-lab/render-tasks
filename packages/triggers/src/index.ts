@@ -12,11 +12,6 @@ export {
   type DispatchServerOptions,
 } from "./server.js";
 export { runCron, type RunCronOptions, type CronResult } from "./cron.js";
-export {
-  githubAdapter,
-  verifyGithubSignature,
-  type GitHubAdapterOptions,
-} from "./webhooks/github.js";
 export type {
   WebhookAdapter,
   WebhookRequest,

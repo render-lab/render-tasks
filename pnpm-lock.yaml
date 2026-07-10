@@ -466,6 +466,9 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/triggers':
+        specifier: workspace:*
+        version: link:../triggers
       '@renderinc/sdk':
         specifier: 0.6.0
         version: 0.6.0

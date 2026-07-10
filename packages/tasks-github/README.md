@@ -44,6 +44,30 @@ import {
 
 `getFileContents` decodes GitHub's base64 blob to UTF-8. `commitFile` is a **read-modify-write**: pass a `sha` to update a known blob, or omit it and the task looks up the current file's SHA first (creating the file if it doesn't exist) so an update never 409s on a stale/absent SHA.
 
+## Webhook adapter
+
+Use `@render-lab/tasks-github/webhooks` from a trigger web service to verify GitHub webhooks and map verified events to Workflow task runs:
+
+```ts
+import { githubAdapter } from "@render-lab/tasks-github/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    github: githubAdapter({
+      onEvent: ({ event, payload }) => {
+        if (event !== "issues" || payload.action !== "opened") return null;
+        const repo = payload.repository?.full_name;
+        if (typeof repo !== "string") return null;
+        return { task: "triage.runTriage", args: [{ repo }] };
+      },
+    }),
+  },
+});
+```
+
+The `/webhooks` subpath does not import the package root, register `github.*` tasks, initialize Octokit, or read credentials at import time. Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -51,12 +75,14 @@ pnpm add @render-lab/tasks-github @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency; `@octokit/rest` is a regular dependency encapsulated inside the tasks.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
 | Variable       | Required                              | Purpose                                                             |
 | -------------- | ------------------------------------- | ------------------------------------------------------------------- |
 | `GITHUB_TOKEN` | for writes and higher read rate limits | GitHub token, read lazily at first API call. Reads (`listNewIssues`, `searchCode` on public repos) work unauthenticated (rate-limited); the write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
+| `GITHUB_WEBHOOK_SECRET` | for the GitHub webhook adapter | HMAC secret used by `@render-lab/tasks-github/webhooks` to verify `X-Hub-Signature-256` before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing
 

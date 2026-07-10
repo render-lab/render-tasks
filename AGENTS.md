@@ -127,6 +127,12 @@ preferences; violating them breaks durability, registration, or upgrades.
   `tasks-twilio`, `tasks-fcm`, …; no generic `tasks-email`/`tasks-sms`/`tasks-push` capability;
   [ADR-0016](docs/adr/0016-transactional-comms-vendor-first.md)). The tell: do people *choose*
   the tool (→ vendor pack) or *swap* it (→ capability)?
+- **Vendor-owned webhook adapters** ([ADR-0017](docs/adr/0017-vendor-packs-own-webhook-adapters.md)).
+  Provider-specific inbound adapters live in the matching vendor pack under a
+  registration-free subpath (for example, `@render-lab/tasks-github/webhooks`).
+  That subpath must not import the package root, call `task()`, initialize vendor SDK
+  clients, or read credentials at import time. `@render-lab/triggers` owns only the
+  generic server, cron helper, dispatcher, and `WebhookAdapter` contract.
 - **Two tiers of tests** ([ADR-0010](docs/adr/0010-two-tier-testing.md)). Tier 1 —
   `*.test.ts` — is hermetic (no secrets, no network; fakes injected at the port boundary)
   and runs on every `pnpm -r test`; if a change makes it need a key or network, inject a
