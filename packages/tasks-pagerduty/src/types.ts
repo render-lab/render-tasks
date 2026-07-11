@@ -44,3 +44,70 @@ export interface AddNoteResult {
   incidentId: string;
   noteId: string;
 }
+
+/** PagerDuty incident lifecycle status (REST API). */
+export type IncidentStatus = "triggered" | "acknowledged" | "resolved";
+
+/** PagerDuty incident urgency. */
+export type Urgency = "high" | "low";
+
+/** A JSON-serializable PagerDuty incident (mapped from the REST API payload). */
+export interface Incident {
+  /** REST incident id (e.g. `"PINC123"`). */
+  id: string;
+  /** Incident title / summary. */
+  title: string;
+  /** Lifecycle status (`"triggered" | "acknowledged" | "resolved"`). */
+  status: string;
+  /** Urgency (`"high" | "low"`). */
+  urgency: string;
+  /** ISO-8601 creation timestamp (`created_at`). */
+  createdAt: string;
+  /** Web URL for the incident (`html_url`). */
+  htmlUrl: string;
+}
+
+export interface ListIncidentsInput {
+  /** Filter by one or more statuses (e.g. `["triggered", "acknowledged"]`). */
+  statuses?: IncidentStatus[];
+  /** Filter by urgency (`"high" | "low"`). */
+  urgency?: Urgency;
+  /** Maximum number of incidents to return. */
+  limit?: number;
+}
+
+export interface GetIncidentInput {
+  /** REST incident id (e.g. `"PINC123"`). */
+  incidentId: string;
+}
+
+export interface AssignIncidentInput {
+  /** REST incident id (e.g. `"PINC123"`). */
+  incidentId: string;
+  /** User id to (re)assign the incident to. */
+  assigneeId: string;
+}
+
+/** A JSON-serializable on-call entry (mapped from the REST `/oncalls` payload). */
+export interface OnCall {
+  /** The user currently on call. */
+  user: { id: string; summary: string };
+  /** The schedule that produced this on-call (empty when the layer is a direct escalation policy target). */
+  schedule: { id: string; summary: string };
+  /** Escalation policy level this on-call satisfies (`escalation_level`). */
+  escalationLevel: number;
+}
+
+export interface ListOnCallInput {
+  /** Filter to one or more schedule ids. */
+  scheduleIds?: string[];
+  /** Maximum number of on-call entries to return. */
+  limit?: number;
+}
+
+export interface SnoozeInput {
+  /** REST incident id (e.g. `"PINC123"`). */
+  incidentId: string;
+  /** Snooze duration in seconds. */
+  duration: number;
+}

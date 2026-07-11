@@ -48,3 +48,77 @@ export interface AwaitButtonResult {
   userId: string;
   customId: string;
 }
+
+export interface EditMessageInput {
+  /** Channel the message lives in. */
+  channelId: string;
+  /** Message to edit. */
+  messageId: string;
+  /** New message content (Discord markdown). */
+  content: string;
+  /** Replacement action rows (e.g. button components). */
+  components?: Json[];
+}
+
+/** Reference to the edited message. */
+export interface EditMessageResult {
+  id: string;
+}
+
+export interface AddReactionInput {
+  /** Channel the message lives in. */
+  channelId: string;
+  /** Message to react to. */
+  messageId: string;
+  /** Emoji: a unicode emoji, or a custom emoji as `name:id`. */
+  emoji: string;
+}
+
+export interface AddReactionResult {
+  ok: true;
+}
+
+export interface AwaitReactionInput {
+  /** Channel the message lives in. */
+  channelId: string;
+  /** Message whose reactions to watch for. */
+  messageId: string;
+  /** Emoji to wait for: a unicode emoji, or a custom emoji as `name:id`. */
+  emoji: string;
+  /** Wait for a reaction from a specific user; any reactor resolves if omitted. */
+  userId?: string;
+}
+
+export interface AwaitReactionResult {
+  reacted: true;
+  userId: string;
+}
+
+export interface CreateWebhookMessageInput {
+  /** Full Discord webhook URL to post to. */
+  webhookUrl: string;
+  /** Message content (Discord markdown). */
+  content: string;
+  /** Override the webhook's display name for this message. */
+  username?: string;
+}
+
+export interface CreateWebhookMessageResult {
+  ok: true;
+}
+
+export interface ListMessagesInput {
+  /** Channel to read messages from. */
+  channelId: string;
+  /** Max messages to return (Discord caps at 100; defaults to 50). */
+  limit?: number;
+}
+
+/** A message read back from a channel, mapped to a plain DTO. */
+export interface DiscordMessage {
+  id: string;
+  authorId: string;
+  content: string;
+  /** ISO 8601 timestamp of when the message was sent. */
+  timestamp: string;
+}

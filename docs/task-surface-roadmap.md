@@ -146,12 +146,12 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `gitlab.listMergeRequests` · `mergeWhenGreen` · `createIssue` · `comment` | ✅ | shipped |
-| `gitlab.createMergeRequest` | ⬜ | |
-| `gitlab.getMergeRequest` | ⬜ | |
-| `gitlab.triggerPipeline` | ⬜ | |
-| `gitlab.getPipelineStatus` | ⬜ | |
-| `gitlab.getIssue` | ⬜ | |
-| `gitlab.closeIssue` | ⬜ | |
+| `gitlab.createMergeRequest` | ✅ | |
+| `gitlab.getMergeRequest` | ✅ | |
+| `gitlab.triggerPipeline` | ✅ | |
+| `gitlab.getPipelineStatus` | ✅ | |
+| `gitlab.getIssue` | ✅ | |
+| `gitlab.closeIssue` | ✅ | |
 
 #### tasks-linear
 | Task | Status | Note |
@@ -190,11 +190,11 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `pagerduty.trigger` · `acknowledge` · `resolve` · `addNote` | ✅ | shipped |
-| `pagerduty.listIncidents` | ⬜ | |
-| `pagerduty.getIncident` | ⬜ | |
-| `pagerduty.assignIncident` | ⬜ | |
-| `pagerduty.listOnCall` | ⬜ | Who to notify. |
-| `pagerduty.snooze` | ⬜ | |
+| `pagerduty.listIncidents` | ✅ | |
+| `pagerduty.getIncident` | ✅ | |
+| `pagerduty.assignIncident` | ✅ | |
+| `pagerduty.listOnCall` | ✅ | Who to notify. |
+| `pagerduty.snooze` | ✅ | |
 
 ### Comms
 
@@ -212,11 +212,11 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `discord.postMessage` · `createThread` · `awaitButton` | ✅ | shipped |
-| `discord.editMessage` | ⬜ | Update a posted message. |
-| `discord.addReaction` | ⬜ | Ack patterns. |
-| `discord.awaitReaction` | ⬜ | Durable wait on an emoji reaction. |
-| `discord.createWebhookMessage` | ⬜ | Post via channel webhook (no bot presence). |
-| `discord.listMessages` | ⬜ | Read channel context. |
+| `discord.editMessage` | ✅ | Update a posted message. |
+| `discord.addReaction` | ✅ | Ack patterns. |
+| `discord.awaitReaction` | ✅ | Durable wait on an emoji reaction. |
+| `discord.createWebhookMessage` | ✅ | Post via channel webhook (no bot presence). |
+| `discord.listMessages` | ✅ | Read channel context. |
 
 #### tasks-resend  *(email — vendor-first per [ADR-0016](adr/0016-transactional-comms-vendor-first.md))*
 | Task | Status | Note |
@@ -340,21 +340,21 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `cloudflare.purgeCache` · `dnsUpsert` · `deployWorker` | ✅ | shipped |
-| `cloudflare.listDnsRecords` | ⬜ | |
-| `cloudflare.deleteDnsRecord` | ⬜ | |
-| `cloudflare.workersKvPut` | ⬜ | Edge state (distinct from `tasks-render-kv`). |
-| `cloudflare.workersKvGet` | ⬜ | |
+| `cloudflare.listDnsRecords` | ✅ | |
+| `cloudflare.deleteDnsRecord` | ✅ | |
+| `cloudflare.workersKvPut` | ✅ | Edge state (distinct from `tasks-render-kv`). |
+| `cloudflare.workersKvGet` | ✅ | |
 | `cloudflare.uploadToR2` | ⬜ | Prefer `tasks-storage` unless CF-specific. |
 
 #### tasks-figma
 | Task | Status | Note |
 | --- | --- | --- |
 | `figma.getFile` · `exportFrame` · `listComments` | ✅ | shipped |
-| `figma.postComment` | ⬜ | Write feedback back into the file. |
-| `figma.getFileNodes` | ⬜ | Fetch specific nodes. |
-| `figma.getComponents` | ⬜ | Design-system inventory. |
-| `figma.getStyles` | ⬜ | |
-| `figma.getVersions` | ⬜ | |
+| `figma.postComment` | ✅ | Write feedback back into the file. |
+| `figma.getFileNodes` | ✅ | Fetch specific nodes. |
+| `figma.getComponents` | ✅ | Design-system inventory. |
+| `figma.getStyles` | ✅ | |
+| `figma.getVersions` | ✅ | |
 
 ---
 

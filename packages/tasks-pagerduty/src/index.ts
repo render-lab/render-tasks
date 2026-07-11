@@ -1,8 +1,9 @@
 // @render-lab/tasks-pagerduty — durable PagerDuty tasks.
 //
 // Importing this module registers pagerduty.trigger, pagerduty.acknowledge,
-// pagerduty.resolve, and pagerduty.addNote with the Workflows TaskRegistry as a
-// side effect.
+// pagerduty.resolve, pagerduty.addNote, pagerduty.listIncidents,
+// pagerduty.getIncident, pagerduty.assignIncident, pagerduty.listOnCall, and
+// pagerduty.snooze with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
@@ -19,3 +20,8 @@ export { trigger, triggerImpl } from "./trigger.js";
 export { acknowledge, acknowledgeImpl } from "./acknowledge.js";
 export { resolve, resolveImpl } from "./resolve.js";
 export { addNote, addNoteImpl } from "./addNote.js";
+export { listIncidents, listIncidentsImpl } from "./listIncidents.js";
+export { getIncident, getIncidentImpl } from "./getIncident.js";
+export { assignIncident, assignIncidentImpl } from "./assignIncident.js";
+export { listOnCall, listOnCallImpl } from "./listOnCall.js";
+export { snooze, snoozeImpl } from "./snooze.js";

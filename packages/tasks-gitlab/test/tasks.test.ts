@@ -3,8 +3,14 @@ import { listMergeRequestsImpl } from "../src/listMergeRequests.js";
 import { mergeWhenGreenImpl } from "../src/mergeWhenGreen.js";
 import { createIssueImpl } from "../src/createIssue.js";
 import { commentImpl } from "../src/comment.js";
+import { createMergeRequestImpl } from "../src/createMergeRequest.js";
+import { getMergeRequestImpl } from "../src/getMergeRequest.js";
+import { triggerPipelineImpl } from "../src/triggerPipeline.js";
+import { getPipelineStatusImpl } from "../src/getPipelineStatus.js";
+import { getIssueImpl } from "../src/getIssue.js";
+import { closeIssueImpl } from "../src/closeIssue.js";
 import type { GitLabDeps, GitLabPort } from "../src/client.js";
-import type { MergeRequest } from "../src/types.js";
+import type { Issue, MergeRequest, Pipeline } from "../src/types.js";
 
 const mr: MergeRequest = {
   iid: 7,
@@ -27,9 +33,28 @@ function fakeDeps(port: Partial<GitLabPort>): GitLabDeps {
       mergeMr: port.mergeMr ?? (notCalled("mergeMr") as any),
       createIssue: port.createIssue ?? (notCalled("createIssue") as any),
       comment: port.comment ?? (notCalled("comment") as any),
+      createMergeRequest: port.createMergeRequest ?? (notCalled("createMergeRequest") as any),
+      getMergeRequest: port.getMergeRequest ?? (notCalled("getMergeRequest") as any),
+      triggerPipeline: port.triggerPipeline ?? (notCalled("triggerPipeline") as any),
+      getPipelineStatus: port.getPipelineStatus ?? (notCalled("getPipelineStatus") as any),
+      getIssue: port.getIssue ?? (notCalled("getIssue") as any),
+      closeIssue: port.closeIssue ?? (notCalled("closeIssue") as any),
     },
   };
 }
+
+const pipeline: Pipeline = {
+  id: 501,
+  status: "pending",
+  webUrl: "https://gitlab.com/acme/app/-/pipelines/501",
+};
+
+const issue: Issue = {
+  iid: 42,
+  title: "Bug",
+  state: "opened",
+  webUrl: "https://gitlab.com/acme/app/-/issues/42",
+};
 
 describe("listMergeRequestsImpl", () => {
   it("passes project/state/limit to the port and returns the DTOs unchanged", async () => {
@@ -143,5 +168,121 @@ describe("commentImpl", () => {
 
     expect(comment).toHaveBeenCalledWith("acme/app", "merge_request", 7, "LGTM");
     expect(res).toEqual({ iid: 7, noteId: 100 });
+  });
+});
+
+describe("createMergeRequestImpl", () => {
+  it("passes branches/title/description to the port and returns the DTO", async () => {
+    const createMergeRequest = vi.fn(async () => mr);
+
+    const res = await createMergeRequestImpl(
+      {
+        project: "acme/app",
+        sourceBranch: "feature/widget",
+        targetBranch: "main",
+        title: "Add widget",
+        description: "adds a widget",
+      },
+      fakeDeps({ createMergeRequest }),
+    );
+
+    expect(createMergeRequest).toHaveBeenCalledWith("acme/app", {
+      sourceBranch: "feature/widget",
+      targetBranch: "main",
+      title: "Add widget",
+      description: "adds a widget",
+    });
+    expect(res).toEqual(mr);
+  });
+
+  it("forwards undefined description when omitted", async () => {
+    const createMergeRequest = vi.fn(async () => mr);
+
+    await createMergeRequestImpl(
+      {
+        project: "acme/app",
+        sourceBranch: "feature/widget",
+        targetBranch: "main",
+        title: "Add widget",
+      },
+      fakeDeps({ createMergeRequest }),
+    );
+
+    expect(createMergeRequest).toHaveBeenCalledWith("acme/app", {
+      sourceBranch: "feature/widget",
+      targetBranch: "main",
+      title: "Add widget",
+      description: undefined,
+    });
+  });
+});
+
+describe("getMergeRequestImpl", () => {
+  it("passes project/iid to the port and returns the DTO unchanged", async () => {
+    const getMergeRequest = vi.fn(async () => mr);
+
+    const res = await getMergeRequestImpl(
+      { project: "acme/app", iid: 7 },
+      fakeDeps({ getMergeRequest }),
+    );
+
+    expect(getMergeRequest).toHaveBeenCalledWith("acme/app", 7);
+    expect(res).toEqual(mr);
+  });
+});
+
+describe("triggerPipelineImpl", () => {
+  it("passes project/ref to the port and returns the pipeline DTO", async () => {
+    const triggerPipeline = vi.fn(async () => pipeline);
+
+    const res = await triggerPipelineImpl(
+      { project: "acme/app", ref: "main" },
+      fakeDeps({ triggerPipeline }),
+    );
+
+    expect(triggerPipeline).toHaveBeenCalledWith("acme/app", "main");
+    expect(res).toEqual(pipeline);
+  });
+});
+
+describe("getPipelineStatusImpl", () => {
+  it("passes project/id to the port and returns the pipeline DTO", async () => {
+    const getPipelineStatus = vi.fn(async () => ({ ...pipeline, status: "success" }));
+
+    const res = await getPipelineStatusImpl(
+      { project: "acme/app", id: 501 },
+      fakeDeps({ getPipelineStatus }),
+    );
+
+    expect(getPipelineStatus).toHaveBeenCalledWith("acme/app", 501);
+    expect(res).toEqual({ ...pipeline, status: "success" });
+  });
+});
+
+describe("getIssueImpl", () => {
+  it("passes project/iid to the port and returns the issue DTO", async () => {
+    const getIssue = vi.fn(async () => issue);
+
+    const res = await getIssueImpl(
+      { project: "acme/app", iid: 42 },
+      fakeDeps({ getIssue }),
+    );
+
+    expect(getIssue).toHaveBeenCalledWith("acme/app", 42);
+    expect(res).toEqual(issue);
+  });
+});
+
+describe("closeIssueImpl", () => {
+  it("passes project/iid to the port and returns the closed state", async () => {
+    const closeIssue = vi.fn(async () => ({ iid: 42, state: "closed" }));
+
+    const res = await closeIssueImpl(
+      { project: "acme/app", iid: 42 },
+      fakeDeps({ closeIssue }),
+    );
+
+    expect(closeIssue).toHaveBeenCalledWith("acme/app", 42);
+    expect(res).toEqual({ iid: 42, state: "closed" });
   });
 });

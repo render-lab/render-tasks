@@ -15,6 +15,29 @@ export interface DiscordPort {
     name: string,
     messageId?: string,
   ): Promise<{ id: string }>;
+  editMessage(
+    channelId: string,
+    messageId: string,
+    content: string,
+    components?: Json[],
+  ): Promise<{ id: string }>;
+  addReaction(
+    channelId: string,
+    messageId: string,
+    emoji: string,
+  ): Promise<void>;
+  /** Read the users who reacted with `emoji` on a message (REST-readable). */
+  getReactionUsers(
+    channelId: string,
+    messageId: string,
+    emoji: string,
+  ): Promise<Array<{ id: string }>>;
+  /** Post to an arbitrary Discord webhook URL (no bot token). */
+  postWebhook(url: string, body: Record<string, unknown>): Promise<void>;
+  listMessages(
+    channelId: string,
+    limit?: number,
+  ): Promise<Array<{ id: string; authorId: string; content: string; timestamp: string }>>;
 }
 
 /**
@@ -69,8 +92,9 @@ export function botPort(
     const t = env.DISCORD_BOT_TOKEN;
     if (!t) {
       throw new Error(
-        "DISCORD_BOT_TOKEN is required for the Discord tasks " +
-          "(discord.postMessage, discord.createThread).",
+        "DISCORD_BOT_TOKEN is required for the bot-token Discord tasks " +
+          "(discord.postMessage, discord.editMessage, discord.addReaction, " +
+          "discord.awaitReaction, discord.listMessages, discord.createThread).",
       );
     }
     return t;
@@ -80,6 +104,14 @@ export function botPort(
     baseUrl: BASE_URL,
     auth: () => ({ authorization: `Bot ${token()}` }),
     label: "Discord API",
+    fetchImpl: opts.fetchImpl,
+  });
+
+  // A separate client for arbitrary webhook URLs: no bot token, and the full
+  // URL is passed as the path against an empty base.
+  const { call: callAbsolute } = createHttpClient({
+    baseUrl: "",
+    label: "Discord webhook",
     fetchImpl: opts.fetchImpl,
   });
 
@@ -105,6 +137,53 @@ export function botPort(
         ...(messageId ? {} : { type: 11 }),
       });
       return { id: data.id };
+    },
+    async editMessage(channelId, messageId, content, components) {
+      const data = await call(`/channels/${channelId}/messages/${messageId}`, {
+        method: "PATCH",
+        body: { content, ...(components ? { components } : {}) },
+      });
+      return { id: data.id };
+    },
+    async addReaction(channelId, messageId, emoji) {
+      // Reacting as the bot returns 204 No Content — read as text so the empty
+      // body is not parsed as JSON.
+      await call(
+        `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(
+          emoji,
+        )}/@me`,
+        { method: "PUT", responseType: "text" },
+      );
+    },
+    async getReactionUsers(channelId, messageId, emoji) {
+      const users = await call(
+        `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(
+          emoji,
+        )}`,
+      );
+      return (users as Array<{ id: string }>).map((u) => ({ id: u.id }));
+    },
+    async postWebhook(url, body) {
+      // Webhook posts return 204 No Content — read as text, not JSON.
+      await callAbsolute(url, { method: "POST", body, responseType: "text" });
+    },
+    async listMessages(channelId, limit) {
+      const messages = await call(
+        `/channels/${channelId}/messages?limit=${limit ?? 50}`,
+      );
+      return (
+        messages as Array<{
+          id: string;
+          author: { id: string };
+          content: string;
+          timestamp: string;
+        }>
+      ).map((m) => ({
+        id: m.id,
+        authorId: m.author.id,
+        content: m.content,
+        timestamp: m.timestamp,
+      }));
     },
   };
 }

@@ -3,16 +3,32 @@
 Durable Figma tasks for [Render Workflows](https://render.com/docs/workflows).
 
 ```ts
-import { getFile, exportFrame, listComments } from "@render-lab/tasks-figma";
+import {
+  getFile,
+  exportFrame,
+  listComments,
+  postComment,
+  getFileNodes,
+  getComponents,
+  getStyles,
+  getVersions,
+} from "@render-lab/tasks-figma";
 ```
 
-| Task                 | Input                                       | Output               |
-| -------------------- | ------------------------------------------- | -------------------- |
-| `figma.getFile`      | `{ fileKey }`                               | `FigmaFile`          |
-| `figma.exportFrame`  | `{ fileKey, nodeId, format?, scale? }`      | `ExportFrameResult`  |
-| `figma.listComments` | `{ fileKey }`                               | `FigmaComment[]`     |
+| Task                  | Input                                       | Output               |
+| --------------------- | ------------------------------------------- | -------------------- |
+| `figma.getFile`       | `{ fileKey }`                               | `FigmaFile`          |
+| `figma.exportFrame`   | `{ fileKey, nodeId, format?, scale? }`      | `ExportFrameResult`  |
+| `figma.listComments`  | `{ fileKey }`                               | `FigmaComment[]`     |
+| `figma.postComment`   | `{ fileKey, message, clientMeta? }`         | `FigmaComment`       |
+| `figma.getFileNodes`  | `{ fileKey, ids }`                          | `GetFileNodesResult` |
+| `figma.getComponents` | `{ fileKey }`                               | `FigmaComponent[]`   |
+| `figma.getStyles`     | `{ fileKey }`                               | `FigmaStyle[]`       |
+| `figma.getVersions`   | `{ fileKey }`                               | `FigmaVersion[]`     |
 
-All tasks return JSON-serializable DTOs (`FigmaFile`, `ExportFrameResult`, `FigmaComment`) — never raw Figma API responses. The default port is `fetch`-backed against the Figma REST API at `https://api.figma.com/v1`, authenticated with the `X-Figma-Token` header.
+All tasks return JSON-serializable DTOs (`FigmaFile`, `ExportFrameResult`, `FigmaComment`, `FigmaNode`, `FigmaComponent`, `FigmaStyle`, `FigmaVersion`) — never raw Figma API responses. The default port is `fetch`-backed against the Figma REST API at `https://api.figma.com/v1`, authenticated with the `X-Figma-Token` header.
+
+`figma.postComment` writes feedback back into a file via `POST /files/{fileKey}/comments`; `clientMeta` optionally pins the comment to a canvas position or frame offset. `figma.getFileNodes` flattens each requested node's document to `{ id, name, type }`.
 
 `figma.exportFrame` defaults to `format: "png"` and `scale: 1`; it renders a node to a CDN image URL via `GET /images/{fileKey}?ids=&format=&scale=` and returns the node's URL.
 

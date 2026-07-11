@@ -3,6 +3,11 @@ import type {
   DnsUpsertInput,
   DeployWorkerInput,
   PurgeCacheInput,
+  ListDnsRecordsInput,
+  DnsRecord,
+  DeleteDnsRecordInput,
+  WorkersKvPutInput,
+  WorkersKvGetInput,
 } from "./types.js";
 
 export type { FetchLike };
@@ -19,6 +24,12 @@ export interface CloudflarePort {
     input: DnsUpsertInput,
   ): Promise<{ recordId: string; name: string }>;
   deployWorker(input: DeployWorkerInput): Promise<{ scriptName: string }>;
+  listDnsRecords(input: ListDnsRecordsInput): Promise<DnsRecord[]>;
+  deleteDnsRecord(input: DeleteDnsRecordInput): Promise<{ id: string }>;
+  workersKvPut(input: WorkersKvPutInput): Promise<{ key: string }>;
+  workersKvGet(
+    input: WorkersKvGetInput,
+  ): Promise<{ key: string; value: string | null }>;
 }
 
 export interface CloudflareDeps {
@@ -70,6 +81,16 @@ export function cloudflareFetchPort(
     return a;
   };
 
+  const namespace = (given?: string): string => {
+    const n = given ?? env.CLOUDFLARE_KV_NAMESPACE_ID;
+    if (!n) {
+      throw new Error(
+        "A namespaceId is required: pass { namespaceId } or set CLOUDFLARE_KV_NAMESPACE_ID.",
+      );
+    }
+    return n;
+  };
+
   const { call } = createHttpClient({
     baseUrl: BASE,
     auth: () => ({ authorization: `Bearer ${token()}` }),
@@ -85,7 +106,12 @@ export function cloudflareFetchPort(
    */
   const callCf = async (
     path: string,
-    init?: { method?: string; body?: unknown },
+    init?: {
+      method?: string;
+      body?: unknown;
+      rawBody?: string;
+      headers?: Record<string, string>;
+    },
   ): Promise<any> => {
     const data = await call(path, init);
     if (data?.success === false) {
@@ -141,6 +167,69 @@ export function cloudflareFetchPort(
         { method: "PUT", body: { body_part: input.script } },
       );
       return { scriptName: input.scriptName };
+    },
+
+    async listDnsRecords(input) {
+      const zoneId = zone(input.zoneId);
+      const params = new URLSearchParams();
+      if (input.type) params.set("type", input.type);
+      if (input.name) params.set("name", input.name);
+      const qs = params.toString();
+      const data = await callCf(
+        `/zones/${zoneId}/dns_records${qs ? `?${qs}` : ""}`,
+      );
+      const records = Array.isArray(data?.result) ? data.result : [];
+      return records.map((r: any) => ({
+        id: r?.id ?? "",
+        type: r?.type ?? "",
+        name: r?.name ?? "",
+        content: r?.content ?? "",
+        proxied: r?.proxied ?? false,
+      }));
+    },
+
+    async deleteDnsRecord(input) {
+      const zoneId = zone(input.zoneId);
+      const data = await callCf(
+        `/zones/${zoneId}/dns_records/${input.recordId}`,
+        { method: "DELETE" },
+      );
+      return { id: data?.result?.id ?? input.recordId };
+    },
+
+    async workersKvPut(input) {
+      const accountId = account(input.accountId);
+      const namespaceId = namespace(input.namespaceId);
+      const key = encodeURIComponent(input.key);
+      await callCf(
+        `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/${key}`,
+        {
+          method: "PUT",
+          rawBody: input.value,
+          headers: { "content-type": "text/plain" },
+        },
+      );
+      return { key: input.key };
+    },
+
+    async workersKvGet(input) {
+      const accountId = account(input.accountId);
+      const namespaceId = namespace(input.namespaceId);
+      const key = encodeURIComponent(input.key);
+      const path = `/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/${key}`;
+      // KV GET returns the raw stored value (no `{ success, result }` envelope),
+      // so use the plain `call` with a text response — no envelope success-check.
+      // A missing key is a 404, which `call` surfaces as a throw; map that to
+      // `null` rather than letting the durable retry fire on an absent key.
+      try {
+        const value = await call(path, { responseType: "text" });
+        return { key: input.key, value: value ?? null };
+      } catch (err) {
+        if (err instanceof Error && / 404\b/.test(err.message)) {
+          return { key: input.key, value: null };
+        }
+        throw err;
+      }
     },
   };
 }

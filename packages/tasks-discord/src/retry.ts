@@ -22,3 +22,13 @@ export const AWAIT_BUTTON_RETRY: Retry = awaitRetry({
   everyMs: 10_000,
   forMs: 60 * 60 * 1000,
 });
+
+/**
+ * Durable "wait until a human reacts" policy for `discord.awaitReaction`. Unlike
+ * `awaitButton`, reactions are readable from the REST API, so the task re-polls
+ * the message's reactions — every 10s for up to ~1h (360 attempts × 10s).
+ */
+export const AWAIT_REACTION_RETRY: Retry = awaitRetry({
+  everyMs: 10_000,
+  forMs: 60 * 60 * 1000,
+});

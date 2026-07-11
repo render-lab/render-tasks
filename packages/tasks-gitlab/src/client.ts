@@ -1,5 +1,5 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { MergeRequest, MergeResult } from "./types.js";
+import type { Issue, MergeRequest, MergeResult, Pipeline } from "./types.js";
 
 export type { FetchLike };
 
@@ -30,6 +30,20 @@ export interface GitLabPort {
     iid: number,
     body: string,
   ): Promise<{ id: number }>;
+  createMergeRequest(
+    project: string,
+    fields: {
+      sourceBranch: string;
+      targetBranch: string;
+      title: string;
+      description?: string;
+    },
+  ): Promise<MergeRequest>;
+  getMergeRequest(project: string, iid: number): Promise<MergeRequest>;
+  triggerPipeline(project: string, ref: string): Promise<Pipeline>;
+  getPipelineStatus(project: string, id: number): Promise<Pipeline>;
+  getIssue(project: string, iid: number): Promise<Issue>;
+  closeIssue(project: string, iid: number): Promise<{ iid: number; state: string }>;
 }
 
 export interface GitLabDeps {
@@ -55,6 +69,40 @@ export function toMergeRequest(raw: RawMergeRequest): MergeRequest {
     webUrl: raw.web_url ?? "",
     sourceBranch: raw.source_branch ?? "",
     targetBranch: raw.target_branch ?? "",
+  };
+}
+
+/** Shape of a raw GitLab pipeline as returned by the REST API. */
+interface RawPipeline {
+  id?: number;
+  status?: string;
+  web_url?: string;
+}
+
+/** Flatten a raw GitLab pipeline into our JSON-serializable DTO. */
+export function toPipeline(raw: RawPipeline): Pipeline {
+  return {
+    id: raw.id ?? 0,
+    status: raw.status ?? "",
+    webUrl: raw.web_url ?? "",
+  };
+}
+
+/** Shape of a raw GitLab issue as returned by the REST API. */
+interface RawIssue {
+  iid?: number;
+  title?: string;
+  state?: string;
+  web_url?: string;
+}
+
+/** Flatten a raw GitLab issue into our JSON-serializable DTO. */
+export function toIssue(raw: RawIssue): Issue {
+  return {
+    iid: raw.iid ?? 0,
+    title: raw.title ?? "",
+    state: raw.state ?? "",
+    webUrl: raw.web_url ?? "",
   };
 }
 
@@ -168,6 +216,54 @@ export function gitlabFetchPort(
         { method: "POST", body: { body } },
       );
       return { id: data?.id ?? 0 };
+    },
+
+    async createMergeRequest(project, fields) {
+      const data = await call(`/projects/${enc(project)}/merge_requests`, {
+        method: "POST",
+        body: {
+          source_branch: fields.sourceBranch,
+          target_branch: fields.targetBranch,
+          title: fields.title,
+          ...(fields.description !== undefined
+            ? { description: fields.description }
+            : {}),
+        },
+      });
+      return toMergeRequest(data ?? {});
+    },
+
+    async getMergeRequest(project, iid) {
+      const data = await call(
+        `/projects/${enc(project)}/merge_requests/${iid}`,
+      );
+      return toMergeRequest(data ?? {});
+    },
+
+    async triggerPipeline(project, ref) {
+      const data = await call(`/projects/${enc(project)}/pipeline`, {
+        method: "POST",
+        body: { ref },
+      });
+      return toPipeline(data ?? {});
+    },
+
+    async getPipelineStatus(project, id) {
+      const data = await call(`/projects/${enc(project)}/pipelines/${id}`);
+      return toPipeline(data ?? {});
+    },
+
+    async getIssue(project, iid) {
+      const data = await call(`/projects/${enc(project)}/issues/${iid}`);
+      return toIssue(data ?? {});
+    },
+
+    async closeIssue(project, iid) {
+      const data = await call(
+        `/projects/${enc(project)}/issues/${iid}?state_event=close`,
+        { method: "PUT" },
+      );
+      return { iid: data?.iid ?? iid, state: data?.state ?? "" };
     },
   };
 }
