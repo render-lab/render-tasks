@@ -71,4 +71,15 @@ pnpm -C examples/edge-ops test:live   # Tier 2: real Cloudflare + Slack (needs R
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/edge-ops/dist/main.js`; then a separate cron job runs `node examples/edge-ops/dist/cron-trigger.js` on a schedule (set `EDGE_RELEASE` for a self-contained cron demo, or dispatch with per-run input).
+Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/edge-ops/dist/main.js`.
+
+`edge.deploy` fires **on release**, so its natural trigger is an **on-demand HTTP dispatch** — deploy `node examples/edge-ops/dist/trigger-server.js` (`start:trigger`) as a small Render **web service** (using [`@render-lab/triggers`](../../packages/triggers)), then have your CI/deploy step call it:
+
+```bash
+curl -X POST "$TRIGGER_URL/tasks/edge.deploy" \
+  -H "Authorization: Bearer $DISPATCH_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"release":"v1.4.2","purgeUrls":["https://example.com/app.js"]}'
+```
+
+Only dispatch credentials (`WORKFLOW_SLUG`, `RENDER_API_KEY`, `DISPATCH_TOKEN`) live on the trigger service — the Cloudflare/Slack keys stay on the Workflow. A `cron-trigger.js` is also provided for a scheduled/self-contained demo (set `EDGE_RELEASE`).
