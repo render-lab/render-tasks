@@ -1,0 +1,30 @@
+{
+  "name": "@render-lab/batch-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo Render Workflow: stateful batch pipeline on Render's own primitives — composing @render-lab/tasks-render-postgres + tasks-render-kv + tasks-llm + tasks-scrape.",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "trigger:cron": "node dist/cron-trigger.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "dependencies": {
+    "@render-lab/tasks-llm": "workspace:*",
+    "@render-lab/tasks-render-kv": "workspace:*",
+    "@render-lab/tasks-render-postgres": "workspace:*",
+    "@render-lab/tasks-scrape": "workspace:*",
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}

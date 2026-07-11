@@ -1,0 +1,30 @@
+{
+  "name": "@render-lab/merge-train",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo Render Workflow: a GitLab merge train that merges green MRs one at a time under a KV lock — composing @render-lab/tasks-gitlab + tasks-render-kv + tasks-slack + @render-lab/triggers.",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:trigger": "node dist/trigger-server.js",
+    "trigger:cron": "node dist/cron-trigger.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "dependencies": {
+    "@render-lab/tasks-gitlab": "workspace:*",
+    "@render-lab/tasks-render-kv": "workspace:*",
+    "@render-lab/tasks-slack": "workspace:*",
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0"
+  }
+}

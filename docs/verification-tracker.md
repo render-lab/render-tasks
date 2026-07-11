@@ -19,7 +19,19 @@ until the third:
 
 - **E2E verified: 5 / 86 tasks** — only the tasks exercised by `examples/issue-triage`.
 - Unit (Tier 1): 86 / 86.
-- Live tests written but unrun: the `*.live.test.ts` in dunning, error-to-linear, approval-gate, durable-agent, incident-response, support-to-crm, meeting-prep, order-ops.
+- Live tests written but unrun: the `*.live.test.ts` in dunning, error-to-linear, approval-gate, durable-agent, incident-response, support-to-crm, meeting-prep, order-ops, **batch-pipeline, merge-train, design-review, edge-ops**.
+
+> **New E2E coverage paths (pending a live run).** Four new examples now exercise the
+> previously-uncovered packs — every pack has an example: `batch-pipeline`
+> (**tasks-render-postgres**, **tasks-render-kv**, llm, scrape), `merge-train`
+> (**tasks-gitlab**, render-kv, slack; + the gitlab **webhook adapter** via its
+> trigger-server), `design-review` (**tasks-figma**, llm, slack), `edge-ops`
+> (**tasks-cloudflare**, slack). Each ships a `RUN_LIVE`-gated live test; tick the E2E
+> boxes for their tasks once run against real creds.
+>
+> Note: this table still lists the original ~86-task surface. The ~85 tasks added in the
+> pack-completion waves (and the 8 webhook adapters) are unit-tested + dev-server-registered
+> but not yet enumerated here — a separate tracker-reconciliation pass.
 
 Everything not ticked in **E2E** below is "compiles + unit-tested, not yet run for real."
 
