@@ -55,3 +55,97 @@ export interface CompleteResult {
   text: string;
   model: string;
 }
+
+export interface ExtractInput {
+  /** Free text to pull structured fields out of. */
+  text: string;
+  /**
+   * A plain object describing the fields you want back — either example values
+   * or a JSON-schema-ish shape. It is serialized into the prompt as the target
+   * shape; the model is asked to return JSON matching it.
+   */
+  schema: Record<string, unknown>;
+  /** Optional steering, e.g. "leave a field null if it isn't present". */
+  instructions?: string;
+  model?: string;
+}
+
+export interface ExtractResult<T = Record<string, unknown>> {
+  /** The parsed JSON object the model returned, matching the requested schema. */
+  data: T;
+  model: string;
+}
+
+export interface ChatTurnInput {
+  /** The running conversation. Roles alternate user/assistant. */
+  messages: { role: "user" | "assistant"; content: string }[];
+  /** Optional system prompt applied to the whole conversation. */
+  system?: string;
+  maxTokens?: number;
+  model?: string;
+}
+
+export interface ChatTurnResult {
+  text: string;
+  model: string;
+}
+
+export interface RerankInput {
+  /** The query documents are scored for relevance against. */
+  query: string;
+  /** Candidate documents, ranked by relevance to the query. */
+  documents: string[];
+  /** Return at most this many results. Default: all documents. */
+  topN?: number;
+  model?: string;
+}
+
+/** A single ranked document, referenced by its index into the input array. */
+export interface RankedDocument {
+  /** Index into the input `documents` array. */
+  index: number;
+  /** Relevance score in [0, 1], higher is more relevant. */
+  score: number;
+}
+
+export interface RerankResult {
+  /** Documents ordered most- to least-relevant. */
+  ranked: RankedDocument[];
+  model: string;
+}
+
+export interface ModerateInput {
+  /** Text to check against the policy categories. */
+  text: string;
+  /** Policy categories to check for. Defaults to a small built-in set. */
+  categories?: string[];
+  model?: string;
+}
+
+export interface ModerateResult {
+  /** True when the text matches at least one category. */
+  flagged: boolean;
+  /** The categories that matched (subset of the requested set). */
+  categories: string[];
+  /** Short rationale, when the model provides one. */
+  reasoning?: string;
+  model: string;
+}
+
+export interface TranslateInput {
+  /** Text to translate. */
+  text: string;
+  /** Target language, e.g. "French", "es", "Japanese". */
+  targetLang: string;
+  /** Source language hint. Omit to let the model auto-detect. */
+  sourceLang?: string;
+  model?: string;
+}
+
+export interface TranslateResult {
+  /** The translated text. */
+  text: string;
+  /** The target language echoed back. */
+  targetLang: string;
+  model: string;
+}

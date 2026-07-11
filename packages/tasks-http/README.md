@@ -4,13 +4,16 @@ Durable HTTP tasks for [Render Workflows](https://render.com/docs/workflows). No
 vendor SDK — everything runs on the built-in `fetch`.
 
 ```ts
-import { request, poll, webhookVerify } from "@render-lab/tasks-http";
+import { request, poll, graphql, paginate, download, webhookVerify } from "@render-lab/tasks-http";
 ```
 
 | Task                 | Input                                                        | Output                                      | Notes                    |
 | -------------------- | ----------------------------------------------------------- | ------------------------------------------- | ------------------------ |
 | `http.request`       | `{ method?, url, headers?, query?, body?, timeoutMs? }`      | `{ status, ok, headers, body, json? }`      | throws on 5xx to retry   |
 | `http.poll`          | `{ url, method?, headers?, until, intervalHintMs? }`         | `{ status, body, json?, matched: true }`    | durable wait-until       |
+| `http.graphql`       | `{ url, query, variables?, headers?, operationName? }`       | `{ data?, errors? }`                        | throws on 5xx to retry   |
+| `http.paginate`      | `{ url, query?, headers?, maxPages?, itemsPath? }`           | `{ pages, items, count }`                   | follows `Link` `rel=next` |
+| `http.download`      | `{ url, headers? }`                                          | `{ url, status, contentType, base64, bytes }` | throws on 5xx to retry |
 | `http.webhookVerify` | `{ payload, signature, secret, algorithm?, scheme? }`        | `{ valid }`                                 | pure HMAC check, no retry |
 
 ### `http.request`
@@ -41,6 +44,56 @@ await poll({
 
 `jsonEquals.path` is a dot-path into the parsed JSON body. Provide `status`,
 `jsonEquals`, or both (both must hold). An empty predicate never matches.
+
+### `http.graphql`
+
+POSTs `{ query, variables, operationName }` as JSON to `url` and returns the
+`{ data, errors }` GraphQL envelope. It **throws on a network error or
+`status >= 500`** so the durable `HTTP_RETRY` policy handles transient failures.
+GraphQL-level `errors` in a 2xx response are returned to the caller (they are not
+transient) — inspect `errors` before trusting `data`.
+
+```ts
+const { data, errors } = await graphql({
+  url: "https://api.github.com/graphql",
+  query: "query($login:String!){ user(login:$login){ name } }",
+  variables: { login: "raph" },
+  headers: { authorization: `bearer ${token}` },
+});
+```
+
+### `http.paginate`
+
+GETs `url` and follows the response's `Link` header `rel="next"` link up to
+`maxPages` (default 10), accumulating each parsed JSON body into `pages`. When
+`itemsPath` is given (a dot-path), it pulls an array out of each page into a flat
+`items` and sets `count` to the item total; otherwise `count` is the page total.
+It stops when there is no `next` link, and **throws on a network error or
+`status >= 500`** so `HTTP_RETRY` fires.
+
+```ts
+const { items } = await paginate({
+  url: "https://api.github.com/repos/render-lab/render-tasks/issues",
+  headers: { authorization: `bearer ${token}` },
+  maxPages: 5,
+  itemsPath: "", // GitHub returns a top-level array; omit itemsPath to keep whole pages
+});
+```
+
+### `http.download`
+
+GETs `url` and returns the response body **base64-encoded** with its
+content-type and byte length. It **throws on a network error or `status >= 500`**
+so `HTTP_RETRY` fires. There is no `tasks-storage` package yet, so the task
+returns the content for a caller to persist; the intended composition is to
+stream the body into a future `tasks-storage` task (e.g. an S3/R2 put). The
+`HttpPort` exposes only `text()`, so the body is read as a UTF-8 string and
+re-encoded — exact for text payloads.
+
+```ts
+const file = await download({ url: "https://example.com/report.csv" });
+// file.base64, file.contentType, file.bytes → hand off to storage
+```
 
 ### `http.webhookVerify`
 

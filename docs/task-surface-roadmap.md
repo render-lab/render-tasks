@@ -32,22 +32,22 @@ else is a vendor pack.
 | `llm.classify` | ✅ | |
 | `llm.summarize` | ✅ | |
 | `llm.complete` | ✅ | |
-| `llm.extract` | ⬜ | Structured extraction to a caller JSON schema — the most-reused LLM primitive. |
-| `llm.chat` | ⬜ | Multi-turn chat as a durable task. |
-| `llm.rerank` | ⬜ | Reorder candidates by relevance (retrieval half of RAG). |
-| `llm.moderate` | ⬜ | Safety/policy classification. |
-| `llm.translate` | ⬜ | Translate text between languages. |
+| `llm.extract` | ✅ | Structured extraction to a caller JSON schema — the most-reused LLM primitive. |
+| `llm.chat` | ✅ | Multi-turn chat as a durable task. |
+| `llm.rerank` | ✅ | Reorder candidates by relevance (retrieval half of RAG). |
+| `llm.moderate` | ✅ | Safety/policy classification. |
+| `llm.translate` | ✅ | Translate text between languages. |
 
 ### tasks-scrape  *(plain fetch/extract only — differentiated crawl/render is a vendor pack)*
 | Task | Status | Note |
 | --- | --- | --- |
 | `scrape.fetch` | ✅ | |
 | `scrape.extract` | ✅ | |
-| `scrape.toMarkdown` | ⬜ | Fetch + readability → clean markdown (RAG/agent input format). |
-| `scrape.crawl` | ⬜ | Bounded multi-page crawl over plain fetch; per-URL durable fan-out. |
-| `scrape.extractLinks` | ⬜ | Pull links to feed a crawl/audit. |
-| `scrape.extractMetadata` | ⬜ | Title/OG/meta tags. |
-| `scrape.sitemap` | ⬜ | Seed a crawl from sitemap.xml. |
+| `scrape.toMarkdown` | ✅ | Fetch + readability → clean markdown (RAG/agent input format). |
+| `scrape.crawl` | ✅ | Bounded multi-page crawl over plain fetch; per-URL durable fan-out. |
+| `scrape.extractLinks` | ✅ | Pull links to feed a crawl/audit. |
+| `scrape.extractMetadata` | ✅ | Title/OG/meta tags. |
+| `scrape.sitemap` | ✅ | Seed a crawl from sitemap.xml. |
 | ~~`scrape.screenshot`~~ | — | **Moved out.** JS-render, screenshots, and managed crawl are differentiated — they belong in vendor packs (`tasks-firecrawl`, `tasks-browserbase`), not a driver here (ADR-0013 corollary). |
 
 ### tasks-http  *(keep lean — an escape hatch, not a client lib)*
@@ -56,9 +56,9 @@ else is a vendor pack.
 | `http.request` | ✅ | Returns the full response incl. 4xx (escape hatch); keeps its own fetch, not `tasks-core`'s client. |
 | `http.poll` | ✅ | |
 | `http.webhookVerify` | ✅ | |
-| `http.graphql` | ⬜ | GraphQL query/mutation with variables. |
-| `http.paginate` | ⬜ | Follow cursor/`Link` pagination and accumulate. |
-| `http.download` | ⬜ | Stream a URL to `tasks-storage` (compose, don't duplicate). |
+| `http.graphql` | ✅ | GraphQL query/mutation with variables. |
+| `http.paginate` | ✅ | Follow cursor/`Link` pagination and accumulate. |
+| `http.download` | ✅ | Stream a URL to `tasks-storage` (compose, don't duplicate). |
 
 ### tasks-agent  *(orchestration primitive — no vendor to name)*
 | Task | Status | Note |
@@ -67,10 +67,10 @@ else is a vendor pack.
 | `agent.step` | ✅ | |
 | `agent.reflect` | ✅ | |
 | `agent.loop` | ✅ | |
-| `agent.runTool` | ⬜ | Execute one named tool as its own durable subtask. |
-| `agent.compressHistory` | ⬜ | Summarize the ReAct trace to fit context. |
-| `agent.route` | ⬜ | Pick a tool-set/sub-workflow from the goal. |
-| `agent.memory` | ⬜ | KV-backed scratchpad across runs (composes `tasks-render-kv`). |
+| `agent.runTool` | ✅ | Execute one named tool as its own durable subtask. |
+| `agent.compressHistory` | ✅ | Summarize the ReAct trace to fit context. |
+| `agent.route` | ✅ | Pick a tool-set/sub-workflow from the goal. |
+| `agent.memory` | ✅ | KV-backed scratchpad across runs (composes `tasks-render-kv`). |
 
 > Other enumerated capability exceptions not yet built: `tasks-embed`, `tasks-storage`
 > (blob over S3/R2/GCS), plus orchestration primitives `tasks-eval`, `tasks-mcp`, native

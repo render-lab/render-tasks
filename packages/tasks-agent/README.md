@@ -6,16 +6,37 @@ Durable ReAct **agent** tasks for [Render Workflows](https://render.com/docs/wor
 import { loop, registerAgentTool } from "@render-lab/tasks-agent";
 ```
 
-Four namespaced tasks:
+Eight namespaced tasks:
 
-| Task            | Input                                                        | Output                                                        |
-| --------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| `agent.plan`    | `{ goal, context?, model? }`                                 | `{ steps: string[], model }`                                  |
-| `agent.step`    | `{ goal, history, tools, system?, model? }`                  | `{ type: "tool"\|"final", tool?, args?, answer?, thought?, model }` |
-| `agent.reflect` | `{ goal, history, model? }`                                  | `{ done, critique, model }`                                  |
-| `agent.loop`    | `{ goal, toolNames?, maxSteps?, system?, model? }`          | `{ answer, steps, stepCount, stoppedReason }`                |
+| Task                    | Input                                                        | Output                                                        |
+| ----------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| `agent.plan`            | `{ goal, context?, model? }`                                 | `{ steps: string[], model }`                                  |
+| `agent.step`            | `{ goal, history, tools, system?, model? }`                  | `{ type: "tool"\|"final", tool?, args?, answer?, thought?, model }` |
+| `agent.reflect`         | `{ goal, history, model? }`                                  | `{ done, critique, model }`                                  |
+| `agent.loop`            | `{ goal, toolNames?, maxSteps?, system?, model? }`          | `{ answer, steps, stepCount, stoppedReason }`                |
+| `agent.runTool`         | `{ tool, args? }`                                            | `{ tool, output }`                                           |
+| `agent.compressHistory` | `{ history, maxWords?, model? }`                             | `{ summary }`                                                |
+| `agent.route`           | `{ goal, routes: { name, description }[], model? }`          | `{ route, reasoning? }`                                      |
+| `agent.memory`          | `{ op: "get"\|"set", key, value? }`                          | `{ key, value }` (get) / `{ key, ok: true }` (set)          |
 
-Each task also exports its raw `*Impl` (`loopImpl`, `stepImpl`, `planImpl`, `reflectImpl`) so you can wrap it, re-register it under your own name, or unit-test it with an injected fake.
+Each task also exports its raw `*Impl` (`loopImpl`, `stepImpl`, `planImpl`, `reflectImpl`, `runToolImpl`, `compressHistoryImpl`, `routeImpl`, `memoryImpl`) so you can wrap it, re-register it under your own name, or unit-test it with an injected fake.
+
+### Orchestration helpers
+
+- **`agent.runTool`** runs a single registered tool as its own durable subtask — the same dispatch `agent.loop` uses (resolve by name in the tool registry, `await binding.run(args)`), but without the ReAct loop. Throws a clear error when the named tool isn't registered. Inject a fake registry via `deps.tools`.
+- **`agent.compressHistory`** summarizes a long trace (`AgentStepRecord[]`) so it fits back into the model's context, composing `llm.complete` through the same seam as the reasoning tasks.
+- **`agent.route`** picks one of a set of named routes for a goal (a lightweight classifier / dispatcher). It validates the model's choice against the routes and falls back to the first route on an invalid or unparseable answer; it throws only when no routes are given.
+- **`agent.memory`** is a KV-backed scratchpad that persists across runs. Its KV port is **required and injectable** — there is no default and no dependency on any KV package:
+
+  ```ts
+  import { memory } from "@render-lab/tasks-agent";
+  import { redisPort } from "@render-lab/tasks-render-kv"; // structurally compatible KvPort
+
+  await memory({ op: "set", key: "seen", value: "42" }, { kv: redisPort() });
+  const { value } = await memory({ op: "get", key: "seen" }, { kv: redisPort() });
+  ```
+
+  Inject any port with `{ get(key): Promise<string|null>, set(key, value): Promise<void> }`. Calling it without `deps.kv` throws `no KV store configured — inject deps.kv`.
 
 ## Install
 
@@ -78,4 +99,4 @@ Tools bring their own env contracts (e.g. `http.request` needs none; `notion.app
 
 ## Testing
 
-Tier 1 (`*.test.ts`, hermetic): `stepImpl`/`planImpl`/`reflectImpl` are tested with a fake `complete`; `loopImpl` is tested with a fake `step` and fake tool bindings. No secrets, no network. Cross-package composition (real tool impls with faked ports) lives in the `examples/durable-agent` package (ADR-0011).
+Tier 1 (`*.test.ts`, hermetic): `stepImpl`/`planImpl`/`reflectImpl`/`compressHistoryImpl`/`routeImpl` are tested with a fake `complete`; `loopImpl` and `runToolImpl` with fake tool bindings; `memoryImpl` with a fake KV port. No secrets, no network. Cross-package composition (real tool impls with faked ports) lives in the `examples/durable-agent` package (ADR-0011).

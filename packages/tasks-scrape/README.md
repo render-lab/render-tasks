@@ -3,18 +3,30 @@
 Durable web-scrape tasks for [Render Workflows](https://render.com/docs/workflows).
 
 ```ts
-import { fetchUrl, extractContent } from "@render-lab/tasks-scrape";
+import { fetchUrl, extractContent, toMarkdown, crawl } from "@render-lab/tasks-scrape";
 ```
 
-| Task            | Input                      | Output                              |
-| --------------- | -------------------------- | ----------------------------------- |
-| `scrape.fetch`  | `{ url, headers? }`        | `{ url, status, ok, contentType, body }` |
-| `scrape.extract`| `{ html, baseUrl? }`       | `{ title, text, links }`            |
+| Task                    | Input                                          | Output                                                   |
+| ----------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| `scrape.fetch`          | `{ url, headers? }`                            | `{ url, status, ok, contentType, body }`                 |
+| `scrape.extract`        | `{ html, baseUrl? }`                           | `{ title, text, links }`                                 |
+| `scrape.toMarkdown`     | `{ url, headers? }`                            | `{ url, title, markdown }`                               |
+| `scrape.extractLinks`   | `{ url, headers? }`                            | `{ url, links }`                                         |
+| `scrape.extractMetadata`| `{ url, headers? }`                            | `{ url, title, description, ogTitle?, ogImage?, canonical? }` |
+| `scrape.sitemap`        | `{ url, headers? }`                            | `{ url, urls }`                                          |
+| `scrape.crawl`          | `{ startUrl, maxPages?, sameHost?, headers? }` | `{ pages: [{ url, title }] }`                            |
 
-Two small operations that compose: fetch a page, then extract readable text from it. Keeping them separate lets a workflow **fan out** — fetch many URLs as parallel durable runs — and pass each body to `extract` on its own instance, which is exactly the dashboard lineage a plain helper can't give you.
+The two primitives compose: fetch a page, then extract readable text from it. Keeping them separate lets a workflow **fan out** — fetch many URLs as parallel durable runs — and pass each body to `extract` on its own instance, which is exactly the dashboard lineage a plain helper can't give you. The higher-level tasks bundle a fetch with a pure transform so common one-shot needs are a single call.
 
 - **`scrape.fetch`** follows redirects and returns the raw body. It **throws on 429/5xx** so the durable retry policy re-runs it, and **returns 4xx** (e.g. 404) to the caller so a genuine client error doesn't burn retries.
 - **`scrape.extract`** is pure CPU work (no retry): it strips `script`/`style`/tags, decodes entities, collapses whitespace, and pulls out the `<title>` and de-duplicated absolute links.
+- **`scrape.toMarkdown`** fetches and converts the page's main content to clean markdown (headings, lists, emphasis, `[text](href)` links) — RAG/agent input, not a perfect converter.
+- **`scrape.extractLinks`** fetches and returns the de-duplicated absolute links on the page.
+- **`scrape.extractMetadata`** fetches and parses `<title>`, `<meta name="description">`, OpenGraph `og:title`/`og:image`, and `<link rel="canonical">`.
+- **`scrape.sitemap`** fetches a `sitemap.xml` and returns the URLs from its `<loc>` entries (handles both `<urlset>` and `<sitemapindex>`).
+- **`scrape.crawl`** does a bounded breadth-first walk from `startUrl`, following links (same host only when `sameHost`, default `true`) up to `maxPages` (default `10`), deduping visited URLs — all in one durable run.
+
+Like `scrape.fetch`, the fetch-backed tasks throw on 429/5xx so the durable retry re-runs, and pass 4xx bodies through. All parsing is done by pure, exported helpers (`htmlToMarkdown`, `extractMetadata`, `parseSitemap`, `extractLinks`, `htmlToText`, `extractTitle`).
 
 ## Install
 

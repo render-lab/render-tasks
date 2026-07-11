@@ -1,0 +1,26 @@
+import { task } from "@renderinc/sdk/workflows";
+import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { LLM_RETRY } from "./retry.js";
+import type { ChatTurnInput, ChatTurnResult } from "./types.js";
+
+/**
+ * Raw implementation of llm.chat — a multi-turn passthrough. Sends the running
+ * conversation straight through to the chat adapter and returns the next turn.
+ * See classifyImpl for the export rationale.
+ */
+export async function chatTurnImpl(
+  input: ChatTurnInput,
+  deps: LlmDeps = defaultDeps,
+): Promise<ChatTurnResult> {
+  const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const res = await deps.chat({
+    model,
+    system: input.system,
+    messages: input.messages,
+    maxTokens: input.maxTokens ?? 1024,
+  });
+  return { text: res.text, model: res.model };
+}
+
+/** llm.chat — durable, retry-tuned multi-turn conversation. */
+export const chatTurn = task({ name: "llm.chat", retry: LLM_RETRY }, chatTurnImpl);

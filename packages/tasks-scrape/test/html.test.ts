@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { extract, extractLinks, extractTitle, htmlToText } from "../src/html.js";
+import {
+  extract,
+  extractLinks,
+  extractMetadata,
+  extractTitle,
+  htmlToMarkdown,
+  htmlToText,
+  parseSitemap,
+} from "../src/html.js";
 
 describe("extractTitle", () => {
   it("reads and decodes the title", () => {
@@ -43,5 +51,59 @@ describe("extract", () => {
     const res = extract('<title>T</title><p>body</p><a href="/l">link text</a>', "https://ex.com");
     // title is kept out of body text; anchor text is visible text, so it stays.
     expect(res).toEqual({ title: "T", text: "body\nlink text", links: ["https://ex.com/l"] });
+  });
+});
+
+describe("htmlToMarkdown", () => {
+  it("maps headings, lists, emphasis, and links to markdown", () => {
+    const html =
+      "<style>.x{}</style><title>ignored</title>" +
+      "<h1>Big</h1><h2>Small</h2>" +
+      "<p>Hello <strong>bold</strong> and <em>italic</em>.</p>" +
+      "<ul><li>one</li><li>two</li></ul>" +
+      '<a href="/docs">Docs</a>';
+    expect(htmlToMarkdown(html, "https://ex.com")).toBe(
+      "# Big\n\n## Small\n\nHello **bold** and *italic*.\n\n- one\n- two\n\n[Docs](https://ex.com/docs)",
+    );
+  });
+  it("decodes entities and keeps title out of the body", () => {
+    expect(htmlToMarkdown("<title>T</title><p>Ben &amp; Jerry</p>")).toBe("Ben & Jerry");
+  });
+});
+
+describe("extractMetadata", () => {
+  it("parses title, description, og:*, and canonical regardless of attribute order", () => {
+    const html =
+      "<title>Page</title>" +
+      '<meta content="A page" name="description">' +
+      '<meta property="og:title" content="OG Page">' +
+      '<meta property="og:image" content="https://ex.com/img.png">' +
+      '<link rel="canonical" href="https://ex.com/canonical">';
+    expect(extractMetadata(html)).toEqual({
+      title: "Page",
+      description: "A page",
+      ogTitle: "OG Page",
+      ogImage: "https://ex.com/img.png",
+      canonical: "https://ex.com/canonical",
+    });
+  });
+  it("omits optional fields when absent and defaults description to empty", () => {
+    expect(extractMetadata("<title>Bare</title>")).toEqual({ title: "Bare", description: "" });
+  });
+});
+
+describe("parseSitemap", () => {
+  it("pulls and decodes <loc> entries from a urlset", () => {
+    const xml =
+      '<?xml version="1.0"?><urlset>' +
+      "<url><loc>https://ex.com/a</loc></url>" +
+      "<url><loc>https://ex.com/b?x=1&amp;y=2</loc></url>" +
+      "</urlset>";
+    expect(parseSitemap(xml)).toEqual(["https://ex.com/a", "https://ex.com/b?x=1&y=2"]);
+  });
+  it("handles a sitemapindex and returns [] for no entries", () => {
+    const xml = "<sitemapindex><sitemap><loc>https://ex.com/sub.xml</loc></sitemap></sitemapindex>";
+    expect(parseSitemap(xml)).toEqual(["https://ex.com/sub.xml"]);
+    expect(parseSitemap("<urlset></urlset>")).toEqual([]);
   });
 });

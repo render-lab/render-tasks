@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { chatTurnImpl } from "../src/chatTurn.js";
+import type { ChatRequest, ChatResult } from "../src/chat.js";
+
+describe("chatTurnImpl", () => {
+  it("passes the conversation, system, and maxTokens through and returns the reply", async () => {
+    let captured: ChatRequest | undefined;
+    const res = await chatTurnImpl(
+      {
+        messages: [
+          { role: "user", content: "hi" },
+          { role: "assistant", content: "hello" },
+          { role: "user", content: "how are you?" },
+        ],
+        system: "be terse",
+        maxTokens: 42,
+      },
+      {
+        chat: async (req: ChatRequest): Promise<ChatResult> => {
+          captured = req;
+          return { text: "fine", model: "test/model", provider: "anthropic" };
+        },
+      },
+    );
+    expect(res.text).toBe("fine");
+    expect(res.model).toBe("test/model");
+    expect(captured?.system).toBe("be terse");
+    expect(captured?.maxTokens).toBe(42);
+    expect(captured?.messages).toHaveLength(3);
+    expect(captured?.messages[2]?.content).toBe("how are you?");
+  });
+});

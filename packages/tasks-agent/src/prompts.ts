@@ -4,8 +4,10 @@
 
 import type {
   AgentStepRecord,
+  CompressHistoryInput,
   PlanInput,
   ReflectInput,
+  RouteInput,
   StepInput,
 } from "./types.js";
 
@@ -115,6 +117,67 @@ export function buildReflectPrompt(input: ReflectInput): {
     formatHistory(input.history),
     "",
     "Is the goal achieved? Respond with ONLY the JSON object.",
+  ].join("\n");
+
+  return { system, prompt };
+}
+
+/**
+ * Build the history-compression prompt. Asks for a concise plain-text summary of
+ * the trace so it fits back into the model's context. Not JSON — the summary is
+ * the raw model text.
+ */
+export function buildCompressPrompt(input: CompressHistoryInput): {
+  system: string;
+  prompt: string;
+} {
+  const maxWords = input.maxWords ?? 150;
+  const system = [
+    "You compress an AI agent's scratchpad into a short summary so it fits in a",
+    "limited context window. Preserve the key facts, decisions, and open threads;",
+    "drop redundancy and verbatim tool output.",
+    "",
+    `Respond with ONLY the summary as plain prose, at most ${maxWords} words.`,
+    "No preamble, no markdown fences, no bullet headers.",
+  ].join("\n");
+
+  const prompt = [
+    "History to summarize:",
+    formatHistory(input.history),
+    "",
+    "Write the summary now.",
+  ].join("\n");
+
+  return { system, prompt };
+}
+
+/**
+ * Build the routing prompt. The model returns
+ * {"route":"<name>","reasoning":"..."} choosing one of the named routes.
+ */
+export function buildRoutePrompt(input: RouteInput): {
+  system: string;
+  prompt: string;
+} {
+  const routeLines = input.routes
+    .map((r) => `- ${r.name}: ${r.description}`)
+    .join("\n");
+
+  const system = [
+    "You are a router. Given a goal and a set of named routes, pick the single",
+    "best route to handle the goal.",
+    "",
+    "Available routes:",
+    routeLines,
+    "",
+    'Respond with ONLY a JSON object of the form {"route":"<name>","reasoning":"..."}.',
+    "The route MUST be exactly one of the names listed above. No prose, no markdown fences.",
+  ].join("\n");
+
+  const prompt = [
+    `Goal: ${input.goal}`,
+    "",
+    "Which route? Respond with ONLY the JSON object.",
   ].join("\n");
 
   return { system, prompt };

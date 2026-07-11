@@ -3,16 +3,23 @@
 Durable, provider-agnostic LLM tasks for [Render Workflows](https://render.com/docs/workflows). Import the tasks, call them from your own workflow, get retries and dashboard lineage for free.
 
 ```ts
-import { classify, summarize, complete } from "@render-lab/tasks-llm";
+import { classify, summarize, complete, extract } from "@render-lab/tasks-llm";
 ```
 
-Three namespaced tasks:
+Eight namespaced tasks:
 
-| Task            | Input                                                  | Output                                    |
-| --------------- | ------------------------------------------------------ | ----------------------------------------- |
-| `llm.classify`  | `{ text, labels: {name, description?}[], maxLabels? }` | `{ labels: string[], reasoning?, model }` |
-| `llm.summarize` | `{ text, instructions?, maxWords? }`                   | `{ summary, model }`                       |
-| `llm.complete`  | `{ prompt, system?, maxTokens? }`                      | `{ text, model }`                          |
+| Task            | Input                                                  | Output                                              |
+| --------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| `llm.classify`  | `{ text, labels: {name, description?}[], maxLabels? }` | `{ labels: string[], reasoning?, model }`           |
+| `llm.summarize` | `{ text, instructions?, maxWords? }`                   | `{ summary, model }`                                |
+| `llm.complete`  | `{ prompt, system?, maxTokens? }`                      | `{ text, model }`                                   |
+| `llm.extract`   | `{ text, schema, instructions? }`                      | `{ data, model }`                                   |
+| `llm.chat`      | `{ messages: {role, content}[], system?, maxTokens? }` | `{ text, model }`                                   |
+| `llm.rerank`    | `{ query, documents: string[], topN? }`                | `{ ranked: {index, score}[], model }`               |
+| `llm.moderate`  | `{ text, categories? }`                                | `{ flagged, categories: string[], reasoning?, model }` |
+| `llm.translate` | `{ text, targetLang, sourceLang? }`                    | `{ text, targetLang, model }`                       |
+
+The wrapped task for `llm.chat` is exported as **`chatTurn`** (the name `chat` is the provider-agnostic adapter). `llm.extract` and `llm.rerank` ask the model for JSON and parse it with `extractJson`; `extract` throws if nothing parses.
 
 Every task also takes an optional `model` field (see below) and returns the resolved model id.
 

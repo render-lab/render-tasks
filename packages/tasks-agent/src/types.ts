@@ -85,3 +85,56 @@ export interface LoopResult {
   stepCount: number;
   stoppedReason: "final" | "maxSteps";
 }
+
+/** Run one named tool as its own durable subtask. `args` are the tool's JSON args. */
+export interface RunToolInput {
+  tool: string;
+  args?: { [k: string]: Json };
+}
+
+export interface RunToolResult {
+  tool: string;
+  output: string;
+}
+
+/** Compress a long agent trace into a short summary that fits the model's context. */
+export interface CompressHistoryInput {
+  history: AgentStepRecord[];
+  /** Soft cap on the summary length. Defaults to 150. */
+  maxWords?: number;
+  model?: string;
+}
+
+export interface CompressHistoryResult {
+  summary: string;
+}
+
+/** One candidate route (tool-set / sub-workflow) the router may pick. */
+export interface AgentRoute {
+  name: string;
+  description: string;
+}
+
+/** Pick one of `routes` for a goal. */
+export interface RouteInput {
+  goal: string;
+  routes: AgentRoute[];
+  model?: string;
+}
+
+export interface RouteResult {
+  route: string;
+  reasoning?: string;
+}
+
+/** A KV-backed scratchpad op: read (`get`) or write (`set`) one key. */
+export interface MemoryInput {
+  op: "get" | "set";
+  key: string;
+  /** Required for `set`; ignored for `get`. */
+  value?: string;
+}
+
+export type MemoryResult =
+  | { key: string; value: string | null }
+  | { key: string; ok: true };

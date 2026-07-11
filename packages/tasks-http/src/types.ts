@@ -49,6 +49,52 @@ export interface PollResult {
   matched: true;
 }
 
+/** Input for `http.graphql`. */
+export interface GraphqlInput {
+  url: string;
+  query: string;
+  variables?: { [k: string]: Json };
+  headers?: Record<string, string>;
+  operationName?: string;
+}
+
+/** Result of `http.graphql` — the GraphQL response envelope. */
+export interface GraphqlResult {
+  data?: Json;
+  errors?: Json;
+}
+
+/** Input for `http.paginate` — follows `Link` `rel="next"` up to `maxPages`. */
+export interface PaginateInput {
+  url: string;
+  query?: Record<string, string>;
+  headers?: Record<string, string>;
+  maxPages?: number;
+  itemsPath?: string;
+}
+
+/** Result of `http.paginate`. `items` is populated only when `itemsPath` is set. */
+export interface PaginateResult {
+  pages: Json[];
+  items: Json[];
+  count: number;
+}
+
+/** Input for `http.download`. */
+export interface DownloadInput {
+  url: string;
+  headers?: Record<string, string>;
+}
+
+/** Result of `http.download` — the fetched body, base64-encoded. */
+export interface DownloadResult {
+  url: string;
+  status: number;
+  contentType: string;
+  base64: string;
+  bytes: number;
+}
+
 /** Input for `http.webhookVerify`. */
 export interface WebhookVerifyInput {
   payload: string;
