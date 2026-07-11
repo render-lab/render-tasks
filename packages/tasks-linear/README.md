@@ -36,6 +36,28 @@ import {
 
 `listCycleIssues` targets the team's **active cycle** when `cycleId` is omitted. `searchIssues` is handy for **dedupe-before-create**, and `listTeams` for discovering a `teamId`. `addLabel` **merges** with the issue's existing labels rather than replacing them. All tasks return JSON-serializable DTOs (`IssueRef`, `IssueDetail`, `CommentResult`, `LinkPRResult`, `TeamRef`, `ProjectRef`) — never raw `@linear/sdk` objects.
 
+## Webhook adapter
+
+Use `@render-lab/tasks-linear/webhooks` from a trigger web service to verify Linear webhooks and map verified events to Workflow task runs:
+
+```ts
+import { linearAdapter } from "@render-lab/tasks-linear/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    linear: linearAdapter({
+      onEvent: ({ type, action, payload }) => {
+        if (type !== "Issue" || action !== "create") return null;
+        return { task: "linear.onIssueCreated", args: [{ data: payload.data }] };
+      },
+    }),
+  },
+});
+```
+
+The adapter verifies the `linear-signature` header — HMAC-SHA256(secret, rawBody) as a hex digest — in constant time before dispatch. The `/webhooks` subpath does not import the package root, register `linear.*` tasks, construct the Linear client, or read credentials at import time. Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -43,12 +65,14 @@ pnpm add @render-lab/tasks-linear @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency; `@linear/sdk` is a regular dependency encapsulated inside the tasks.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
 | Variable         | Required | Purpose                                                                            |
 | ---------------- | -------- | --------------------------------------------------------------------------------- |
 | `LINEAR_API_KEY` | yes      | Linear API key. Read **lazily at the first API call**, never at import (ADR-0007). |
+| `LINEAR_WEBHOOK_SECRET` | for the Linear webhook adapter | HMAC secret used by `@render-lab/tasks-linear/webhooks` to verify the `linear-signature` header before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing
 

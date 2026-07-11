@@ -43,6 +43,25 @@ pnpm add @render-lab/tasks-slack @renderinc/sdk
 | ------------------- | -------- | -------------------------------------------------------------- |
 | `SLACK_WEBHOOK_URL` | optional | Slack incoming webhook URL for `postMessage`. If unset, messages log to console. |
 | `SLACK_BOT_TOKEN`   | required for Web API tasks | Bot token (`xoxb-…`) for the Web API tasks (`openThread`, `updateMessage`, `awaitReaction`, `uploadFile`, `awaitReply`, `addReaction`, `scheduleMessage`, `listChannelHistory`, `getPermalink`). Read lazily on first call; the port throws a clear error if unset. |
+| `SLACK_SIGNING_SECRET` | required for the webhook adapter | Slack app signing secret used by `@render-lab/tasks-slack/webhooks` to verify inbound Events API requests. Read lazily inside `verify()`, never at import. |
+
+## Inbound webhooks
+
+`@render-lab/tasks-slack/webhooks` exports a registration-free adapter for verifying Slack Events API requests in a `@render-lab/triggers` server (see [ADR-0017](../../docs/adr/0017-vendor-packs-own-webhook-adapters.md)). It imports only types plus `node:crypto` — it never registers a task or reads a secret at import.
+
+```ts
+import { slackAdapter } from "@render-lab/tasks-slack/webhooks";
+
+slackAdapter({
+  // secret defaults to SLACK_SIGNING_SECRET
+  onEvent: ({ type, payload }) =>
+    type === "app_mention"
+      ? { task: "triage.onMention", args: [{ channel: payload.event?.channel }] }
+      : null,
+});
+```
+
+`verify` checks `x-slack-signature` (`v0=<hex>`) against HMAC-SHA256 over `v0:${timestamp}:${rawBody}` in constant time, using `x-slack-request-timestamp`. `map` derives the event type from the Events API `event.type` (falling back to the top-level `type`) and calls `onEvent`; return `null` to ignore an event.
 
 ## Extending & testing
 

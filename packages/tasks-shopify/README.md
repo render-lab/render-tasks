@@ -22,6 +22,29 @@ import {
 
 All tasks return JSON-serializable DTOs (`Order`, `OrderLineItem`, `FulfillResult`, `UpdateInventoryResult`) — never raw Shopify API responses. The default port is `fetch`-backed against the Shopify Admin REST API at `https://<store>/admin/api/2024-10`, authenticated with the `X-Shopify-Access-Token` header.
 
+## Webhook adapter
+
+Use `@render-lab/tasks-shopify/webhooks` from a trigger web service to verify Shopify webhooks and map verified events to Workflow task runs:
+
+```ts
+import { shopifyAdapter } from "@render-lab/tasks-shopify/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    shopify: shopifyAdapter({
+      onEvent: ({ topic, payload }) => {
+        if (topic !== "orders/create") return null;
+        if (typeof payload.id !== "number") return null;
+        return { task: "fulfillment.run", args: [{ orderId: payload.id }] };
+      },
+    }),
+  },
+});
+```
+
+Shopify signs the raw body with `X-Shopify-Hmac-Sha256` = `BASE64(HMAC-SHA256(secret, rawBody))` (base64, not hex), which `verify` checks in constant time; `map` reads the event type from the `X-Shopify-Topic` header (e.g. `orders/create`). The `/webhooks` subpath does not import the package root, register `shopify.*` tasks, or read credentials at import time (the secret is read inside `verify`). Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -29,6 +52,7 @@ pnpm add @render-lab/tasks-shopify @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency. The package has no vendor dependency — it uses the global `fetch`.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
@@ -38,6 +62,7 @@ Credentials are read **lazily at the first API call**, never at import (ADR-0007
 | ---------------------- | -------- | ------------------------------------------------------------------------- |
 | `SHOPIFY_STORE`        | yes      | Store domain used as the API host, e.g. `acme.myshopify.com`.             |
 | `SHOPIFY_ACCESS_TOKEN` | yes      | Admin API access token, sent as `X-Shopify-Access-Token: …`.              |
+| `SHOPIFY_WEBHOOK_SECRET` | for the Shopify webhook adapter | HMAC secret used by `@render-lab/tasks-shopify/webhooks` to verify `X-Shopify-Hmac-Sha256` before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing
 

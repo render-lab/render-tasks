@@ -30,6 +30,28 @@ import {
 
 All tasks return JSON-serializable DTOs (`SentryIssue`, `SentryEvent`, `SentryProject`, `ResolveResult`, `AssignResult`, `CommentResult`) — never raw Sentry API responses. `sentry.getLatestEvent` / `sentry.listEvents` flatten the exception stacktrace and tags into a summary usable for LLM triage. The default port is `fetch`-backed against the Sentry REST API at `https://<host>/api/0`, authenticated with `Authorization: Bearer $SENTRY_AUTH_TOKEN`.
 
+## Webhook adapter
+
+Use `@render-lab/tasks-sentry/webhooks` from a trigger web service to verify Sentry webhooks and map verified events to Workflow task runs:
+
+```ts
+import { sentryAdapter } from "@render-lab/tasks-sentry/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    sentry: sentryAdapter({
+      onEvent: ({ resource, action, payload }) => {
+        if (resource !== "issue" || action !== "created") return null;
+        return { task: "triage.runTriage", args: [{ issue: payload.data }] };
+      },
+    }),
+  },
+});
+```
+
+Verification is HMAC-SHA256 over the raw body (hex), compared in constant time against the `sentry-hook-signature` header; `resource` comes from the `sentry-hook-resource` header and `action` from `payload.action`. The `/webhooks` subpath does not import the package root, register `sentry.*` tasks, or read credentials at import time. Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -37,6 +59,7 @@ pnpm add @render-lab/tasks-sentry @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency. The package has no vendor dependency — it uses the global `fetch`.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
@@ -47,6 +70,7 @@ Credentials are read **lazily at the first API call**, never at import (ADR-0007
 | `SENTRY_AUTH_TOKEN` | yes                            | Sentry auth token, sent as `Authorization: Bearer …`.        |
 | `SENTRY_ORG`        | yes (for `listNewErrors`, `listProjects`) | Organization slug used in the project/issues endpoints. |
 | `SENTRY_HOST`       | no (default `sentry.io`)       | API host for self-hosted / regional Sentry (e.g. `us.sentry.io`). |
+| `SENTRY_WEBHOOK_SECRET` | for the Sentry webhook adapter | Client secret used by `@render-lab/tasks-sentry/webhooks` to verify the `sentry-hook-signature` HMAC before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing
 

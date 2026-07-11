@@ -40,6 +40,30 @@ import {
 
 `dunningStep` runs one turn of a dunning cycle: it reads the invoice, attempts payment, and classifies the `outcome` as one of `"recovered"` (paid), `"exhausted"` (still unpaid at `maxAttempts`, default 4), or `"retrying"` (unpaid with attempts remaining). The workflow schedules the gap between steps.
 
+## Webhook adapter
+
+`verifyWebhook` (above) is the Workflow-side task. For a **trigger web service** that receives Stripe events and dispatches Workflow runs, use the registration-free `@render-lab/tasks-stripe/webhooks` subpath instead — it verifies the signature and maps verified events to task runs:
+
+```ts
+import { stripeAdapter } from "@render-lab/tasks-stripe/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    stripe: stripeAdapter({
+      onEvent: ({ type, payload }) => {
+        if (type !== "payment_intent.succeeded") return null;
+        const id = (payload.data?.object as { id?: string } | undefined)?.id;
+        if (typeof id !== "string") return null;
+        return { task: "billing.fulfill", args: [{ paymentIntent: id }] };
+      },
+    }),
+  },
+});
+```
+
+`verifyStripeSignature(secret, rawBody, signatureHeader)` is also exported for direct use. The `/webhooks` subpath does not import the package root, register `stripe.*` tasks, initialize the Stripe SDK, or read credentials at import time (the secret is read inside `verify()`). Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -47,13 +71,14 @@ pnpm add @render-lab/tasks-stripe @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency; `stripe` is a regular dependency encapsulated inside the tasks.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
 | Variable                | Required | Purpose                                                          |
 | ----------------------- | -------- | --------------------------------------------------------------- |
 | `STRIPE_API_KEY`        | yes      | Stripe secret key. Read **lazily** at first API call, never at import. |
-| `STRIPE_WEBHOOK_SECRET` | for `verifyWebhook` | Webhook signing secret (`whsec_…`). Default for `verifyWebhook` when no `secret` is passed; read **lazily**. |
+| `STRIPE_WEBHOOK_SECRET` | for `verifyWebhook` and the webhook adapter | Webhook signing secret (`whsec_…`). Default for `verifyWebhook` and `@render-lab/tasks-stripe/webhooks` when no `secret` is passed; read **lazily** (inside `verify()` for the adapter). |
 
 Vendor network retries are disabled (`maxNetworkRetries: 0`) so the durable task retry (`STRIPE_RETRY`) is the single source of truth — every attempt is one observable run (ADR-0005).
 

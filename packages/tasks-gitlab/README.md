@@ -34,6 +34,29 @@ import {
 
 `gitlab.mergeWhenGreen` is a poll-with-retry writer: it reads the MR's pipeline state and, while pending, throws so the durable retry re-runs it until checks resolve. A green pipeline merges; a failing pipeline throws a distinct error so a human is alerted rather than the MR silently merging.
 
+## Webhook adapter
+
+Use `@render-lab/tasks-gitlab/webhooks` from a trigger web service to verify GitLab webhooks and map verified events to Workflow task runs:
+
+```ts
+import { gitlabAdapter } from "@render-lab/tasks-gitlab/webhooks";
+import { serveDispatchServer } from "@render-lab/triggers";
+
+serveDispatchServer({
+  webhooks: {
+    gitlab: gitlabAdapter({
+      onEvent: ({ event, payload }) => {
+        if (event !== "Merge Request Hook") return null;
+        if (payload.object_kind !== "merge_request") return null;
+        return { task: "gitlab.mergeWhenGreen", args: [payload] };
+      },
+    }),
+  },
+});
+```
+
+GitLab authenticates a webhook with a **plaintext secret token** in the `X-Gitlab-Token` header (not an HMAC over the body), which the adapter compares to the configured secret in constant time. The `/webhooks` subpath does not import the package root, register `gitlab.*` tasks, or read credentials at import time. Keep provider event mapping in the trigger service because task names are workflow-specific.
+
 ## Install
 
 ```bash
@@ -41,6 +64,7 @@ pnpm add @render-lab/tasks-gitlab @renderinc/sdk
 ```
 
 `@renderinc/sdk` is a peer dependency. The package has no vendor dependency — it uses the global `fetch`.
+If you use the webhook adapter in a trigger web service, also install `@render-lab/triggers`.
 
 ## Environment contract
 
@@ -50,6 +74,7 @@ Credentials are read **lazily at the first API call**, never at import (ADR-0007
 | -------------- | ------------------------ | -------------------------------------------------------------- |
 | `GITLAB_TOKEN` | yes                      | Personal/project access token, sent as the `PRIVATE-TOKEN` header. |
 | `GITLAB_URL`   | no (default `https://gitlab.com`) | Base URL for self-managed GitLab (e.g. `https://gitlab.example.com`). |
+| `GITLAB_WEBHOOK_SECRET` | for the GitLab webhook adapter | Plaintext secret token used by `@render-lab/tasks-gitlab/webhooks` to verify `X-Gitlab-Token` before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing
 
