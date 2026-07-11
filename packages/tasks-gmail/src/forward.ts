@@ -1,0 +1,23 @@
+import { task } from "@renderinc/sdk/workflows";
+import { defaultDeps, type GmailDeps } from "./client.js";
+import { GMAIL_RETRY } from "./retry.js";
+import type { ForwardInput, ThreadReplyResult } from "./types.js";
+
+/** Raw implementation of gmail.forward. */
+export async function forwardImpl(
+  input: ForwardInput,
+  deps: GmailDeps = defaultDeps,
+): Promise<ThreadReplyResult> {
+  const { id, threadId } = await deps.gmail.forward(
+    input.messageId,
+    input.to,
+    input.note,
+  );
+  return { messageId: id, threadId };
+}
+
+/** gmail.forward — forward a message to new recipients with the original quoted. */
+export const forward = task(
+  { name: "gmail.forward", retry: GMAIL_RETRY },
+  forwardImpl,
+);

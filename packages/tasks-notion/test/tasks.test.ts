@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { appendBlockImpl } from "../src/appendBlock.js";
+import { archivePageImpl } from "../src/archivePage.js";
+import { createDatabaseImpl } from "../src/createDatabase.js";
+import { getPageImpl } from "../src/getPage.js";
+import { listUsersImpl } from "../src/listUsers.js";
 import { pageToMarkdownImpl } from "../src/pageToMarkdown.js";
 import { queryDatabaseImpl } from "../src/queryDatabase.js";
+import { searchImpl } from "../src/search.js";
+import { updatePropertiesImpl } from "../src/updateProperties.js";
 import { upsertPageImpl } from "../src/upsertPage.js";
 import type { NotionPort, RawPage } from "../src/client.js";
 
@@ -20,6 +26,11 @@ function fakePort(over: Partial<NotionPort> = {}): NotionPort {
     updatePage: vi.fn(async () => rawPage),
     appendChildren: vi.fn(async () => 0),
     listChildren: vi.fn(async () => []),
+    retrievePage: vi.fn(async () => rawPage),
+    search: vi.fn(async () => []),
+    archivePage: vi.fn(async () => rawPage),
+    createDatabase: vi.fn(async () => ({ id: "db_1", url: "https://notion.so/db_1" })),
+    listUsers: vi.fn(async () => []),
     ...over,
   };
 }
@@ -122,5 +133,101 @@ describe("pageToMarkdownImpl", () => {
 
     const res = await pageToMarkdownImpl({ pageId: "page_1" }, { notion });
     expect(res).toEqual({ markdown: "# Title\nbody", blocks: 2 });
+  });
+});
+
+describe("getPageImpl", () => {
+  it("retrieves and simplifies the page", async () => {
+    const retrievePage = vi.fn(async () => rawPage);
+    const res = await getPageImpl({ pageId: "page_1" }, { notion: fakePort({ retrievePage }) });
+    expect(retrievePage).toHaveBeenCalledWith("page_1");
+    expect(res).toEqual(expect.objectContaining({ id: "page_1", title: "Hello" }));
+  });
+});
+
+describe("searchImpl", () => {
+  it("delegates with the default limit and simplifies page + database hits", async () => {
+    const search = vi.fn(async () => [
+      {
+        object: "page",
+        id: "page_1",
+        url: "https://notion.so/page_1",
+        properties: { Name: { type: "title", title: [{ plain_text: "A Page" }] } },
+      },
+      {
+        object: "database",
+        id: "db_1",
+        url: "https://notion.so/db_1",
+        title: [{ plain_text: "A Database" }],
+      },
+    ]);
+    const res = await searchImpl(
+      { query: "hello", filter: { property: "object", value: "page" } },
+      { notion: fakePort({ search }) },
+    );
+    expect(search).toHaveBeenCalledWith("hello", { property: "object", value: "page" }, 50);
+    expect(res).toEqual([
+      { id: "page_1", title: "A Page", url: "https://notion.so/page_1", object: "page" },
+      { id: "db_1", title: "A Database", url: "https://notion.so/db_1", object: "database" },
+    ]);
+  });
+});
+
+describe("updatePropertiesImpl", () => {
+  it("builds a properties payload and updates the page", async () => {
+    const updatePage = vi.fn(async () => rawPage);
+    const notion = fakePort({ updatePage });
+    const res = await updatePropertiesImpl(
+      { pageId: "page_1", properties: { Priority: "P1", Done: true, Skip: null } },
+      { notion },
+    );
+    expect(updatePage).toHaveBeenCalledWith("page_1", {
+      Priority: { rich_text: [{ type: "text", text: { content: "P1" } }] },
+      Done: { checkbox: true },
+    });
+    expect(res.id).toBe("page_1");
+  });
+});
+
+describe("createDatabaseImpl", () => {
+  it("builds a title rich-text array, passes the schema through, and returns the ref", async () => {
+    const createDatabase = vi.fn(async () => ({ id: "db_9", url: "https://notion.so/db_9" }));
+    const notion = fakePort({ createDatabase });
+    const schema = { Name: { title: {} }, Done: { checkbox: {} } };
+    const res = await createDatabaseImpl(
+      { parentPageId: "page_1", title: "Tracker", properties: schema },
+      { notion },
+    );
+    expect(createDatabase).toHaveBeenCalledWith(
+      "page_1",
+      [{ type: "text", text: { content: "Tracker" } }],
+      schema,
+    );
+    expect(res).toEqual({ id: "db_9", url: "https://notion.so/db_9" });
+  });
+});
+
+describe("archivePageImpl", () => {
+  it("archives the page and echoes the id", async () => {
+    const archivePage = vi.fn(async () => rawPage);
+    const notion = fakePort({ archivePage });
+    const res = await archivePageImpl({ pageId: "page_1" }, { notion });
+    expect(archivePage).toHaveBeenCalledWith("page_1");
+    expect(res).toEqual({ id: "page_1", archived: true });
+  });
+});
+
+describe("listUsersImpl", () => {
+  it("delegates with the default limit and simplifies each user", async () => {
+    const listUsers = vi.fn(async () => [
+      { id: "u1", name: "Ada", type: "person" },
+      { id: "u2", name: null, type: "bot" },
+    ]);
+    const res = await listUsersImpl({}, { notion: fakePort({ listUsers }) });
+    expect(listUsers).toHaveBeenCalledWith(100);
+    expect(res).toEqual([
+      { id: "u1", name: "Ada", type: "person" },
+      { id: "u2", name: "", type: "bot" },
+    ]);
   });
 });

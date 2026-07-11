@@ -1,13 +1,17 @@
 // @render-lab/tasks-notion — durable Notion tasks.
 //
 // Importing this module registers notion.queryDatabase, notion.upsertPage,
-// notion.appendBlock, and notion.pageToMarkdown with the Workflows TaskRegistry
-// as a side effect.
+// notion.appendBlock, notion.pageToMarkdown, notion.getPage, notion.search,
+// notion.updateProperties, notion.createDatabase, notion.archivePage, and
+// notion.listUsers with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
   simplifyProperty,
   simplifyPage,
+  simplifySearchResult,
+  simplifyDatabase,
+  simplifyUser,
   buildProperty,
   buildProperties,
   notionPort,
@@ -17,6 +21,9 @@ export {
   type RawPage,
   type RawProperty,
   type RawBlock,
+  type RawSearchResult,
+  type RawDatabase,
+  type RawUser,
 } from "./client.js";
 export {
   markdownToBlocks,
@@ -29,3 +36,9 @@ export { queryDatabase, queryDatabaseImpl } from "./queryDatabase.js";
 export { upsertPage, upsertPageImpl } from "./upsertPage.js";
 export { appendBlock, appendBlockImpl } from "./appendBlock.js";
 export { pageToMarkdown, pageToMarkdownImpl } from "./pageToMarkdown.js";
+export { getPage, getPageImpl } from "./getPage.js";
+export { search, searchImpl } from "./search.js";
+export { updateProperties, updatePropertiesImpl } from "./updateProperties.js";
+export { createDatabase, createDatabaseImpl } from "./createDatabase.js";
+export { archivePage, archivePageImpl } from "./archivePage.js";
+export { listUsers, listUsersImpl } from "./listUsers.js";

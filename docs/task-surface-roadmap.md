@@ -254,12 +254,12 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `notion.queryDatabase` · `upsertPage` · `appendBlock` · `pageToMarkdown` | ✅ | shipped |
-| `notion.getPage` | ⬜ | Properties/metadata. |
-| `notion.search` | ⬜ | Find by title; dedupe before upsert. |
-| `notion.updateProperties` | ⬜ | Update row fields without rewriting body. |
-| `notion.createDatabase` | ⬜ | Bootstrap a tracker. |
-| `notion.archivePage` | ⬜ | Cleanup. |
-| `notion.listUsers` | ⬜ | Resolve assignees. |
+| `notion.getPage` | ✅ | Properties/metadata. |
+| `notion.search` | ✅ | Find by title; dedupe before upsert. |
+| `notion.updateProperties` | ✅ | Update row fields without rewriting body. |
+| `notion.createDatabase` | ✅ | Bootstrap a tracker. |
+| `notion.archivePage` | ✅ | Cleanup. |
+| `notion.listUsers` | ✅ | Resolve assignees. |
 
 #### tasks-intercom
 | Task | Status | Note |
@@ -303,14 +303,14 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `gmail.search` · `draft` · `label` · `send` | ✅ | shipped |
-| `gmail.getMessage` | ⬜ | Full body (search returns metadata only). |
-| `gmail.getThread` | ⬜ | |
-| `gmail.reply` | ⬜ | In-thread reply. |
-| `gmail.forward` | ⬜ | |
-| `gmail.createLabel` | ⬜ | |
-| `gmail.archive` | ⬜ | |
-| `gmail.trash` | ⬜ | |
-| `gmail.awaitReply` | ⬜ | Durable wait for a human email reply. |
+| `gmail.getMessage` | ✅ | Full body (search returns metadata only). |
+| `gmail.getThread` | ✅ | |
+| `gmail.reply` | ✅ | In-thread reply. |
+| `gmail.forward` | ✅ | |
+| `gmail.createLabel` | ✅ | |
+| `gmail.archive` | ✅ | |
+| `gmail.trash` | ✅ | |
+| `gmail.awaitReply` | ✅ | Durable wait for a human email reply. |
 
 #### tasks-gcal
 | Task | Status | Note |
@@ -326,13 +326,13 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `gdrive.upload` · `search` · `export` | ✅ | shipped |
-| `gdrive.getFile` | ⬜ | Metadata. |
-| `gdrive.download` | ⬜ | Content. |
-| `gdrive.share` | ⬜ | Permissions — essential for hand-off. |
-| `gdrive.createFolder` | ⬜ | |
-| `gdrive.move` | ⬜ | |
-| `gdrive.copy` | ⬜ | |
-| `gdrive.delete` | ⬜ | |
+| `gdrive.getFile` | ✅ | Metadata. |
+| `gdrive.download` | ✅ | Content. |
+| `gdrive.share` | ✅ | Permissions — essential for hand-off. |
+| `gdrive.createFolder` | ✅ | |
+| `gdrive.move` | ✅ | |
+| `gdrive.copy` | ✅ | |
+| `gdrive.delete` | ✅ | |
 
 ### Infra
 

@@ -1,5 +1,9 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { GmailMessage } from "./types.js";
+import type {
+  GmailFullMessage,
+  GmailMessage,
+  GmailThread,
+} from "./types.js";
 
 export type { FetchLike };
 
@@ -11,17 +15,47 @@ export type { FetchLike };
 export interface GmailPort {
   search(query: string, limit: number): Promise<GmailMessage[]>;
   getMessage(id: string): Promise<GmailMessage>;
+  getFullMessage(id: string): Promise<GmailFullMessage>;
+  getThread(id: string): Promise<GmailThread>;
   createDraft(
     to: string,
     subject: string,
     body: string,
   ): Promise<{ id: string }>;
   send(to: string, subject: string, body: string): Promise<{ id: string }>;
+  reply(
+    messageId: string,
+    body: string,
+  ): Promise<{ id: string; threadId: string }>;
+  forward(
+    messageId: string,
+    to: string,
+    note?: string,
+  ): Promise<{ id: string; threadId: string }>;
   modifyLabels(id: string, add: string[], remove: string[]): Promise<void>;
+  createLabel(name: string): Promise<{ id: string; name: string }>;
+  archive(id: string): Promise<{ id: string }>;
+  trash(id: string): Promise<{ id: string }>;
+  /**
+   * Find the newest message matching a thread/query since `afterEpoch` (ms), or
+   * `null` if none — the presence check behind the `gmail.awaitReply` poll.
+   */
+  findReply(opts: {
+    threadId?: string;
+    query?: string;
+    afterEpoch?: number;
+  }): Promise<GmailMessage | null>;
 }
 
 export interface GmailDeps {
   gmail: GmailPort;
+}
+
+/** A raw Gmail MIME part (payload node) as returned by users.messages.get. */
+interface RawPart {
+  mimeType?: string;
+  body?: { data?: string };
+  parts?: RawPart[];
 }
 
 /** A raw Gmail message as returned by users.messages.get. */
@@ -29,7 +63,12 @@ interface RawGmailMessage {
   id?: string;
   threadId?: string;
   snippet?: string;
-  payload?: { headers?: Array<{ name?: string; value?: string }> };
+  payload?: {
+    headers?: Array<{ name?: string; value?: string }>;
+    mimeType?: string;
+    body?: { data?: string };
+    parts?: RawPart[];
+  };
 }
 
 function header(raw: RawGmailMessage, name: string): string {
@@ -52,6 +91,50 @@ export function toGmailMessage(raw: RawGmailMessage): GmailMessage {
   };
 }
 
+/** Decode a base64url string (RFC 4648 §5) — the inverse of {@link base64url}. */
+function base64urlDecode(data: string): string {
+  return Buffer.from(
+    data.replace(/-/g, "+").replace(/_/g, "/"),
+    "base64",
+  ).toString("utf8");
+}
+
+/** Depth-first search for the first part of a given MIME type carrying data. */
+function findPartData(
+  part: RawPart | undefined,
+  mimeType: string,
+): string | undefined {
+  if (!part) return undefined;
+  if (part.mimeType === mimeType && part.body?.data) return part.body.data;
+  for (const child of part.parts ?? []) {
+    const found = findPartData(child, mimeType);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * Decode the plaintext body of a full message: prefer `text/plain`, fall back
+ * to `text/html`, then the top-level body, then empty.
+ */
+export function decodeBody(payload?: RawGmailMessage["payload"]): string {
+  if (!payload) return "";
+  const data =
+    findPartData(payload, "text/plain") ??
+    findPartData(payload, "text/html") ??
+    payload.body?.data;
+  return data ? base64urlDecode(data) : "";
+}
+
+/** Flatten a raw full Gmail message, including `To` and the decoded body. */
+export function toGmailFullMessage(raw: RawGmailMessage): GmailFullMessage {
+  return {
+    ...toGmailMessage(raw),
+    to: header(raw, "To"),
+    body: decodeBody(raw.payload),
+  };
+}
+
 /** Encode a string as base64url (RFC 4648 §5) for the Gmail `raw` field. */
 function base64url(input: string): string {
   return Buffer.from(input, "utf8")
@@ -61,21 +144,28 @@ function base64url(input: string): string {
     .replace(/=+$/, "");
 }
 
-/** Build a minimal RFC822 message and base64url-encode it for the `raw` field. */
+/**
+ * Build a minimal RFC822 message and base64url-encode it for the `raw` field.
+ * `extraHeaders` (e.g. `In-Reply-To`, `References`) are emitted before the
+ * content headers; empty values are skipped.
+ */
 export function buildRawMessage(
   to: string,
   subject: string,
   body: string,
+  extraHeaders: Record<string, string> = {},
 ): string {
-  const mime = [
-    `To: ${to}`,
-    `Subject: ${subject}`,
+  const lines = [`To: ${to}`, `Subject: ${subject}`];
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    if (value) lines.push(`${name}: ${value}`);
+  }
+  lines.push(
     "Content-Type: text/plain; charset=UTF-8",
     "MIME-Version: 1.0",
     "",
     body,
-  ].join("\r\n");
-  return base64url(mime);
+  );
+  return base64url(lines.join("\r\n"));
 }
 
 /**
@@ -96,8 +186,7 @@ export function gmailFetchPort(
     const t = env.GOOGLE_ACCESS_TOKEN;
     if (!t) {
       throw new Error(
-        "GOOGLE_ACCESS_TOKEN is required for the gmail.* tasks " +
-          "(gmail.search, gmail.draft, gmail.label, gmail.send).",
+        "GOOGLE_ACCESS_TOKEN is required for the gmail.* tasks.",
       );
     }
     return t;
@@ -140,6 +229,22 @@ export function gmailFetchPort(
       return toGmailMessage(data);
     },
 
+    async getFullMessage(id) {
+      const data = await call(`/messages/${id}?format=full`);
+      return toGmailFullMessage(data);
+    },
+
+    async getThread(id) {
+      const data = await call(`/threads/${id}`);
+      const raw: RawGmailMessage[] = Array.isArray(data?.messages)
+        ? data.messages
+        : [];
+      return {
+        id: data?.id ?? id,
+        messages: raw.map((m) => toGmailMessage(m)),
+      };
+    },
+
     async createDraft(to, subject, body) {
       const data = await call(`/drafts`, {
         method: "POST",
@@ -156,11 +261,107 @@ export function gmailFetchPort(
       return { id: data?.id ?? "" };
     },
 
+    async reply(messageId, body) {
+      // Fetch the original's threading headers so the reply lands in-thread.
+      const params = new URLSearchParams({ format: "metadata" });
+      for (const h of ["From", "Subject", "Message-ID", "References"]) {
+        params.append("metadataHeaders", h);
+      }
+      const orig: RawGmailMessage = await call(
+        `/messages/${messageId}?${params.toString()}`,
+      );
+      const subject = header(orig, "Subject");
+      const messageIdHeader = header(orig, "Message-ID");
+      const references = [header(orig, "References"), messageIdHeader]
+        .filter(Boolean)
+        .join(" ");
+      const raw = buildRawMessage(
+        header(orig, "From"),
+        /^re:/i.test(subject) ? subject : `Re: ${subject}`,
+        body,
+        { "In-Reply-To": messageIdHeader, References: references },
+      );
+      const data = await call(`/messages/send`, {
+        method: "POST",
+        body: { raw, threadId: orig.threadId },
+      });
+      return {
+        id: data?.id ?? "",
+        threadId: data?.threadId ?? orig.threadId ?? "",
+      };
+    },
+
+    async forward(messageId, to, note) {
+      const full = await this.getFullMessage(messageId);
+      const forwarded = [
+        ...(note ? [note, ""] : []),
+        "---------- Forwarded message ----------",
+        `From: ${full.from}`,
+        `Date: ${full.date}`,
+        `Subject: ${full.subject}`,
+        `To: ${full.to}`,
+        "",
+        full.body,
+      ].join("\n");
+      const data = await call(`/messages/send`, {
+        method: "POST",
+        body: {
+          raw: buildRawMessage(
+            to,
+            /^fwd:/i.test(full.subject) ? full.subject : `Fwd: ${full.subject}`,
+            forwarded,
+          ),
+        },
+      });
+      return { id: data?.id ?? "", threadId: data?.threadId ?? "" };
+    },
+
     async modifyLabels(id, add, remove) {
       await call(`/messages/${id}/modify`, {
         method: "POST",
         body: { addLabelIds: add, removeLabelIds: remove },
       });
+    },
+
+    async createLabel(name) {
+      const data = await call(`/labels`, {
+        method: "POST",
+        body: { name },
+      });
+      return { id: data?.id ?? "", name: data?.name ?? name };
+    },
+
+    async archive(id) {
+      await call(`/messages/${id}/modify`, {
+        method: "POST",
+        body: { removeLabelIds: ["INBOX"] },
+      });
+      return { id };
+    },
+
+    async trash(id) {
+      const data = await call(`/messages/${id}/trash`, { method: "POST" });
+      return { id: data?.id ?? id };
+    },
+
+    async findReply({ threadId, query, afterEpoch }) {
+      const parts: string[] = [];
+      if (query) parts.push(query);
+      if (afterEpoch) parts.push(`after:${Math.floor(afterEpoch / 1000)}`);
+      const q = parts.join(" ").trim() || "newer_than:1d";
+      const params = new URLSearchParams({ q, maxResults: "10" });
+      const list = await call(`/messages?${params.toString()}`);
+      const stubs: Array<{ id?: string }> = Array.isArray(list?.messages)
+        ? list.messages
+        : [];
+      // Gmail returns newest first; take the first match in (optional) thread.
+      for (const stub of stubs) {
+        if (!stub.id) continue;
+        const msg = await this.getMessage(stub.id);
+        if (threadId && msg.threadId !== threadId) continue;
+        return msg;
+      }
+      return null;
     },
   };
 }

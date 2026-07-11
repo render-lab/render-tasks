@@ -3,19 +3,29 @@
 Durable Gmail tasks for [Render Workflows](https://render.com/docs/workflows).
 
 ```ts
-import { search, draft, label, send } from "@render-lab/tasks-gmail";
+import { search, getMessage, draft, send, reply } from "@render-lab/tasks-gmail";
 ```
 
-| Task           | Input                                        | Output          |
-| -------------- | -------------------------------------------- | --------------- |
-| `gmail.search` | `{ query, limit? }`                          | `GmailMessage[]` |
-| `gmail.draft`  | `{ to, subject, body }`                      | `DraftResult`   |
-| `gmail.label`  | `{ messageId, addLabels?, removeLabels? }`   | `LabelResult`   |
-| `gmail.send`   | `{ to, subject, body }`                      | `SendResult`    |
+| Task                | Input                                        | Output              |
+| ------------------- | -------------------------------------------- | ------------------- |
+| `gmail.search`      | `{ query, limit? }`                          | `GmailMessage[]`    |
+| `gmail.getMessage`  | `{ id }`                                      | `GmailFullMessage`  |
+| `gmail.getThread`   | `{ id }`                                      | `GmailThread`       |
+| `gmail.draft`       | `{ to, subject, body }`                      | `DraftResult`       |
+| `gmail.send`        | `{ to, subject, body }`                      | `SendResult`        |
+| `gmail.reply`       | `{ messageId, body }`                        | `ThreadReplyResult` |
+| `gmail.forward`     | `{ messageId, to, note? }`                   | `ThreadReplyResult` |
+| `gmail.label`       | `{ messageId, addLabels?, removeLabels? }`   | `LabelResult`       |
+| `gmail.createLabel` | `{ name }`                                   | `CreateLabelResult` |
+| `gmail.archive`     | `{ messageId }`                              | `ArchiveResult`     |
+| `gmail.trash`       | `{ messageId }`                              | `TrashResult`       |
+| `gmail.awaitReply`  | `{ threadId?, query?, afterEpoch? }`         | `GmailMessage`      |
 
-All tasks return JSON-serializable DTOs (`GmailMessage`, `DraftResult`, `LabelResult`, `SendResult`) — never raw Gmail API responses. The default port is `fetch`-backed against the Gmail REST API at `https://gmail.googleapis.com/gmail/v1/users/me`, authenticated with `Authorization: Bearer $GOOGLE_ACCESS_TOKEN`.
+All tasks return JSON-serializable DTOs — never raw Gmail API responses. The default port is `fetch`-backed against the Gmail REST API at `https://gmail.googleapis.com/gmail/v1/users/me`, authenticated with `Authorization: Bearer $GOOGLE_ACCESS_TOKEN`.
 
-`gmail.search` lists message ids for the query, then fetches metadata headers (`From`, `Subject`, `Date`) for each up to `limit` (default 20). `gmail.draft` and `gmail.send` build a minimal RFC822 message and submit it as a base64url `raw` field.
+`gmail.search` lists message ids for the query, then fetches metadata headers (`From`, `Subject`, `Date`) for each up to `limit` (default 20). `gmail.getMessage` reads one message with `format=full` and decodes its plaintext body (falling back to HTML); `gmail.getThread` returns the thread's member messages as metadata DTOs. `gmail.draft`, `gmail.send`, `gmail.reply`, and `gmail.forward` build a minimal RFC822 message and submit it as a base64url `raw` field — `reply` reuses the original's `Subject`/`Message-ID` to set `In-Reply-To`/`References` and the same `threadId`, `forward` quotes the original above the new recipients. `gmail.archive` removes the `INBOX` label via `messages/{id}/modify`; `gmail.trash` calls `messages/{id}/trash`; `gmail.createLabel` POSTs to `/labels`.
+
+`gmail.awaitReply` is a **durable human wait**: it polls `messages?q=…` (combining `query` with `after:` from `afterEpoch`, filtering by `threadId` client-side) and throws until a matching reply appears, re-run by a fixed-interval retry (`AWAIT_REPLY_RETRY`, every 15s for ~1h). `afterEpoch` is epoch **milliseconds**.
 
 ## Install
 

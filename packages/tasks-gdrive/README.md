@@ -6,15 +6,22 @@ Durable Google Drive tasks for [Render Workflows](https://render.com/docs/workfl
 import { upload, search, exportFile } from "@render-lab/tasks-gdrive";
 ```
 
-| Task            | Input                                   | Output         |
-| --------------- | --------------------------------------- | -------------- |
-| `gdrive.upload` | `{ name, content, mimeType?, parentId? }` | `UploadResult` |
-| `gdrive.search` | `{ query, limit? }`                     | `DriveFile[]`  |
-| `gdrive.export` | `{ fileId, mimeType }`                  | `ExportResult` |
+| Task                  | Input                                     | Output           |
+| --------------------- | ----------------------------------------- | ---------------- |
+| `gdrive.upload`       | `{ name, content, mimeType?, parentId? }` | `UploadResult`   |
+| `gdrive.search`       | `{ query, limit? }`                       | `DriveFile[]`    |
+| `gdrive.export`       | `{ fileId, mimeType }`                    | `ExportResult`   |
+| `gdrive.getFile`      | `{ fileId }`                              | `DriveFile`      |
+| `gdrive.download`     | `{ fileId }`                              | `DownloadResult` |
+| `gdrive.share`        | `{ fileId, role, type, emailAddress? }`   | `ShareResult`    |
+| `gdrive.createFolder` | `{ name, parentId? }`                     | `DriveFile`      |
+| `gdrive.move`         | `{ fileId, addParents?, removeParents? }` | `DriveFile`      |
+| `gdrive.copy`         | `{ fileId, name? }`                       | `DriveFile`      |
+| `gdrive.delete`       | `{ fileId }`                              | `DeleteResult`   |
 
-All tasks return JSON-serializable DTOs (`DriveFile`, `UploadResult`, `ExportResult`) — never raw Google Drive API responses. The default port is `fetch`-backed against the Drive REST API at `https://www.googleapis.com/drive/v3` (uploads go to `https://www.googleapis.com/upload/drive/v3/files`), authenticated with `Authorization: Bearer $GOOGLE_ACCESS_TOKEN`.
+All tasks return JSON-serializable DTOs (`DriveFile`, `UploadResult`, `ExportResult`, `DownloadResult`, `ShareResult`, `DeleteResult`) — never raw Google Drive API responses. The default port is `fetch`-backed against the Drive REST API at `https://www.googleapis.com/drive/v3` (uploads go to `https://www.googleapis.com/upload/drive/v3/files`), authenticated with `Authorization: Bearer $GOOGLE_ACCESS_TOKEN`.
 
-`gdrive.upload` defaults `mimeType` to `text/plain` and creates a file via a `uploadType=multipart` request. `gdrive.export` downloads a Doc/Sheet/Slide converted to the requested text MIME type (e.g. `text/markdown`, `text/plain`).
+`gdrive.upload` defaults `mimeType` to `text/plain` and creates a file via a `uploadType=multipart` request. `gdrive.export` downloads a Doc/Sheet/Slide converted to the requested text MIME type (e.g. `text/markdown`, `text/plain`), whereas `gdrive.download` fetches a file's raw bytes (`alt=media`) as text. `gdrive.share` grants a permission (`role` + `type`, plus `emailAddress` for user/group grants) — the hand-off primitive. `gdrive.getFile`, `gdrive.createFolder`, `gdrive.move` (via `addParents`/`removeParents`), and `gdrive.copy` all return a `DriveFile`; `gdrive.delete` permanently removes a file and returns `{ id, deleted: true }`.
 
 ## Install
 

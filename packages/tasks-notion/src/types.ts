@@ -68,3 +68,78 @@ export interface PageToMarkdownResult {
   /** Number of top-level blocks read. */
   blocks: number;
 }
+
+export interface GetPageInput {
+  pageId: string;
+}
+
+export interface SearchInput {
+  /** Full-text query. Omit to list everything the integration can see. */
+  query?: string;
+  /**
+   * Raw Notion search filter, passed through unchanged — e.g.
+   * `{ property: "object", value: "page" }` to restrict to pages.
+   */
+  filter?: unknown;
+  /** Max results to return. Default 50. */
+  limit?: number;
+}
+
+/** A search hit, flattened to the fields a workflow needs to dedupe/route. */
+export interface SearchResultDTO {
+  id: string;
+  /** Plain-text title of the page or database. */
+  title: string;
+  /** notion.so URL of the object. */
+  url: string;
+  /** "page" or "database". */
+  object: string;
+}
+
+export interface UpdatePropertiesInput {
+  pageId: string;
+  /** Properties to set (best-effort JS-type -> Notion mapping, same as upsertPage). */
+  properties: SimpleProperties;
+}
+
+export interface CreateDatabaseInput {
+  /** Page under which the new database is created. */
+  parentPageId: string;
+  /** Database title (plain text). */
+  title: string;
+  /**
+   * Raw Notion database schema, passed through unchanged — a map of column name
+   * to a Notion property schema, e.g. `{ Name: { title: {} }, Done: { checkbox: {} } }`.
+   * Must include exactly one `title` column.
+   */
+  properties: Record<string, unknown>;
+}
+
+export interface CreateDatabaseResult {
+  id: string;
+  /** notion.so URL of the new database. */
+  url: string;
+}
+
+export interface ArchivePageInput {
+  pageId: string;
+}
+
+export interface ArchivePageResult {
+  id: string;
+  archived: true;
+}
+
+export interface ListUsersInput {
+  /** Max users to return. Default 100. */
+  limit?: number;
+}
+
+/** A workspace user, flattened for assignee resolution. */
+export interface UserDTO {
+  id: string;
+  /** Display name, or "" if none. */
+  name: string;
+  /** "person" or "bot". */
+  type: string;
+}

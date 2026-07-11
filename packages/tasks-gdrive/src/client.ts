@@ -17,6 +17,22 @@ export interface DrivePort {
   ): Promise<{ id: string; webViewLink: string }>;
   search(query: string, limit?: number): Promise<DriveFile[]>;
   export(fileId: string, mimeType: string): Promise<{ content: string }>;
+  getFile(fileId: string): Promise<DriveFile>;
+  download(fileId: string): Promise<{ content: string }>;
+  share(
+    fileId: string,
+    role: string,
+    type: string,
+    emailAddress?: string,
+  ): Promise<{ permissionId: string; role: string; type: string }>;
+  createFolder(name: string, parentId?: string): Promise<DriveFile>;
+  move(
+    fileId: string,
+    addParents?: string,
+    removeParents?: string,
+  ): Promise<DriveFile>;
+  copy(fileId: string, name?: string): Promise<DriveFile>;
+  delete(fileId: string): Promise<{ id: string; deleted: true }>;
 }
 
 export interface DriveDeps {
@@ -126,6 +142,84 @@ export function driveFetchPort(
         { responseType: "text" },
       );
       return { content };
+    },
+
+    async getFile(fileId) {
+      const data = await call(
+        `/drive/v3/files/${fileId}?fields=id,name,mimeType,webViewLink`,
+      );
+      return toDriveFile(data);
+    },
+
+    async download(fileId) {
+      // alt=media returns the raw file bytes, not JSON.
+      const content: string = await call(
+        `/drive/v3/files/${fileId}?alt=media`,
+        { responseType: "text" },
+      );
+      return { content };
+    },
+
+    async share(fileId, role, type, emailAddress) {
+      const body: { role: string; type: string; emailAddress?: string } = {
+        role,
+        type,
+      };
+      if (emailAddress !== undefined) body.emailAddress = emailAddress;
+      const data = await call(`/drive/v3/files/${fileId}/permissions`, {
+        method: "POST",
+        body,
+      });
+      return {
+        permissionId: data.id ?? "",
+        role: data.role ?? "",
+        type: data.type ?? "",
+      };
+    },
+
+    async createFolder(name, parentId) {
+      const body: { name: string; mimeType: string; parents?: string[] } = {
+        name,
+        mimeType: "application/vnd.google-apps.folder",
+      };
+      if (parentId !== undefined) body.parents = [parentId];
+      const data = await call(
+        "/drive/v3/files?fields=id,name,mimeType,webViewLink",
+        { method: "POST", body },
+      );
+      return toDriveFile(data);
+    },
+
+    async move(fileId, addParents, removeParents) {
+      const params = new URLSearchParams();
+      if (addParents !== undefined) params.set("addParents", addParents);
+      if (removeParents !== undefined)
+        params.set("removeParents", removeParents);
+      params.set("fields", "id,name,mimeType,webViewLink");
+      const data = await call(
+        `/drive/v3/files/${fileId}?${params.toString()}`,
+        { method: "PATCH" },
+      );
+      return toDriveFile(data);
+    },
+
+    async copy(fileId, name) {
+      const body: { name?: string } = {};
+      if (name !== undefined) body.name = name;
+      const data = await call(
+        `/drive/v3/files/${fileId}/copy?fields=id,name,mimeType,webViewLink`,
+        { method: "POST", body },
+      );
+      return toDriveFile(data);
+    },
+
+    async delete(fileId) {
+      // A successful delete is 204 No Content — read it as text (empty body).
+      await call(`/drive/v3/files/${fileId}`, {
+        method: "DELETE",
+        responseType: "text",
+      });
+      return { id: fileId, deleted: true };
     },
   };
 }

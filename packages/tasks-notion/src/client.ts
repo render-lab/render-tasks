@@ -1,6 +1,13 @@
 import { Client } from "@notionhq/client";
 import { richTextToPlain } from "./markdown.js";
-import type { PageDTO, PropertyValue, SimpleProperties } from "./types.js";
+import type {
+  CreateDatabaseResult,
+  PageDTO,
+  PropertyValue,
+  SearchResultDTO,
+  SimpleProperties,
+  UserDTO,
+} from "./types.js";
 
 /** Minimal raw shapes we read off the Notion API — never crossed a task boundary. */
 export interface RawProperty {
@@ -19,6 +26,26 @@ export interface RawPage {
 export interface RawBlock {
   type?: string;
   [key: string]: unknown;
+}
+
+/** A raw search hit — either a page (has `properties`) or a database (has `title`). */
+export interface RawSearchResult {
+  id: string;
+  object?: string;
+  url?: string;
+  title?: Array<{ plain_text?: string; text?: { content?: string } }>;
+  properties?: Record<string, RawProperty>;
+}
+
+export interface RawDatabase {
+  id: string;
+  url?: string;
+}
+
+export interface RawUser {
+  id: string;
+  name?: string | null;
+  type?: string;
 }
 
 /**
@@ -40,6 +67,15 @@ export interface NotionPort {
   updatePage(pageId: string, properties: Record<string, unknown>): Promise<RawPage>;
   appendChildren(pageId: string, children: unknown[]): Promise<number>;
   listChildren(pageId: string): Promise<RawBlock[]>;
+  retrievePage(pageId: string): Promise<RawPage>;
+  search(query: string | undefined, filter: unknown, limit: number): Promise<RawSearchResult[]>;
+  archivePage(pageId: string): Promise<RawPage>;
+  createDatabase(
+    parentPageId: string,
+    title: unknown,
+    properties: Record<string, unknown>,
+  ): Promise<RawDatabase>;
+  listUsers(limit: number): Promise<RawUser[]>;
 }
 
 export interface NotionDeps {
@@ -97,6 +133,28 @@ export function simplifyPage(raw: RawPage): PageDTO {
     createdTime: raw.created_time ?? "",
     lastEditedTime: raw.last_edited_time ?? "",
   };
+}
+
+/** Flatten a raw Notion search hit (page or database) into our DTO. */
+export function simplifySearchResult(raw: RawSearchResult): SearchResultDTO {
+  const object = raw.object ?? "page";
+  let title = "";
+  if (object === "database") {
+    title = richTextToPlain(raw.title ?? []);
+  } else if (raw.properties) {
+    title = simplifyPage({ id: raw.id, properties: raw.properties }).title;
+  }
+  return { id: raw.id, title, url: raw.url ?? "", object };
+}
+
+/** Flatten a raw Notion database into a lightweight reference DTO. */
+export function simplifyDatabase(raw: RawDatabase): CreateDatabaseResult {
+  return { id: raw.id, url: raw.url ?? "" };
+}
+
+/** Flatten a raw Notion user into our DTO. */
+export function simplifyUser(raw: RawUser): UserDTO {
+  return { id: raw.id, name: raw.name ?? "", type: raw.type ?? "" };
 }
 
 /**
@@ -193,6 +251,57 @@ export function notionPort(): NotionPort {
         cursor = res.has_more && res.next_cursor ? res.next_cursor : undefined;
       } while (cursor);
       return out;
+    },
+    async retrievePage(pageId) {
+      return (await get().pages.retrieve({ page_id: pageId } as never)) as RawPage;
+    },
+    async search(query, filter, limit) {
+      // Notion caps page_size at 100; accumulate across pages up to `limit`.
+      const out: RawSearchResult[] = [];
+      let cursor: string | undefined;
+      while (out.length < limit) {
+        const res = (await get().search({
+          ...(query ? { query } : {}),
+          ...(filter ? { filter } : {}),
+          page_size: Math.min(100, limit - out.length),
+          ...(cursor ? { start_cursor: cursor } : {}),
+        } as never)) as {
+          results: RawSearchResult[];
+          has_more?: boolean;
+          next_cursor?: string | null;
+        };
+        out.push(...res.results);
+        if (!res.has_more || !res.next_cursor) break;
+        cursor = res.next_cursor;
+      }
+      return out.slice(0, limit);
+    },
+    async archivePage(pageId) {
+      return (await get().pages.update({
+        page_id: pageId,
+        archived: true,
+      } as never)) as RawPage;
+    },
+    async createDatabase(parentPageId, title, properties) {
+      return (await get().databases.create({
+        parent: { type: "page_id", page_id: parentPageId },
+        title,
+        properties,
+      } as never)) as RawDatabase;
+    },
+    async listUsers(limit) {
+      const out: RawUser[] = [];
+      let cursor: string | undefined;
+      while (out.length < limit) {
+        const res = (await get().users.list({
+          page_size: Math.min(100, limit - out.length),
+          ...(cursor ? { start_cursor: cursor } : {}),
+        } as never)) as { results: RawUser[]; has_more?: boolean; next_cursor?: string | null };
+        out.push(...res.results);
+        if (!res.has_more || !res.next_cursor) break;
+        cursor = res.next_cursor;
+      }
+      return out.slice(0, limit);
     },
   };
 }
