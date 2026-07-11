@@ -1,5 +1,10 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { CalEvent, CreateEventInput } from "./types.js";
+import type {
+  CalEvent,
+  CreateEventInput,
+  EventPatch,
+  FreeBusyCalendar,
+} from "./types.js";
 
 export type { FetchLike };
 
@@ -24,6 +29,19 @@ export interface GcalPort {
     eventId: string,
     response: string,
   ): Promise<void>;
+  getEvent(calendarId: string | undefined, eventId: string): Promise<CalEvent>;
+  updateEvent(
+    calendarId: string | undefined,
+    eventId: string,
+    changes: EventPatch,
+  ): Promise<CalEvent>;
+  deleteEvent(calendarId: string | undefined, eventId: string): Promise<void>;
+  findFreeBusy(
+    timeMin: string,
+    timeMax: string,
+    calendarIds: string[] | undefined,
+  ): Promise<FreeBusyCalendar[]>;
+  quickAdd(calendarId: string | undefined, text: string): Promise<CalEvent>;
 }
 
 export interface GcalDeps {
@@ -150,6 +168,66 @@ export function gcalFetchPort(
         method: "PATCH",
         body: { attendees: [{ self: true, responseStatus: response }] },
       });
+    },
+
+    async getEvent(calendarId, eventId) {
+      const data = await call(
+        `/calendars/${cal(calendarId)}/events/${encodeURIComponent(eventId)}`,
+      );
+      return toCalEvent(data);
+    },
+
+    async updateEvent(calendarId, eventId, changes) {
+      // PATCH sends only the fields the caller supplied — a partial update.
+      const body: Record<string, unknown> = {};
+      if (changes.summary !== undefined) body.summary = changes.summary;
+      if (changes.description !== undefined) body.description = changes.description;
+      if (changes.start !== undefined) body.start = { dateTime: changes.start };
+      if (changes.end !== undefined) body.end = { dateTime: changes.end };
+      if (changes.attendees !== undefined) {
+        body.attendees = changes.attendees.map((email) => ({ email }));
+      }
+      const data = await call(
+        `/calendars/${cal(calendarId)}/events/${encodeURIComponent(eventId)}`,
+        { method: "PATCH", body },
+      );
+      return toCalEvent(data);
+    },
+
+    async deleteEvent(calendarId, eventId) {
+      // 204 No Content — no JSON body, so read as text.
+      await call(
+        `/calendars/${cal(calendarId)}/events/${encodeURIComponent(eventId)}`,
+        { method: "DELETE", responseType: "text" },
+      );
+    },
+
+    async findFreeBusy(timeMin, timeMax, calendarIds) {
+      const ids =
+        calendarIds && calendarIds.length > 0
+          ? calendarIds
+          : [env.GCAL_CALENDAR_ID ?? "primary"];
+      const data = await call(`/freeBusy`, {
+        method: "POST",
+        body: { timeMin, timeMax, items: ids.map((id) => ({ id })) },
+      });
+      const calendars: Record<string, { busy?: Array<{ start?: string; end?: string }> }> =
+        data?.calendars ?? {};
+      return Object.entries(calendars).map(([calendarId, cal]) => ({
+        calendarId,
+        busy: (cal.busy ?? []).map((b) => ({
+          start: b.start ?? "",
+          end: b.end ?? "",
+        })),
+      }));
+    },
+
+    async quickAdd(calendarId, text) {
+      const data = await call(
+        `/calendars/${cal(calendarId)}/events/quickAdd?text=${encodeURIComponent(text)}`,
+        { method: "POST" },
+      );
+      return toCalEvent(data);
     },
   };
 }

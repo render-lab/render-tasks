@@ -52,3 +52,65 @@ export interface RespondResult {
   eventId: string;
   response: string;
 }
+
+/** GET /calendars/{cal}/events/{eventId} — fetch a single event. */
+export interface GetEventInput {
+  calendarId?: string;
+  eventId: string;
+}
+
+/**
+ * PATCH /calendars/{cal}/events/{eventId} — partial update. Only the fields you
+ * pass are changed; omit the rest.
+ */
+export interface UpdateEventInput {
+  calendarId?: string;
+  eventId: string;
+  summary?: string;
+  start?: string;
+  end?: string;
+  description?: string;
+  attendees?: string[];
+}
+
+/** The changed fields of an event, without the addressing keys. */
+export type EventPatch = Omit<UpdateEventInput, "calendarId" | "eventId">;
+
+/** DELETE /calendars/{cal}/events/{eventId}. */
+export interface DeleteEventInput {
+  calendarId?: string;
+  eventId: string;
+}
+
+export interface DeleteEventResult {
+  eventId: string;
+  deleted: true;
+}
+
+/** An ISO 8601 busy interval. */
+export interface TimeInterval {
+  start: string;
+  end: string;
+}
+
+/**
+ * POST /freeBusy — busy intervals for one or more calendars over a window.
+ * `calendarIds` defaults to the single default calendar when omitted.
+ */
+export interface FindFreeBusyInput {
+  timeMin: string;
+  timeMax: string;
+  calendarIds?: string[];
+}
+
+/** Busy intervals for a single calendar, flattened from the API's keyed map. */
+export interface FreeBusyCalendar {
+  calendarId: string;
+  busy: TimeInterval[];
+}
+
+/** POST /calendars/{cal}/events/quickAdd — natural-language event create. */
+export interface QuickAddInput {
+  calendarId?: string;
+  text: string;
+}

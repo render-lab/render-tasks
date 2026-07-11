@@ -222,11 +222,11 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `resend.send` · `resend.template` · `resend.awaitReply` | ✅ | Renamed from `tasks-email` / `email.*`. |
-| `resend.sendBatch` | ⬜ | Bulk send with per-recipient substitutions. |
-| `resend.createBroadcast` · `resend.sendBroadcast` | ⬜ | Resend broadcasts — the differentiated surface a capability would have hidden. |
-| `resend.addContact` · `resend.listAudiences` | ⬜ | Audiences/contacts. |
-| `resend.getDeliveryStatus` | ⬜ | Poll delivery/bounce (durable). |
-| `resend.verifyWebhook` | ⬜ | Verify Resend event webhooks. |
+| `resend.sendBatch` | ✅ | Bulk send with per-recipient substitutions. |
+| `resend.createBroadcast` · `resend.sendBroadcast` | ✅ | Resend broadcasts — the differentiated surface a capability would have hidden. |
+| `resend.addContact` · `resend.listAudiences` | ✅ | Audiences/contacts. |
+| `resend.getDeliveryStatus` | ✅ | Poll delivery/bounce (durable). |
+| `resend.verifyWebhook` | ✅ | Verify Resend event webhooks. |
 
 > **Transactional comms are vendor-first, not capabilities** ([ADR-0016](adr/0016-transactional-comms-vendor-first.md)):
 > each provider is its own pack, full-fidelity to its API. Candidate packs (not yet built):
@@ -265,37 +265,37 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `intercom.getConversation` · `reply` · `tagUser` · `createTicket` | ✅ | shipped |
-| `intercom.searchConversations` | ⬜ | Find conversations to act on. |
-| `intercom.assignConversation` | ⬜ | Route. |
-| `intercom.closeConversation` | ⬜ | Lifecycle. |
-| `intercom.getContact` | ⬜ | |
-| `intercom.updateContact` | ⬜ | Enrichment. |
-| `intercom.addNote` | ⬜ | Internal annotation. |
+| `intercom.searchConversations` | ✅ | Find conversations to act on. |
+| `intercom.assignConversation` | ✅ | Route. |
+| `intercom.closeConversation` | ✅ | Lifecycle. |
+| `intercom.getContact` | ✅ | |
+| `intercom.updateContact` | ✅ | Enrichment. |
+| `intercom.addNote` | ✅ | Internal annotation. |
 
 #### tasks-hubspot
 | Task | Status | Note |
 | --- | --- | --- |
 | `hubspot.upsertContact` · `logActivity` · `createDeal` | ✅ | shipped |
-| `hubspot.getContact` | ⬜ | |
-| `hubspot.searchContacts` | ⬜ | Read/dedupe before write. |
-| `hubspot.updateDeal` | ⬜ | |
-| `hubspot.moveDealStage` | ⬜ | |
-| `hubspot.createCompany` | ⬜ | |
-| `hubspot.createTask` | ⬜ | Follow-up automation. |
-| `hubspot.addToList` | ⬜ | Segmentation. |
+| `hubspot.getContact` | ✅ | |
+| `hubspot.searchContacts` | ✅ | Read/dedupe before write. |
+| `hubspot.updateDeal` | ✅ | |
+| `hubspot.moveDealStage` | ✅ | |
+| `hubspot.createCompany` | ✅ | |
+| `hubspot.createTask` | ✅ | Follow-up automation. |
+| `hubspot.addToList` | ✅ | Segmentation. |
 
 #### tasks-shopify
 | Task | Status | Note |
 | --- | --- | --- |
 | `shopify.getOrder` · `listOrders` · `fulfillOrder` · `updateInventory` | ✅ | shipped |
-| `shopify.refundOrder` | ⬜ | Money-path complement to fulfill. |
-| `shopify.cancelOrder` | ⬜ | |
-| `shopify.getProduct` | ⬜ | |
-| `shopify.listProducts` | ⬜ | |
-| `shopify.createProduct` | ⬜ | |
-| `shopify.updateProduct` | ⬜ | |
-| `shopify.getCustomer` | ⬜ | |
-| `shopify.searchCustomers` | ⬜ | |
+| `shopify.refundOrder` | ✅ | Money-path complement to fulfill. |
+| `shopify.cancelOrder` | ✅ | |
+| `shopify.getProduct` | ✅ | |
+| `shopify.listProducts` | ✅ | |
+| `shopify.createProduct` | ✅ | |
+| `shopify.updateProduct` | ✅ | |
+| `shopify.getCustomer` | ✅ | |
+| `shopify.searchCustomers` | ✅ | |
 
 ### Productivity (Google Workspace)
 
@@ -316,11 +316,11 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | Task | Status | Note |
 | --- | --- | --- |
 | `gcal.createEvent` · `suggestTime` · `respond` · `listEvents` | ✅ | shipped |
-| `gcal.updateEvent` | ⬜ | Reschedule/edit. |
-| `gcal.deleteEvent` | ⬜ | Cancel. |
-| `gcal.getEvent` | ⬜ | |
-| `gcal.findFreeBusy` | ⬜ | Free/busy across attendees. |
-| `gcal.quickAdd` | ⬜ | Natural-language create. |
+| `gcal.updateEvent` | ✅ | Reschedule/edit. |
+| `gcal.deleteEvent` | ✅ | Cancel. |
+| `gcal.getEvent` | ✅ | |
+| `gcal.findFreeBusy` | ✅ | Free/busy across attendees. |
+| `gcal.quickAdd` | ✅ | Natural-language create. |
 
 #### tasks-gdrive
 | Task | Status | Note |

@@ -7,21 +7,45 @@ import {
   upsertContact,
   logActivity,
   createDeal,
+  getContact,
+  searchContacts,
+  updateDeal,
+  moveDealStage,
+  createCompany,
+  createTask,
+  addToList,
 } from "@render-lab/tasks-hubspot";
 ```
 
-| Task                    | Input                                        | Output                |
-| ----------------------- | -------------------------------------------- | --------------------- |
-| `hubspot.upsertContact` | `{ email, properties? }`                     | `UpsertContactResult` |
-| `hubspot.logActivity`   | `{ contactId, note }`                        | `LogActivityResult`   |
-| `hubspot.createDeal`    | `{ name, amount?, stage?, contactId? }`      | `CreateDealResult`    |
+| Task                     | Input                                     | Output                 |
+| ------------------------ | ----------------------------------------- | ---------------------- |
+| `hubspot.upsertContact`  | `{ email, properties? }`                  | `UpsertContactResult`  |
+| `hubspot.logActivity`    | `{ contactId, note }`                     | `LogActivityResult`    |
+| `hubspot.createDeal`     | `{ name, amount?, stage?, contactId? }`   | `CreateDealResult`     |
+| `hubspot.getContact`     | `{ contactId, properties? }`              | `ContactDTO`           |
+| `hubspot.searchContacts` | `{ query?, filterGroups?, properties?, limit? }` | `SearchContactsResult` |
+| `hubspot.updateDeal`     | `{ dealId, properties }`                  | `DealDTO`              |
+| `hubspot.moveDealStage`  | `{ dealId, stage }`                       | `DealDTO`              |
+| `hubspot.createCompany`  | `{ name, domain?, properties? }`          | `CreateCompanyResult`  |
+| `hubspot.createTask`     | `{ subject, body?, timestamp?, contactId? }` | `CreateTaskResult`     |
+| `hubspot.addToList`      | `{ listId, contactId }`                   | `AddToListResult`      |
 
 `upsertContact` finds-or-creates a contact by **email**: it searches for an existing
 contact and updates it (`created: false`) or inserts a new one (`created: true`).
 `logActivity` attaches a NOTE engagement to a contact. `createDeal` creates a deal and,
-when `contactId` is given, associates the contact to it. All tasks return
-JSON-serializable DTOs (`UpsertContactResult`, `LogActivityResult`, `CreateDealResult`) —
-never raw `@hubspot/api-client` objects.
+when `contactId` is given, associates the contact to it.
+
+`getContact` fetches a single contact by id (pass `properties` to select which fields
+come back). `searchContacts` runs a HubSpot CRM search by free-text `query` and/or
+structured `filterGroups`, returning matching contacts. `updateDeal` sets arbitrary deal
+properties; `moveDealStage` is a thin wrapper that sets only `dealstage`. `createCompany`
+creates a company (`name` plus optional `domain` and extra `properties`). `createTask`
+creates a task engagement (`hs_task_subject` / `hs_task_body` / `hs_timestamp`), optionally
+associated to a contact. `addToList` adds a contact to a list (`added: false` when the
+contact was already a member).
+
+All tasks return JSON-serializable DTOs — never raw `@hubspot/api-client` objects. Contacts
+and deals map to `ContactDTO` / `DealDTO` (`{ id, properties, createdAt?, updatedAt? }`).
 
 ## Install
 

@@ -9,15 +9,28 @@ get their own packs.
 import { send } from "@render-lab/tasks-resend";
 ```
 
-| Task                | Input                                                       | Output                                    | Transport            |
-| ------------------- | ----------------------------------------------------------- | ----------------------------------------- | -------------------- |
-| `resend.send`       | `{ to, from, subject, text?, html?, replyTo?, headers? }`   | `{ id, delivered }`                       | Resend (console fallback) |
-| `resend.template`   | `{ subject, body, data? }`                                  | `{ subject, text, html }`                 | pure (no I/O)        |
-| `resend.awaitReply` | `{ toAddress, correlationId, sinceISO? }`                   | `{ replied, from, text, receivedAt }`     | injected inbox port  |
+| Task                     | Input                                                       | Output                                | Transport                         |
+| ------------------------ | ----------------------------------------------------------- | ------------------------------------- | --------------------------------- |
+| `resend.send`            | `{ to, from, subject, text?, html?, replyTo?, headers? }`   | `{ id, delivered }`                   | Resend (console fallback)         |
+| `resend.sendBatch`       | `{ messages: SendInput[] }`                                 | `{ ids }`                             | Resend (console fallback)         |
+| `resend.template`        | `{ subject, body, data? }`                                  | `{ subject, text, html }`             | pure (no I/O)                     |
+| `resend.awaitReply`      | `{ toAddress, correlationId, sinceISO? }`                   | `{ replied, from, text, receivedAt }` | injected inbox port               |
+| `resend.createBroadcast` | `{ audienceId, from, subject, html?, text?, name?, replyTo? }` | `{ id }`                           | Resend (key required)             |
+| `resend.sendBroadcast`   | `{ id, scheduledAt? }`                                      | `{ id }`                              | Resend (key required)             |
+| `resend.addContact`      | `{ audienceId, email, firstName?, lastName?, unsubscribed? }` | `{ id }`                            | Resend (key required)             |
+| `resend.listAudiences`   | `{}`                                                        | `{ id, name }[]`                      | Resend (key required)             |
+| `resend.getDeliveryStatus` | `{ id }`                                                  | `{ id, status, lastEvent? }`          | Resend (key required)             |
+| `resend.verifyWebhook`   | `{ payload, headers, secret? }`                             | `{ id, type, verified, data }`        | pure (Svix HMAC, no I/O)          |
 
 `send` posts to **Resend** (`https://api.resend.com/emails`) via the built-in `fetch`. If `RESEND_API_KEY` is unset, the task logs to the console and returns `{ id: null, delivered: false }`, so a demo workflow runs end-to-end with zero email setup — only "real delivery vs. not" changes when you add the secret (mirrors the Slack webhook fallback). A non-ok Resend response throws, so the durable task retry handles transient failures.
 
+`sendBatch` POSTs an array of messages to `/emails/batch` and mirrors `send`'s console fallback (logs each message, returns `{ ids: [] }`) when no key is set. The **management/read** tasks — `createBroadcast`, `sendBroadcast`, `addContact`, `listAudiences`, `getDeliveryStatus` — have no meaningful console equivalent (they must return real provider data), so they **fail close** with a clear `RESEND_API_KEY required for …` error when the key is unset rather than fall back. All map Resend responses to plain DTOs — raw provider payloads never cross the task boundary.
+
 `template` renders `{{var}}` placeholders in the subject and body into a plain-text `text` and a minimal, HTML-escaped `html` (one `<p>` per non-empty line). It is pure — no network, no retry.
+
+### Verifying webhooks: `resend.verifyWebhook`
+
+`verifyWebhook` authenticates a Resend webhook. Resend signs with **Svix**: the signed content is `${svix-id}.${svix-timestamp}.${rawBody}`, HMAC-SHA256'd with the secret (the base64-decoded portion after the `whsec_` prefix), base64-encoded; the `svix-signature` header is a space-separated list of `v1,<base64>` entries. The task recomputes the HMAC and constant-time-compares it against each `v1,` entry, accepting if any matches. It is **pure** (no port, no retry — a bad signature is a permanent failure) and reads its secret from the `secret` input or `RESEND_WEBHOOK_SECRET`. Pass the **raw** request body verbatim (do not re-serialize) or the signature will not match. On success it returns the JSON-parsed `{ id, type, verified: true, data }`; it throws on a bad or missing signature so the caller can reject the request.
 
 ### Durable human-in-the-loop: `resend.awaitReply`
 
@@ -35,9 +48,10 @@ pnpm add @render-lab/tasks-resend @renderinc/sdk
 
 ## Environment contract
 
-| Variable         | Required | Purpose                                                                                  |
-| ---------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | optional | Resend API key for `resend.send`. If unset, messages log to console (`delivered: false`). Read lazily on first call. |
+| Variable                | Required | Purpose                                                                                  |
+| ----------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `RESEND_API_KEY`        | optional | Resend API key for `resend.send`/`resend.sendBatch` (console fallback if unset) and required for the broadcast/contact/audience/status tasks. Read lazily on first call. |
+| `RESEND_WEBHOOK_SECRET` | optional | Svix signing secret (`whsec_…`) for `resend.verifyWebhook`. Only needed when you verify webhooks and don't pass `secret` in the input. Read lazily on first call. |
 
 ## Extending & testing
 

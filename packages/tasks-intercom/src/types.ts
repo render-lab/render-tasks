@@ -57,3 +57,69 @@ export interface CreateTicketInput {
 export interface CreateTicketResult {
   ticketId: string;
 }
+
+/** A contact (user or lead), flattened into a JSON DTO. */
+export interface Contact {
+  id: string;
+  /** Contact email, or null when unset. */
+  email: string | null;
+  /** Contact name, or null when unset. */
+  name: string | null;
+  /** Contact role, e.g. "user" or "lead". */
+  role: string;
+}
+
+export interface SearchConversationsInput {
+  /** Field to search on, e.g. "state", "open", "source.author.id". */
+  field: string;
+  /** Intercom search operator, e.g. "=", "!=", "IN", "~". */
+  operator: string;
+  /** Value to compare against. */
+  value: string;
+}
+
+export interface AssignConversationInput {
+  conversationId: string;
+  /** Id of the admin performing the assignment (author of the part). */
+  adminId: string;
+  /** Id of the admin (or team) the conversation is assigned to. */
+  assigneeId: string;
+}
+
+export interface CloseConversationInput {
+  conversationId: string;
+  /** Id of the admin closing the conversation (author of the part). */
+  adminId: string;
+}
+
+export interface GetContactInput {
+  contactId: string;
+}
+
+export interface UpdateContactInput {
+  contactId: string;
+  /** New email, when updating it. */
+  email?: string;
+  /** New name, when updating it. */
+  name?: string;
+  /** New phone, when updating it. */
+  phone?: string;
+  /** New role ("user" or "lead"), when updating it. */
+  role?: string;
+  /** Custom attributes to set/merge on the contact. */
+  customAttributes?: Record<string, unknown>;
+}
+
+export interface AddNoteInput {
+  conversationId: string;
+  /** Id of the admin authoring the note. */
+  adminId: string;
+  /** Note body (internal, not visible to the contact). */
+  body: string;
+}
+
+export interface AddNoteResult {
+  conversationId: string;
+  /** Id of the conversation part created by the note. */
+  partId: string;
+}

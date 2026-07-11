@@ -1,5 +1,12 @@
 import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
-import type { Order, OrderLineItem } from "./types.js";
+import type {
+  Customer,
+  Order,
+  OrderLineItem,
+  Product,
+  ProductInput,
+  ProductVariant,
+} from "./types.js";
 
 export type { FetchLike };
 
@@ -20,6 +27,17 @@ export interface ShopifyPort {
     locationId: string,
     delta: number,
   ): Promise<{ available: number }>;
+  refundOrder(
+    id: string,
+    amount?: string,
+  ): Promise<{ id: string; amount: string }>;
+  cancelOrder(id: string, reason?: string): Promise<Order>;
+  getProduct(id: string): Promise<Product>;
+  listProducts(limit: number): Promise<Product[]>;
+  createProduct(product: ProductInput): Promise<Product>;
+  updateProduct(id: string, product: ProductInput): Promise<Product>;
+  getCustomer(id: string): Promise<Customer>;
+  searchCustomers(query: string, limit: number): Promise<Customer[]>;
 }
 
 export interface ShopifyDeps {
@@ -69,6 +87,81 @@ export function toOrder(raw: RawOrder): Order {
       ? raw.line_items.map(toLineItem)
       : [],
   };
+}
+
+/** Shape of a raw Shopify product variant as returned by the Admin REST API. */
+interface RawVariant {
+  id?: string | number;
+  price?: string;
+  sku?: string | null;
+  inventory_quantity?: number;
+}
+
+/** Shape of a raw Shopify product as returned by the Admin REST API. */
+interface RawProduct {
+  id?: string | number;
+  title?: string;
+  status?: string;
+  handle?: string;
+  variants?: RawVariant[];
+}
+
+/** Shape of a raw Shopify customer as returned by the Admin REST API. */
+interface RawCustomer {
+  id?: string | number;
+  email?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  orders_count?: number;
+}
+
+function toVariant(raw: RawVariant): ProductVariant {
+  return {
+    id: raw.id !== undefined ? String(raw.id) : "",
+    price: raw.price ?? "",
+    sku: raw.sku ?? null,
+    inventoryQuantity: raw.inventory_quantity ?? 0,
+  };
+}
+
+/** Flatten a raw Shopify product into our JSON-serializable DTO. */
+export function toProduct(raw: RawProduct): Product {
+  return {
+    id: raw.id !== undefined ? String(raw.id) : "",
+    title: raw.title ?? "",
+    status: raw.status ?? "",
+    handle: raw.handle ?? "",
+    variants: Array.isArray(raw.variants) ? raw.variants.map(toVariant) : [],
+  };
+}
+
+/** Flatten a raw Shopify customer into our JSON-serializable DTO. */
+export function toCustomer(raw: RawCustomer): Customer {
+  return {
+    id: raw.id !== undefined ? String(raw.id) : "",
+    email: raw.email ?? null,
+    firstName: raw.first_name ?? null,
+    lastName: raw.last_name ?? null,
+    ordersCount: raw.orders_count ?? 0,
+  };
+}
+
+/** Map our product input DTO to the raw Shopify product body. */
+function toRawProduct(product: ProductInput): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  if (product.title !== undefined) body.title = product.title;
+  if (product.status !== undefined) body.status = product.status;
+  if (product.handle !== undefined) body.handle = product.handle;
+  if (product.variants !== undefined) {
+    body.variants = product.variants.map((v) => ({
+      ...(v.price !== undefined ? { price: v.price } : {}),
+      ...(v.sku !== undefined ? { sku: v.sku } : {}),
+      ...(v.inventoryQuantity !== undefined
+        ? { inventory_quantity: v.inventoryQuantity }
+        : {}),
+    }));
+  }
+  return body;
 }
 
 /**
@@ -160,6 +253,83 @@ export function shopifyFetchPort(
       });
       const level = data?.inventory_level ?? {};
       return { available: level.available ?? 0 };
+    },
+
+    async refundOrder(id, amount) {
+      const data = await call(`/orders/${id}/refunds.json`, {
+        method: "POST",
+        body: {
+          refund: {
+            notify: true,
+            ...(amount !== undefined
+              ? { transactions: [{ amount, kind: "refund" }] }
+              : {}),
+          },
+        },
+      });
+      const refund = data?.refund ?? {};
+      const tx = Array.isArray(refund.transactions)
+        ? refund.transactions[0]
+        : undefined;
+      return {
+        id: refund.id !== undefined ? String(refund.id) : "",
+        amount: tx?.amount ?? amount ?? "",
+      };
+    },
+
+    async cancelOrder(id, reason) {
+      const data = await call(`/orders/${id}/cancel.json`, {
+        method: "POST",
+        body: reason !== undefined ? { reason } : {},
+      });
+      return toOrder(data?.order ?? {});
+    },
+
+    async getProduct(id) {
+      const data = await call(`/products/${id}.json`);
+      return toProduct(data?.product ?? {});
+    },
+
+    async listProducts(limit) {
+      const params = new URLSearchParams();
+      params.set("limit", String(limit));
+      const data = await call(`/products.json?${params.toString()}`);
+      const rows: RawProduct[] = Array.isArray(data?.products)
+        ? data.products
+        : [];
+      return rows.map(toProduct);
+    },
+
+    async createProduct(product) {
+      const data = await call(`/products.json`, {
+        method: "POST",
+        body: { product: toRawProduct(product) },
+      });
+      return toProduct(data?.product ?? {});
+    },
+
+    async updateProduct(id, product) {
+      const data = await call(`/products/${id}.json`, {
+        method: "PUT",
+        body: { product: toRawProduct(product) },
+      });
+      return toProduct(data?.product ?? {});
+    },
+
+    async getCustomer(id) {
+      const data = await call(`/customers/${id}.json`);
+      return toCustomer(data?.customer ?? {});
+    },
+
+    async searchCustomers(query, limit) {
+      const params = new URLSearchParams();
+      params.set("query", query);
+      params.set("limit", String(limit));
+      const data = await call(`/customers/search.json?${params.toString()}`);
+      const rows: RawCustomer[] = Array.isArray(data?.customers)
+        ? data.customers
+        : [];
+      return rows.map(toCustomer);
     },
   };
 }

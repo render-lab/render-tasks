@@ -7,7 +7,15 @@ import {
   getOrder,
   listOrders,
   fulfillOrder,
+  refundOrder,
+  cancelOrder,
   updateInventory,
+  getProduct,
+  listProducts,
+  createProduct,
+  updateProduct,
+  getCustomer,
+  searchCustomers,
 } from "@render-lab/tasks-shopify";
 ```
 
@@ -16,11 +24,19 @@ import {
 | `shopify.getOrder`        | `{ orderId }`                                  | `Order`                 |
 | `shopify.listOrders`      | `{ status?, limit? }`                          | `Order[]`               |
 | `shopify.fulfillOrder`    | `{ orderId, trackingNumber? }`                 | `FulfillResult`         |
+| `shopify.refundOrder`     | `{ orderId, amount? }`                          | `RefundResult`          |
+| `shopify.cancelOrder`     | `{ orderId, reason? }`                          | `Order`                 |
 | `shopify.updateInventory` | `{ inventoryItemId, locationId, delta }`       | `UpdateInventoryResult` |
+| `shopify.getProduct`      | `{ productId }`                                | `Product`               |
+| `shopify.listProducts`    | `{ limit? }`                                   | `Product[]`             |
+| `shopify.createProduct`   | `{ title, status?, handle?, variants? }`       | `Product`               |
+| `shopify.updateProduct`   | `{ productId, title?, status?, handle?, variants? }` | `Product`         |
+| `shopify.getCustomer`     | `{ customerId }`                              | `Customer`              |
+| `shopify.searchCustomers` | `{ query, limit? }`                            | `Customer[]`            |
 
-`listOrders` defaults `status` to `"any"` and `limit` to `20`.
+`listOrders` defaults `status` to `"any"` and `limit` to `20`; `listProducts` and `searchCustomers` default `limit` to `20`.
 
-All tasks return JSON-serializable DTOs (`Order`, `OrderLineItem`, `FulfillResult`, `UpdateInventoryResult`) — never raw Shopify API responses. The default port is `fetch`-backed against the Shopify Admin REST API at `https://<store>/admin/api/2024-10`, authenticated with the `X-Shopify-Access-Token` header.
+All tasks return JSON-serializable DTOs (`Order`, `OrderLineItem`, `FulfillResult`, `RefundResult`, `UpdateInventoryResult`, `Product`, `ProductVariant`, `Customer`) — never raw Shopify API responses. Single resources are unwrapped from Shopify's `{ product: … }` / `{ customer: … }` envelope and lists from `{ products: [ … ] }` / `{ customers: [ … ] }`. The default port is `fetch`-backed against the Shopify Admin REST API at `https://<store>/admin/api/2024-10`, authenticated with the `X-Shopify-Access-Token` header.
 
 ## Webhook adapter
 

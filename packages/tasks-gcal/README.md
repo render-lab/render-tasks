@@ -11,10 +11,20 @@ A **brand** package: the task surface follows Google Calendar's own object model
 | `gcal.suggestTime` | `{ calendarId?, durationMinutes, withinDays? }` | `{ start, end }` |
 | `gcal.respond` | `{ calendarId?, eventId, response }` | `{ eventId, response }` |
 | `gcal.listEvents` | `{ calendarId?, timeMin?, timeMax?, limit? }` | `CalEvent[]` |
+| `gcal.getEvent` | `{ calendarId?, eventId }` | `CalEvent` |
+| `gcal.updateEvent` | `{ calendarId?, eventId, summary?, start?, end?, description?, attendees? }` | `CalEvent` |
+| `gcal.deleteEvent` | `{ calendarId?, eventId }` | `{ eventId, deleted }` |
+| `gcal.findFreeBusy` | `{ timeMin, timeMax, calendarIds? }` | `FreeBusyCalendar[]` |
+| `gcal.quickAdd` | `{ calendarId?, text }` | `CalEvent` |
 
 `suggestTime` lists events in the next `withinDays` (default 7) and returns the
 first free slot via the pure, exported `firstFreeSlot(busy, durationMinutes,
-fromIso, untilIso)` helper. Times are ISO 8601.
+fromIso, untilIso)` helper. `updateEvent` is a partial (`PATCH`) update — only the
+fields you pass are changed. `findFreeBusy` flattens Google's keyed
+`{ calendars: { <id>: { busy } } }` response to a plain `[{ calendarId, busy }]`
+array; `calendarIds` defaults to the single default calendar. `quickAdd` creates
+an event from a natural-language phrase (e.g. `"Lunch with Sam tomorrow at noon"`).
+Times are ISO 8601.
 
 Every task exports both the wrapped task and a raw `*Impl` (deps-injectable) per
 [ADR-0004](../../docs/adr/0004-export-wrapped-task-and-raw-impl.md). Retries are

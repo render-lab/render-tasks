@@ -8,17 +8,35 @@ import {
   reply,
   tagUser,
   createTicket,
+  searchConversations,
+  assignConversation,
+  closeConversation,
+  getContact,
+  updateContact,
+  addNote,
 } from "@render-lab/tasks-intercom";
 ```
 
-| Task                      | Input                                          | Output                              |
-| ------------------------- | ---------------------------------------------- | ----------------------------------- |
-| `intercom.getConversation` | `{ conversationId }`                           | `Conversation`                      |
-| `intercom.reply`           | `{ conversationId, body, type? }`              | `{ conversationId, partId }`        |
-| `intercom.tagUser`         | `{ contactId, tag }`                           | `{ contactId, tag }`                |
-| `intercom.createTicket`    | `{ title, description, contactId? }`           | `{ ticketId }`                      |
+| Task                          | Input                                                    | Output                       |
+| ----------------------------- | -------------------------------------------------------- | ---------------------------- |
+| `intercom.getConversation`    | `{ conversationId }`                                     | `Conversation`               |
+| `intercom.reply`              | `{ conversationId, body, type? }`                        | `{ conversationId, partId }` |
+| `intercom.tagUser`            | `{ contactId, tag }`                                     | `{ contactId, tag }`         |
+| `intercom.createTicket`       | `{ title, description, contactId? }`                     | `{ ticketId }`               |
+| `intercom.searchConversations`| `{ field, operator, value }`                             | `Conversation[]`             |
+| `intercom.assignConversation` | `{ conversationId, adminId, assigneeId }`                | `Conversation`               |
+| `intercom.closeConversation`  | `{ conversationId, adminId }`                            | `Conversation`               |
+| `intercom.getContact`         | `{ contactId }`                                          | `Contact`                    |
+| `intercom.updateContact`      | `{ contactId, email?, name?, phone?, role?, customAttributes? }` | `Contact`            |
+| `intercom.addNote`            | `{ conversationId, adminId, body }`                      | `{ conversationId, partId }` |
 
 `getConversation` is a reader: it fetches the conversation and flattens Intercom's nested `conversation_parts` into a plain `parts: { author, body }[]` array. `reply` posts a public reply (`type: "comment"`, the default) or an internal note (`type: "note"`). `tagUser` applies a tag to a contact. `createTicket` opens a ticket, optionally associated with a contact.
+
+`searchConversations` runs a single-clause [conversation search](https://developers.intercom.com/docs/references/rest-api/api.intercom.io/conversations/searchconversations) (`{ field, operator, value }`) and maps each hit to the same flattened `Conversation` DTO. `assignConversation`, `closeConversation`, and `addNote` all post an admin-authored [conversation part](https://developers.intercom.com/docs/references/rest-api/api.intercom.io/conversations/manageconversation) (`message_type` `assignment` / `close` / `note`). `getContact` and `updateContact` read and patch a contact (mapped to `{ id, email, name, role }`).
+
+### Admin-authored parts
+
+`assignConversation`, `closeConversation`, and `addNote` are performed *as an admin* — Intercom requires `type: "admin"` plus the acting `admin_id` on the part. This package takes `adminId` (and `assigneeId`) **as task input** rather than reading an `INTERCOM_ADMIN_ID` env var, so a workflow can act as different admins without reconfiguring the service, and the tasks stay pure/injectable. The only env var remains `INTERCOM_ACCESS_TOKEN`.
 
 ## Install
 
@@ -48,6 +66,12 @@ const intercom: IntercomPort = {
   reply: async () => ({ id: "part_1" }),
   tagContact: async () => {},
   createTicket: async () => ({ id: "t_1" }),
+  searchConversations: async () => [],
+  assignConversation: async () => ({ id: "1", state: "open", contactId: "c_1", parts: [] }),
+  closeConversation: async () => ({ id: "1", state: "closed", contactId: "c_1", parts: [] }),
+  getContact: async () => ({ id: "c_1", email: null, name: null, role: "user" }),
+  updateContact: async () => ({ id: "c_1", email: null, name: null, role: "user" }),
+  addNote: async () => ({ id: "note_1" }),
 };
 await getConversationImpl({ conversationId: "1" }, { intercom });
 ```

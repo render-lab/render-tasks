@@ -3,8 +3,14 @@ import { getConversationImpl } from "../src/getConversation.js";
 import { replyImpl } from "../src/reply.js";
 import { tagUserImpl } from "../src/tagUser.js";
 import { createTicketImpl } from "../src/createTicket.js";
+import { searchConversationsImpl } from "../src/searchConversations.js";
+import { assignConversationImpl } from "../src/assignConversation.js";
+import { closeConversationImpl } from "../src/closeConversation.js";
+import { getContactImpl } from "../src/getContact.js";
+import { updateContactImpl } from "../src/updateContact.js";
+import { addNoteImpl } from "../src/addNote.js";
 import type { IntercomPort } from "../src/client.js";
-import type { Conversation } from "../src/types.js";
+import type { Contact, Conversation } from "../src/types.js";
 
 const conversation: Conversation = {
   id: "123",
@@ -16,12 +22,25 @@ const conversation: Conversation = {
   ],
 };
 
+const contact: Contact = {
+  id: "c_1",
+  email: "ada@example.com",
+  name: "Ada",
+  role: "user",
+};
+
 function port(overrides: Partial<IntercomPort> = {}): IntercomPort {
   return {
     getConversation: vi.fn(async () => conversation),
     reply: vi.fn(async () => ({ id: "part_9" })),
     tagContact: vi.fn(async () => {}),
     createTicket: vi.fn(async () => ({ id: "t_1" })),
+    searchConversations: vi.fn(async () => [conversation]),
+    assignConversation: vi.fn(async () => conversation),
+    closeConversation: vi.fn(async () => ({ ...conversation, state: "closed" })),
+    getContact: vi.fn(async () => contact),
+    updateContact: vi.fn(async () => contact),
+    addNote: vi.fn(async () => ({ id: "note_1" })),
     ...overrides,
   };
 }
@@ -90,5 +109,96 @@ describe("createTicketImpl", () => {
       contactId: "c_1",
     });
     expect(res).toEqual({ ticketId: "t_1" });
+  });
+});
+
+describe("searchConversationsImpl", () => {
+  it("passes the field query through and returns the conversation DTO[]", async () => {
+    const searchConversations = vi.fn(async () => [conversation]);
+    const res = await searchConversationsImpl(
+      { field: "state", operator: "=", value: "open" },
+      { intercom: port({ searchConversations }) },
+    );
+
+    expect(searchConversations).toHaveBeenCalledWith({
+      field: "state",
+      operator: "=",
+      value: "open",
+    });
+    expect(res).toEqual([conversation]);
+  });
+});
+
+describe("assignConversationImpl", () => {
+  it("passes conversation, admin and assignee ids to the port", async () => {
+    const assignConversation = vi.fn(async () => conversation);
+    const res = await assignConversationImpl(
+      { conversationId: "123", adminId: "a_1", assigneeId: "a_2" },
+      { intercom: port({ assignConversation }) },
+    );
+
+    expect(assignConversation).toHaveBeenCalledWith("123", "a_1", "a_2");
+    expect(res).toEqual(conversation);
+  });
+});
+
+describe("closeConversationImpl", () => {
+  it("passes conversation and admin ids and returns the updated DTO", async () => {
+    const closeConversation = vi.fn(async () => ({
+      ...conversation,
+      state: "closed",
+    }));
+    const res = await closeConversationImpl(
+      { conversationId: "123", adminId: "a_1" },
+      { intercom: port({ closeConversation }) },
+    );
+
+    expect(closeConversation).toHaveBeenCalledWith("123", "a_1");
+    expect(res.state).toBe("closed");
+  });
+});
+
+describe("getContactImpl", () => {
+  it("delegates to the port and returns the contact DTO", async () => {
+    const getContact = vi.fn(async () => contact);
+    const res = await getContactImpl(
+      { contactId: "c_1" },
+      { intercom: port({ getContact }) },
+    );
+
+    expect(getContact).toHaveBeenCalledWith("c_1");
+    expect(res).toEqual(contact);
+  });
+});
+
+describe("updateContactImpl", () => {
+  it("passes the updatable fields through and returns the contact DTO", async () => {
+    const updateContact = vi.fn(async () => ({
+      ...contact,
+      name: "Ada Lovelace",
+    }));
+    const res = await updateContactImpl(
+      { contactId: "c_1", name: "Ada Lovelace" },
+      { intercom: port({ updateContact }) },
+    );
+
+    expect(updateContact).toHaveBeenCalledWith({
+      contactId: "c_1",
+      name: "Ada Lovelace",
+    });
+    expect(res.name).toBe("Ada Lovelace");
+  });
+});
+
+describe("addNoteImpl", () => {
+  it("posts the note as the admin and echoes the conversation id + part id", async () => {
+    const addNote = vi.fn(async () => ({ id: "note_1" }));
+    const res = await addNoteImpl(
+      { conversationId: "123", adminId: "a_1", body: "internal context" },
+      { intercom: port({ addNote }) },
+    );
+
+    expect(addNote).toHaveBeenCalledWith("123", "a_1", "internal context");
+    expect(res).toEqual({ conversationId: "123", partId: "note_1" });
   });
 });
