@@ -1,0 +1,29 @@
+{
+  "name": "@render-lab/ai-media-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo Render Workflow: durable AI media pipeline composing tasks-replicate, tasks-cloudinary, and tasks-elevenlabs.",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "trigger:cron": "node dist/cron-trigger.js",
+    "test": "vitest run",
+    "test:live": "vitest run test/pipeline.live.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@render-lab/tasks-cloudinary": "workspace:*",
+    "@render-lab/tasks-elevenlabs": "workspace:*",
+    "@render-lab/tasks-replicate": "workspace:*",
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
