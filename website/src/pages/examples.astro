@@ -14,6 +14,7 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
     tableOfContents: false,
   }}
 >
+  <div class="not-prose">
   <p>
     These repository examples combine task packs into complete workflows. Use
     one as a starting point, then replace or extend individual tasks without
@@ -21,6 +22,7 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
   </p>
   <div class="example-directory" data-example-directory>
     {examples.map((example) => <ExampleRow example={example} />)}
+  </div>
   </div>
 </StarlightPage>
 

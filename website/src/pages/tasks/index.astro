@@ -20,8 +20,19 @@ for (const entry of typedCatalog.packages) {
   grouped.set(category, bucket);
 }
 
+function categorySlug(category: string): string {
+  return category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 const groups = categoryOrder
-  .map((category) => ({ category, packages: grouped.get(category) ?? [] }))
+  .map((category) => ({
+    category,
+    id: categorySlug(category),
+    packages: grouped.get(category) ?? [],
+  }))
   .filter((group) => group.packages.length > 0);
 ---
 
@@ -32,16 +43,25 @@ const groups = categoryOrder
     tableOfContents: false,
   }}
 >
+  <div class="not-prose">
   <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
     Find a task pack, inspect its registered task names, and open its source.
     Every package call runs as a durable child run.
   </p>
 
+  <nav class="category-nav" aria-label="Task categories">
+    {
+      groups.map((group) => (
+        <a href={`#${group.id}`}>{group.category}</a>
+      ))
+    }
+  </nav>
+
   <CatalogFilter total={typedCatalog.packages.length} />
 
   {
     groups.map((group) => (
-      <section class="catalog-group" data-catalog-group>
+      <section class="catalog-group" id={group.id} data-catalog-group>
         <h2 class="catalog-group-title">{group.category}</h2>
         <div class="package-directory">
           {group.packages.map((entry) => (
@@ -62,11 +82,33 @@ const groups = categoryOrder
       Try a package name, task name, or capability.
     </p>
   </div>
+  </div>
 </StarlightPage>
 
 <style>
+  .category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .category-nav a {
+    border: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    padding: 0.3rem 0.6rem;
+    text-decoration: none;
+  }
+
+  .category-nav a:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text);
+  }
+
   .catalog-group {
     margin-top: 2.5rem;
+    scroll-margin-top: 5rem;
   }
 
   .catalog-group-title {
