@@ -197,6 +197,11 @@ kbd,
   padding-inline: 1.5rem;
 }
 
+#starlight__sidebar .sidebar-content a:hover:not([aria-current="page"]) {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-text);
+}
+
 /*
  * Render all doc code blocks as flush dark panels, matching the homepage
  * composition sample. Expressive Code otherwise adds a macOS "terminal"
