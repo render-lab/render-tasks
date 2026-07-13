@@ -181,6 +181,35 @@ describe("firecrawlHttpPort", () => {
     ).rejects.toThrow(/Reduce maxResults or maxContentChars/);
   });
 
+  it("counts links and images toward maxContentChars", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({
+        success: true,
+        data: {
+          links: ["12345"],
+          images: ["67890"],
+          metadata: {
+            title: "",
+            description: "",
+            statusCode: 200,
+            sourceURL: "https://example.com",
+          },
+        },
+      }),
+    })) as FetchLike;
+    const port = firecrawlHttpPort({
+      fetchImpl,
+      env: { FIRECRAWL_API_KEY: "fc_test" },
+    });
+
+    await expect(
+      port.scrape({ url: "https://example.com", maxContentChars: 9 }),
+    ).rejects.toThrow(/Reduce maxResults or maxContentChars/);
+  });
+
   it("throws when extraction data exceeds maxOutputBytes", async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,

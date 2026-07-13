@@ -103,7 +103,9 @@ function documentContentChars(document: FirecrawlDocument): number {
     (document.markdown?.length ?? 0) +
     (document.html?.length ?? 0) +
     (document.rawHtml?.length ?? 0) +
-    (document.summary?.length ?? 0)
+    (document.summary?.length ?? 0) +
+    (document.links?.reduce((total, link) => total + link.length, 0) ?? 0) +
+    (document.images?.reduce((total, image) => total + image.length, 0) ?? 0)
   );
 }
 
