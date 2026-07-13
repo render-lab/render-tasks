@@ -1,0 +1,47 @@
+{
+  "name": "@render-lab/tasks-sanity",
+  "version": "0.1.0",
+  "description": "Durable Sanity tasks for Render Workflows: sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks/index.d.ts",
+      "import": "./dist/webhooks/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "peerDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@render-lab/triggers": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@render-lab/triggers": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@render-lab/tasks-core": "workspace:*",
+    "@sanity/client": "^7.23.0"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@render-lab/triggers": "workspace:*",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
