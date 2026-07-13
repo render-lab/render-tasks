@@ -11,7 +11,7 @@
     "trigger:cron": "node dist/cron-trigger.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:live": "vitest run"
+    "test:live": "vitest run test/research.live.test.ts"
   },
   "dependencies": {
     "@render-lab/tasks-exa": "workspace:*",
