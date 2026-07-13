@@ -44,7 +44,7 @@ mapping ([ADR-0014](docs/adr/0014-shared-task-core-mechanism-library.md)).
 ## Commands
 
 ```bash
-pnpm install          # Node 18+, pnpm 10+
+pnpm install          # Node.js 20.18.1 or later and pnpm 10
 pnpm -r build         # build every package (tsc)
 pnpm -r test          # Tier 1: hermetic unit/composition tests — no secrets, no network
 pnpm test:live        # Tier 2: opt-in live integration tests — needs RUN_LIVE=1 + real secrets

@@ -52,7 +52,7 @@ checklist.
 ## Quickstart
 
 ```bash
-# Node 18+ and pnpm 10+. Render CLI 2.11+ for local dev.
+# Node.js 20.18.1 or later and pnpm 10. Render CLI 2.11+ for local dev.
 pnpm install
 pnpm -r build      # build the task packages
 pnpm -r test       # 103 unit tests, no secrets needed

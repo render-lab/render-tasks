@@ -28,6 +28,8 @@ Consequences. All are **Accepted** as of the POC.
 | [0016](0016-transactional-comms-vendor-first.md) | Transactional comms (email, SMS, push) are vendor-first (`tasks-resend`, `tasks-twilio`, `tasks-fcm`); removes the `tasks-email` capability exception |
 | [0017](0017-vendor-packs-own-webhook-adapters.md) | Vendor packs own webhook adapters under registration-free subpaths |
 | [0018](0018-idempotent-provision-find-or-create.md) | Provision tasks are idempotent by name (find-or-create), then poll — the durable retry must not spawn duplicate resources |
+| [0019](0019-node-20-18-1-baseline.md) | Require Node.js 20.18.1 or later across development, builds, tests, and workflow runtime |
+| [0020](0020-bounded-task-artifact-handoff.md) | Generic task artifacts use bounded base64 binary, bounded UTF-8 text with truncation metadata, and explicit collection limits |
 
 ## Adding an ADR
 
