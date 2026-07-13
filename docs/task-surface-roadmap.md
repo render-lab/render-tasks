@@ -297,6 +297,39 @@ The default shape. Grouped by domain; each targets full-fidelity to its product.
 | `shopify.getCustomer` | ✅ | |
 | `shopify.searchCustomers` | ✅ | |
 
+### CMS
+
+Headless CMS is a *choose-the-tool* decision (you pick Sanity vs Contentful vs Strapi; you
+don't hot-swap them), so each is a vendor pack — no generic `tasks-cms` capability.
+
+#### tasks-sanity
+| Task | Status | Note |
+| --- | --- | --- |
+| `sanity.query` · `getDocument` · `createDocument` · `patchDocument` · `deleteDocument` | ✅ | shipped (GROQ + document CRUD) |
+| `sanity.getDocuments` | ✅ | Batch multi-get by id. |
+| `sanity.deleteByQuery` | ✅ | Delete all documents matching a GROQ query. |
+| `sanity.mutate` | ✅ | Raw atomic transaction — the primitive the write tasks wrap. |
+| `sanity.uploadAsset` | ✅ | Upload image/file (bounded base64). |
+| `sanity.deleteAsset` | ✅ | |
+| webhooks: `sanityAdapter` | ✅ | `sanity-webhook-signature` HMAC (ADR-0017). |
+
+#### tasks-contentful
+| Task | Status | Note |
+| --- | --- | --- |
+| `contentful.getEntries` · `getEntry` · `createEntry` · `updateEntry` · `deleteEntry` | ✅ | shipped (CDA read + CMA write) |
+| `contentful.publishEntry` · `unpublishEntry` | ✅ | Publish lifecycle (version-based). |
+| `contentful.getAssets` · `createAsset` · `publishAsset` | ✅ | Asset create + process + publish. |
+| `contentful.getContentTypes` | ✅ | Discover the content model. |
+| webhooks: `contentfulAdapter` | ✅ | Canonical-string request-signature HMAC (ADR-0017). |
+
+#### tasks-strapi
+| Task | Status | Note |
+| --- | --- | --- |
+| `strapi.find` · `findOne` · `create` · `update` · `delete` | ✅ | shipped (Strapi 5, documentId-based) |
+| `strapi.upload` | ✅ | Media Library upload (bounded base64). |
+| `strapi.findMedia` · `deleteMedia` | ✅ | Media Library list/delete. |
+| webhooks: `strapiAdapter` | ✅ | Shared-secret header (Strapi has no HMAC signing; ADR-0017). |
+
 ### Productivity (Google Workspace)
 
 #### tasks-gmail

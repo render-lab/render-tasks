@@ -1,0 +1,27 @@
+{
+  "name": "@render-lab/cms-content-enrich",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo Render Workflow: enrich a just-published Sanity document with an LLM-generated summary (tasks-sanity + tasks-llm).",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "dependencies": {
+    "@render-lab/tasks-llm": "workspace:*",
+    "@render-lab/tasks-sanity": "workspace:*",
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

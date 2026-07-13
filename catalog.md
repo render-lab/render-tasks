@@ -76,6 +76,9 @@ The daily-driver surface. High "I want this," mostly brand packages.
 | `tasks-github` | brand | `github.listNewIssues/applyLabels` (+`openPR/reviewPR/mergeWhenGreen/dispatchWorkflow/searchCode`) | Octokit | ✅ / P1 extend | issue-triage; PR automation |
 | `tasks-slack` | brand | `slack.postMessage` (+`openThread/updateMessage/awaitReaction/uploadFile`) | webhook / Web API | ✅ / P1 extend | digests; `awaitReaction` = durable human approval |
 | `tasks-notion` | brand | `notion.queryDatabase/upsertPage/appendBlock/pageToMarkdown` | Notion API | ✅ | deep-research → living Notion doc; triage digest → table |
+| `tasks-sanity` | brand | `sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset` | @sanity/client | ✅ | CMS publish → enrich → write back (cms-content-enrich) |
+| `tasks-contentful` | brand | `contentful.getEntries/getEntry/createEntry/updateEntry/publishEntry/createAsset/getContentTypes` | CDA + CMA REST | ✅ | enterprise CMS content ops with publish lifecycle |
+| `tasks-strapi` | brand | `strapi.find/findOne/create/update/delete/upload` | Strapi 5 REST | ✅ | self-hosted / open-source CMS content ops |
 | `tasks-linear` | brand | `linear.createIssue/moveIssue/commentOnIssue/listCycleIssues/linkPR` | Linear SDK | **P1** | error/issue → classify → Linear issue → Slack |
 | `tasks-sentry` | brand | `sentry.getIssue/resolveIssue/assignIssue/listNewErrors` | Sentry API | P2 | crash → Linear issue → Slack |
 | `tasks-pagerduty` | brand | `pagerduty.trigger/acknowledge/resolve/addNote` | Events API | P2 | incident auto-response |

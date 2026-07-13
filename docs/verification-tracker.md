@@ -76,6 +76,50 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
 
+### tasks-sanity
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `sanity.query` | ✅ | ⬜ | (cms-content-enrich) |
+| `sanity.getDocument` | ✅ | ⬜ | (cms-content-enrich) |
+| `sanity.getDocuments` | ✅ | ⬜ | |
+| `sanity.createDocument` | ✅ | ⬜ | |
+| `sanity.patchDocument` | ✅ | ⬜ | (cms-content-enrich) |
+| `sanity.deleteDocument` | ✅ | ⬜ | |
+| `sanity.deleteByQuery` | ✅ | ⬜ | |
+| `sanity.mutate` | ✅ | ⬜ | |
+| `sanity.uploadAsset` | ✅ | ⬜ | |
+| `sanity.deleteAsset` | ✅ | ⬜ | |
+| webhooks: `sanityAdapter` | ✅ | ⬜ | |
+
+### tasks-contentful
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `contentful.getEntries` | ✅ | ⬜ | |
+| `contentful.getEntry` | ✅ | ⬜ | |
+| `contentful.createEntry` | ✅ | ⬜ | |
+| `contentful.updateEntry` | ✅ | ⬜ | |
+| `contentful.publishEntry` | ✅ | ⬜ | |
+| `contentful.unpublishEntry` | ✅ | ⬜ | |
+| `contentful.deleteEntry` | ✅ | ⬜ | |
+| `contentful.getAssets` | ✅ | ⬜ | |
+| `contentful.createAsset` | ✅ | ⬜ | |
+| `contentful.publishAsset` | ✅ | ⬜ | |
+| `contentful.getContentTypes` | ✅ | ⬜ | |
+| webhooks: `contentfulAdapter` | ✅ | ⬜ | |
+
+### tasks-strapi
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `strapi.find` | ✅ | ⬜ | |
+| `strapi.findOne` | ✅ | ⬜ | |
+| `strapi.create` | ✅ | ⬜ | |
+| `strapi.update` | ✅ | ⬜ | |
+| `strapi.delete` | ✅ | ⬜ | |
+| `strapi.upload` | ✅ | ⬜ | |
+| `strapi.findMedia` | ✅ | ⬜ | |
+| `strapi.deleteMedia` | ✅ | ⬜ | |
+| webhooks: `strapiAdapter` | ✅ | ⬜ | |
+
 ### tasks-scrape
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
@@ -249,3 +293,4 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `support-to-crm` | intercom + llm + hubspot + slack | ✅ | ⬜ |
 | `meeting-prep` | gmail + llm + gdrive + gcal | ✅ | ⬜ |
 | `order-ops` | shopify + email + slack | ✅ | ⬜ |
+| `cms-content-enrich` | sanity + llm | ✅ | ⬜ |
