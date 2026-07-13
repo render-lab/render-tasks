@@ -1,0 +1,31 @@
+{
+  "name": "@render-lab/tasks-e2b",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "peerDependencies": { "@renderinc/sdk": "0.6.0" },
+  "dependencies": {
+    "@e2b/code-interpreter": "^2.6.1",
+    "@render-lab/tasks-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
