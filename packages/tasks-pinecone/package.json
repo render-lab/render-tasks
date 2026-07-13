@@ -1,0 +1,34 @@
+{
+  "name": "@render-lab/tasks-pinecone",
+  "version": "0.1.0",
+  "description": "Durable Pinecone vector and import tasks for Render Workflows.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "peerDependencies": {
+    "@renderinc/sdk": "0.6.0"
+  },
+  "dependencies": {
+    "@pinecone-database/pinecone": "^8.0.0",
+    "@render-lab/tasks-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
