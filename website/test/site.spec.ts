@@ -53,7 +53,7 @@ test("home uses the documentation layout with a single hero heading", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Assemble durable workflows from reusable tasks.",
+      name: /Install a task\.\s*Skip the boilerplate\./,
     }),
   ).toHaveCount(1);
   await expect(page.locator("h1:visible")).toHaveCount(1);
@@ -311,7 +311,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
-        name: "Assemble durable workflows from reusable tasks.",
+        name: /Install a task\.\s*Skip the boilerplate\./,
       }),
     ).toBeVisible();
     await page.goto("/tasks/");

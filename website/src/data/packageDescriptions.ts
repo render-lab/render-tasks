@@ -1,6 +1,6 @@
 export const packageDescriptions: Readonly<Record<string, string>> = {
   agent:
-    "Build observable ReAct agents with durable planning, tool calls, memory, and reflection.",
+    "Build observable ReAct agents with planning, tool calls, memory, and reflection.",
   braintrust:
     "Manage evaluation datasets, run experiments, compare results, collect reviews, and gate releases.",
   browserbase:

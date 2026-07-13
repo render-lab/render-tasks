@@ -12,6 +12,19 @@ export const categoryOrder = [
 
 export type Category = (typeof categoryOrder)[number];
 
+/** Lucide icon name for each category. */
+export const categoryIcons: Readonly<Record<Category, string>> = {
+  "AI & agents": "lucide:bot",
+  "Developer tools": "lucide:wrench",
+  Communication: "lucide:message-square",
+  Productivity: "lucide:calendar-check",
+  "CRM & support": "lucide:headset",
+  "Commerce & payments": "lucide:credit-card",
+  "Content & CMS": "lucide:file-text",
+  "Data & infrastructure": "lucide:database",
+  Other: "lucide:box",
+};
+
 /** Category for each task-pack slug. Keep in sync as packs are added. */
 export const packageCategories: Readonly<Record<string, Category>> = {
   agent: "AI & agents",

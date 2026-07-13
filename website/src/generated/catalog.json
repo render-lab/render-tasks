@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-07-13T16:21:04.835Z",
+  "generatedAt": "2026-07-13T19:14:22.473Z",
   "packages": [
     {
       "slug": "agent",
       "name": "@render-lab/tasks-agent",
       "version": "0.1.0",
-      "description": "Build observable ReAct agents with durable planning, tool calls, memory, and reflection.",
+      "description": "Build observable ReAct agents with planning, tool calls, memory, and reflection.",
       "readmePath": "packages/tasks-agent/README.md",
       "tasks": [
         {

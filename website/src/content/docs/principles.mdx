@@ -1,10 +1,10 @@
 ---
 title: Design Principles
-description: The rules that keep Render task packs durable, composable, and replaceable.
+description: The rules that keep Render task packs composable and replaceable.
 ---
 
-Render task packs follow one contract. These rules protect task registration,
-durability, and upgrades across independently installed packs.
+Render task packs follow one contract. These rules protect task registration
+and upgrades across independently installed packs.
 
 ## Share one task registry
 
@@ -24,14 +24,14 @@ to plain input and output objects.
 
 ## Export the task and its implementation
 
-Each operation exports the wrapped durable task and a raw `*Impl` function. You
+Each operation exports the wrapped task and a raw `*Impl` function. You
 can wrap the task, register the implementation under your own name and retry
 policy, or copy the source into your workflow.
 
-## Put retries at the durable boundary
+## Put retries at the task boundary
 
 Each pack ships vendor-appropriate retry behavior. Vendor SDK retries stay
-disabled, so one durable attempt corresponds to one observable vendor attempt.
+disabled, so one task attempt corresponds to one observable vendor attempt.
 
 ## Read credentials at first use
 

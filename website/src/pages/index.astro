@@ -56,9 +56,9 @@ await applyLabels({ issues, labels });`;
         <Code code={compositionCode} lang="ts" theme="github-dark" />
       </div>
       <div class="durability-note">
-        <p class="run-label">Durable child runs</p>
+        <p class="run-label">Independent child runs</p>
         <p>
-          Each <code>await</code> is a separate durable run. Task packs keep
+          Each <code>await</code> is a separate child run. Task packs keep
           retries and vendor-specific failure handling at that boundary, with
           lineage visible in the Render dashboard.
         </p>

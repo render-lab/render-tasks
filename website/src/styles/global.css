@@ -183,6 +183,20 @@ kbd,
   --sl-search-corners: 0px;
 }
 
+.pagination-links a {
+  box-shadow: none;
+}
+
+/*
+ * Make sidebar nav links full-bleed so the active/hover highlight spans the
+ * full sidebar width. The negative inline margin cancels the sidebar content
+ * padding; the extra inline padding keeps the label in its original position.
+ */
+#starlight__sidebar .sidebar-content a {
+  margin-inline: -1rem;
+  padding-inline: 1.5rem;
+}
+
 /*
  * Render all doc code blocks as flush dark panels, matching the homepage
  * composition sample. Expressive Code otherwise adds a macOS "terminal"

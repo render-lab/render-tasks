@@ -1,0 +1,33 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+
+const year = new Date().getFullYear();
+const isHome = Astro.url.pathname === "/";
+---
+
+{!isHome && <Default><slot /></Default>}
+
+<div class="site-footer">
+  <p>© {year} Render</p>
+</div>
+
+<style>
+  /* Let the footer break out of the centered reading column to span the full
+     content panel. The content panel is the query container. */
+  :global(.content-panel:last-of-type) {
+    container-type: inline-size;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    margin-block-start: 2rem;
+    margin-inline: calc((100% - 100cqw) / 2);
+    padding-block: 1.5rem;
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+</style>

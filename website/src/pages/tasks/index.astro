@@ -1,9 +1,11 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Icon } from "astro-icon/components";
 import CatalogFilter from "../../components/CatalogFilter.astro";
 import PackageRow from "../../components/PackageRow.astro";
 import {
   categoryForSlug,
+  categoryIcons,
   categoryOrder,
   type Category,
 } from "../../data/packageCategories.js";
@@ -39,20 +41,23 @@ const groups = categoryOrder
 <StarlightPage
   frontmatter={{
     title: "Task Catalog",
-    description: "Browse durable task packs for Render Workflows.",
+    description: "Browse task packs for Render Workflows.",
     tableOfContents: false,
   }}
 >
   <div class="not-prose">
   <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
     Find a task pack, inspect its registered task names, and open its source.
-    Every package call runs as a durable child run.
+    Every package call runs as its own child run.
   </p>
 
   <nav class="category-nav" aria-label="Task categories">
     {
       groups.map((group) => (
-        <a href={`#${group.id}`}>{group.category}</a>
+        <a href={`#${group.id}`}>
+          <Icon class="category-nav-icon" name={categoryIcons[group.category]} />
+          {group.category}
+        </a>
       ))
     }
   </nav>
@@ -62,7 +67,10 @@ const groups = categoryOrder
   {
     groups.map((group) => (
       <section class="catalog-group" id={group.id} data-catalog-group>
-        <h2 class="catalog-group-title">{group.category}</h2>
+        <h2 class="catalog-group-title">
+          <Icon class="category-title-icon" name={categoryIcons[group.category]} />
+          {group.category}
+        </h2>
         <div class="package-directory">
           {group.packages.map((entry) => (
             <PackageRow entry={entry} category={group.category} />
@@ -87,16 +95,25 @@ const groups = categoryOrder
 
 <style>
   .category-nav {
+    background: var(--sl-color-bg);
+    border-bottom: 1px solid var(--sl-color-hairline-light);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1.5rem;
+    padding-block: 0.75rem;
+    position: sticky;
+    top: var(--sl-nav-height, 64px);
+    z-index: 5;
   }
 
   .category-nav a {
+    align-items: center;
     border: 1px solid var(--sl-color-hairline-light);
     color: var(--sl-color-gray-2);
+    display: inline-flex;
     font-size: var(--sl-text-xs);
+    gap: 0.35rem;
     padding: 0.3rem 0.6rem;
     text-decoration: none;
   }
@@ -106,23 +123,79 @@ const groups = categoryOrder
     color: var(--sl-color-text);
   }
 
+  .category-nav a.is-active {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text);
+  }
+
+  .category-nav-icon {
+    block-size: 0.9rem;
+    inline-size: 0.9rem;
+  }
+
   .catalog-group {
     margin-top: 2.5rem;
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 7rem;
   }
 
   .catalog-group-title {
+    align-items: center;
     color: var(--sl-color-accent);
+    display: flex;
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
     font-weight: 700;
+    gap: 0.4rem;
     letter-spacing: 0.08em;
     margin: 0;
     text-transform: uppercase;
   }
+
+  .category-title-icon {
+    block-size: 0.95rem;
+    inline-size: 0.95rem;
+  }
+
 
   .package-directory {
     border-bottom: 1px solid var(--sl-color-hairline-light);
     margin-top: 1rem;
   }
 </style>
+
+<script>
+  const links = new Map<string, HTMLAnchorElement>();
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    ".category-nav a",
+  )) {
+    const id = link.getAttribute("href")?.slice(1);
+    if (id) links.set(id, link);
+  }
+
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-catalog-group]"),
+  );
+
+  function setActive(id: string): void {
+    for (const [key, link] of links) {
+      link.classList.toggle("is-active", key === id);
+    }
+  }
+
+  if (links.size > 0 && sections.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const topMost = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+          )[0];
+        if (topMost?.target.id) setActive(topMost.target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px", threshold: 0 },
+    );
+
+    for (const section of sections) observer.observe(section);
+  }
+</script>

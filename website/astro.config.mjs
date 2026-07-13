@@ -10,6 +10,7 @@ export default defineConfig({
       title: "Render Tasks",
       description:
         "Namespaced, versioned durable tasks for Render Workflows.",
+      favicon: "/favicon.png",
       customCss: ["./src/styles/global.css"],
       expressiveCode: {
         themes: ["github-dark"],
@@ -19,6 +20,7 @@ export default defineConfig({
         },
       },
       components: {
+        Footer: "./src/components/SiteFooter.astro",
         MarkdownContent: "./src/components/ProseContent.astro",
         Sidebar: "./src/components/CollapsibleSidebar.astro",
       },
