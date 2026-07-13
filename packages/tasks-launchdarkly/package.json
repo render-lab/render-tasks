@@ -1,0 +1,57 @@
+{
+  "name": "@render-lab/tasks-launchdarkly",
+  "version": "0.1.0",
+  "description": "Durable LaunchDarkly flag, approval, and scheduled change tasks for Render Workflows.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks/index.d.ts",
+      "import": "./dist/webhooks/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-launchdarkly"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
+  "bugs": {
+    "url": "https://github.com/render-lab/render-tasks/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@render-lab/triggers": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@render-lab/tasks-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@render-lab/triggers": "workspace:*",
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,115 @@
+---
+import type { ExampleEntry } from "../lib/examples.js";
+
+interface Props {
+  example: ExampleEntry;
+}
+
+const { example } = Astro.props;
+const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
+---
+
+<article class="example-row" data-example-row>
+  <div class="example-identity" data-example-identity>
+    <h2>
+      <a href={`${repositoryBase}/examples/${example.slug}`}>{example.name}</a>
+    </h2>
+    <p>{example.description}</p>
+  </div>
+
+  <ul
+    class="example-packs"
+    aria-label={`Task packs used by ${example.name}`}
+    data-example-packs
+  >
+    {
+      example.packages.map((name) => (
+        <li data-example-pack>{name.replace("@render-lab/tasks-", "")}</li>
+      ))
+    }
+  </ul>
+
+  <a
+    class="source-link"
+    href={`${repositoryBase}/${example.readmePath}`}
+    data-example-action
+  >
+    Read the example <span aria-hidden="true">↗</span>
+  </a>
+</article>
+
+<style>
+  .example-row {
+    align-items: start;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    padding: 1.5rem 0;
+  }
+
+  .example-identity,
+  .example-packs {
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: var(--sl-text-base);
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  h2 a {
+    color: var(--sl-color-text);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .example-identity p {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+    margin: 0.5rem 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .example-packs {
+    align-content: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .example-packs li {
+    align-items: center;
+    background: var(--sl-color-bg-inline-code);
+    border: 1px solid var(--sl-color-hairline-light);
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    line-height: 1.35;
+    max-width: 100%;
+    min-block-size: 2rem;
+    overflow-wrap: anywhere;
+    padding: 0.25rem 0.45rem;
+  }
+
+  .source-link {
+    font-size: var(--sl-text-sm);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 44rem) {
+    .example-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

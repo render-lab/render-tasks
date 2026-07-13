@@ -132,6 +132,90 @@ test("pages do not overflow horizontally at the active viewport", async ({
   }
 });
 
+test("example directory uses aligned rows with consistent package labels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/examples/");
+
+  const directory = page.locator("[data-example-directory]");
+  const row = page.locator("[data-example-row]").first();
+  const identity = row.locator("[data-example-identity]");
+  const packs = row.locator("[data-example-packs]");
+  const action = row.locator("[data-example-action]");
+  const labels = row.locator("[data-example-pack]");
+
+  await expect(directory).toHaveCount(1);
+  await expect(row).toHaveCount(1);
+  await expect(identity).toBeVisible();
+  await expect(packs).toBeVisible();
+  await expect(action).toBeVisible();
+  await expect(labels).not.toHaveCount(0);
+
+  const [identityBox, packsBox, actionBox] = await Promise.all([
+    identity.boundingBox(),
+    packs.boundingBox(),
+    action.boundingBox(),
+  ]);
+  expect(identityBox).not.toBeNull();
+  expect(packsBox).not.toBeNull();
+  expect(actionBox).not.toBeNull();
+  expect(Math.abs((identityBox?.y ?? 0) - (packsBox?.y ?? 0))).toBeLessThanOrEqual(1);
+  expect(Math.abs((identityBox?.y ?? 0) - (actionBox?.y ?? 0))).toBeLessThanOrEqual(1);
+
+  const labelHeights = await labels.evaluateAll((elements) =>
+    elements.map((element) => Math.round(element.getBoundingClientRect().height)),
+  );
+  expect(new Set(labelHeights).size).toBe(1);
+});
+
+test("example rows stack at 412px without horizontal overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto("/examples/");
+
+  const row = page.locator("[data-example-row]").filter({
+    hasText: "durable AI media pipeline",
+  });
+  const identity = row.locator("[data-example-identity]");
+  const packs = row.locator("[data-example-packs]");
+  const action = row.locator("[data-example-action]");
+
+  await expect(row).toHaveCount(1);
+  await expect(identity).toBeVisible();
+  await expect(packs).toBeVisible();
+  await expect(action).toBeVisible();
+
+  const [identityBox, packsBox, actionBox] = await Promise.all([
+    identity.boundingBox(),
+    packs.boundingBox(),
+    action.boundingBox(),
+  ]);
+  expect(identityBox).not.toBeNull();
+  expect(packsBox).not.toBeNull();
+  expect(actionBox).not.toBeNull();
+  expect(packsBox?.y).toBeGreaterThan(
+    (identityBox?.y ?? 0) + (identityBox?.height ?? 0),
+  );
+  expect(actionBox?.y).toBeGreaterThan(
+    (packsBox?.y ?? 0) + (packsBox?.height ?? 0),
+  );
+
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+    row: document.querySelector<HTMLElement>(
+      "[data-example-row]",
+    )?.scrollWidth,
+    rowVisible: document.querySelector<HTMLElement>(
+      "[data-example-row]",
+    )?.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  expect(widths.row).toBeLessThanOrEqual(widths.rowVisible ?? 0);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -144,5 +228,10 @@ test.describe("without JavaScript", () => {
     ).toBeVisible();
     await page.goto("/tasks/");
     await expect(page.locator("[data-package-row]").first()).toBeVisible();
+    await page.goto("/examples/");
+    await expect(page.locator("[data-example-row]").first()).toBeVisible();
+    await expect(
+      page.locator("[data-example-action]").first(),
+    ).toHaveAttribute("href", /github\.com\/render-lab\/render-tasks\/tree\/main/);
   });
 });

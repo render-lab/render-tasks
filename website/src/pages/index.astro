@@ -1,7 +1,7 @@
 ---
 import { resolve } from "node:path";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import ExampleCard from "../components/ExampleCard.astro";
+import ExampleRow from "../components/ExampleRow.astro";
 import Hero from "../components/Hero.astro";
 import PackageRow from "../components/PackageRow.astro";
 import catalog from "../generated/catalog.json";
@@ -72,8 +72,8 @@ await applyLabels({ issues, labels });`}</code></pre>
       <p class="section-label">Working compositions</p>
       <h2 id="examples-title">See complete workflows.</h2>
     </div>
-    <div class="example-grid">
-      {featuredExamples.map((example) => <ExampleCard example={example} />)}
+    <div class="example-directory" data-example-directory>
+      {featuredExamples.map((example) => <ExampleRow example={example} />)}
     </div>
     <p class="section-link"><a href="/examples/">View every example</a></p>
   </section>
@@ -154,19 +154,14 @@ await applyLabels({ issues, labels });`}</code></pre>
     margin: 0;
   }
 
-  .example-grid {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-
   .package-directory {
     border-bottom: 1px solid var(--sl-color-hairline-light);
     margin-top: 2rem;
   }
 
-  .example-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .example-directory {
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    margin-top: 2rem;
   }
 
   .section-link {
@@ -195,8 +190,7 @@ await applyLabels({ issues, labels });`}</code></pre>
   }
 
   @media (max-width: 50rem) {
-    .composition-grid,
-    .example-grid {
+    .composition-grid {
       grid-template-columns: 1fr;
     }
 

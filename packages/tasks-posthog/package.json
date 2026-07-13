@@ -1,0 +1,46 @@
+{
+  "name": "@render-lab/tasks-posthog",
+  "version": "0.1.0",
+  "description": "Durable PostHog ingestion, feature flag, query, export, and annotation tasks for Render Workflows.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-posthog"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
+  "bugs": {
+    "url": "https://github.com/render-lab/render-tasks/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@renderinc/sdk": "0.6.0"
+  },
+  "dependencies": {
+    "@render-lab/tasks-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@renderinc/sdk": "0.6.0",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
