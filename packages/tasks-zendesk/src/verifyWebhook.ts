@@ -27,7 +27,7 @@ export async function verifyWebhookImpl(
   };
 }
 
-/** zendesk.verifyWebhook — verify a Zendesk webhook signature over timestamp + raw body. */
+/** Verify a Zendesk webhook signature over timestamp + raw body. */
 export const verifyWebhook = task(
   { name: "zendesk.verifyWebhook", retry: ZENDESK_READ_RETRY },
   verifyWebhookImpl,

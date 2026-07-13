@@ -25,7 +25,7 @@ export async function ensureExperimentImpl(
   return deps.langsmith.ensureExperiment(input);
 }
 
-/** langsmith.ensureExperiment — find or create an experiment by exact name. */
+/** Find or create an experiment by exact name. */
 export const ensureExperiment = task(
   { name: "langsmith.ensureExperiment", retry: LANGSMITH_RETRY },
   ensureExperimentImpl,

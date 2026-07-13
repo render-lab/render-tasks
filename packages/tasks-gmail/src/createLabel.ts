@@ -11,7 +11,7 @@ export async function createLabelImpl(
   return deps.gmail.createLabel(input.name);
 }
 
-/** gmail.createLabel — create a user label, returning its id and name. */
+/** Create a user label, returning its id and name. */
 export const createLabel = task(
   { name: "gmail.createLabel", retry: GMAIL_RETRY },
   createLabelImpl,

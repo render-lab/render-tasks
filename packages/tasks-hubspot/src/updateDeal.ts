@@ -11,7 +11,7 @@ export async function updateDealImpl(
   return deps.hubspot.updateDeal(input.dealId, input.properties);
 }
 
-/** hubspot.updateDeal — update a deal's properties. */
+/** Update a deal's properties. */
 export const updateDeal = task(
   { name: "hubspot.updateDeal", retry: HUBSPOT_RETRY },
   updateDealImpl,

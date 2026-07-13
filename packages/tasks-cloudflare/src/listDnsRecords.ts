@@ -11,7 +11,7 @@ export async function listDnsRecordsImpl(
   return deps.cloudflare.listDnsRecords(input);
 }
 
-/** cloudflare.listDnsRecords — list a zone's DNS records, optionally filtered by type/name. */
+/** List a zone's DNS records, optionally filtered by type/name. */
 export const listDnsRecords = task(
   { name: "cloudflare.listDnsRecords", retry: CLOUDFLARE_RETRY },
   listDnsRecordsImpl,

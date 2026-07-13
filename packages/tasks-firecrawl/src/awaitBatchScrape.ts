@@ -31,7 +31,7 @@ export async function awaitBatchScrapeImpl(
   }
 }
 
-/** firecrawl.awaitBatchScrape — block until a batch scrape completes, or throw on failure. */
+/** Block until a batch scrape completes, or throw on failure. */
 export const awaitBatchScrape = task(
   { name: "firecrawl.awaitBatchScrape", retry: FIRECRAWL_AWAIT_RETRY },
   awaitBatchScrapeImpl,

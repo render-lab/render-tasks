@@ -17,7 +17,7 @@ export async function createCheckoutSessionImpl(
   return deps.stripe.createCheckoutSession(input);
 }
 
-/** stripe.createCheckoutSession — create a hosted Checkout session. */
+/** Create a hosted Checkout session. */
 export const createCheckoutSession = task(
   { name: "stripe.createCheckoutSession", retry: STRIPE_RETRY },
   createCheckoutSessionImpl,

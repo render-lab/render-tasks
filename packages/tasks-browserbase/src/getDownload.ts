@@ -32,7 +32,7 @@ export async function getDownloadImpl(
   };
 }
 
-/** browserbase.getDownload — fetch one bounded download by id. */
+/** Fetch one bounded download by id. */
 export const getDownload = task(
   { name: "browserbase.getDownload", retry: BROWSERBASE_READ_RETRY },
   getDownloadImpl,

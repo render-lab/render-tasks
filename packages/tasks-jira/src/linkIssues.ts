@@ -12,7 +12,7 @@ export async function linkIssuesImpl(
   return { linked: true };
 }
 
-/** jira.linkIssues — link two issues by link-type name (POST `/issueLink`). */
+/** Link two issues by link-type name (POST `/issueLink`). */
 export const linkIssues = task(
   { name: "jira.linkIssues", retry: JIRA_RETRY },
   linkIssuesImpl,

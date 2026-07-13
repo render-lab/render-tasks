@@ -17,7 +17,7 @@ export async function cancelDowntimeImpl(
   return { downtimeId: input.downtimeId, canceled: true };
 }
 
-/** datadog.cancelDowntime — cancel a downtime; a repeated delete converges. */
+/** Cancel a downtime; a repeated delete converges. */
 export const cancelDowntime = task(
   { name: "datadog.cancelDowntime", retry: DATADOG_RETRY },
   cancelDowntimeImpl,

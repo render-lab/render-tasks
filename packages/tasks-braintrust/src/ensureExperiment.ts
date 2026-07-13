@@ -36,7 +36,7 @@ export async function ensureExperimentImpl(
   return experiment;
 }
 
-/** braintrust.ensureExperiment — find or create an experiment by project and name. */
+/** Find or create an experiment by project and name. */
 export const ensureExperiment = task(
   { name: "braintrust.ensureExperiment", retry: BRAINTRUST_RETRY },
   ensureExperimentImpl,

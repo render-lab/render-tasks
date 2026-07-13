@@ -30,7 +30,7 @@ export async function summarizeImpl(
   return { summary: res.text.trim(), model: res.model };
 }
 
-/** llm.summarize — durable, retry-tuned summarization. */
+/** Retry-tuned summarization. */
 export const summarize = task(
   { name: "llm.summarize", retry: LLM_RETRY },
   summarizeImpl,

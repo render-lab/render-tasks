@@ -11,7 +11,7 @@ export async function moveImpl(
   return deps.drive.move(input.fileId, input.addParents, input.removeParents);
 }
 
-/** gdrive.move — move a file between folders via addParents/removeParents. */
+/** Move a file between folders via addParents/removeParents. */
 export const move = task(
   { name: "gdrive.move", retry: GDRIVE_RETRY },
   moveImpl,

@@ -11,7 +11,7 @@ export async function getProductImpl(
   return deps.shopify.getProduct(input.productId);
 }
 
-/** shopify.getProduct — fetch a single product (with variants) by id. */
+/** Fetch a single product (with variants) by id. */
 export const getProduct = task(
   { name: "shopify.getProduct", retry: SHOPIFY_RETRY },
   getProductImpl,

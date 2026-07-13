@@ -15,7 +15,7 @@ export async function cancelBatchScrapeImpl(
   return deps.firecrawl.cancelJob("batch", input.jobId);
 }
 
-/** firecrawl.cancelBatchScrape — cancel a running batch scrape job. */
+/** Cancel a running batch scrape job. */
 export const cancelBatchScrape = task(
   { name: "firecrawl.cancelBatchScrape", retry: FIRECRAWL_CANCEL_RETRY },
   cancelBatchScrapeImpl,

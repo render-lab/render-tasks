@@ -11,7 +11,7 @@ export async function scrapeImpl(
   return deps.firecrawl.scrape(input);
 }
 
-/** firecrawl.scrape — scrape one URL into a bounded document. */
+/** Scrape one URL into a bounded document. */
 export const scrape = task(
   { name: "firecrawl.scrape", retry: FIRECRAWL_RETRY },
   scrapeImpl,

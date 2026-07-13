@@ -36,7 +36,7 @@ export async function awaitImportImpl(
   }
 }
 
-/** pinecone.awaitImport — block until a bulk import completes, or throw on failure. */
+/** Block until a bulk import completes, or throw on failure. */
 export const awaitImport = task(
   { name: "pinecone.awaitImport", retry: PINECONE_IMPORT_RETRY },
   awaitImportImpl,

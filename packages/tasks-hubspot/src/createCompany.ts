@@ -17,7 +17,7 @@ export async function createCompanyImpl(
   return { companyId: id, name, domain };
 }
 
-/** hubspot.createCompany — create a company. */
+/** Create a company. */
 export const createCompany = task(
   { name: "hubspot.createCompany", retry: HUBSPOT_RETRY },
   createCompanyImpl,

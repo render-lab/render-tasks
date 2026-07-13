@@ -17,7 +17,7 @@ export async function sitemapImpl(
   return { url: res.url, urls: parseSitemap(res.body) };
 }
 
-/** scrape.sitemap — fetch a sitemap.xml and return its listed URLs. */
+/** Fetch a sitemap.xml and return its listed URLs. */
 export const sitemap = task(
   { name: "scrape.sitemap", retry: SCRAPE_RETRY },
   sitemapImpl,

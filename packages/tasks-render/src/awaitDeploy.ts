@@ -35,7 +35,7 @@ export async function awaitDeployImpl(
   };
 }
 
-/** render.awaitDeploy — durably poll until a deploy is live (or fail loudly). */
+/** Poll until a deploy is live (or fail loudly). */
 export const awaitDeploy = task(
   { name: "render.awaitDeploy", retry: AWAIT_DEPLOY_RETRY },
   awaitDeployImpl,

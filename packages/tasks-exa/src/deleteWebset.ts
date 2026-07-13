@@ -15,7 +15,7 @@ export async function deleteWebsetImpl(
   return deps.exa.deleteWebset(input.websetId);
 }
 
-/** exa.deleteWebset — delete a Webset, idempotent to an already-gone resource. */
+/** Delete a Webset, idempotent to an already-gone resource. */
 export const deleteWebset = task(
   { name: "exa.deleteWebset", retry: EXA_CANCEL_RETRY },
   deleteWebsetImpl,

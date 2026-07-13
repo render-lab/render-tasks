@@ -15,7 +15,7 @@ export async function evaluateFlagsImpl(
   return deps.posthog.evaluateFlags(input);
 }
 
-/** posthog.evaluateFlags — evaluate feature flags for a distinct id. */
+/** Evaluate feature flags for a distinct id. */
 export const evaluateFlags = task(
   { name: "posthog.evaluateFlags", retry: POSTHOG_RETRY },
   evaluateFlagsImpl,

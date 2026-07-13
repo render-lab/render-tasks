@@ -11,7 +11,7 @@ export async function moveIssueImpl(
   return deps.linear.moveIssue(input);
 }
 
-/** linear.moveIssue — move an issue to a workflow state. */
+/** Move an issue to a workflow state. */
 export const moveIssue = task(
   { name: "linear.moveIssue", retry: LINEAR_RETRY },
   moveIssueImpl,

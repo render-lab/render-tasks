@@ -25,7 +25,7 @@ export async function revokeInvitationImpl(
 }
 
 /**
- * workos.revokeInvitation — revoke an invitation. Retryable: a repeated revoke
+ * Revoke an invitation. Retryable: a repeated revoke
  * normalizes an already-terminal or absent invitation to success.
  */
 export const revokeInvitation = task(

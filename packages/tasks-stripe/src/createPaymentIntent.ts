@@ -14,7 +14,7 @@ export async function createPaymentIntentImpl(
   return deps.stripe.createPaymentIntent(input);
 }
 
-/** stripe.createPaymentIntent — create a payment intent. */
+/** Create a payment intent. */
 export const createPaymentIntent = task(
   { name: "stripe.createPaymentIntent", retry: STRIPE_RETRY },
   createPaymentIntentImpl,

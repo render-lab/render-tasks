@@ -32,7 +32,7 @@ export async function listFilesImpl(
   };
 }
 
-/** e2b.listFiles — list a sandbox directory with a bounded page of entries. */
+/** List a sandbox directory with a bounded page of entries. */
 export const listFiles = task(
   { name: "e2b.listFiles", retry: E2B_READ_RETRY },
   listFilesImpl,

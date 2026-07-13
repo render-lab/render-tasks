@@ -15,7 +15,7 @@ export async function checkVerificationImpl(
   return deps.twilio.checkVerification(input);
 }
 
-/** twilio.checkVerification — verify a submitted Twilio Verify code. */
+/** Verify a submitted Twilio Verify code. */
 export const checkVerification = task(
   { name: "twilio.checkVerification", retry: TWILIO_NO_RETRY },
   checkVerificationImpl,

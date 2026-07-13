@@ -21,7 +21,7 @@ export async function closeExperimentImpl(
   return deps.langsmith.closeExperiment(input);
 }
 
-/** langsmith.closeExperiment — set an experiment's end time (convergent). */
+/** Set an experiment's end time (convergent). */
 export const closeExperiment = task(
   { name: "langsmith.closeExperiment", retry: LANGSMITH_RETRY },
   closeExperimentImpl,

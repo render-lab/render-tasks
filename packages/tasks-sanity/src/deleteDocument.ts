@@ -16,7 +16,7 @@ export async function deleteDocumentImpl(
   return { deletedIds };
 }
 
-/** sanity.deleteDocument — remove a single document by `_id`. */
+/** Remove a single document by `_id`. */
 export const deleteDocument = task(
   { name: "sanity.deleteDocument", retry: SANITY_RETRY },
   deleteDocumentImpl,

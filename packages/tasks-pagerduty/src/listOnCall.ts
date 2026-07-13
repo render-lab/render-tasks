@@ -14,7 +14,7 @@ export async function listOnCallImpl(
   });
 }
 
-/** pagerduty.listOnCall — list who is currently on call, optionally by schedule. */
+/** List who is currently on call, optionally by schedule. */
 export const listOnCall = task(
   { name: "pagerduty.listOnCall", retry: PD_RETRY },
   listOnCallImpl,

@@ -28,7 +28,7 @@ export async function awaitWebsetImpl(
   }
 }
 
-/** exa.awaitWebset — block until a Webset becomes idle. */
+/** Block until a Webset becomes idle. */
 export const awaitWebset = task(
   { name: "exa.awaitWebset", retry: EXA_AWAIT_RETRY },
   awaitWebsetImpl,

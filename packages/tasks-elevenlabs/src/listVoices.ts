@@ -11,7 +11,7 @@ export async function listVoicesImpl(
   return { voices: await deps.elevenlabs.listVoices(input) };
 }
 
-/** elevenlabs.listVoices — list the account's voices, optionally filtered by search. */
+/** List the account's voices, optionally filtered by search. */
 export const listVoices = task(
   { name: "elevenlabs.listVoices", retry: ELEVENLABS_READ_RETRY },
   listVoicesImpl,

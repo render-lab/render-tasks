@@ -21,7 +21,7 @@ export async function toMarkdownImpl(
   };
 }
 
-/** scrape.toMarkdown — fetch a URL and convert its content to markdown. */
+/** Fetch a URL and convert its content to markdown. */
 export const toMarkdown = task(
   { name: "scrape.toMarkdown", retry: SCRAPE_RETRY },
   toMarkdownImpl,

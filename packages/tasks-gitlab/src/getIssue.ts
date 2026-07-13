@@ -11,7 +11,7 @@ export async function getIssueImpl(
   return deps.gitlab.getIssue(input.project, input.iid);
 }
 
-/** gitlab.getIssue — fetch a single issue by iid. */
+/** Fetch a single issue by iid. */
 export const getIssue = task(
   { name: "gitlab.getIssue", retry: GITLAB_RETRY },
   getIssueImpl,

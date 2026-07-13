@@ -15,7 +15,7 @@ export async function scheduleDowntimeImpl(
   return deps.datadog.scheduleDowntime(input);
 }
 
-/** datadog.scheduleDowntime — mute alerts for a scope (non-idempotent, no retry). */
+/** Mute alerts for a scope (non-idempotent, no retry). */
 export const scheduleDowntime = task(
   { name: "datadog.scheduleDowntime", retry: DATADOG_NO_RETRY },
   scheduleDowntimeImpl,

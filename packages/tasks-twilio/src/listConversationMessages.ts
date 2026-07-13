@@ -17,7 +17,7 @@ export async function listConversationMessagesImpl(
   return deps.twilio.listConversationMessages(input);
 }
 
-/** twilio.listConversationMessages — one bounded page of a Conversation's messages. */
+/** One bounded page of a Conversation's messages. */
 export const listConversationMessages = task(
   { name: "twilio.listConversationMessages", retry: TWILIO_READ_RETRY },
   listConversationMessagesImpl,

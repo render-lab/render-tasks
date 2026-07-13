@@ -11,7 +11,7 @@ export async function closeIssueImpl(
   return deps.gitlab.closeIssue(input.project, input.iid);
 }
 
-/** gitlab.closeIssue — close an open issue in a project. */
+/** Close an open issue in a project. */
 export const closeIssue = task(
   { name: "gitlab.closeIssue", retry: GITLAB_RETRY },
   closeIssueImpl,

@@ -15,7 +15,7 @@ export async function deleteAssetImpl(
   return { publicId: input.publicId, deleted: true };
 }
 
-/** cloudinary.deleteAsset — delete an asset; missing is treated as success. */
+/** Delete an asset; missing is treated as success. */
 export const deleteAsset = task(
   { name: "cloudinary.deleteAsset", retry: CLOUDINARY_SAFE_RETRY },
   deleteAssetImpl,

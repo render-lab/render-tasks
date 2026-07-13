@@ -12,7 +12,7 @@ export async function archivePageImpl(
   return { id: raw.id, archived: true };
 }
 
-/** notion.archivePage — move a page to the trash (archived). */
+/** Move a page to the trash (archived). */
 export const archivePage = task(
   { name: "notion.archivePage", retry: NOTION_RETRY },
   archivePageImpl,

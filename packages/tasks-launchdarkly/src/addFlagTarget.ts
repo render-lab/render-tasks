@@ -19,7 +19,7 @@ export async function addFlagTargetImpl(
   return deps.launchdarkly.addFlagTarget(input);
 }
 
-/** launchdarkly.addFlagTarget — add individually-targeted context keys to a variation. */
+/** Add individually-targeted context keys to a variation. */
 export const addFlagTarget = task(
   { name: "launchdarkly.addFlagTarget", retry: LAUNCHDARKLY_RETRY },
   addFlagTargetImpl,

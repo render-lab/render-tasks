@@ -19,7 +19,7 @@ export async function incrementalExportTicketsImpl(
   return deps.zendesk.incrementalExportTickets(input);
 }
 
-/** zendesk.incrementalExportTickets — one page of the cursor incremental ticket export. */
+/** One page of the cursor incremental ticket export. */
 export const incrementalExportTickets = task(
   { name: "zendesk.incrementalExportTickets", retry: ZENDESK_READ_RETRY },
   incrementalExportTicketsImpl,

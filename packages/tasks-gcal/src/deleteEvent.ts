@@ -12,7 +12,7 @@ export async function deleteEventImpl(
   return { eventId: input.eventId, deleted: true };
 }
 
-/** gcal.deleteEvent — remove an event by id. */
+/** Remove an event by id. */
 export const deleteEvent = task(
   { name: "gcal.deleteEvent", retry: GCAL_RETRY },
   deleteEventImpl,

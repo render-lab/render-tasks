@@ -36,7 +36,7 @@ export async function deleteDatasetRowsImpl(
   return { deletedRowIds: input.rowIds };
 }
 
-/** braintrust.deleteDatasetRows — soft-delete dataset rows by stable id. */
+/** Soft-delete dataset rows by stable id. */
 export const deleteDatasetRows = task(
   { name: "braintrust.deleteDatasetRows", retry: BRAINTRUST_RETRY },
   deleteDatasetRowsImpl,

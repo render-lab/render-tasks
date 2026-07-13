@@ -11,7 +11,7 @@ export async function getIncidentImpl(
   return deps.datadog.getIncident(input.incidentId);
 }
 
-/** datadog.getIncident — fetch a single incident's current state. */
+/** Fetch a single incident's current state. */
 export const getIncident = task(
   { name: "datadog.getIncident", retry: DATADOG_RETRY },
   getIncidentImpl,

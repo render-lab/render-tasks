@@ -54,5 +54,5 @@ export async function classifyImpl(
   return { labels, reasoning, model: res.model };
 }
 
-/** llm.classify — durable, retry-tuned classification. */
+/** Retry-tuned classification. */
 export const classify = task({ name: "llm.classify", retry: LLM_RETRY }, classifyImpl);

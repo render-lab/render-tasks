@@ -17,7 +17,7 @@ export async function uploadImpl(
   return { fileId: file.id, webViewLink: file.webViewLink };
 }
 
-/** gdrive.upload — create a file via multipart upload (defaults to text/plain). */
+/** Create a file via multipart upload (defaults to text/plain). */
 export const upload = task(
   { name: "gdrive.upload", retry: GDRIVE_RETRY },
   uploadImpl,

@@ -15,7 +15,7 @@ export async function getBulkJobImpl(
   return deps.salesforce.getBulkJob(input);
 }
 
-/** salesforce.getBulkJob — read a Bulk job's state and counters. */
+/** Read a Bulk job's state and counters. */
 export const getBulkJob = task(
   { name: "salesforce.getBulkJob", retry: SALESFORCE_READ_RETRY },
   getBulkJobImpl,

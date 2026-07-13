@@ -23,5 +23,5 @@ export async function uploadImpl(
   return deps.strapi.upload(input);
 }
 
-/** strapi.upload — upload a file to the Media Library. */
+/** Upload a file to the Media Library. */
 export const upload = task({ name: "strapi.upload", retry: STRAPI_RETRY }, uploadImpl);

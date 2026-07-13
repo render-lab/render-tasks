@@ -19,7 +19,7 @@ export async function submitBulkQueryImpl(
   });
 }
 
-/** salesforce.submitBulkQuery — submit a Bulk query job (zero retries). */
+/** Submit a Bulk query job (zero retries). */
 export const submitBulkQuery = task(
   { name: "salesforce.submitBulkQuery", retry: SALESFORCE_NO_RETRY },
   submitBulkQueryImpl,

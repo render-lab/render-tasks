@@ -20,7 +20,7 @@ export async function retryChargeImpl(
   };
 }
 
-/** stripe.retryCharge — attempt payment on an open invoice. */
+/** Attempt payment on an open invoice. */
 export const retryCharge = task(
   { name: "stripe.retryCharge", retry: STRIPE_RETRY },
   retryChargeImpl,

@@ -11,7 +11,7 @@ export async function answerImpl(
   return deps.exa.answer(input);
 }
 
-/** exa.answer — get a cited answer for a query with bounded citation text. */
+/** Get a cited answer for a query with bounded citation text. */
 export const answer = task(
   { name: "exa.answer", retry: EXA_READ_RETRY },
   answerImpl,

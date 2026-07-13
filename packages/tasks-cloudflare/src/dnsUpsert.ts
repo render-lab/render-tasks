@@ -11,7 +11,7 @@ export async function dnsUpsertImpl(
   return deps.cloudflare.upsertDnsRecord(input);
 }
 
-/** cloudflare.dnsUpsert — create or update a DNS record (idempotent by name+type). */
+/** Create or update a DNS record (idempotent by name+type). */
 export const dnsUpsert = task(
   { name: "cloudflare.dnsUpsert", retry: CLOUDFLARE_RETRY },
   dnsUpsertImpl,

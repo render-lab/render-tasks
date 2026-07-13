@@ -11,7 +11,7 @@ export async function deleteFileImpl(
   return deps.drive.delete(input.fileId);
 }
 
-/** gdrive.delete — permanently delete a file by id. */
+/** Permanently delete a file by id. */
 export const deleteFile = task(
   { name: "gdrive.delete", retry: GDRIVE_RETRY },
   deleteFileImpl,

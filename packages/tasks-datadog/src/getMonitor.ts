@@ -11,7 +11,7 @@ export async function getMonitorImpl(
   return deps.datadog.getMonitor(input.monitorId);
 }
 
-/** datadog.getMonitor — fetch a single monitor's current state. */
+/** Fetch a single monitor's current state. */
 export const getMonitor = task(
   { name: "datadog.getMonitor", retry: DATADOG_RETRY },
   getMonitorImpl,

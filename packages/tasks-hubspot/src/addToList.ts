@@ -11,7 +11,7 @@ export async function addToListImpl(
   return deps.hubspot.addToList(input.listId, input.contactId);
 }
 
-/** hubspot.addToList — add a contact to a list. */
+/** Add a contact to a list. */
 export const addToList = task(
   { name: "hubspot.addToList", retry: HUBSPOT_RETRY },
   addToListImpl,

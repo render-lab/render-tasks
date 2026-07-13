@@ -19,5 +19,5 @@ export async function createImpl(
   return deps.strapi.create(input);
 }
 
-/** strapi.create — create a document in a collection type. */
+/** Create a document in a collection type. */
 export const create = task({ name: "strapi.create", retry: STRAPI_NO_RETRY }, createImpl);

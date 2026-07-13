@@ -16,7 +16,7 @@ export async function sendMessageImpl(
   return deps.twilio.sendMessage(input);
 }
 
-/** twilio.sendMessage — send one SMS/MMS or schedule it via a Messaging Service. */
+/** Send one SMS/MMS or schedule it via a Messaging Service. */
 export const sendMessage = task(
   { name: "twilio.sendMessage", retry: TWILIO_NO_RETRY },
   sendMessageImpl,

@@ -11,7 +11,7 @@ export async function getIncidentImpl(
   return deps.pagerduty.getIncident(input.incidentId);
 }
 
-/** pagerduty.getIncident — fetch a single incident by its REST id. */
+/** Fetch a single incident by its REST id. */
 export const getIncident = task(
   { name: "pagerduty.getIncident", retry: PD_RETRY },
   getIncidentImpl,

@@ -12,7 +12,7 @@ export async function createEventImpl(
   return deps.gcal.createEvent(calendarId, ev);
 }
 
-/** gcal.createEvent — create a calendar event. */
+/** Create a calendar event. */
 export const createEvent = task(
   { name: "gcal.createEvent", retry: GCAL_RETRY },
   createEventImpl,

@@ -15,7 +15,7 @@ export async function startVerificationImpl(
   return deps.twilio.startVerification(input);
 }
 
-/** twilio.startVerification — start a Twilio Verify challenge. */
+/** Start a Twilio Verify challenge. */
 export const startVerification = task(
   { name: "twilio.startVerification", retry: TWILIO_NO_RETRY },
   startVerificationImpl,

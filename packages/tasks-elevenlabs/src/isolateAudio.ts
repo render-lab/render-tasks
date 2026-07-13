@@ -15,7 +15,7 @@ export async function isolateAudioImpl(
   return { media: await deps.elevenlabs.isolateAudio(input) };
 }
 
-/** elevenlabs.isolateAudio — remove background noise, isolating the voice track. */
+/** Remove background noise, isolating the voice track. */
 export const isolateAudio = task(
   { name: "elevenlabs.isolateAudio", retry: ELEVENLABS_NO_RETRY },
   isolateAudioImpl,

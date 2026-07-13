@@ -11,7 +11,7 @@ export async function getFileImpl(
   return deps.drive.getFile(input.fileId);
 }
 
-/** gdrive.getFile — fetch a single file's metadata by id. */
+/** Fetch a single file's metadata by id. */
 export const getFile = task(
   { name: "gdrive.getFile", retry: GDRIVE_RETRY },
   getFileImpl,

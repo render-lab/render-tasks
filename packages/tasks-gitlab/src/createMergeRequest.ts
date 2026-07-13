@@ -16,7 +16,7 @@ export async function createMergeRequestImpl(
   });
 }
 
-/** gitlab.createMergeRequest — open a new merge request in a project. */
+/** Open a new merge request in a project. */
 export const createMergeRequest = task(
   { name: "gitlab.createMergeRequest", retry: GITLAB_RETRY },
   createMergeRequestImpl,

@@ -12,7 +12,7 @@ export async function tagUserImpl(
   return { contactId: input.contactId, tag: input.tag };
 }
 
-/** intercom.tagUser — apply a tag to a contact. */
+/** Apply a tag to a contact. */
 export const tagUser = task(
   { name: "intercom.tagUser", retry: INTERCOM_RETRY },
   tagUserImpl,

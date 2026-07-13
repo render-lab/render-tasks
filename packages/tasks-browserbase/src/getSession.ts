@@ -11,7 +11,7 @@ export async function getSessionImpl(
   return deps.browserbase.getSession(input.sessionId);
 }
 
-/** browserbase.getSession — read the current session DTO. */
+/** Read the current session DTO. */
 export const getSession = task(
   { name: "browserbase.getSession", retry: BROWSERBASE_READ_RETRY },
   getSessionImpl,

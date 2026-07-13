@@ -11,7 +11,7 @@ export async function listTransitionsImpl(
   return deps.jira.listTransitions(input.issueKey);
 }
 
-/** jira.listTransitions — discover the transitions valid from an issue's current status. */
+/** Discover the transitions valid from an issue's current status. */
 export const listTransitions = task(
   { name: "jira.listTransitions", retry: JIRA_RETRY },
   listTransitionsImpl,

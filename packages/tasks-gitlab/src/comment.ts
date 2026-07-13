@@ -18,7 +18,7 @@ export async function commentImpl(
   return { iid: input.iid, noteId: id };
 }
 
-/** gitlab.comment — add a note to an issue or merge request. */
+/** Add a note to an issue or merge request. */
 export const comment = task(
   { name: "gitlab.comment", retry: GITLAB_RETRY },
   commentImpl,

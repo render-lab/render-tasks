@@ -15,7 +15,7 @@ export async function upsertContactImpl(
   return { contactId: id, created };
 }
 
-/** hubspot.upsertContact — find-or-create a contact by email. */
+/** Find-or-create a contact by email. */
 export const upsertContact = task(
   { name: "hubspot.upsertContact", retry: HUBSPOT_RETRY },
   upsertContactImpl,

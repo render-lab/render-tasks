@@ -23,7 +23,7 @@ export async function awaitReviewImpl(
   }, `LangSmith review of queue "${input.queueId}" is still pending: not every run has all required feedback keys.`);
 }
 
-/** langsmith.awaitReview — durably block until every run is fully reviewed. */
+/** Block until every run is fully reviewed. */
 export const awaitReview = task(
   { name: "langsmith.awaitReview", retry: LANGSMITH_REVIEW_RETRY },
   awaitReviewImpl,

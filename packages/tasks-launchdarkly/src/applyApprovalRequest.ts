@@ -18,7 +18,7 @@ export async function applyApprovalRequestImpl(
   return deps.launchdarkly.applyApprovalRequest(input.approvalRequestId);
 }
 
-/** launchdarkly.applyApprovalRequest — execute an approved flag change. */
+/** Execute an approved flag change. */
 export const applyApprovalRequest = task(
   { name: "launchdarkly.applyApprovalRequest", retry: LAUNCHDARKLY_NO_RETRY },
   applyApprovalRequestImpl,

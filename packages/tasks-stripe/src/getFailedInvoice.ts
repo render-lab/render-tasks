@@ -15,7 +15,7 @@ export async function getFailedInvoiceImpl(
   return deps.stripe.getInvoice(input.invoiceId);
 }
 
-/** stripe.getFailedInvoice — fetch an invoice as an InvoiceDTO. */
+/** Fetch an invoice as an InvoiceDTO. */
 export const getFailedInvoice = task(
   { name: "stripe.getFailedInvoice", retry: STRIPE_RETRY },
   getFailedInvoiceImpl,

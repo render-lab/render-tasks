@@ -25,7 +25,7 @@ export async function deleteEntryImpl(
   return { id: input.id, deleted: true };
 }
 
-/** contentful.deleteEntry — delete an entry by id (must be unpublished first). */
+/** Delete an entry by id (must be unpublished first). */
 export const deleteEntry = task(
   { name: "contentful.deleteEntry", retry: CONTENTFUL_RETRY },
   deleteEntryImpl,

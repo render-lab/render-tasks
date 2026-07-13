@@ -46,7 +46,7 @@ export async function awaitApprovalImpl(
   }
 }
 
-/** launchdarkly.awaitApproval — block until an approval request is approved, or throw. */
+/** Block until an approval request is approved, or throw. */
 export const awaitApproval = task(
   { name: "launchdarkly.awaitApproval", retry: LAUNCHDARKLY_APPROVAL_RETRY },
   awaitApprovalImpl,

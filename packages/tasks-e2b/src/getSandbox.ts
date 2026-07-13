@@ -14,7 +14,7 @@ export async function getSandboxImpl(
   return deps.e2b.getSandbox(input.sandboxId);
 }
 
-/** e2b.getSandbox — fetch the current JSON state of a sandbox by id. */
+/** Fetch the current JSON state of a sandbox by id. */
 export const getSandbox = task(
   { name: "e2b.getSandbox", retry: E2B_READ_RETRY },
   getSandboxImpl,

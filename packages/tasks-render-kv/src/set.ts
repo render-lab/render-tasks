@@ -9,5 +9,5 @@ export async function setImpl(input: SetInput, deps: KvDeps = defaultDeps): Prom
   return { ok: true };
 }
 
-/** kv.set — write a key (optional `ttlSeconds`). */
+/** Write a key (optional `ttlSeconds`). */
 export const set = task({ name: "kv.set", retry: KV_RETRY }, setImpl);

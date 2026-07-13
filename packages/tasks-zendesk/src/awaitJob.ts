@@ -38,7 +38,7 @@ export async function awaitJobImpl(
   }
 }
 
-/** zendesk.awaitJob — block until a bulk/async job completes, or throw on failure. */
+/** Block until a bulk/async job completes, or throw on failure. */
 export const awaitJob = task(
   { name: "zendesk.awaitJob", retry: ZENDESK_AWAIT_RETRY },
   awaitJobImpl,

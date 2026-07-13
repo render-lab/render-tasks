@@ -12,7 +12,7 @@ export async function getPRImpl(
   return deps.github.getPR(owner, repo, input.number);
 }
 
-/** github.getPR — fetch a PR's state, head/base, mergeable, and draft flags. */
+/** Fetch a PR's state, head/base, mergeable, and draft flags. */
 export const getPR = task(
   { name: "github.getPR", retry: GITHUB_RETRY },
   getPRImpl,

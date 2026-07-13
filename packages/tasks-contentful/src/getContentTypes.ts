@@ -16,7 +16,7 @@ export async function getContentTypesImpl(
   return deps.contentful.getContentTypes(input);
 }
 
-/** contentful.getContentTypes — list the content model (Management API). */
+/** List the content model (Management API). */
 export const getContentTypes = task(
   { name: "contentful.getContentTypes", retry: CONTENTFUL_RETRY },
   getContentTypesImpl,

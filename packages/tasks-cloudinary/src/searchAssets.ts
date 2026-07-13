@@ -14,7 +14,7 @@ export async function searchAssetsImpl(
   return deps.cloudinary.searchAssets(input);
 }
 
-/** cloudinary.searchAssets — search the asset library with pagination. */
+/** Search the asset library with pagination. */
 export const searchAssets = task(
   { name: "cloudinary.searchAssets", retry: CLOUDINARY_SAFE_RETRY },
   searchAssetsImpl,

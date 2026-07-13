@@ -25,7 +25,7 @@ export async function createAssetImpl(
   return deps.contentful.createAsset(input);
 }
 
-/** contentful.createAsset — create and process an asset (Management API). */
+/** Create and process an asset (Management API). */
 export const createAsset = task(
   { name: "contentful.createAsset", retry: CONTENTFUL_NO_RETRY },
   createAssetImpl,

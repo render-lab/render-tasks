@@ -36,7 +36,7 @@ export async function upsertPageImpl(
   return simplifyPage(created);
 }
 
-/** notion.upsertPage — create a database page, or update the row with a matching title. */
+/** Create a database page, or update the row with a matching title. */
 export const upsertPage = task(
   { name: "notion.upsertPage", retry: NOTION_RETRY },
   upsertPageImpl,

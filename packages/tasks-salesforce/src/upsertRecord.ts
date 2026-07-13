@@ -17,7 +17,7 @@ export async function upsertRecordImpl(
   return { id: result.id, object: input.object, created: result.created };
 }
 
-/** salesforce.upsertRecord — idempotent external-ID upsert. */
+/** Idempotent external-ID upsert. */
 export const upsertRecord = task(
   { name: "salesforce.upsertRecord", retry: SALESFORCE_SAFE_WRITE_RETRY },
   upsertRecordImpl,

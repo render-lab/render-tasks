@@ -12,7 +12,7 @@ export async function reviewPRImpl(
   return deps.github.reviewPR(owner, repo, input.number, input.event, input.body);
 }
 
-/** github.reviewPR — submit an approve/request-changes/comment review. */
+/** Submit an approve/request-changes/comment review. */
 export const reviewPR = task(
   { name: "github.reviewPR", retry: GITHUB_RETRY },
   reviewPRImpl,

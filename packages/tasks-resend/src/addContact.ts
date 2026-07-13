@@ -11,7 +11,7 @@ export async function addContactImpl(
   return deps.email.addContact(input);
 }
 
-/** resend.addContact — add a contact to an audience (requires a key). */
+/** Add a contact to an audience (requires a key). */
 export const addContact = task(
   { name: "resend.addContact", retry: EMAIL_RETRY },
   addContactImpl,

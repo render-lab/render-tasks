@@ -16,7 +16,7 @@ export async function exportDubbingImpl(
   return { media: await deps.elevenlabs.exportDubbing(input) };
 }
 
-/** elevenlabs.exportDubbing — download a completed dub track as bounded media. */
+/** Download a completed dub track as bounded media. */
 export const exportDubbing = task(
   { name: "elevenlabs.exportDubbing", retry: ELEVENLABS_READ_RETRY },
   exportDubbingImpl,

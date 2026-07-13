@@ -18,7 +18,7 @@ export async function uploadLargeAssetImpl(
   return { asset: await deps.cloudinary.ensureLargeUpload(input) };
 }
 
-/** cloudinary.uploadLargeAsset — chunked convergent upload for large media. */
+/** Chunked convergent upload for large media. */
 export const uploadLargeAsset = task(
   { name: "cloudinary.uploadLargeAsset", retry: CLOUDINARY_SAFE_RETRY },
   uploadLargeAssetImpl,

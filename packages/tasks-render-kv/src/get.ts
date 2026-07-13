@@ -9,5 +9,5 @@ export async function getImpl(input: GetInput, deps: KvDeps = defaultDeps): Prom
   return { value };
 }
 
-/** kv.get — read a key's string value. */
+/** Read a key's string value. */
 export const get = task({ name: "kv.get", retry: KV_RETRY }, getImpl);

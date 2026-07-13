@@ -38,7 +38,7 @@ export async function getSessionReplayImpl(
   };
 }
 
-/** browserbase.getSessionReplay — read replay page metadata and playlist URLs. */
+/** Read replay page metadata and playlist URLs. */
 export const getSessionReplay = task(
   { name: "browserbase.getSessionReplay", retry: BROWSERBASE_READ_RETRY },
   getSessionReplayImpl,

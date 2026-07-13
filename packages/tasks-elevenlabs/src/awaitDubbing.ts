@@ -33,7 +33,7 @@ export async function awaitDubbingImpl(
   }
 }
 
-/** elevenlabs.awaitDubbing — block until a dubbing job completes, or throw on failure. */
+/** Block until a dubbing job completes, or throw on failure. */
 export const awaitDubbing = task(
   { name: "elevenlabs.awaitDubbing", retry: ELEVENLABS_AWAIT_DUBBING_RETRY },
   awaitDubbingImpl,

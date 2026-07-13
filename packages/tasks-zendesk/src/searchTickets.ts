@@ -15,7 +15,7 @@ export async function searchTicketsImpl(
   return deps.zendesk.searchTickets(input);
 }
 
-/** zendesk.searchTickets — one cursor page of tickets matching a search query. */
+/** One cursor page of tickets matching a search query. */
 export const searchTickets = task(
   { name: "zendesk.searchTickets", retry: ZENDESK_READ_RETRY },
   searchTicketsImpl,

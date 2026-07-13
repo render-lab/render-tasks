@@ -11,7 +11,7 @@ export async function findFreeBusyImpl(
   return deps.gcal.findFreeBusy(input.timeMin, input.timeMax, input.calendarIds);
 }
 
-/** gcal.findFreeBusy — busy intervals per calendar over a window. */
+/** Busy intervals per calendar over a window. */
 export const findFreeBusy = task(
   { name: "gcal.findFreeBusy", retry: GCAL_RETRY },
   findFreeBusyImpl,

@@ -37,7 +37,7 @@ export async function upsertExamplesImpl(
   return { exampleIds };
 }
 
-/** langsmith.upsertExamples — create or update dataset examples by stable id. */
+/** Create or update dataset examples by stable id. */
 export const upsertExamples = task(
   { name: "langsmith.upsertExamples", retry: LANGSMITH_RETRY },
   upsertExamplesImpl,

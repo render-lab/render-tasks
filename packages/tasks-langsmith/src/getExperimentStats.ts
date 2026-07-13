@@ -23,7 +23,7 @@ export async function getExperimentStatsImpl(
   return deps.langsmith.getExperimentStats(input);
 }
 
-/** langsmith.getExperimentStats — read aggregate stats for an experiment. */
+/** Read aggregate stats for an experiment. */
 export const getExperimentStats = task(
   { name: "langsmith.getExperimentStats", retry: LANGSMITH_RETRY },
   getExperimentStatsImpl,

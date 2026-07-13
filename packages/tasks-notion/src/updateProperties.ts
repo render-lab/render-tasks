@@ -20,7 +20,7 @@ export async function updatePropertiesImpl(
   return simplifyPage(raw);
 }
 
-/** notion.updateProperties — update a page's row fields, leaving its body untouched. */
+/** Update a page's row fields, leaving its body untouched. */
 export const updateProperties = task(
   { name: "notion.updateProperties", retry: NOTION_RETRY },
   updatePropertiesImpl,

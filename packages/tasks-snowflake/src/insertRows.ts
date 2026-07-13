@@ -36,7 +36,7 @@ export async function insertRowsImpl(
   };
 }
 
-/** snowflake.insertRows — insert rows via a parameterized, bind-safe INSERT. */
+/** Insert rows via a parameterized, bind-safe INSERT. */
 export const insertRows = task(
   { name: "snowflake.insertRows", retry: SNOWFLAKE_REQUEST_RETRY },
   insertRowsImpl,

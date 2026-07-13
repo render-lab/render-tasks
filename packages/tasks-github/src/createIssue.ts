@@ -17,7 +17,7 @@ export async function createIssueImpl(
   });
 }
 
-/** github.createIssue — open a new issue and return it as an IssueDTO. */
+/** Open a new issue and return it as an IssueDTO. */
 export const createIssue = task(
   { name: "github.createIssue", retry: GITHUB_RETRY },
   createIssueImpl,

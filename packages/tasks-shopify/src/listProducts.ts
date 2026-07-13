@@ -11,7 +11,7 @@ export async function listProductsImpl(
   return deps.shopify.listProducts(input.limit ?? 20);
 }
 
-/** shopify.listProducts — list products. */
+/** List products. */
 export const listProducts = task(
   { name: "shopify.listProducts", retry: SHOPIFY_RETRY },
   listProductsImpl,

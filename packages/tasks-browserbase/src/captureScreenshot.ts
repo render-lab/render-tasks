@@ -46,7 +46,7 @@ export async function captureScreenshotImpl(
 }
 
 /**
- * browserbase.captureScreenshot — capture a bounded screenshot.
+ * Capture a bounded screenshot.
  *
  * Zero retries: capture is a live-page side effect against an ephemeral
  * connection, so it is never silently replayed.

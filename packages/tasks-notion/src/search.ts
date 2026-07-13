@@ -12,5 +12,5 @@ export async function searchImpl(
   return raw.map(simplifySearchResult);
 }
 
-/** notion.search — full-text search across pages and databases. */
+/** Full-text search across pages and databases. */
 export const search = task({ name: "notion.search", retry: NOTION_RETRY }, searchImpl);

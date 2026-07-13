@@ -19,7 +19,7 @@ export async function startBulkUpdateImpl(
   return deps.zendesk.startBulkUpdate(input);
 }
 
-/** zendesk.startBulkUpdate — start a safe-update `update_many` job over up to 100 tickets. */
+/** Start a safe-update `update_many` job over up to 100 tickets. */
 export const startBulkUpdate = task(
   { name: "zendesk.startBulkUpdate", retry: ZENDESK_SAFE_WRITE_RETRY },
   startBulkUpdateImpl,

@@ -11,7 +11,7 @@ export async function searchImpl(
   return deps.firecrawl.search(input);
 }
 
-/** firecrawl.search — search the web/news with optional per-hit scraping. */
+/** Search the web/news with optional per-hit scraping. */
 export const search = task(
   { name: "firecrawl.search", retry: FIRECRAWL_RETRY },
   searchImpl,

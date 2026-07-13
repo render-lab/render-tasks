@@ -12,7 +12,7 @@ export async function createPortalLinkImpl(
 }
 
 /**
- * workos.createPortalLink — generate a short-lived Admin Portal link. Zero
+ * Generate a short-lived Admin Portal link. Zero
  * retries: each call mints a new link, so a retry would waste a fresh one.
  */
 export const createPortalLink = task(

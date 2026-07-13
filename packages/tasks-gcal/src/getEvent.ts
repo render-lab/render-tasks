@@ -11,7 +11,7 @@ export async function getEventImpl(
   return deps.gcal.getEvent(input.calendarId, input.eventId);
 }
 
-/** gcal.getEvent — fetch a single event by id. */
+/** Fetch a single event by id. */
 export const getEvent = task(
   { name: "gcal.getEvent", retry: GCAL_RETRY },
   getEventImpl,

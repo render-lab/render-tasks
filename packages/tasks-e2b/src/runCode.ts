@@ -75,7 +75,7 @@ export async function runCodeImpl(
   };
 }
 
-/** e2b.runCode — execute code in a sandbox, once, with bounded text and images. */
+/** Execute code in a sandbox, once, with bounded text and images. */
 export const runCode = task(
   { name: "e2b.runCode", retry: E2B_NO_RETRY },
   runCodeImpl,

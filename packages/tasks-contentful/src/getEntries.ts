@@ -14,7 +14,7 @@ export async function getEntriesImpl(
   return deps.contentful.getEntries(input.query ?? {});
 }
 
-/** contentful.getEntries — query published entries (Delivery API). */
+/** Query published entries (Delivery API). */
 export const getEntries = task(
   { name: "contentful.getEntries", retry: CONTENTFUL_RETRY },
   getEntriesImpl,

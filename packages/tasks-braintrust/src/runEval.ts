@@ -22,7 +22,7 @@ export async function runEvalImpl(
   return deps.braintrust.runEval(input);
 }
 
-/** braintrust.runEval — run a saved-function evaluation and map its summary. */
+/** Run a saved-function evaluation and map its summary. */
 export const runEval = task(
   { name: "braintrust.runEval", retry: BRAINTRUST_NO_RETRY },
   runEvalImpl,

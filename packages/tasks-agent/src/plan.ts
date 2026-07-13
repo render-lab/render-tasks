@@ -38,5 +38,5 @@ export async function planImpl(
   return { steps, model: res.model };
 }
 
-/** agent.plan — durable goal decomposition. */
+/** Goal decomposition. */
 export const plan = task({ name: "agent.plan", retry: AGENT_RETRY }, planImpl);

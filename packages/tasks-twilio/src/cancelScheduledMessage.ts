@@ -20,7 +20,7 @@ export async function cancelScheduledMessageImpl(
   return { message, canceled: true };
 }
 
-/** twilio.cancelScheduledMessage — cancel a message scheduled via a Messaging Service. */
+/** Cancel a message scheduled via a Messaging Service. */
 export const cancelScheduledMessage = task(
   { name: "twilio.cancelScheduledMessage", retry: TWILIO_NO_RETRY },
   cancelScheduledMessageImpl,

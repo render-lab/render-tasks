@@ -12,7 +12,7 @@ export async function commentOnIssueImpl(
   return deps.github.commentOnIssue(owner, repo, input.number, input.body);
 }
 
-/** github.commentOnIssue — add a comment to an issue (or PR). */
+/** Add a comment to an issue (or PR). */
 export const commentOnIssue = task(
   { name: "github.commentOnIssue", retry: GITHUB_RETRY },
   commentOnIssueImpl,

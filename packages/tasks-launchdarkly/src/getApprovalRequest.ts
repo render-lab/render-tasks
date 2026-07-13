@@ -14,7 +14,7 @@ export async function getApprovalRequestImpl(
   return deps.launchdarkly.getApprovalRequest(input.approvalRequestId);
 }
 
-/** launchdarkly.getApprovalRequest — read an approval request's review and execution status. */
+/** Read an approval request's review and execution status. */
 export const getApprovalRequest = task(
   { name: "launchdarkly.getApprovalRequest", retry: LAUNCHDARKLY_RETRY },
   getApprovalRequestImpl,

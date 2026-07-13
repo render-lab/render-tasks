@@ -18,5 +18,5 @@ export async function completeImpl(
   return { text: res.text, model: res.model };
 }
 
-/** llm.complete — durable, retry-tuned free-form completion. */
+/** Retry-tuned free-form completion. */
 export const complete = task({ name: "llm.complete", retry: LLM_RETRY }, completeImpl);

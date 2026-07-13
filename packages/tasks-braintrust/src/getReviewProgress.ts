@@ -29,7 +29,7 @@ export async function getReviewProgressImpl(
   return deps.braintrust.getReviewProgress(input);
 }
 
-/** braintrust.getReviewProgress — read human-review progress for an experiment. */
+/** Read human-review progress for an experiment. */
 export const getReviewProgress = task(
   { name: "braintrust.getReviewProgress", retry: BRAINTRUST_RETRY },
   getReviewProgressImpl,

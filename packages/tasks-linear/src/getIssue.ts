@@ -11,7 +11,7 @@ export async function getIssueImpl(
   return deps.linear.getIssue(input);
 }
 
-/** linear.getIssue — fetch one issue by id or identifier. */
+/** Fetch one issue by id or identifier. */
 export const getIssue = task(
   { name: "linear.getIssue", retry: LINEAR_RETRY },
   getIssueImpl,

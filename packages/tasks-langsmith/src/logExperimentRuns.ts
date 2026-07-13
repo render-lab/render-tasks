@@ -50,7 +50,7 @@ export async function logExperimentRunsImpl(
   return { runIds };
 }
 
-/** langsmith.logExperimentRuns — batch-log experiment runs by stable id. */
+/** Batch-log experiment runs by stable id. */
 export const logExperimentRuns = task(
   { name: "langsmith.logExperimentRuns", retry: LANGSMITH_RETRY },
   logExperimentRunsImpl,

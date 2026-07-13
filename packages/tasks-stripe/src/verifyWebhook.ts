@@ -16,7 +16,7 @@ export async function verifyWebhookImpl(
   return deps.stripe.verifyWebhook(input.payload, input.signature, input.secret);
 }
 
-/** stripe.verifyWebhook — verify a webhook signature and return the event. */
+/** Verify a webhook signature and return the event. */
 export const verifyWebhook = task(
   { name: "stripe.verifyWebhook", retry: STRIPE_RETRY },
   verifyWebhookImpl,

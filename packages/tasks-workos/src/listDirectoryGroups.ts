@@ -20,7 +20,7 @@ export async function listDirectoryGroupsImpl(
   return deps.workos.listDirectoryGroups(input);
 }
 
-/** workos.listDirectoryGroups — read one page of directory groups. Read-only. */
+/** Read one page of directory groups. Read-only. */
 export const listDirectoryGroups = task(
   { name: "workos.listDirectoryGroups", retry: WORKOS_RETRY },
   listDirectoryGroupsImpl,

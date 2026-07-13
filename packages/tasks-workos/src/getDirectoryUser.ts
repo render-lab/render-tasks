@@ -15,7 +15,7 @@ export async function getDirectoryUserImpl(
   return deps.workos.getDirectoryUser(input.directoryUserId);
 }
 
-/** workos.getDirectoryUser — read a single directory user. Read-only, retryable. */
+/** Read a single directory user. Read-only, retryable. */
 export const getDirectoryUser = task(
   { name: "workos.getDirectoryUser", retry: WORKOS_RETRY },
   getDirectoryUserImpl,

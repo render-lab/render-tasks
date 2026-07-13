@@ -26,7 +26,7 @@ export async function createExportImpl(
   return deps.posthog.createExport(input);
 }
 
-/** posthog.createExport — start an insight, dashboard, or query export. */
+/** Start an insight, dashboard, or query export. */
 export const createExport = task(
   { name: "posthog.createExport", retry: POSTHOG_NO_RETRY },
   createExportImpl,

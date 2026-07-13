@@ -16,7 +16,7 @@ export async function deleteNamespaceImpl(
   return { indexName: input.indexName, name: input.name, deleted: true };
 }
 
-/** pinecone.deleteNamespace — delete a namespace; a missing namespace is success. */
+/** Delete a namespace; a missing namespace is success. */
 export const deleteNamespace = task(
   { name: "pinecone.deleteNamespace", retry: PINECONE_RETRY },
   deleteNamespaceImpl,

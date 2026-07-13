@@ -12,7 +12,7 @@ export async function assignIssueImpl(
   return { issueId: input.issueId, assignee: input.assignee };
 }
 
-/** sentry.assignIssue — assign an issue to a user or team. */
+/** Assign an issue to a user or team. */
 export const assignIssue = task(
   { name: "sentry.assignIssue", retry: SENTRY_RETRY },
   assignIssueImpl,

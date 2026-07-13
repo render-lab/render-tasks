@@ -48,7 +48,7 @@ export async function startReviewImpl(
   return deps.langsmith.startReview({ ...input, runIds: uniqueRunIds });
 }
 
-/** langsmith.startReview — ensure a review queue and assign stable run IDs. */
+/** Ensure a review queue and assign stable run IDs. */
 export const startReview = task(
   { name: "langsmith.startReview", retry: LANGSMITH_RETRY },
   startReviewImpl,

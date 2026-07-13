@@ -11,7 +11,7 @@ export async function getVersionsImpl(
   return deps.figma.getVersions(input.fileKey);
 }
 
-/** figma.getVersions — list a file's saved version history. */
+/** List a file's saved version history. */
 export const getVersions = task(
   { name: "figma.getVersions", retry: FIGMA_RETRY },
   getVersionsImpl,

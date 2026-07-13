@@ -12,5 +12,5 @@ export async function sendImpl(
   return { id, delivered };
 }
 
-/** resend.send — send via Resend (console fallback if no key set). */
+/** Send via Resend (console fallback if no key set). */
 export const send = task({ name: "resend.send", retry: EMAIL_RETRY }, sendImpl);

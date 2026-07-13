@@ -63,7 +63,7 @@ export async function writeFilesImpl(
   return { sandboxId: input.sandboxId, files };
 }
 
-/** e2b.writeFiles — write a bounded batch of files into a sandbox, once. */
+/** Write a bounded batch of files into a sandbox, once. */
 export const writeFiles = task(
   { name: "e2b.writeFiles", retry: E2B_NO_RETRY },
   writeFilesImpl,

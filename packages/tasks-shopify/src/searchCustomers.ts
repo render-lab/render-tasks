@@ -11,7 +11,7 @@ export async function searchCustomersImpl(
   return deps.shopify.searchCustomers(input.query, input.limit ?? 20);
 }
 
-/** shopify.searchCustomers — search customers by a Shopify query string. */
+/** Search customers by a Shopify query string. */
 export const searchCustomers = task(
   { name: "shopify.searchCustomers", retry: SHOPIFY_RETRY },
   searchCustomersImpl,

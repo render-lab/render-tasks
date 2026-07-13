@@ -22,5 +22,5 @@ export async function chatTurnImpl(
   return { text: res.text, model: res.model };
 }
 
-/** llm.chat — durable, retry-tuned multi-turn conversation. */
+/** Retry-tuned multi-turn conversation. */
 export const chatTurn = task({ name: "llm.chat", retry: LLM_RETRY }, chatTurnImpl);

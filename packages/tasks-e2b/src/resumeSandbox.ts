@@ -16,7 +16,7 @@ export async function resumeSandboxImpl(
   return { sandboxId: input.sandboxId, status: "running", changed: true };
 }
 
-/** e2b.resumeSandbox — bring a paused sandbox back to running. */
+/** Bring a paused sandbox back to running. */
 export const resumeSandbox = task(
   { name: "e2b.resumeSandbox", retry: E2B_LIFECYCLE_RETRY },
   resumeSandboxImpl,

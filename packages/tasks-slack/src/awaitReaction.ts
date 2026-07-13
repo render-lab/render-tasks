@@ -35,7 +35,7 @@ export async function awaitReactionImpl(
   };
 }
 
-/** slack.awaitReaction — durably block until a matching reaction appears. */
+/** Block until a matching reaction appears. */
 export const awaitReaction = task(
   { name: "slack.awaitReaction", retry: AWAIT_RETRY },
   awaitReactionImpl,

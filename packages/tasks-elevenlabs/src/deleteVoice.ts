@@ -16,7 +16,7 @@ export async function deleteVoiceImpl(
   return { voiceId: input.voiceId, deleted: true };
 }
 
-/** elevenlabs.deleteVoice — delete a voice; already-removed is treated as success. */
+/** Delete a voice; already-removed is treated as success. */
 export const deleteVoice = task(
   { name: "elevenlabs.deleteVoice", retry: ELEVENLABS_READ_RETRY },
   deleteVoiceImpl,

@@ -11,7 +11,7 @@ export async function listCommentsImpl(
   return deps.figma.listComments(input.fileKey);
 }
 
-/** figma.listComments — list the comments on a file. */
+/** List the comments on a file. */
 export const listComments = task(
   { name: "figma.listComments", retry: FIGMA_RETRY },
   listCommentsImpl,

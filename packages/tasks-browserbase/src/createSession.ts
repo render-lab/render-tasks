@@ -60,7 +60,7 @@ export async function createSessionImpl(
 }
 
 /**
- * browserbase.createSession — start a browser session, idempotent by caller
+ * Start a browser session, idempotent by caller
  * key. Convergent retry: the find-before-create makes a retried attempt settle
  * on the same session rather than duplicating paid work.
  */

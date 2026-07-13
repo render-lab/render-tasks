@@ -12,7 +12,7 @@ export async function resumeServiceImpl(
   return { serviceId: input.serviceId, suspended: false };
 }
 
-/** render.resumeService — resume a suspended service. Idempotent. */
+/** Resume a suspended service. Idempotent. */
 export const resumeService = task(
   { name: "render.resumeService", retry: RENDER_RETRY },
   resumeServiceImpl,

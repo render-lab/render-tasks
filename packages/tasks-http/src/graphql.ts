@@ -47,5 +47,5 @@ export async function graphqlImpl(
   return result;
 }
 
-/** http.graphql — a durable GraphQL query/mutation that retries transient 5xx. */
+/** A GraphQL query/mutation that retries transient 5xx. */
 export const graphql = task({ name: "http.graphql", retry: HTTP_RETRY }, graphqlImpl);

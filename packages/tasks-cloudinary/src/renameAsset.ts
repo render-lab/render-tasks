@@ -15,7 +15,7 @@ export async function renameAssetImpl(
   return { asset: await deps.cloudinary.renameAsset(input) };
 }
 
-/** cloudinary.renameAsset — move an asset to a new public id, convergently. */
+/** Move an asset to a new public id, convergently. */
 export const renameAsset = task(
   { name: "cloudinary.renameAsset", retry: CLOUDINARY_SAFE_RETRY },
   renameAssetImpl,

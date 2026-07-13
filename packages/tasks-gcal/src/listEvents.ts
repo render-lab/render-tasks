@@ -16,7 +16,7 @@ export async function listEventsImpl(
   );
 }
 
-/** gcal.listEvents — list events in a window (single, time-ordered). */
+/** List events in a window (single, time-ordered). */
 export const listEvents = task(
   { name: "gcal.listEvents", retry: GCAL_RETRY },
   listEventsImpl,

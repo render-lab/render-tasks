@@ -11,7 +11,7 @@ export async function addAttachmentImpl(
   return deps.jira.addAttachment(input.issueKey, input.filename, input.content);
 }
 
-/** jira.addAttachment — attach a file to an issue (multipart POST `/issue/{key}/attachments`). */
+/** Attach a file to an issue (multipart POST `/issue/{key}/attachments`). */
 export const addAttachment = task(
   { name: "jira.addAttachment", retry: JIRA_RETRY },
   addAttachmentImpl,

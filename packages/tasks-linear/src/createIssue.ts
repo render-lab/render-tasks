@@ -11,7 +11,7 @@ export async function createIssueImpl(
   return deps.linear.createIssue(input);
 }
 
-/** linear.createIssue — create an issue in a team. */
+/** Create an issue in a team. */
 export const createIssue = task(
   { name: "linear.createIssue", retry: LINEAR_RETRY },
   createIssueImpl,

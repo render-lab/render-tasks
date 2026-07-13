@@ -15,7 +15,7 @@ export async function cancelWebsetImpl(
   return deps.exa.cancelWebset(input.websetId);
 }
 
-/** exa.cancelWebset — cancel a Webset's running searches, idempotent to idle. */
+/** Cancel a Webset's running searches, idempotent to idle. */
 export const cancelWebset = task(
   { name: "exa.cancelWebset", retry: EXA_CANCEL_RETRY },
   cancelWebsetImpl,

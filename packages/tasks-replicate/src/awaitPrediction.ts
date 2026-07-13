@@ -36,7 +36,7 @@ export async function awaitPredictionImpl(
   }
 }
 
-/** replicate.awaitPrediction — block until a prediction succeeds, or throw. */
+/** Block until a prediction succeeds, or throw. */
 export const awaitPrediction = task(
   { name: "replicate.awaitPrediction", retry: REPLICATE_AWAIT_PREDICTION_RETRY },
   awaitPredictionImpl,

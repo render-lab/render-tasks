@@ -19,7 +19,7 @@ export async function deleteDocumentImpl(
   return { documentId: input.documentId, deleted: true };
 }
 
-/** strapi.delete — delete a document by documentId. */
+/** Delete a document by documentId. */
 export const deleteDocument = task(
   { name: "strapi.delete", retry: STRAPI_RETRY },
   deleteDocumentImpl,

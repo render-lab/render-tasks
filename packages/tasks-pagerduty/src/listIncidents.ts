@@ -15,7 +15,7 @@ export async function listIncidentsImpl(
   });
 }
 
-/** pagerduty.listIncidents — list incidents, optionally filtered by status/urgency. */
+/** List incidents, optionally filtered by status/urgency. */
 export const listIncidents = task(
   { name: "pagerduty.listIncidents", retry: PD_RETRY },
   listIncidentsImpl,

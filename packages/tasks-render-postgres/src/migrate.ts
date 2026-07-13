@@ -41,5 +41,5 @@ export async function migrateImpl(
   return { applied: pending.map((m) => m.name) };
 }
 
-/** postgres.migrate — apply named, idempotent schema migrations. */
+/** Apply named, idempotent schema migrations. */
 export const migrate = task({ name: "postgres.migrate", retry: PG_RETRY }, migrateImpl);

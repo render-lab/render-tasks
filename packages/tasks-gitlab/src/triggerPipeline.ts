@@ -11,7 +11,7 @@ export async function triggerPipelineImpl(
   return deps.gitlab.triggerPipeline(input.project, input.ref);
 }
 
-/** gitlab.triggerPipeline — start a new pipeline on a branch or tag. */
+/** Start a new pipeline on a branch or tag. */
 export const triggerPipeline = task(
   { name: "gitlab.triggerPipeline", retry: GITLAB_RETRY },
   triggerPipelineImpl,

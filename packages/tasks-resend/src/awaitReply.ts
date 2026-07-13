@@ -35,7 +35,7 @@ export async function awaitReplyImpl(
   };
 }
 
-/** resend.awaitReply — durably block until a matching reply arrives. */
+/** Block until a matching reply arrives. */
 export const awaitReply = task(
   { name: "resend.awaitReply", retry: AWAIT_REPLY_RETRY },
   awaitReplyImpl,

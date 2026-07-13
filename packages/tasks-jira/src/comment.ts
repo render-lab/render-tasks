@@ -12,7 +12,7 @@ export async function commentImpl(
   return { issueKey: input.issueKey, commentId: id };
 }
 
-/** jira.comment — add a comment to an issue (body converted to ADF). */
+/** Add a comment to an issue (body converted to ADF). */
 export const comment = task(
   { name: "jira.comment", retry: JIRA_RETRY },
   commentImpl,

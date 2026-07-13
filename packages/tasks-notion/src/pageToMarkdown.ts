@@ -13,7 +13,7 @@ export async function pageToMarkdownImpl(
   return { markdown: blocksToMarkdown(blocks), blocks: blocks.length };
 }
 
-/** notion.pageToMarkdown — read a page's top-level blocks as minimal markdown. */
+/** Read a page's top-level blocks as minimal markdown. */
 export const pageToMarkdown = task(
   { name: "notion.pageToMarkdown", retry: NOTION_RETRY },
   pageToMarkdownImpl,

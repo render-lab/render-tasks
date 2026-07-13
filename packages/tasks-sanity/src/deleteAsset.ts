@@ -17,7 +17,7 @@ export async function deleteAssetImpl(
   return { deletedIds };
 }
 
-/** sanity.deleteAsset — remove an asset document by id. */
+/** Remove an asset document by id. */
 export const deleteAsset = task(
   { name: "sanity.deleteAsset", retry: SANITY_RETRY },
   deleteAssetImpl,

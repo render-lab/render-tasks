@@ -28,7 +28,7 @@ export async function mergeWhenGreenImpl(
   });
 }
 
-/** github.mergeWhenGreen — merge a PR once its checks pass (durable wait). */
+/** Merge a PR once its checks pass (wait). */
 export const mergeWhenGreen = task(
   { name: "github.mergeWhenGreen", retry: GITHUB_RETRY },
   mergeWhenGreenImpl,

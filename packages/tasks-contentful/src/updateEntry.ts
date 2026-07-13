@@ -19,7 +19,7 @@ export async function updateEntryImpl(
   return deps.contentful.updateEntry(input);
 }
 
-/** contentful.updateEntry — update an entry's fields at a known version. */
+/** Update an entry's fields at a known version. */
 export const updateEntry = task(
   { name: "contentful.updateEntry", retry: CONTENTFUL_NO_RETRY },
   updateEntryImpl,

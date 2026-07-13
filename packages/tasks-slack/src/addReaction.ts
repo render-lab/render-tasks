@@ -16,7 +16,7 @@ export async function addReactionImpl(
   });
 }
 
-/** slack.addReaction — add an emoji reaction to a message (Web API). */
+/** Add an emoji reaction to a message (Web API). */
 export const addReaction = task(
   { name: "slack.addReaction", retry: SLACK_RETRY },
   addReactionImpl,

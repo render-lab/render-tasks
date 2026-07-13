@@ -15,7 +15,7 @@ export async function cancelBulkJobImpl(
   return deps.salesforce.cancelBulkJob(input);
 }
 
-/** salesforce.cancelBulkJob — abort a Bulk ingest or query job. */
+/** Abort a Bulk ingest or query job. */
 export const cancelBulkJob = task(
   { name: "salesforce.cancelBulkJob", retry: SALESFORCE_SAFE_WRITE_RETRY },
   cancelBulkJobImpl,

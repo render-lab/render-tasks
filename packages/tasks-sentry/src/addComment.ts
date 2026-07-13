@@ -11,7 +11,7 @@ export async function addCommentImpl(
   return deps.sentry.addComment(input.issueId, input.text);
 }
 
-/** sentry.addComment — post a note on an issue's activity feed. */
+/** Post a note on an issue's activity feed. */
 export const addComment = task(
   { name: "sentry.addComment", retry: SENTRY_RETRY },
   addCommentImpl,

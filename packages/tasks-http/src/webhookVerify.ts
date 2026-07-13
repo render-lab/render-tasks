@@ -27,7 +27,7 @@ export async function webhookVerifyImpl(
   return { valid };
 }
 
-/** http.webhookVerify — verify an inbound webhook HMAC signature (pure, no retry). */
+/** Verify an inbound webhook HMAC signature (pure, no retry). */
 export const webhookVerify = task(
   { name: "http.webhookVerify", retry: NO_RETRY },
   webhookVerifyImpl,

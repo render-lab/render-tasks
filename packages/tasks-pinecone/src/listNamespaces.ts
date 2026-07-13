@@ -20,7 +20,7 @@ export async function listNamespacesImpl(
   return deps.pinecone.listNamespaces(input);
 }
 
-/** pinecone.listNamespaces — list an index's namespaces, one bounded page. */
+/** List an index's namespaces, one bounded page. */
 export const listNamespaces = task(
   { name: "pinecone.listNamespaces", retry: PINECONE_RETRY },
   listNamespacesImpl,

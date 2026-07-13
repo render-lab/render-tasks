@@ -17,7 +17,7 @@ export async function updateMessageImpl(
   });
 }
 
-/** slack.updateMessage — edit an existing message in place (Web API). */
+/** Edit an existing message in place (Web API). */
 export const updateMessage = task(
   { name: "slack.updateMessage", retry: SLACK_RETRY },
   updateMessageImpl,

@@ -16,7 +16,7 @@ export async function shareImpl(
   );
 }
 
-/** gdrive.share — grant a permission on a file (essential for hand-off). */
+/** Grant a permission on a file (essential for hand-off). */
 export const share = task(
   { name: "gdrive.share", retry: GDRIVE_RETRY },
   shareImpl,

@@ -11,7 +11,7 @@ export async function searchCodeImpl(
   return deps.github.searchCode(input.query, input.limit ?? 30);
 }
 
-/** github.searchCode — search code and return flattened hits. */
+/** Search code and return flattened hits. */
 export const searchCode = task(
   { name: "github.searchCode", retry: GITHUB_RETRY },
   searchCodeImpl,

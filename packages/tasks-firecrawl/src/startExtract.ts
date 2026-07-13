@@ -19,7 +19,7 @@ export async function startExtractImpl(
   return deps.firecrawl.startExtract(input);
 }
 
-/** firecrawl.startExtract — start an async structured-extraction job. */
+/** Start an async structured-extraction job. */
 export const startExtract = task(
   { name: "firecrawl.startExtract", retry: FIRECRAWL_TRIGGER_RETRY },
   startExtractImpl,

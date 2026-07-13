@@ -12,7 +12,7 @@ export async function updateIssueImpl(
   return { key: input.issueKey, updated: true };
 }
 
-/** jira.updateIssue — set fields on an issue (PUT `/issue/{key}`). */
+/** Set fields on an issue (PUT `/issue/{key}`). */
 export const updateIssue = task(
   { name: "jira.updateIssue", retry: JIRA_RETRY },
   updateIssueImpl,

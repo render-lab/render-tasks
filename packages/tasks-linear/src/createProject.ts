@@ -11,7 +11,7 @@ export async function createProjectImpl(
   return deps.linear.createProject(input);
 }
 
-/** linear.createProject — create a project spanning one or more teams. */
+/** Create a project spanning one or more teams. */
 export const createProject = task(
   { name: "linear.createProject", retry: LINEAR_RETRY },
   createProjectImpl,

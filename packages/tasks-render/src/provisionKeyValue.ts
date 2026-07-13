@@ -28,7 +28,7 @@ export async function provisionKeyValueImpl(
   return latest!;
 }
 
-/** render.provisionKeyValue — create a Render Key Value and wait until available. */
+/** Create a Render Key Value and wait until available. */
 export const provisionKeyValue = task(
   { name: "render.provisionKeyValue", retry: PROVISION_RETRY },
   provisionKeyValueImpl,

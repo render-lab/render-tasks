@@ -41,7 +41,7 @@ export async function updateFeatureFlagImpl(
   return deps.posthog.updateFeatureFlag(input);
 }
 
-/** posthog.updateFeatureFlag — patch a feature flag with absolute values. */
+/** Patch a feature flag with absolute values. */
 export const updateFeatureFlag = task(
   { name: "posthog.updateFeatureFlag", retry: POSTHOG_RETRY },
   updateFeatureFlagImpl,

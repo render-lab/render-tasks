@@ -23,7 +23,7 @@ export async function deleteVectorsImpl(
   return { deleted: true };
 }
 
-/** pinecone.deleteVectors — delete by IDs, filter, or the whole namespace. */
+/** Delete by IDs, filter, or the whole namespace. */
 export const deleteVectors = task(
   { name: "pinecone.deleteVectors", retry: PINECONE_RETRY },
   deleteVectorsImpl,

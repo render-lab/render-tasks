@@ -11,7 +11,7 @@ export async function listOrdersImpl(
   return deps.shopify.listOrders(input.status ?? "any", input.limit ?? 20);
 }
 
-/** shopify.listOrders — list orders filtered by status. */
+/** List orders filtered by status. */
 export const listOrders = task(
   { name: "shopify.listOrders", retry: SHOPIFY_RETRY },
   listOrdersImpl,

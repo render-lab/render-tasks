@@ -11,7 +11,7 @@ export async function listTeamsImpl(
   return deps.linear.listTeams(input);
 }
 
-/** linear.listTeams — list teams, for discovering a teamId. */
+/** List teams, for discovering a teamId. */
 export const listTeams = task(
   { name: "linear.listTeams", retry: LINEAR_RETRY },
   listTeamsImpl,

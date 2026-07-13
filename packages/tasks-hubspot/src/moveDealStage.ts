@@ -14,7 +14,7 @@ export async function moveDealStageImpl(
   return deps.hubspot.updateDeal(input.dealId, { dealstage: input.stage });
 }
 
-/** hubspot.moveDealStage — set a deal's stage. */
+/** Set a deal's stage. */
 export const moveDealStage = task(
   { name: "hubspot.moveDealStage", retry: HUBSPOT_RETRY },
   moveDealStageImpl,

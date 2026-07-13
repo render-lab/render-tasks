@@ -9,5 +9,5 @@ export async function incrImpl(input: IncrInput, deps: KvDeps = defaultDeps): Pr
   return { value };
 }
 
-/** kv.incr — atomic counter increment. */
+/** Atomic counter increment. */
 export const incr = task({ name: "kv.incr", retry: KV_RETRY }, incrImpl);

@@ -11,7 +11,7 @@ export async function createBroadcastImpl(
   return deps.email.createBroadcast(input);
 }
 
-/** resend.createBroadcast — create a broadcast against an audience (requires a key). */
+/** Create a broadcast against an audience (requires a key). */
 export const createBroadcast = task(
   { name: "resend.createBroadcast", retry: EMAIL_RETRY },
   createBroadcastImpl,

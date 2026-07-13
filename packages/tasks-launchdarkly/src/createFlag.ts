@@ -21,7 +21,7 @@ export async function createFlagImpl(
   return deps.launchdarkly.createFlag(input);
 }
 
-/** launchdarkly.createFlag — create a feature flag in a project. */
+/** Create a feature flag in a project. */
 export const createFlag = task(
   { name: "launchdarkly.createFlag", retry: LAUNCHDARKLY_NO_RETRY },
   createFlagImpl,

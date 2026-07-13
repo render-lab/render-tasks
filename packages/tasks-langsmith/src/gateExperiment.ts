@@ -89,7 +89,7 @@ export async function gateExperimentImpl(
   return { passed: true, stats };
 }
 
-/** langsmith.gateExperiment — pass only when every release threshold is met. */
+/** Pass only when every release threshold is met. */
 export const gateExperiment = task(
   { name: "langsmith.gateExperiment", retry: LANGSMITH_NO_RETRY },
   gateExperimentImpl,

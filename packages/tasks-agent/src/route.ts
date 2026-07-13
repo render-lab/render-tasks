@@ -54,7 +54,7 @@ export async function routeImpl(
   };
 }
 
-/** agent.route — durable goal-to-route selection. */
+/** Goal-to-route selection. */
 export const route = task(
   { name: "agent.route", retry: AGENT_RETRY },
   routeImpl,

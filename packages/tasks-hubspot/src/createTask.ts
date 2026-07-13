@@ -17,7 +17,7 @@ export async function createTaskImpl(
   return { taskId: id };
 }
 
-/** hubspot.createTask — create a task engagement, optionally on a contact. */
+/** Create a task engagement, optionally on a contact. */
 export const createTask = task(
   { name: "hubspot.createTask", retry: HUBSPOT_RETRY },
   createTaskImpl,

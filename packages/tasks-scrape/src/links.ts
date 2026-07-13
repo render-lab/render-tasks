@@ -17,7 +17,7 @@ export async function extractPageLinksImpl(
   return { url: res.url, links: extractLinks(res.body, res.url) };
 }
 
-/** scrape.extractLinks — fetch a URL and return its absolute links. */
+/** Fetch a URL and return its absolute links. */
 export const extractPageLinks = task(
   { name: "scrape.extractLinks", retry: SCRAPE_RETRY },
   extractPageLinksImpl,

@@ -11,7 +11,7 @@ export async function acknowledgeImpl(
   return deps.pagerduty.enqueue("acknowledge", { dedupKey: input.dedupKey });
 }
 
-/** pagerduty.acknowledge — acknowledge an open incident by its dedup key. */
+/** Acknowledge an open incident by its dedup key. */
 export const acknowledge = task(
   { name: "pagerduty.acknowledge", retry: PD_RETRY },
   acknowledgeImpl,

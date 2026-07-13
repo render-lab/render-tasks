@@ -12,7 +12,7 @@ export async function listChannelHistoryImpl(
   return web.getChannelHistory(input.channel, input.limit);
 }
 
-/** slack.listChannelHistory — read recent channel messages (Web API). */
+/** Read recent channel messages (Web API). */
 export const listChannelHistory = task(
   { name: "slack.listChannelHistory", retry: SLACK_RETRY },
   listChannelHistoryImpl,

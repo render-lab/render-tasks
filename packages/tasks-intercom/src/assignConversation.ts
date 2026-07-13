@@ -15,7 +15,7 @@ export async function assignConversationImpl(
   );
 }
 
-/** intercom.assignConversation — assign a conversation to an admin or team. */
+/** Assign a conversation to an admin or team. */
 export const assignConversation = task(
   { name: "intercom.assignConversation", retry: INTERCOM_RETRY },
   assignConversationImpl,

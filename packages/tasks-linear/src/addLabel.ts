@@ -11,7 +11,7 @@ export async function addLabelImpl(
   return deps.linear.addLabel(input);
 }
 
-/** linear.addLabel — add a label to an issue (merges with existing labels). */
+/** Add a label to an issue (merges with existing labels). */
 export const addLabel = task(
   { name: "linear.addLabel", retry: LINEAR_RETRY },
   addLabelImpl,

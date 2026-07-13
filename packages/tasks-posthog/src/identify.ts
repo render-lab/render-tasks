@@ -17,7 +17,7 @@ export async function identifyImpl(
   return { accepted: true, eventCount: 1 };
 }
 
-/** posthog.identify — attach person properties to a distinct id. */
+/** Attach person properties to a distinct id. */
 export const identify = task(
   { name: "posthog.identify", retry: POSTHOG_NO_RETRY },
   identifyImpl,

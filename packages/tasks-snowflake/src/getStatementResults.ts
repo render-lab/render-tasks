@@ -25,7 +25,7 @@ export async function getStatementResultsImpl(
   });
 }
 
-/** snowflake.getStatementResults — fetch one bounded result partition. */
+/** Fetch one bounded result partition. */
 export const getStatementResults = task(
   { name: "snowflake.getStatementResults", retry: SNOWFLAKE_REQUEST_RETRY },
   getStatementResultsImpl,

@@ -11,7 +11,7 @@ export async function createProductImpl(
   return deps.shopify.createProduct(input);
 }
 
-/** shopify.createProduct — create a product (optionally with variants). */
+/** Create a product (optionally with variants). */
 export const createProduct = task(
   { name: "shopify.createProduct", retry: SHOPIFY_RETRY },
   createProductImpl,

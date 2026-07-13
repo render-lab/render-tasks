@@ -11,7 +11,7 @@ export async function getComponentsImpl(
   return deps.figma.getComponents(input.fileKey);
 }
 
-/** figma.getComponents — list a file's published components. */
+/** List a file's published components. */
 export const getComponents = task(
   { name: "figma.getComponents", retry: FIGMA_RETRY },
   getComponentsImpl,

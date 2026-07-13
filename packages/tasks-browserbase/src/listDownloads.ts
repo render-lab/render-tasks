@@ -43,7 +43,7 @@ export async function listDownloadsImpl(
   };
 }
 
-/** browserbase.listDownloads — list session download metadata. */
+/** List session download metadata. */
 export const listDownloads = task(
   { name: "browserbase.listDownloads", retry: BROWSERBASE_READ_RETRY },
   listDownloadsImpl,

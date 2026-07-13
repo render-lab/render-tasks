@@ -31,7 +31,7 @@ export async function scheduleFlagChangeImpl(
   return deps.launchdarkly.scheduleFlagChange(input);
 }
 
-/** launchdarkly.scheduleFlagChange — schedule a flag change for a future time. */
+/** Schedule a flag change for a future time. */
 export const scheduleFlagChange = task(
   { name: "launchdarkly.scheduleFlagChange", retry: LAUNCHDARKLY_NO_RETRY },
   scheduleFlagChangeImpl,

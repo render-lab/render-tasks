@@ -30,7 +30,7 @@ export async function getBulkResultsImpl(
   });
 }
 
-/** salesforce.getBulkResults — fetch one bounded CSV page of Bulk results. */
+/** Fetch one bounded CSV page of Bulk results. */
 export const getBulkResults = task(
   { name: "salesforce.getBulkResults", retry: SALESFORCE_READ_RETRY },
   getBulkResultsImpl,

@@ -12,7 +12,7 @@ export async function getFileContentsImpl(
   return deps.github.getFileContents(owner, repo, input.path, input.ref);
 }
 
-/** github.getFileContents — read a file's decoded UTF-8 contents at a ref. */
+/** Read a file's decoded UTF-8 contents at a ref. */
 export const getFileContents = task(
   { name: "github.getFileContents", retry: GITHUB_RETRY },
   getFileContentsImpl,

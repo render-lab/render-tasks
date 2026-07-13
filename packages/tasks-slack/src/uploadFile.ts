@@ -18,7 +18,7 @@ export async function uploadFileImpl(
   });
 }
 
-/** slack.uploadFile — upload a text snippet to a channel/thread (Web API). */
+/** Upload a text snippet to a channel/thread (Web API). */
 export const uploadFile = task(
   { name: "slack.uploadFile", retry: SLACK_RETRY },
   uploadFileImpl,

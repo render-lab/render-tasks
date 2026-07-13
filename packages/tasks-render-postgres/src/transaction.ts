@@ -18,7 +18,7 @@ export async function transactionImpl(
   return { rowCounts };
 }
 
-/** postgres.transaction — run a set of statements atomically. */
+/** Run a set of statements atomically. */
 export const transaction = task(
   { name: "postgres.transaction", retry: PG_RETRY },
   transactionImpl,

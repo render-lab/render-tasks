@@ -17,7 +17,7 @@ export async function killSandboxImpl(
   return { sandboxId: input.sandboxId, status: "killed", changed };
 }
 
-/** e2b.killSandbox — terminate a sandbox; not-found normalizes to success. */
+/** Terminate a sandbox; not-found normalizes to success. */
 export const killSandbox = task(
   { name: "e2b.killSandbox", retry: E2B_LIFECYCLE_RETRY },
   killSandboxImpl,

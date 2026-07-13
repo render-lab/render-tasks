@@ -18,7 +18,7 @@ export async function unpublishEntryImpl(
   return deps.contentful.unpublishEntry(input);
 }
 
-/** contentful.unpublishEntry — unpublish an entry at a known version. */
+/** Unpublish an entry at a known version. */
 export const unpublishEntry = task(
   { name: "contentful.unpublishEntry", retry: CONTENTFUL_NO_RETRY },
   unpublishEntryImpl,

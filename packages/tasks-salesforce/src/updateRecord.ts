@@ -16,7 +16,7 @@ export async function updateRecordImpl(
   return { id: input.recordId, object: input.object, updated: true };
 }
 
-/** salesforce.updateRecord — convergent PATCH by record ID. */
+/** Convergent PATCH by record ID. */
 export const updateRecord = task(
   { name: "salesforce.updateRecord", retry: SALESFORCE_SAFE_WRITE_RETRY },
   updateRecordImpl,

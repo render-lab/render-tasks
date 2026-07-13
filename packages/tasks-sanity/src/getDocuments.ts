@@ -28,7 +28,7 @@ export async function getDocumentsImpl(
   return { documents };
 }
 
-/** sanity.getDocuments — batch-fetch documents by id, preserving order. */
+/** Batch-fetch documents by id, preserving order. */
 export const getDocuments = task(
   { name: "sanity.getDocuments", retry: SANITY_RETRY },
   getDocumentsImpl,

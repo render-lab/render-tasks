@@ -11,7 +11,7 @@ export async function updateContactImpl(
   return deps.intercom.updateContact(input);
 }
 
-/** intercom.updateContact — update a contact's fields and return the DTO. */
+/** Update a contact's fields and return the DTO. */
 export const updateContact = task(
   { name: "intercom.updateContact", retry: INTERCOM_RETRY },
   updateContactImpl,

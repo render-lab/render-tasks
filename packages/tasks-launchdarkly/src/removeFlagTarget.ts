@@ -18,7 +18,7 @@ export async function removeFlagTargetImpl(
   return deps.launchdarkly.removeFlagTarget(input);
 }
 
-/** launchdarkly.removeFlagTarget — remove individually-targeted context keys from a variation. */
+/** Remove individually-targeted context keys from a variation. */
 export const removeFlagTarget = task(
   { name: "launchdarkly.removeFlagTarget", retry: LAUNCHDARKLY_RETRY },
   removeFlagTargetImpl,

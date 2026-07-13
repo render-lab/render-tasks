@@ -12,7 +12,7 @@ export async function createInvitationImpl(
 }
 
 /**
- * workos.createInvitation — invite a user. Zero retries: a retried attempt could
+ * Invite a user. Zero retries: a retried attempt could
  * send a duplicate invitation email.
  */
 export const createInvitation = task(

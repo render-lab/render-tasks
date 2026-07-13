@@ -16,7 +16,7 @@ export async function createDatabaseImpl(
   return simplifyDatabase(raw);
 }
 
-/** notion.createDatabase — create a database under a page to bootstrap a tracker. */
+/** Create a database under a page to bootstrap a tracker. */
 export const createDatabase = task(
   { name: "notion.createDatabase", retry: NOTION_RETRY },
   createDatabaseImpl,

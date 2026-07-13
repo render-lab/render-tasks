@@ -16,7 +16,7 @@ export async function deleteIndexImpl(
   return { name: input.name, deleted: true };
 }
 
-/** pinecone.deleteIndex — delete an index; a missing index is success. */
+/** Delete an index; a missing index is success. */
 export const deleteIndex = task(
   { name: "pinecone.deleteIndex", retry: PINECONE_RETRY },
   deleteIndexImpl,

@@ -16,7 +16,7 @@ export async function labelImpl(
   return { messageId: input.messageId };
 }
 
-/** gmail.label — add/remove label ids on a message. */
+/** Add/remove label ids on a message. */
 export const label = task(
   { name: "gmail.label", retry: GMAIL_RETRY },
   labelImpl,

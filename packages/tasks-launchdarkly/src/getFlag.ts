@@ -11,7 +11,7 @@ export async function getFlagImpl(
   return deps.launchdarkly.getFlag(input);
 }
 
-/** launchdarkly.getFlag — read one feature flag's full state across environments. */
+/** Read one feature flag's full state across environments. */
 export const getFlag = task(
   { name: "launchdarkly.getFlag", retry: LAUNCHDARKLY_RETRY },
   getFlagImpl,

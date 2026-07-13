@@ -17,5 +17,5 @@ export async function queryImpl(
   return { result };
 }
 
-/** sanity.query — run a GROQ query against the Content Lake. */
+/** Run a GROQ query against the Content Lake. */
 export const query = task({ name: "sanity.query", retry: SANITY_RETRY }, queryImpl);

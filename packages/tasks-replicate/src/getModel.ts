@@ -14,7 +14,7 @@ export async function getModelImpl(
   return { model: await deps.replicate.getModel(input.owner, input.name) };
 }
 
-/** replicate.getModel — read a model's metadata and latest version. */
+/** Read a model's metadata and latest version. */
 export const getModel = task(
   { name: "replicate.getModel", retry: REPLICATE_READ_RETRY },
   getModelImpl,

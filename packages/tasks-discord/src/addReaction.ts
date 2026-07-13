@@ -12,7 +12,7 @@ export async function addReactionImpl(
   return { ok: true };
 }
 
-/** discord.addReaction — react to a message as the bot (bot token). */
+/** React to a message as the bot (bot token). */
 export const addReaction = task(
   { name: "discord.addReaction", retry: DISCORD_RETRY },
   addReactionImpl,

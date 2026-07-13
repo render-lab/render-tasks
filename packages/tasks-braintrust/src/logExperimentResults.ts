@@ -49,7 +49,7 @@ export async function logExperimentResultsImpl(
   return { rowIds };
 }
 
-/** braintrust.logExperimentResults — log experiment result rows by stable id. */
+/** Log experiment result rows by stable id. */
 export const logExperimentResults = task(
   { name: "braintrust.logExperimentResults", retry: BRAINTRUST_RETRY },
   logExperimentResultsImpl,

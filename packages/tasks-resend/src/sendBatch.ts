@@ -11,7 +11,7 @@ export async function sendBatchImpl(
   return deps.email.sendBatch(input.messages);
 }
 
-/** resend.sendBatch — batch-send messages (console fallback if no key set). */
+/** Batch-send messages (console fallback if no key set). */
 export const sendBatch = task(
   { name: "resend.sendBatch", retry: EMAIL_RETRY },
   sendBatchImpl,

@@ -16,7 +16,7 @@ export async function createThreadImpl(
   return { threadId: id };
 }
 
-/** discord.createThread — create a thread on a channel or from a message. */
+/** Create a thread on a channel or from a message. */
 export const createThread = task(
   { name: "discord.createThread", retry: DISCORD_RETRY },
   createThreadImpl,

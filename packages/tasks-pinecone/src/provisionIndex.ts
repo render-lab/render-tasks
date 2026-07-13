@@ -29,7 +29,7 @@ export async function provisionIndexImpl(
   return latest!;
 }
 
-/** pinecone.provisionIndex — find-or-create an index, then wait until it is Ready. */
+/** Find-or-create an index, then wait until it is Ready. */
 export const provisionIndex = task(
   { name: "pinecone.provisionIndex", retry: PINECONE_PROVISION_RETRY },
   provisionIndexImpl,

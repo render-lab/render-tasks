@@ -11,7 +11,7 @@ export async function getFileNodesImpl(
   return deps.figma.getFileNodes(input.fileKey, input.ids);
 }
 
-/** figma.getFileNodes — fetch specific nodes flattened to id/name/type. */
+/** Fetch specific nodes flattened to id/name/type. */
 export const getFileNodes = task(
   { name: "figma.getFileNodes", retry: FIGMA_RETRY },
   getFileNodesImpl,

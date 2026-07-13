@@ -20,7 +20,7 @@ export async function createEntryImpl(
   return deps.contentful.createEntry(input);
 }
 
-/** contentful.createEntry — create an entry (Management API). */
+/** Create an entry (Management API). */
 export const createEntry = task(
   { name: "contentful.createEntry", retry: CONTENTFUL_NO_RETRY },
   createEntryImpl,

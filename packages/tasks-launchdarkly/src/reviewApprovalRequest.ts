@@ -26,7 +26,7 @@ export async function reviewApprovalRequestImpl(
   return deps.launchdarkly.reviewApprovalRequest(input);
 }
 
-/** launchdarkly.reviewApprovalRequest — approve, decline, or comment on a request. */
+/** Approve, decline, or comment on a request. */
 export const reviewApprovalRequest = task(
   { name: "launchdarkly.reviewApprovalRequest", retry: LAUNCHDARKLY_NO_RETRY },
   reviewApprovalRequestImpl,

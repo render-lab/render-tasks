@@ -27,7 +27,7 @@ export async function createDocumentImpl(
   return deps.sanity.create(input.document, mode);
 }
 
-/** sanity.createDocument — create (or replace) a document in the Content Lake. */
+/** Create (or replace) a document in the Content Lake. */
 export const createDocument = task(
   { name: "sanity.createDocument", retry: SANITY_RETRY },
   createDocumentImpl,

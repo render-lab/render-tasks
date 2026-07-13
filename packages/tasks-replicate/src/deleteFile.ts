@@ -17,7 +17,7 @@ export async function deleteFileImpl(
   return { fileId: input.fileId, deleted: true };
 }
 
-/** replicate.deleteFile — delete an uploaded file (idempotent). */
+/** Delete an uploaded file (idempotent). */
 export const deleteFile = task(
   { name: "replicate.deleteFile", retry: REPLICATE_READ_RETRY },
   deleteFileImpl,

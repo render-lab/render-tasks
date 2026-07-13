@@ -11,7 +11,7 @@ export async function getMessageImpl(
   return deps.twilio.getMessage(input.messageSid);
 }
 
-/** twilio.getMessage — fetch a single message resource by SID. */
+/** Fetch a single message resource by SID. */
 export const getMessage = task(
   { name: "twilio.getMessage", retry: TWILIO_READ_RETRY },
   getMessageImpl,

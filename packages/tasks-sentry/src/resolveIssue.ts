@@ -14,7 +14,7 @@ export async function resolveIssueImpl(
   return { issueId: input.issueId, status: issue.status };
 }
 
-/** sentry.resolveIssue — mark an issue resolved. */
+/** Mark an issue resolved. */
 export const resolveIssue = task(
   { name: "sentry.resolveIssue", retry: SENTRY_RETRY },
   resolveIssueImpl,

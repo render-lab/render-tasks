@@ -57,7 +57,7 @@ export async function upsertVectorsImpl(
   return { upsertedCount };
 }
 
-/** pinecone.upsertVectors — upsert up to 1,000 vectors into a namespace. */
+/** Upsert up to 1,000 vectors into a namespace. */
 export const upsertVectors = task(
   { name: "pinecone.upsertVectors", retry: PINECONE_RETRY },
   upsertVectorsImpl,

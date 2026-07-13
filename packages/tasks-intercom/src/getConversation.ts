@@ -11,7 +11,7 @@ export async function getConversationImpl(
   return deps.intercom.getConversation(input.conversationId);
 }
 
-/** intercom.getConversation — read a conversation with its parts flattened. */
+/** Read a conversation with its parts flattened. */
 export const getConversation = task(
   { name: "intercom.getConversation", retry: INTERCOM_RETRY },
   getConversationImpl,

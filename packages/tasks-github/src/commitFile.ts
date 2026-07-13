@@ -23,7 +23,7 @@ export async function commitFileImpl(
   });
 }
 
-/** github.commitFile — create or update a file in one commit. */
+/** Create or update a file in one commit. */
 export const commitFile = task(
   { name: "github.commitFile", retry: GITHUB_RETRY },
   commitFileImpl,

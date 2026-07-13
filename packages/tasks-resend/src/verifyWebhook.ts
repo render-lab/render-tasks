@@ -78,7 +78,7 @@ export async function verifyWebhookImpl(
 }
 
 /**
- * resend.verifyWebhook — verify a Resend (Svix) webhook signature.
+ * Verify a Resend (Svix) webhook signature.
  *
  * Pure and deterministic, so it takes no retry (mirrors `resend.template`): a bad
  * signature is a permanent failure, and re-running it would never change the result.

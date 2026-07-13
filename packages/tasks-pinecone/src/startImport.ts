@@ -16,7 +16,7 @@ export async function startImportImpl(
   return deps.pinecone.startImport(input);
 }
 
-/** pinecone.startImport — start a bulk import from object storage. */
+/** Start a bulk import from object storage. */
 export const startImport = task(
   { name: "pinecone.startImport", retry: PINECONE_NO_RETRY },
   startImportImpl,

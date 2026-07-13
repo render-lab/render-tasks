@@ -11,7 +11,7 @@ export async function assignIssueImpl(
   return deps.linear.assignIssue(input);
 }
 
-/** linear.assignIssue — assign an issue to a user. */
+/** Assign an issue to a user. */
 export const assignIssue = task(
   { name: "linear.assignIssue", retry: LINEAR_RETRY },
   assignIssueImpl,

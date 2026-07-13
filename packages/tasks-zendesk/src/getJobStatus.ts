@@ -14,7 +14,7 @@ export async function getJobStatusImpl(
   return deps.zendesk.getJobStatus(input.jobId);
 }
 
-/** zendesk.getJobStatus — read a bulk/async job's current status once. */
+/** Read a bulk/async job's current status once. */
 export const getJobStatus = task(
   { name: "zendesk.getJobStatus", retry: ZENDESK_READ_RETRY },
   getJobStatusImpl,

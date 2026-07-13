@@ -11,7 +11,7 @@ export async function listAudiencesImpl(
   return deps.email.listAudiences();
 }
 
-/** resend.listAudiences — list the account's audiences (requires a key). */
+/** List the account's audiences (requires a key). */
 export const listAudiences = task(
   { name: "resend.listAudiences", retry: EMAIL_RETRY },
   listAudiencesImpl,

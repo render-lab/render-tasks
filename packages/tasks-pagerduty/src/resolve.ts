@@ -11,7 +11,7 @@ export async function resolveImpl(
   return deps.pagerduty.enqueue("resolve", { dedupKey: input.dedupKey });
 }
 
-/** pagerduty.resolve — resolve an open incident by its dedup key. */
+/** Resolve an open incident by its dedup key. */
 export const resolve = task(
   { name: "pagerduty.resolve", retry: PD_RETRY },
   resolveImpl,

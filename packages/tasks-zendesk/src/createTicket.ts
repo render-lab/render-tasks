@@ -16,7 +16,7 @@ export async function createTicketImpl(
   return { ticket };
 }
 
-/** zendesk.createTicket — open a new ticket. Not retried (no idempotency key). */
+/** Open a new ticket. Not retried (no idempotency key). */
 export const createTicket = task(
   { name: "zendesk.createTicket", retry: ZENDESK_NO_RETRY },
   createTicketImpl,

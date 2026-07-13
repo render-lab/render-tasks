@@ -12,7 +12,7 @@ export async function archiveImpl(
   return { messageId: id };
 }
 
-/** gmail.archive — remove the INBOX label (archive) from a message. */
+/** Remove the INBOX label (archive) from a message. */
 export const archive = task(
   { name: "gmail.archive", retry: GMAIL_RETRY },
   archiveImpl,

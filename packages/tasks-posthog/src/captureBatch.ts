@@ -34,7 +34,7 @@ export async function captureBatchImpl(
   return { accepted: true, eventCount: count };
 }
 
-/** posthog.captureBatch — ingest a bounded batch of analytics events. */
+/** Ingest a bounded batch of analytics events. */
 export const captureBatch = task(
   { name: "posthog.captureBatch", retry: POSTHOG_NO_RETRY },
   captureBatchImpl,

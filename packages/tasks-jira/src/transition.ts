@@ -12,7 +12,7 @@ export async function transitionImpl(
   return { issueKey: input.issueKey, to: input.to };
 }
 
-/** jira.transition — move an issue to a workflow state (transition name or id). */
+/** Move an issue to a workflow state (transition name or id). */
 export const transition = task(
   { name: "jira.transition", retry: JIRA_RETRY },
   transitionImpl,

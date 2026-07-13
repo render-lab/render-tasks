@@ -33,7 +33,7 @@ export async function translateImpl(
   return { text: res.text.trim(), targetLang: input.targetLang, model: res.model };
 }
 
-/** llm.translate — durable, retry-tuned translation. */
+/** Retry-tuned translation. */
 export const translate = task(
   { name: "llm.translate", retry: LLM_RETRY },
   translateImpl,

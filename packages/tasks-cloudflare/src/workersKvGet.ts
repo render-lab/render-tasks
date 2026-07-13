@@ -11,7 +11,7 @@ export async function workersKvGetImpl(
   return deps.cloudflare.workersKvGet(input);
 }
 
-/** cloudflare.workersKvGet — read a value from a Workers KV namespace (null if absent). */
+/** Read a value from a Workers KV namespace (null if absent). */
 export const workersKvGet = task(
   { name: "cloudflare.workersKvGet", retry: CLOUDFLARE_RETRY },
   workersKvGetImpl,

@@ -32,7 +32,7 @@ export async function awaitCrawlImpl(
   }
 }
 
-/** firecrawl.awaitCrawl — block until a crawl completes, or throw on failure. */
+/** Block until a crawl completes, or throw on failure. */
 export const awaitCrawl = task(
   { name: "firecrawl.awaitCrawl", retry: FIRECRAWL_AWAIT_RETRY },
   awaitCrawlImpl,

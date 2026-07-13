@@ -17,7 +17,7 @@ export async function triggerImpl(
   });
 }
 
-/** pagerduty.trigger — open (or dedupe onto) an incident via the Events API. */
+/** Open (or dedupe onto) an incident via the Events API. */
 export const trigger = task(
   { name: "pagerduty.trigger", retry: PD_RETRY },
   triggerImpl,

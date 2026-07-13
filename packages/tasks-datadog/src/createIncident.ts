@@ -15,7 +15,7 @@ export async function createIncidentImpl(
   return deps.datadog.createIncident(input);
 }
 
-/** datadog.createIncident — open a new incident (non-idempotent, no retry). */
+/** Open a new incident (non-idempotent, no retry). */
 export const createIncident = task(
   { name: "datadog.createIncident", retry: DATADOG_NO_RETRY },
   createIncidentImpl,

@@ -12,7 +12,7 @@ export async function updateEventImpl(
   return deps.gcal.updateEvent(calendarId, eventId, changes);
 }
 
-/** gcal.updateEvent — partial update of an event (only the passed fields). */
+/** Partial update of an event (only the passed fields). */
 export const updateEvent = task(
   { name: "gcal.updateEvent", retry: GCAL_RETRY },
   updateEventImpl,

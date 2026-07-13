@@ -15,7 +15,7 @@ export async function createSpeechImpl(
   return { media: await deps.elevenlabs.createSpeech(input) };
 }
 
-/** elevenlabs.createSpeech — synthesize speech from text and deliver bounded media. */
+/** Synthesize speech from text and deliver bounded media. */
 export const createSpeech = task(
   { name: "elevenlabs.createSpeech", retry: ELEVENLABS_NO_RETRY },
   createSpeechImpl,

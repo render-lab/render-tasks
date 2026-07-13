@@ -34,7 +34,7 @@ export async function executeImpl(
   );
 }
 
-/** snowflake.execute — run one DML/DDL statement and return affected-row metadata. */
+/** Run one DML/DDL statement and return affected-row metadata. */
 export const execute = task(
   { name: "snowflake.execute", retry: SNOWFLAKE_REQUEST_RETRY },
   executeImpl,

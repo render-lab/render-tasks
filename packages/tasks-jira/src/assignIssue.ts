@@ -12,7 +12,7 @@ export async function assignIssueImpl(
   return { key: input.issueKey, assigned: true };
 }
 
-/** jira.assignIssue — assign an issue to an account (PUT `/issue/{key}/assignee`). */
+/** Assign an issue to an account (PUT `/issue/{key}/assignee`). */
 export const assignIssue = task(
   { name: "jira.assignIssue", retry: JIRA_RETRY },
   assignIssueImpl,

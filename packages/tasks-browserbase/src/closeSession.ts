@@ -40,7 +40,7 @@ export async function closeSessionImpl(
   };
 }
 
-/** browserbase.closeSession — release a session; convergent on repeat. */
+/** Release a session; convergent on repeat. */
 export const closeSession = task(
   { name: "browserbase.closeSession", retry: BROWSERBASE_CONVERGENT_RETRY },
   closeSessionImpl,

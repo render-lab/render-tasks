@@ -87,5 +87,5 @@ export async function loopImpl(
   };
 }
 
-/** agent.loop — the durable ReAct loop; drives step -> tool -> step. */
+/** The ReAct loop; drives step -> tool -> step. */
 export const loop = task({ name: "agent.loop", retry: AGENT_RETRY }, loopImpl);

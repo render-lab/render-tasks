@@ -16,7 +16,7 @@ export async function createIssueImpl(
   return { iid, url: webUrl };
 }
 
-/** gitlab.createIssue — open a new issue in a project. */
+/** Open a new issue in a project. */
 export const createIssue = task(
   { name: "gitlab.createIssue", retry: GITLAB_RETRY },
   createIssueImpl,

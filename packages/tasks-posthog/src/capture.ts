@@ -17,7 +17,7 @@ export async function captureImpl(
   return { accepted: true, eventCount: 1 };
 }
 
-/** posthog.capture — ingest a single analytics event. */
+/** Ingest a single analytics event. */
 export const capture = task(
   { name: "posthog.capture", retry: POSTHOG_NO_RETRY },
   captureImpl,

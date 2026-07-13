@@ -14,7 +14,7 @@ export async function listSubscriptionsImpl(
   return deps.stripe.listSubscriptions(input);
 }
 
-/** stripe.listSubscriptions — list a customer's subscriptions. */
+/** List a customer's subscriptions. */
 export const listSubscriptions = task(
   { name: "stripe.listSubscriptions", retry: STRIPE_RETRY },
   listSubscriptionsImpl,

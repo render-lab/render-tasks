@@ -15,7 +15,7 @@ export async function getRecordImpl(
   return deps.salesforce.getRecord(input.object, input.recordId, input.fields);
 }
 
-/** salesforce.getRecord — read one record by object + ID. */
+/** Read one record by object + ID. */
 export const getRecord = task(
   { name: "salesforce.getRecord", retry: SALESFORCE_READ_RETRY },
   getRecordImpl,

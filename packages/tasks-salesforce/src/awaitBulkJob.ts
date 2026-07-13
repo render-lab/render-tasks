@@ -38,7 +38,7 @@ export async function awaitBulkJobImpl(
   }
 }
 
-/** salesforce.awaitBulkJob — block until a Bulk job completes, or throw on failure. */
+/** Block until a Bulk job completes, or throw on failure. */
 export const awaitBulkJob = task(
   { name: "salesforce.awaitBulkJob", retry: SALESFORCE_AWAIT_RETRY },
   awaitBulkJobImpl,

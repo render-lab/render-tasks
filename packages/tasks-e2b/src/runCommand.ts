@@ -32,7 +32,7 @@ export async function runCommandImpl(
   };
 }
 
-/** e2b.runCommand — run a shell command in a sandbox, once, with bounded output. */
+/** Run a shell command in a sandbox, once, with bounded output. */
 export const runCommand = task(
   { name: "e2b.runCommand", retry: E2B_NO_RETRY },
   runCommandImpl,

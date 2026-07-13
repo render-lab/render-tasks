@@ -15,7 +15,7 @@ export async function cancelCrawlImpl(
   return deps.firecrawl.cancelJob("crawl", input.jobId);
 }
 
-/** firecrawl.cancelCrawl — cancel a running crawl job. */
+/** Cancel a running crawl job. */
 export const cancelCrawl = task(
   { name: "firecrawl.cancelCrawl", retry: FIRECRAWL_CANCEL_RETRY },
   cancelCrawlImpl,

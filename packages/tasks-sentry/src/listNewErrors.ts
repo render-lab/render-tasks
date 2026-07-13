@@ -11,7 +11,7 @@ export async function listNewErrorsImpl(
   return deps.sentry.listIssues(input.project, input.query, input.limit);
 }
 
-/** sentry.listNewErrors — list a project's issues (defaults to Sentry's own filter). */
+/** List a project's issues (defaults to Sentry's own filter). */
 export const listNewErrors = task(
   { name: "sentry.listNewErrors", retry: SENTRY_RETRY },
   listNewErrorsImpl,

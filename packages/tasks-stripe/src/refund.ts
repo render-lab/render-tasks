@@ -14,7 +14,7 @@ export async function refundImpl(
   return deps.stripe.createRefund(input);
 }
 
-/** stripe.refund — refund a charge or payment intent. */
+/** Refund a charge or payment intent. */
 export const refund = task(
   { name: "stripe.refund", retry: STRIPE_RETRY },
   refundImpl,

@@ -18,5 +18,5 @@ export async function findOneImpl(
   return deps.strapi.findOne(input);
 }
 
-/** strapi.findOne — fetch a single document by documentId. */
+/** Fetch a single document by documentId. */
 export const findOne = task({ name: "strapi.findOne", retry: STRAPI_RETRY }, findOneImpl);

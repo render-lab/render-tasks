@@ -11,7 +11,7 @@ export async function searchImpl(
   return deps.gmail.search(input.query, input.limit ?? 20);
 }
 
-/** gmail.search — search messages with Gmail query syntax (default limit 20). */
+/** Search messages with Gmail query syntax (default limit 20). */
 export const search = task(
   { name: "gmail.search", retry: GMAIL_RETRY },
   searchImpl,

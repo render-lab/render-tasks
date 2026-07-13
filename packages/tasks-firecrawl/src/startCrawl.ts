@@ -15,7 +15,7 @@ export async function startCrawlImpl(
   return deps.firecrawl.startCrawl(input);
 }
 
-/** firecrawl.startCrawl — start an async crawl job. */
+/** Start an async crawl job. */
 export const startCrawl = task(
   { name: "firecrawl.startCrawl", retry: FIRECRAWL_TRIGGER_RETRY },
   startCrawlImpl,

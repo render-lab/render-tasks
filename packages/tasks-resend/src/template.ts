@@ -9,7 +9,7 @@ export async function templateImpl(
   return renderTemplate(input.subject, input.body, input.data ?? {});
 }
 
-/** resend.template — render subject/body with `{{var}}` substitution (pure, no retry). */
+/** Render subject/body with `{{var}}` substitution (pure, no retry). */
 export const template = task(
   { name: "resend.template", retry: { maxRetries: 0, waitDurationMs: 0 } },
   templateImpl,

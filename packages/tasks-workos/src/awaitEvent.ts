@@ -33,7 +33,7 @@ export async function awaitEventImpl(
 }
 
 /**
- * workos.awaitEvent — block until the next matching event appears. Fixed-
+ * Block until the next matching event appears. Fixed-
  * interval polling via a read-only Events API query; safe to re-run.
  */
 export const awaitEvent = task(

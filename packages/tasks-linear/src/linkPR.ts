@@ -11,7 +11,7 @@ export async function linkPRImpl(
   return deps.linear.linkPR(input);
 }
 
-/** linear.linkPR — attach a pull request URL to an issue. */
+/** Attach a pull request URL to an issue. */
 export const linkPR = task(
   { name: "linear.linkPR", retry: LINEAR_RETRY },
   linkPRImpl,

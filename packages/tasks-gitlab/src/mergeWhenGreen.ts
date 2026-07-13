@@ -27,7 +27,7 @@ export async function mergeWhenGreenImpl(
   });
 }
 
-/** gitlab.mergeWhenGreen — merge an MR once its pipeline passes (durable wait). */
+/** Merge an MR once its pipeline passes (wait). */
 export const mergeWhenGreen = task(
   { name: "gitlab.mergeWhenGreen", retry: GITLAB_RETRY },
   mergeWhenGreenImpl,

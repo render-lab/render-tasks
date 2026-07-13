@@ -11,5 +11,5 @@ export async function jqlImpl(
   return deps.jira.search(input.jql, input.limit ?? 50);
 }
 
-/** jira.jql — search issues with a JQL query (defaults to 50 results). */
+/** Search issues with a JQL query (defaults to 50 results). */
 export const jql = task({ name: "jira.jql", retry: JIRA_RETRY }, jqlImpl);

@@ -63,7 +63,7 @@ function hasHeader(headers: Record<string, string>, name: string): boolean {
   return Object.keys(headers).some((k) => k.toLowerCase() === name.toLowerCase());
 }
 
-/** http.request — a durable HTTP call that retries transient 5xx/network errors. */
+/** A HTTP call that retries transient 5xx/network errors. */
 export const request = task(
   { name: "http.request", retry: HTTP_RETRY },
   requestImpl,

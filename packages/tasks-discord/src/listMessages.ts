@@ -11,7 +11,7 @@ export async function listMessagesImpl(
   return deps.discord.listMessages(input.channelId, input.limit);
 }
 
-/** discord.listMessages — read recent messages from a channel (bot token). */
+/** Read recent messages from a channel (bot token). */
 export const listMessages = task(
   { name: "discord.listMessages", retry: DISCORD_RETRY },
   listMessagesImpl,

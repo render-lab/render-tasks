@@ -16,7 +16,7 @@ export async function createTrainingImpl(
   return { training: await deps.replicate.createTraining(input) };
 }
 
-/** replicate.createTraining — start an async training run. */
+/** Start an async training run. */
 export const createTraining = task(
   { name: "replicate.createTraining", retry: REPLICATE_NO_RETRY },
   createTrainingImpl,

@@ -30,7 +30,7 @@ export async function generateDerivativesImpl(
   return deps.cloudinary.generateDerivatives(input);
 }
 
-/** cloudinary.generateDerivatives — submit async eager transformations. */
+/** Submit async eager transformations. */
 export const generateDerivatives = task(
   { name: "cloudinary.generateDerivatives", retry: CLOUDINARY_NO_RETRY },
   generateDerivativesImpl,

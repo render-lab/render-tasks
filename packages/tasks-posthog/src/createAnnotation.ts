@@ -15,7 +15,7 @@ export async function createAnnotationImpl(
   return deps.posthog.createAnnotation(input);
 }
 
-/** posthog.createAnnotation — add a timeline annotation. */
+/** Add a timeline annotation. */
 export const createAnnotation = task(
   { name: "posthog.createAnnotation", retry: POSTHOG_NO_RETRY },
   createAnnotationImpl,

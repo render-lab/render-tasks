@@ -16,7 +16,7 @@ export async function listDirectoryUsersImpl(
   return deps.workos.listDirectoryUsers(input);
 }
 
-/** workos.listDirectoryUsers — read one page of directory users. Read-only. */
+/** Read one page of directory users. Read-only. */
 export const listDirectoryUsers = task(
   { name: "workos.listDirectoryUsers", retry: WORKOS_RETRY },
   listDirectoryUsersImpl,

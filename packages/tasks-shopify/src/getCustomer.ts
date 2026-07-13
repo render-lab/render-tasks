@@ -11,7 +11,7 @@ export async function getCustomerImpl(
   return deps.shopify.getCustomer(input.customerId);
 }
 
-/** shopify.getCustomer — fetch a single customer by id. */
+/** Fetch a single customer by id. */
 export const getCustomer = task(
   { name: "shopify.getCustomer", retry: SHOPIFY_RETRY },
   getCustomerImpl,

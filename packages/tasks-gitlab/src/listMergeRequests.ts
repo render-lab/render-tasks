@@ -11,7 +11,7 @@ export async function listMergeRequestsImpl(
   return deps.gitlab.listMergeRequests(input.project, input.state, input.limit);
 }
 
-/** gitlab.listMergeRequests — list a project's merge requests. */
+/** List a project's merge requests. */
 export const listMergeRequests = task(
   { name: "gitlab.listMergeRequests", retry: GITLAB_RETRY },
   listMergeRequestsImpl,

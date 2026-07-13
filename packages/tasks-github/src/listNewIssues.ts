@@ -12,7 +12,7 @@ export async function listNewIssuesImpl(
   return deps.github.listIssues(owner, repo, input.sinceISO, input.limit ?? 50);
 }
 
-/** github.listNewIssues — open issues in a repo, newest first. */
+/** Open issues in a repo, newest first. */
 export const listNewIssues = task(
   { name: "github.listNewIssues", retry: GITHUB_RETRY },
   listNewIssuesImpl,

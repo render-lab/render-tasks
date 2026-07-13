@@ -12,5 +12,5 @@ export async function deleteKeysImpl(
   return { deleted };
 }
 
-/** kv.delete — remove one or more keys. */
+/** Remove one or more keys. */
 export const deleteKeys = task({ name: "kv.delete", retry: KV_RETRY }, deleteKeysImpl);

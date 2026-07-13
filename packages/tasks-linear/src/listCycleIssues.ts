@@ -11,7 +11,7 @@ export async function listCycleIssuesImpl(
   return deps.linear.listCycleIssues(input);
 }
 
-/** linear.listCycleIssues — issues in a team's cycle (active cycle if omitted). */
+/** Issues in a team's cycle (active cycle if omitted). */
 export const listCycleIssues = task(
   { name: "linear.listCycleIssues", retry: LINEAR_RETRY },
   listCycleIssuesImpl,

@@ -29,7 +29,7 @@ export async function awaitButtonImpl(
   return { clicked: true, userId: hit.userId, customId: hit.customId };
 }
 
-/** discord.awaitButton — durably block until a matching button click appears. */
+/** Block until a matching button click appears. */
 export const awaitButton = task(
   { name: "discord.awaitButton", retry: AWAIT_BUTTON_RETRY },
   awaitButtonImpl,

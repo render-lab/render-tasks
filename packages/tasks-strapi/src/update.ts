@@ -18,5 +18,5 @@ export async function updateImpl(
   return deps.strapi.update(input);
 }
 
-/** strapi.update — partially update a document by documentId. */
+/** Partially update a document by documentId. */
 export const update = task({ name: "strapi.update", retry: STRAPI_RETRY }, updateImpl);

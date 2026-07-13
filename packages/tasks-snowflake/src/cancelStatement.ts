@@ -17,7 +17,7 @@ export async function cancelStatementImpl(
   return deps.snowflake.cancel(input);
 }
 
-/** snowflake.cancelStatement — cancel a running statement (idempotent, convergent). */
+/** Cancel a running statement (idempotent, convergent). */
 export const cancelStatement = task(
   { name: "snowflake.cancelStatement", retry: SNOWFLAKE_REQUEST_RETRY },
   cancelStatementImpl,

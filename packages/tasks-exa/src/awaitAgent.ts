@@ -31,7 +31,7 @@ export async function awaitAgentImpl(
   }
 }
 
-/** exa.awaitAgent — block until an agent run completes, or throw on failure. */
+/** Block until an agent run completes, or throw on failure. */
 export const awaitAgent = task(
   { name: "exa.awaitAgent", retry: EXA_AWAIT_RETRY },
   awaitAgentImpl,

@@ -11,7 +11,7 @@ export async function getServiceImpl(
   return deps.render.getService(input.serviceId);
 }
 
-/** render.getService — minimal read to resolve ids / poll state. */
+/** Minimal read to resolve ids / poll state. */
 export const getService = task(
   { name: "render.getService", retry: RENDER_RETRY },
   getServiceImpl,

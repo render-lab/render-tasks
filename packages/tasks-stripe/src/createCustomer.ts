@@ -14,7 +14,7 @@ export async function createCustomerImpl(
   return deps.stripe.createCustomer(input);
 }
 
-/** stripe.createCustomer — create a customer and return a CustomerDTO. */
+/** Create a customer and return a CustomerDTO. */
 export const createCustomer = task(
   { name: "stripe.createCustomer", retry: STRIPE_RETRY },
   createCustomerImpl,

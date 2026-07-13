@@ -19,7 +19,7 @@ export async function uploadAssetImpl(
   return deps.sanity.uploadAsset(input.assetType, data, input.contentType, input.filename);
 }
 
-/** sanity.uploadAsset — upload an image or file to the Content Lake. */
+/** Upload an image or file to the Content Lake. */
 export const uploadAsset = task(
   { name: "sanity.uploadAsset", retry: SANITY_RETRY },
   uploadAssetImpl,

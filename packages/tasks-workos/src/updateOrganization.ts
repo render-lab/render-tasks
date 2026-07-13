@@ -17,7 +17,7 @@ export async function updateOrganizationImpl(
 }
 
 /**
- * workos.updateOrganization — apply an absolute convergent patch. Retryable:
+ * Apply an absolute convergent patch. Retryable:
  * replaying the same patch produces the same organization state.
  */
 export const updateOrganization = task(

@@ -19,7 +19,7 @@ export async function createNamespaceImpl(
   return deps.pinecone.createNamespace(input);
 }
 
-/** pinecone.createNamespace — create (or converge on) a namespace in an index. */
+/** Create (or converge on) a namespace in an index. */
 export const createNamespace = task(
   { name: "pinecone.createNamespace", retry: PINECONE_RETRY },
   createNamespaceImpl,

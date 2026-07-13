@@ -37,7 +37,7 @@ export async function awaitReactionImpl(
   return { reacted: true, userId: hit.userId };
 }
 
-/** discord.awaitReaction — durably block until a matching reaction appears. */
+/** Block until a matching reaction appears. */
 export const awaitReaction = task(
   { name: "discord.awaitReaction", retry: AWAIT_REACTION_RETRY },
   awaitReactionImpl,

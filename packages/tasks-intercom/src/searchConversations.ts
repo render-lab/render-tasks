@@ -11,7 +11,7 @@ export async function searchConversationsImpl(
   return deps.intercom.searchConversations(input);
 }
 
-/** intercom.searchConversations — search conversations by a single field query. */
+/** Search conversations by a single field query. */
 export const searchConversations = task(
   { name: "intercom.searchConversations", retry: INTERCOM_RETRY },
   searchConversationsImpl,

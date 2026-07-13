@@ -15,7 +15,7 @@ export async function createInvoiceImpl(
   return deps.stripe.createInvoice(input);
 }
 
-/** stripe.createInvoice — create an invoice as an InvoiceDTO. */
+/** Create an invoice as an InvoiceDTO. */
 export const createInvoice = task(
   { name: "stripe.createInvoice", retry: STRIPE_RETRY },
   createInvoiceImpl,

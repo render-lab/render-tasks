@@ -12,7 +12,7 @@ export async function addNoteImpl(
   return { incidentId: input.incidentId, noteId };
 }
 
-/** pagerduty.addNote — append a note to an existing incident via the REST API. */
+/** Append a note to an existing incident via the REST API. */
 export const addNote = task(
   { name: "pagerduty.addNote", retry: PD_RETRY },
   addNoteImpl,

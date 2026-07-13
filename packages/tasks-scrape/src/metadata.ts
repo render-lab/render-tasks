@@ -17,7 +17,7 @@ export async function extractPageMetadataImpl(
   return { url: res.url, ...extractMetadata(res.body) };
 }
 
-/** scrape.extractMetadata — fetch a URL and return its head metadata. */
+/** Fetch a URL and return its head metadata. */
 export const extractPageMetadata = task(
   { name: "scrape.extractMetadata", retry: SCRAPE_RETRY },
   extractPageMetadataImpl,

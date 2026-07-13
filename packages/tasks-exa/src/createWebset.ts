@@ -21,7 +21,7 @@ export async function createWebsetImpl(
   return deps.exa.createWebset(input);
 }
 
-/** exa.createWebset — create a Webset, idempotent by the caller's externalId. */
+/** Create a Webset, idempotent by the caller's externalId. */
 export const createWebset = task(
   { name: "exa.createWebset", retry: EXA_IDEMPOTENT_WRITE_RETRY },
   createWebsetImpl,

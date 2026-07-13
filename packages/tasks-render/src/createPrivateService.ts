@@ -47,7 +47,7 @@ export async function createPrivateServiceImpl(
   return { serviceId, name: input.name, status, live: true, url };
 }
 
-/** render.createPrivateService — provision a private service and wait until live. */
+/** Provision a private service and wait until live. */
 export const createPrivateService = task(
   { name: "render.createPrivateService", retry: PROVISION_RETRY },
   createPrivateServiceImpl,

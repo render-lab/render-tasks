@@ -20,7 +20,7 @@ export async function pauseSandboxImpl(
   return { sandboxId: input.sandboxId, status: "paused", changed };
 }
 
-/** e2b.pauseSandbox — snapshot a running sandbox; already-paused is a no-op. */
+/** Snapshot a running sandbox; already-paused is a no-op. */
 export const pauseSandbox = task(
   { name: "e2b.pauseSandbox", retry: E2B_LIFECYCLE_RETRY },
   pauseSandboxImpl,

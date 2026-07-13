@@ -68,5 +68,5 @@ export async function moderateImpl(
   };
 }
 
-/** llm.moderate — durable, retry-tuned content moderation. */
+/** Retry-tuned content moderation. */
 export const moderate = task({ name: "llm.moderate", retry: LLM_RETRY }, moderateImpl);

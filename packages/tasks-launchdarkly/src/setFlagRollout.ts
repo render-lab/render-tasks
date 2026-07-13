@@ -45,7 +45,7 @@ export async function setFlagRolloutImpl(
   return deps.launchdarkly.setFlagRollout(input);
 }
 
-/** launchdarkly.setFlagRollout — set an absolute weighted fallthrough rollout. */
+/** Set an absolute weighted fallthrough rollout. */
 export const setFlagRollout = task(
   { name: "launchdarkly.setFlagRollout", retry: LAUNCHDARKLY_RETRY },
   setFlagRolloutImpl,

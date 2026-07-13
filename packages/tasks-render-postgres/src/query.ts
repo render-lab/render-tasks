@@ -12,5 +12,5 @@ export async function queryImpl(
   return { rows, rowCount };
 }
 
-/** postgres.query — run a parameterized SELECT and return the rows. */
+/** Run a parameterized SELECT and return the rows. */
 export const query = task({ name: "postgres.query", retry: PG_RETRY }, queryImpl);

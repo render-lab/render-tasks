@@ -11,7 +11,7 @@ export async function getContactImpl(
   return deps.hubspot.getContact(input.contactId, input.properties);
 }
 
-/** hubspot.getContact — fetch a contact by id, optionally selecting properties. */
+/** Fetch a contact by id, optionally selecting properties. */
 export const getContact = task(
   { name: "hubspot.getContact", retry: HUBSPOT_RETRY },
   getContactImpl,

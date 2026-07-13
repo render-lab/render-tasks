@@ -24,7 +24,7 @@ export async function summarizeExperimentImpl(
   return deps.braintrust.summarizeExperiment(input);
 }
 
-/** braintrust.summarizeExperiment — read an experiment's score and metric summary. */
+/** Read an experiment's score and metric summary. */
 export const summarizeExperiment = task(
   { name: "braintrust.summarizeExperiment", retry: BRAINTRUST_RETRY },
   summarizeExperimentImpl,

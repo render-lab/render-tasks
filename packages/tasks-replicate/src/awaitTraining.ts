@@ -34,7 +34,7 @@ export async function awaitTrainingImpl(
   }
 }
 
-/** replicate.awaitTraining — block until a training succeeds, or throw. */
+/** Block until a training succeeds, or throw. */
 export const awaitTraining = task(
   { name: "replicate.awaitTraining", retry: REPLICATE_AWAIT_TRAINING_RETRY },
   awaitTrainingImpl,

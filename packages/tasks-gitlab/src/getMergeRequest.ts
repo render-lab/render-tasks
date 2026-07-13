@@ -11,7 +11,7 @@ export async function getMergeRequestImpl(
   return deps.gitlab.getMergeRequest(input.project, input.iid);
 }
 
-/** gitlab.getMergeRequest — fetch a single merge request by iid. */
+/** Fetch a single merge request by iid. */
 export const getMergeRequest = task(
   { name: "gitlab.getMergeRequest", retry: GITLAB_RETRY },
   getMergeRequestImpl,

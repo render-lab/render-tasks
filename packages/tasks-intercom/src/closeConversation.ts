@@ -11,7 +11,7 @@ export async function closeConversationImpl(
   return deps.intercom.closeConversation(input.conversationId, input.adminId);
 }
 
-/** intercom.closeConversation — close a conversation as an admin. */
+/** Close a conversation as an admin. */
 export const closeConversation = task(
   { name: "intercom.closeConversation", retry: INTERCOM_RETRY },
   closeConversationImpl,

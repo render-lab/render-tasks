@@ -11,7 +11,7 @@ export async function searchImpl(
   return deps.exa.search(input);
 }
 
-/** exa.search — run a bounded Exa search and map hits into JSON documents. */
+/** Run a bounded Exa search and map hits into JSON documents. */
 export const search = task(
   { name: "exa.search", retry: EXA_READ_RETRY },
   searchImpl,

@@ -11,7 +11,7 @@ export async function setPriorityImpl(
   return deps.linear.setPriority(input);
 }
 
-/** linear.setPriority — set an issue's priority (0 none … 4 low). */
+/** Set an issue's priority (0 none … 4 low). */
 export const setPriority = task(
   { name: "linear.setPriority", retry: LINEAR_RETRY },
   setPriorityImpl,

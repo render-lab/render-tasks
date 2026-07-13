@@ -11,7 +11,7 @@ export async function postCommentImpl(
   return deps.figma.postComment(input.fileKey, input.message, input.clientMeta);
 }
 
-/** figma.postComment — post a comment back into a file. */
+/** Post a comment back into a file. */
 export const postComment = task(
   { name: "figma.postComment", retry: FIGMA_RETRY },
   postCommentImpl,

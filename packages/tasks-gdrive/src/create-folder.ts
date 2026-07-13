@@ -11,7 +11,7 @@ export async function createFolderImpl(
   return deps.drive.createFolder(input.name, input.parentId);
 }
 
-/** gdrive.createFolder — create a folder, optionally under a parent. */
+/** Create a folder, optionally under a parent. */
 export const createFolder = task(
   { name: "gdrive.createFolder", retry: GDRIVE_RETRY },
   createFolderImpl,

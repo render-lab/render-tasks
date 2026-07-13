@@ -12,7 +12,7 @@ export async function createTicketImpl(
   return { ticketId: id };
 }
 
-/** intercom.createTicket — open a ticket, optionally tied to a contact. */
+/** Open a ticket, optionally tied to a contact. */
 export const createTicket = task(
   { name: "intercom.createTicket", retry: INTERCOM_RETRY },
   createTicketImpl,

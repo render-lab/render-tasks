@@ -37,7 +37,7 @@ export async function executeManyImpl(
   );
 }
 
-/** snowflake.executeMany — run several statements in one multi-statement submission. */
+/** Run several statements in one multi-statement submission. */
 export const executeMany = task(
   { name: "snowflake.executeMany", retry: SNOWFLAKE_REQUEST_RETRY },
   executeManyImpl,

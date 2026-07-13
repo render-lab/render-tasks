@@ -19,7 +19,7 @@ export async function fulfillOrderImpl(
   };
 }
 
-/** shopify.fulfillOrder — create a fulfillment for an order (optionally with tracking). */
+/** Create a fulfillment for an order (optionally with tracking). */
 export const fulfillOrder = task(
   { name: "shopify.fulfillOrder", retry: SHOPIFY_RETRY },
   fulfillOrderImpl,

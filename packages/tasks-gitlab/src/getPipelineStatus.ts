@@ -11,7 +11,7 @@ export async function getPipelineStatusImpl(
   return deps.gitlab.getPipelineStatus(input.project, input.id);
 }
 
-/** gitlab.getPipelineStatus — fetch a single pipeline by id. */
+/** Fetch a single pipeline by id. */
 export const getPipelineStatus = task(
   { name: "gitlab.getPipelineStatus", retry: GITLAB_RETRY },
   getPipelineStatusImpl,

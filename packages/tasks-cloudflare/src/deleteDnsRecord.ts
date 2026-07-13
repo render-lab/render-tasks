@@ -12,7 +12,7 @@ export async function deleteDnsRecordImpl(
   return { id, deleted: true };
 }
 
-/** cloudflare.deleteDnsRecord — delete a DNS record by id. */
+/** Delete a DNS record by id. */
 export const deleteDnsRecord = task(
   { name: "cloudflare.deleteDnsRecord", retry: CLOUDFLARE_RETRY },
   deleteDnsRecordImpl,

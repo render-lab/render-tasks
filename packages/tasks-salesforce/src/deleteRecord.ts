@@ -17,7 +17,7 @@ export async function deleteRecordImpl(
   return { id: input.recordId, object: input.object, deleted: true };
 }
 
-/** salesforce.deleteRecord — convergent delete by record ID. */
+/** Convergent delete by record ID. */
 export const deleteRecord = task(
   { name: "salesforce.deleteRecord", retry: SALESFORCE_SAFE_WRITE_RETRY },
   deleteRecordImpl,

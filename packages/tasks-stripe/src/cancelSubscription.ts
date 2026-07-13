@@ -15,7 +15,7 @@ export async function cancelSubscriptionImpl(
   return deps.stripe.cancelSubscription(input);
 }
 
-/** stripe.cancelSubscription — cancel a subscription now or at period end. */
+/** Cancel a subscription now or at period end. */
 export const cancelSubscription = task(
   { name: "stripe.cancelSubscription", retry: STRIPE_RETRY },
   cancelSubscriptionImpl,

@@ -48,7 +48,7 @@ export async function awaitMonitorRecoveryImpl(
   });
 }
 
-/** datadog.awaitMonitorRecovery — block until a monitor returns to OK. */
+/** Block until a monitor returns to OK. */
 export const awaitMonitorRecovery = task(
   { name: "datadog.awaitMonitorRecovery", retry: DATADOG_AWAIT_RETRY },
   awaitMonitorRecoveryImpl,

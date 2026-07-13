@@ -16,7 +16,7 @@ export async function groupIdentifyImpl(
   return { accepted: true, eventCount: 1 };
 }
 
-/** posthog.groupIdentify — attach properties to a group. */
+/** Attach properties to a group. */
 export const groupIdentify = task(
   { name: "posthog.groupIdentify", retry: POSTHOG_NO_RETRY },
   groupIdentifyImpl,

@@ -20,7 +20,7 @@ export async function updateIssueImpl(
   });
 }
 
-/** github.updateIssue — patch an issue's state/body/assignees/labels. */
+/** Patch an issue's state/body/assignees/labels. */
 export const updateIssue = task(
   { name: "github.updateIssue", retry: GITHUB_RETRY },
   updateIssueImpl,

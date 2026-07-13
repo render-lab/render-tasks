@@ -17,7 +17,7 @@ export async function replyImpl(
   return { conversationId: input.conversationId, partId: id };
 }
 
-/** intercom.reply — post a public reply (default) or an internal note. */
+/** Post a public reply (default) or an internal note. */
 export const reply = task(
   { name: "intercom.reply", retry: INTERCOM_RETRY },
   replyImpl,

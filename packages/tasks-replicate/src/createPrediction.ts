@@ -16,7 +16,7 @@ export async function createPredictionImpl(
   return { prediction: await deps.replicate.createPrediction(input) };
 }
 
-/** replicate.createPrediction — start an async prediction. */
+/** Start an async prediction. */
 export const createPrediction = task(
   { name: "replicate.createPrediction", retry: REPLICATE_NO_RETRY },
   createPredictionImpl,

@@ -12,7 +12,7 @@ export async function trashImpl(
   return { messageId: id };
 }
 
-/** gmail.trash — move a message to the trash. */
+/** Move a message to the trash. */
 export const trash = task(
   { name: "gmail.trash", retry: GMAIL_RETRY },
   trashImpl,

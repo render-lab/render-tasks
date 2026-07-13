@@ -17,7 +17,7 @@ export async function getStatementStatusImpl(
   return deps.snowflake.status(input);
 }
 
-/** snowflake.getStatementStatus — read a statement's current status once. */
+/** Read a statement's current status once. */
 export const getStatementStatus = task(
   { name: "snowflake.getStatementStatus", retry: SNOWFLAKE_REQUEST_RETRY },
   getStatementStatusImpl,

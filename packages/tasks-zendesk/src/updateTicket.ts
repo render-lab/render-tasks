@@ -19,7 +19,7 @@ export async function updateTicketImpl(
   return { ticket };
 }
 
-/** zendesk.updateTicket — optimistic (safe) update of a single ticket. */
+/** Optimistic (safe) update of a single ticket. */
 export const updateTicket = task(
   { name: "zendesk.updateTicket", retry: ZENDESK_SAFE_WRITE_RETRY },
   updateTicketImpl,

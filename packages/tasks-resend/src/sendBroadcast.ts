@@ -11,7 +11,7 @@ export async function sendBroadcastImpl(
   return deps.email.sendBroadcast(input);
 }
 
-/** resend.sendBroadcast — send (or schedule) a created broadcast (requires a key). */
+/** Send (or schedule) a created broadcast (requires a key). */
 export const sendBroadcast = task(
   { name: "resend.sendBroadcast", retry: EMAIL_RETRY },
   sendBroadcastImpl,

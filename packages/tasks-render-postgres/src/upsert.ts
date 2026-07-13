@@ -46,5 +46,5 @@ export async function upsertImpl(
   return { rowCount };
 }
 
-/** postgres.upsert — bulk insert-or-update by conflict key. */
+/** Bulk insert-or-update by conflict key. */
 export const upsert = task({ name: "postgres.upsert", retry: PG_RETRY }, upsertImpl);

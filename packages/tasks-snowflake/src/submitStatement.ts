@@ -18,7 +18,7 @@ export async function submitStatementImpl(
   return { statementHandle: result.statementHandle, requestId: result.requestId };
 }
 
-/** snowflake.submitStatement — start an asynchronous statement and return its handle. */
+/** Start an asynchronous statement and return its handle. */
 export const submitStatement = task(
   { name: "snowflake.submitStatement", retry: SNOWFLAKE_REQUEST_RETRY },
   submitStatementImpl,

@@ -18,7 +18,7 @@ export async function createSoundEffectImpl(
   return { media: await deps.elevenlabs.createSoundEffect(input) };
 }
 
-/** elevenlabs.createSoundEffect — generate a sound effect from a text prompt. */
+/** Generate a sound effect from a text prompt. */
 export const createSoundEffect = task(
   { name: "elevenlabs.createSoundEffect", retry: ELEVENLABS_NO_RETRY },
   createSoundEffectImpl,

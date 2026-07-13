@@ -11,7 +11,7 @@ export async function getFileImpl(
   return deps.figma.getFile(input.fileKey);
 }
 
-/** figma.getFile — fetch a file's metadata by key. */
+/** Fetch a file's metadata by key. */
 export const getFile = task(
   { name: "figma.getFile", retry: FIGMA_RETRY },
   getFileImpl,

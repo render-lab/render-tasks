@@ -45,5 +45,5 @@ export async function extractImpl(
   return { data, model: res.model };
 }
 
-/** llm.extract — durable, retry-tuned structured extraction. */
+/** Retry-tuned structured extraction. */
 export const extract = task({ name: "llm.extract", retry: LLM_RETRY }, extractImpl);

@@ -15,7 +15,7 @@ export async function listWebsetItemsImpl(
   return deps.exa.listWebsetItems(input);
 }
 
-/** exa.listWebsetItems — read one bounded page of a Webset's items. */
+/** Read one bounded page of a Webset's items. */
 export const listWebsetItems = task(
   { name: "exa.listWebsetItems", retry: EXA_READ_RETRY },
   listWebsetItemsImpl,

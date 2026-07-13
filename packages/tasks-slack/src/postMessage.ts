@@ -19,7 +19,7 @@ export async function postMessageImpl(
   return { delivered, channel: input.channel };
 }
 
-/** slack.postMessage — post to an incoming webhook (console fallback if unset). */
+/** Post to an incoming webhook (console fallback if unset). */
 export const postMessage = task(
   { name: "slack.postMessage", retry: SLACK_RETRY },
   postMessageImpl,

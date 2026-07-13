@@ -46,7 +46,7 @@ export async function readFileImpl(
   };
 }
 
-/** e2b.readFile — read a size-checked sandbox file as UTF-8 or base64. */
+/** Read a size-checked sandbox file as UTF-8 or base64. */
 export const readFile = task(
   { name: "e2b.readFile", retry: E2B_READ_RETRY },
   readFileImpl,

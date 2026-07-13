@@ -11,7 +11,7 @@ export async function assignIncidentImpl(
   return deps.pagerduty.assignIncident(input.incidentId, input.assigneeId);
 }
 
-/** pagerduty.assignIncident — (re)assign an incident to a user via the REST API. */
+/** (re)assign an incident to a user via the REST API. */
 export const assignIncident = task(
   { name: "pagerduty.assignIncident", retry: PD_RETRY },
   assignIncidentImpl,

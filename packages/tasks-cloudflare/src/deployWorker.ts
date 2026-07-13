@@ -12,7 +12,7 @@ export async function deployWorkerImpl(
   return { scriptName, deployed: true };
 }
 
-/** cloudflare.deployWorker — upload/replace a Worker script. */
+/** Upload/replace a Worker script. */
 export const deployWorker = task(
   { name: "cloudflare.deployWorker", retry: CLOUDFLARE_RETRY },
   deployWorkerImpl,

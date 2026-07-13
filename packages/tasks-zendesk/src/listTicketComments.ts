@@ -15,7 +15,7 @@ export async function listTicketCommentsImpl(
   return deps.zendesk.listTicketComments(input);
 }
 
-/** zendesk.listTicketComments — one cursor page of a ticket's comments. */
+/** One cursor page of a ticket's comments. */
 export const listTicketComments = task(
   { name: "zendesk.listTicketComments", retry: ZENDESK_READ_RETRY },
   listTicketCommentsImpl,

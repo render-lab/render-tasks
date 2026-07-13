@@ -33,7 +33,7 @@ export async function awaitReplyImpl(
   };
 }
 
-/** slack.awaitReply — durably block until a reply appears in a thread. */
+/** Block until a reply appears in a thread. */
 export const awaitReply = task(
   { name: "slack.awaitReply", retry: AWAIT_RETRY },
   awaitReplyImpl,

@@ -27,7 +27,7 @@ export async function createSandboxImpl(
   return { ...created, created: true };
 }
 
-/** e2b.createSandbox — idempotent find-or-create of a sandbox by idempotency key. */
+/** Idempotent find-or-create of a sandbox by idempotency key. */
 export const createSandbox = task(
   { name: "e2b.createSandbox", retry: E2B_LIFECYCLE_RETRY },
   createSandboxImpl,

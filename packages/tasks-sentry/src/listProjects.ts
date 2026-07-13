@@ -11,7 +11,7 @@ export async function listProjectsImpl(
   return deps.sentry.listProjects();
 }
 
-/** sentry.listProjects — list the org's projects. */
+/** List the org's projects. */
 export const listProjects = task(
   { name: "sentry.listProjects", retry: SENTRY_RETRY },
   listProjectsImpl,

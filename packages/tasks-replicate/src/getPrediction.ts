@@ -14,7 +14,7 @@ export async function getPredictionImpl(
   return { prediction: await deps.replicate.getPrediction(input.predictionId) };
 }
 
-/** replicate.getPrediction — read a prediction's current state. */
+/** Read a prediction's current state. */
 export const getPrediction = task(
   { name: "replicate.getPrediction", retry: REPLICATE_READ_RETRY },
   getPredictionImpl,

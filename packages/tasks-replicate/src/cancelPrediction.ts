@@ -16,7 +16,7 @@ export async function cancelPredictionImpl(
   return { prediction: await deps.replicate.cancelPrediction(input.predictionId) };
 }
 
-/** replicate.cancelPrediction — cancel a running prediction (idempotent). */
+/** Cancel a running prediction (idempotent). */
 export const cancelPrediction = task(
   { name: "replicate.cancelPrediction", retry: REPLICATE_READ_RETRY },
   cancelPredictionImpl,

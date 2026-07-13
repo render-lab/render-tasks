@@ -58,5 +58,5 @@ export async function stepImpl(
   return { ...action, model: res.model };
 }
 
-/** agent.step — one durable ReAct decision. */
+/** One ReAct decision. */
 export const step = task({ name: "agent.step", retry: AGENT_RETRY }, stepImpl);

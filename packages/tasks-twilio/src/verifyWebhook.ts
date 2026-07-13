@@ -18,7 +18,7 @@ export async function verifyWebhookImpl(
   return { valid: verifyTwilioRequest(input, deps.authToken()) };
 }
 
-/** twilio.verifyWebhook — verify an inbound Twilio request signature. */
+/** Verify an inbound Twilio request signature. */
 export const verifyWebhook = task(
   { name: "twilio.verifyWebhook", retry: TWILIO_READ_RETRY },
   verifyWebhookImpl,

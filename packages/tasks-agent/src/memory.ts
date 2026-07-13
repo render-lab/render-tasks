@@ -67,7 +67,7 @@ export async function memoryImpl(
   );
 }
 
-/** agent.memory — durable KV-backed scratchpad across runs. */
+/** KV-backed scratchpad across runs. */
 export const memory = task(
   { name: "agent.memory", retry: AGENT_RETRY },
   memoryImpl,

@@ -19,7 +19,7 @@ export async function exportFrameImpl(
   return { nodeId: input.nodeId, url, format };
 }
 
-/** figma.exportFrame — render a node to an image URL (default png @1x). */
+/** Render a node to an image URL (default png @1x). */
 export const exportFrame = task(
   { name: "figma.exportFrame", retry: FIGMA_RETRY },
   exportFrameImpl,

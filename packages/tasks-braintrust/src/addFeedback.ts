@@ -30,7 +30,7 @@ export async function addFeedbackImpl(
   };
 }
 
-/** braintrust.addFeedback — apply scores/comment to one stable experiment row. */
+/** Apply scores/comment to one stable experiment row. */
 export const addFeedback = task(
   { name: "braintrust.addFeedback", retry: BRAINTRUST_RETRY },
   addFeedbackImpl,

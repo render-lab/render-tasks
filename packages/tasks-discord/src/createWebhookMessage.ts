@@ -19,7 +19,7 @@ export async function createWebhookMessageImpl(
 }
 
 /**
- * discord.createWebhookMessage — post to an arbitrary Discord webhook URL.
+ * Post to an arbitrary Discord webhook URL.
  *
  * This targets a full webhook URL rather than the bot API, so it needs no bot
  * token; the URL itself carries the credential.

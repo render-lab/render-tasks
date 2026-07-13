@@ -17,7 +17,7 @@ export async function listGroupUsersImpl(
   return deps.workos.listGroupUsers(input);
 }
 
-/** workos.listGroupUsers — read one page of a group's members. Read-only. */
+/** Read one page of a group's members. Read-only. */
 export const listGroupUsers = task(
   { name: "workos.listGroupUsers", retry: WORKOS_RETRY },
   listGroupUsersImpl,

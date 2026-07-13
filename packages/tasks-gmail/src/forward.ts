@@ -16,7 +16,7 @@ export async function forwardImpl(
   return { messageId: id, threadId };
 }
 
-/** gmail.forward — forward a message to new recipients with the original quoted. */
+/** Forward a message to new recipients with the original quoted. */
 export const forward = task(
   { name: "gmail.forward", retry: GMAIL_RETRY },
   forwardImpl,

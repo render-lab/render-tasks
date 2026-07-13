@@ -15,7 +15,7 @@ export async function cancelAgentImpl(
   return deps.exa.cancelAgent(input.runId);
 }
 
-/** exa.cancelAgent — cancel an agent run, idempotent to a terminal result. */
+/** Cancel an agent run, idempotent to a terminal result. */
 export const cancelAgent = task(
   { name: "exa.cancelAgent", retry: EXA_CANCEL_RETRY },
   cancelAgentImpl,

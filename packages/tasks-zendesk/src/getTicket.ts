@@ -11,7 +11,7 @@ export async function getTicketImpl(
   return deps.zendesk.getTicket(input.ticketId);
 }
 
-/** zendesk.getTicket — fetch one ticket by ID. */
+/** Fetch one ticket by ID. */
 export const getTicket = task(
   { name: "zendesk.getTicket", retry: ZENDESK_READ_RETRY },
   getTicketImpl,

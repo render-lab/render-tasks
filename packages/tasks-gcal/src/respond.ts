@@ -12,7 +12,7 @@ export async function respondImpl(
   return { eventId: input.eventId, response: input.response };
 }
 
-/** gcal.respond — set the current user's RSVP (accepted/declined/tentative). */
+/** Set the current user's RSVP (accepted/declined/tentative). */
 export const respond = task(
   { name: "gcal.respond", retry: GCAL_RETRY },
   respondImpl,

@@ -16,9 +16,9 @@ export async function scaleServiceImpl(
 }
 
 /**
- * render.scaleService — set instance count and/or plan.
+ * Set instance count and/or plan.
  *
- * Setting an absolute target is idempotent, so the durable retry is safe. Scale
+ * Setting an absolute target is idempotent, so the retry is safe. Scale
  * up before a batch job and back down after.
  */
 export const scaleService = task(

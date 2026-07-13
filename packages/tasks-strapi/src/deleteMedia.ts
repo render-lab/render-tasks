@@ -15,7 +15,7 @@ export async function deleteMediaImpl(
   return deps.strapi.deleteMedia(input.id);
 }
 
-/** strapi.deleteMedia — delete a Media Library file by id. */
+/** Delete a Media Library file by id. */
 export const deleteMedia = task(
   { name: "strapi.deleteMedia", retry: STRAPI_RETRY },
   deleteMediaImpl,

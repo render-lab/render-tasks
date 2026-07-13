@@ -12,7 +12,7 @@ export async function createDealImpl(
   return { dealId: id };
 }
 
-/** hubspot.createDeal — create a deal, optionally associated to a contact. */
+/** Create a deal, optionally associated to a contact. */
 export const createDeal = task(
   { name: "hubspot.createDeal", retry: HUBSPOT_RETRY },
   createDealImpl,

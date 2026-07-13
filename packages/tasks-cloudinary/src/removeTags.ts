@@ -21,7 +21,7 @@ export async function removeTagsImpl(
   return { publicIds: input.publicIds, tags: input.tags };
 }
 
-/** cloudinary.removeTags — remove tags from a set of assets, convergently. */
+/** Remove tags from a set of assets, convergently. */
 export const removeTags = task(
   { name: "cloudinary.removeTags", retry: CLOUDINARY_SAFE_RETRY },
   removeTagsImpl,

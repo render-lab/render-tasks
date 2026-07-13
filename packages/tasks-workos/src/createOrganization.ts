@@ -12,7 +12,7 @@ export async function createOrganizationImpl(
 }
 
 /**
- * workos.createOrganization — create an organization. Zero retries: WorkOS
+ * Create an organization. Zero retries: WorkOS
  * exposes no proven request idempotency key (`externalId` is not one), so a
  * retried attempt could create a second organization.
  */

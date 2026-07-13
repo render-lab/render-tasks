@@ -56,5 +56,5 @@ export async function pollImpl(
   return result;
 }
 
-/** http.poll — durably block until the response matches `until`. */
+/** Block until the response matches `until`. */
 export const poll = task({ name: "http.poll", retry: POLL_RETRY }, pollImpl);

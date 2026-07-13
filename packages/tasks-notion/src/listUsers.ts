@@ -12,5 +12,5 @@ export async function listUsersImpl(
   return raw.map(simplifyUser);
 }
 
-/** notion.listUsers — list workspace users to resolve assignees. */
+/** List workspace users to resolve assignees. */
 export const listUsers = task({ name: "notion.listUsers", retry: NOTION_RETRY }, listUsersImpl);

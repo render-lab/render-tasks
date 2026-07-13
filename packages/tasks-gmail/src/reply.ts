@@ -12,7 +12,7 @@ export async function replyImpl(
   return { messageId: id, threadId };
 }
 
-/** gmail.reply — reply in-thread with In-Reply-To/References set. */
+/** Reply in-thread with In-Reply-To/References set. */
 export const reply = task(
   { name: "gmail.reply", retry: GMAIL_RETRY },
   replyImpl,

@@ -15,7 +15,7 @@ export async function createIncidentTodoImpl(
   return deps.datadog.createIncidentTodo(input);
 }
 
-/** datadog.createIncidentTodo — add a follow-up item (non-idempotent, no retry). */
+/** Add a follow-up item (non-idempotent, no retry). */
 export const createIncidentTodo = task(
   { name: "datadog.createIncidentTodo", retry: DATADOG_NO_RETRY },
   createIncidentTodoImpl,

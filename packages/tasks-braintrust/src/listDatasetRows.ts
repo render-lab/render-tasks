@@ -23,7 +23,7 @@ export async function listDatasetRowsImpl(
   return deps.braintrust.listDatasetRows(input);
 }
 
-/** braintrust.listDatasetRows — read one bounded page of dataset rows. */
+/** Read one bounded page of dataset rows. */
 export const listDatasetRows = task(
   { name: "braintrust.listDatasetRows", retry: BRAINTRUST_RETRY },
   listDatasetRowsImpl,

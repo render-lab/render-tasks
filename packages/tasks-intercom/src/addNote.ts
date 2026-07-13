@@ -16,7 +16,7 @@ export async function addNoteImpl(
   return { conversationId: input.conversationId, partId: id };
 }
 
-/** intercom.addNote — attach an internal admin note to a conversation. */
+/** Attach an internal admin note to a conversation. */
 export const addNote = task(
   { name: "intercom.addNote", retry: INTERCOM_RETRY },
   addNoteImpl,

@@ -19,7 +19,7 @@ export async function updateInventoryImpl(
   };
 }
 
-/** shopify.updateInventory — adjust an inventory item's available count at a location. */
+/** Adjust an inventory item's available count at a location. */
 export const updateInventory = task(
   { name: "shopify.updateInventory", retry: SHOPIFY_RETRY },
   updateInventoryImpl,

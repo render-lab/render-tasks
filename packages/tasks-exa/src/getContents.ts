@@ -11,7 +11,7 @@ export async function getContentsImpl(
   return deps.exa.getContents(input);
 }
 
-/** exa.getContents — fetch bounded page contents for a set of URLs. */
+/** Fetch bounded page contents for a set of URLs. */
 export const getContents = task(
   { name: "exa.getContents", retry: EXA_READ_RETRY },
   getContentsImpl,

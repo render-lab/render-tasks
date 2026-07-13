@@ -11,7 +11,7 @@ export async function snoozeImpl(
   return deps.pagerduty.snooze(input.incidentId, input.duration);
 }
 
-/** pagerduty.snooze — snooze an incident for a number of seconds via the REST API. */
+/** Snooze an incident for a number of seconds via the REST API. */
 export const snooze = task(
   { name: "pagerduty.snooze", retry: PD_RETRY },
   snoozeImpl,

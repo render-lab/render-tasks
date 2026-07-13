@@ -39,7 +39,7 @@ export async function reflectImpl(
   };
 }
 
-/** agent.reflect — durable progress critique. */
+/** Progress critique. */
 export const reflect = task(
   { name: "agent.reflect", retry: AGENT_RETRY },
   reflectImpl,

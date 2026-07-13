@@ -24,7 +24,7 @@ export async function submitBulkIngestImpl(
   return deps.salesforce.submitBulkIngest(input);
 }
 
-/** salesforce.submitBulkIngest — create + upload + close a Bulk ingest job (zero retries). */
+/** Create + upload + close a Bulk ingest job (zero retries). */
 export const submitBulkIngest = task(
   { name: "salesforce.submitBulkIngest", retry: SALESFORCE_NO_RETRY },
   submitBulkIngestImpl,

@@ -18,7 +18,7 @@ export async function publishEntryImpl(
   return deps.contentful.publishEntry(input);
 }
 
-/** contentful.publishEntry — publish an entry at a known version. */
+/** Publish an entry at a known version. */
 export const publishEntry = task(
   { name: "contentful.publishEntry", retry: CONTENTFUL_NO_RETRY },
   publishEntryImpl,

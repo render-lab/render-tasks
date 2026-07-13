@@ -15,7 +15,7 @@ export async function postEventImpl(
   return deps.datadog.postEvent(input);
 }
 
-/** datadog.postEvent — submit an event to the event stream (no retry). */
+/** Submit an event to the event stream (no retry). */
 export const postEvent = task(
   { name: "datadog.postEvent", retry: DATADOG_NO_RETRY },
   postEventImpl,

@@ -19,7 +19,7 @@ export async function publishAssetImpl(
   return deps.contentful.publishAsset(input);
 }
 
-/** contentful.publishAsset — publish an asset at a known version. */
+/** Publish an asset at a known version. */
 export const publishAsset = task(
   { name: "contentful.publishAsset", retry: CONTENTFUL_NO_RETRY },
   publishAssetImpl,

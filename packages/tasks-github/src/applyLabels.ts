@@ -18,7 +18,7 @@ export async function applyLabelsImpl(
   return { issueNumber: input.issueNumber, labels: input.labels };
 }
 
-/** github.applyLabels — add labels to an issue. */
+/** Add labels to an issue. */
 export const applyLabels = task(
   { name: "github.applyLabels", retry: GITHUB_RETRY },
   applyLabelsImpl,

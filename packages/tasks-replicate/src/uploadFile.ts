@@ -17,7 +17,7 @@ export async function uploadFileImpl(
   return { file: await deps.replicate.uploadFile(input) };
 }
 
-/** replicate.uploadFile — upload a bounded media source to Replicate files. */
+/** Upload a bounded media source to Replicate files. */
 export const uploadFile = task(
   { name: "replicate.uploadFile", retry: REPLICATE_NO_RETRY },
   uploadFileImpl,

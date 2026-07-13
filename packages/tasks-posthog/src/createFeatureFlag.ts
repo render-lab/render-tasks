@@ -18,7 +18,7 @@ export async function createFeatureFlagImpl(
   return deps.posthog.createFeatureFlag(input);
 }
 
-/** posthog.createFeatureFlag — create a feature flag. */
+/** Create a feature flag. */
 export const createFeatureFlag = task(
   { name: "posthog.createFeatureFlag", retry: POSTHOG_NO_RETRY },
   createFeatureFlagImpl,

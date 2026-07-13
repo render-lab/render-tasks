@@ -49,11 +49,11 @@ export async function runActionsImpl(
 }
 
 /**
- * browserbase.runActions — drive a bounded browser action sequence.
+ * Drive a bounded browser action sequence.
  *
  * Zero retries: a click, fill, or navigation is side-effecting and must never
  * be silently replayed after an ambiguous connection failure. Every attempt is
- * one observable durable run.
+ * one observable run.
  */
 export const runActions = task(
   { name: "browserbase.runActions", retry: BROWSERBASE_NO_RETRY },

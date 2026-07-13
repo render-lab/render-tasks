@@ -18,7 +18,7 @@ export async function dispatchWorkflowImpl(
   );
 }
 
-/** github.dispatchWorkflow — trigger a GitHub Actions workflow run. */
+/** Trigger a GitHub Actions workflow run. */
 export const dispatchWorkflow = task(
   { name: "github.dispatchWorkflow", retry: GITHUB_RETRY },
   dispatchWorkflowImpl,

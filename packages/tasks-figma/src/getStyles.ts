@@ -11,7 +11,7 @@ export async function getStylesImpl(
   return deps.figma.getStyles(input.fileKey);
 }
 
-/** figma.getStyles — list a file's published styles. */
+/** List a file's published styles. */
 export const getStyles = task(
   { name: "figma.getStyles", retry: FIGMA_RETRY },
   getStylesImpl,

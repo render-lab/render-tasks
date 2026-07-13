@@ -58,7 +58,7 @@ export async function uploadFilesImpl(
 }
 
 /**
- * browserbase.uploadFiles — stage files for the session's file chooser.
+ * Stage files for the session's file chooser.
  *
  * Zero retries: an upload is a side effect with no find-or-create, so a replay
  * could double-upload.

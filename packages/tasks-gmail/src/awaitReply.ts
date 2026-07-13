@@ -26,7 +26,7 @@ export async function awaitReplyImpl(
   );
 }
 
-/** gmail.awaitReply — durably block until a matching reply appears. */
+/** Block until a matching reply appears. */
 export const awaitReply = task(
   { name: "gmail.awaitReply", retry: AWAIT_REPLY_RETRY },
   awaitReplyImpl,

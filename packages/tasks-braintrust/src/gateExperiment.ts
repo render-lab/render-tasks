@@ -86,7 +86,7 @@ export async function gateExperimentImpl(
   return { passed: true, summary };
 }
 
-/** braintrust.gateExperiment — pass only when every release threshold is met. */
+/** Pass only when every release threshold is met. */
 export const gateExperiment = task(
   { name: "braintrust.gateExperiment", retry: BRAINTRUST_NO_RETRY },
   gateExperimentImpl,

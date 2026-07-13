@@ -34,7 +34,7 @@ export async function awaitStatementImpl(
   }
 }
 
-/** snowflake.awaitStatement — block until a statement succeeds, or throw on failure. */
+/** Block until a statement succeeds, or throw on failure. */
 export const awaitStatement = task(
   { name: "snowflake.awaitStatement", retry: SNOWFLAKE_AWAIT_RETRY },
   awaitStatementImpl,

@@ -15,7 +15,7 @@ export async function transformVoiceImpl(
   return { media: await deps.elevenlabs.transformVoice(input) };
 }
 
-/** elevenlabs.transformVoice — re-voice source audio and deliver bounded media. */
+/** Re-voice source audio and deliver bounded media. */
 export const transformVoice = task(
   { name: "elevenlabs.transformVoice", retry: ELEVENLABS_NO_RETRY },
   transformVoiceImpl,

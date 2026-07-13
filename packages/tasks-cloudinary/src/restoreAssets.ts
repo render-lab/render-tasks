@@ -18,7 +18,7 @@ export async function restoreAssetsImpl(
   return { assets: await deps.cloudinary.restoreAssets(input.assetIds) };
 }
 
-/** cloudinary.restoreAssets — restore soft-deleted assets by id. */
+/** Restore soft-deleted assets by id. */
 export const restoreAssets = task(
   { name: "cloudinary.restoreAssets", retry: CLOUDINARY_SAFE_RETRY },
   restoreAssetsImpl,

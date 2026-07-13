@@ -11,7 +11,7 @@ export async function getThreadImpl(
   return deps.gmail.getThread(input.id);
 }
 
-/** gmail.getThread — read a whole thread as its member message DTOs. */
+/** Read a whole thread as its member message DTOs. */
 export const getThread = task(
   { name: "gmail.getThread", retry: GMAIL_RETRY },
   getThreadImpl,

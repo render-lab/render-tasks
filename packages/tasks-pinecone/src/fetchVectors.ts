@@ -23,7 +23,7 @@ export async function fetchVectorsImpl(
   return deps.pinecone.fetchVectors(input);
 }
 
-/** pinecone.fetchVectors — fetch up to 1,000 vectors by ID, keyed by ID. */
+/** Fetch up to 1,000 vectors by ID, keyed by ID. */
 export const fetchVectors = task(
   { name: "pinecone.fetchVectors", retry: PINECONE_RETRY },
   fetchVectorsImpl,

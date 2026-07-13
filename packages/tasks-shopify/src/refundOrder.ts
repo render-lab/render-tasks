@@ -16,7 +16,7 @@ export async function refundOrderImpl(
   };
 }
 
-/** shopify.refundOrder — create a refund on an order (optionally for an amount). */
+/** Create a refund on an order (optionally for an amount). */
 export const refundOrder = task(
   { name: "shopify.refundOrder", retry: SHOPIFY_RETRY },
   refundOrderImpl,

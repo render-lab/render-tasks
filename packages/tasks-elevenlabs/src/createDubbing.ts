@@ -16,7 +16,7 @@ export async function createDubbingImpl(
   return { dubbingId: dubbing.dubbingId, status: dubbing.status };
 }
 
-/** elevenlabs.createDubbing — start dubbing a source into a target language. */
+/** Start dubbing a source into a target language. */
 export const createDubbing = task(
   { name: "elevenlabs.createDubbing", retry: ELEVENLABS_NO_RETRY },
   createDubbingImpl,

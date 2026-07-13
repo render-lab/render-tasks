@@ -15,7 +15,7 @@ export async function startBatchScrapeImpl(
   return deps.firecrawl.startBatchScrape(input);
 }
 
-/** firecrawl.startBatchScrape — start an async batch scrape job. */
+/** Start an async batch scrape job. */
 export const startBatchScrape = task(
   { name: "firecrawl.startBatchScrape", retry: FIRECRAWL_TRIGGER_RETRY },
   startBatchScrapeImpl,

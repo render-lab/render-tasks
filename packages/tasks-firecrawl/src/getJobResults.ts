@@ -16,7 +16,7 @@ export async function getJobResultsImpl(
   return deps.firecrawl.getJobResults(input);
 }
 
-/** firecrawl.getJobResults — read one bounded page of a job's scraped documents. */
+/** Read one bounded page of a job's scraped documents. */
 export const getJobResults = task(
   { name: "firecrawl.getJobResults", retry: FIRECRAWL_RETRY },
   getJobResultsImpl,

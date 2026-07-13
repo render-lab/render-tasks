@@ -11,7 +11,7 @@ export async function quickAddImpl(
   return deps.gcal.quickAdd(input.calendarId, input.text);
 }
 
-/** gcal.quickAdd — create an event from a natural-language phrase. */
+/** Create an event from a natural-language phrase. */
 export const quickAdd = task(
   { name: "gcal.quickAdd", retry: GCAL_RETRY },
   quickAddImpl,

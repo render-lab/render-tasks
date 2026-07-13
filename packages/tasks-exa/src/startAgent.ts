@@ -15,7 +15,7 @@ export async function startAgentImpl(
   return deps.exa.startAgent(input);
 }
 
-/** exa.startAgent — start an async Exa agent research run. */
+/** Start an async Exa agent research run. */
 export const startAgent = task(
   { name: "exa.startAgent", retry: EXA_CREATE_RETRY },
   startAgentImpl,

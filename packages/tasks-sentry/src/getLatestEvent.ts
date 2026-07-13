@@ -11,7 +11,7 @@ export async function getLatestEventImpl(
   return deps.sentry.getLatestEvent(input.issueId);
 }
 
-/** sentry.getLatestEvent — fetch the most recent event for an issue (for triage). */
+/** Fetch the most recent event for an issue (for triage). */
 export const getLatestEvent = task(
   { name: "sentry.getLatestEvent", retry: SENTRY_RETRY },
   getLatestEventImpl,

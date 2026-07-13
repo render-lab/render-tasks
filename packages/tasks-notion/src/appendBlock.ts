@@ -14,7 +14,7 @@ export async function appendBlockImpl(
   return { pageId: input.pageId, appended };
 }
 
-/** notion.appendBlock — append minimal-markdown content to a page. */
+/** Append minimal-markdown content to a page. */
 export const appendBlock = task(
   { name: "notion.appendBlock", retry: NOTION_RETRY },
   appendBlockImpl,

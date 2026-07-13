@@ -21,7 +21,7 @@ export async function addTagsImpl(
   return { publicIds: input.publicIds, tags: input.tags };
 }
 
-/** cloudinary.addTags — add tags to a set of assets, convergently. */
+/** Add tags to a set of assets, convergently. */
 export const addTags = task(
   { name: "cloudinary.addTags", retry: CLOUDINARY_SAFE_RETRY },
   addTagsImpl,

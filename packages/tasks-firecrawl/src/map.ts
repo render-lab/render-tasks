@@ -11,7 +11,7 @@ export async function mapImpl(
   return deps.firecrawl.map(input);
 }
 
-/** firecrawl.map — enumerate a site's links up to `limit`. */
+/** Enumerate a site's links up to `limit`. */
 export const map = task(
   { name: "firecrawl.map", retry: FIRECRAWL_RETRY },
   mapImpl,

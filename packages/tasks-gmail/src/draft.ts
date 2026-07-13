@@ -16,7 +16,7 @@ export async function draftImpl(
   return { draftId: id };
 }
 
-/** gmail.draft — create a draft message (base64url RFC822). */
+/** Create a draft message (base64url RFC822). */
 export const draft = task(
   { name: "gmail.draft", retry: GMAIL_RETRY },
   draftImpl,

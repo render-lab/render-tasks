@@ -19,7 +19,7 @@ export async function deleteByQueryImpl(
   return { deletedIds };
 }
 
-/** sanity.deleteByQuery — delete all documents matching a GROQ query. */
+/** Delete all documents matching a GROQ query. */
 export const deleteByQuery = task(
   { name: "sanity.deleteByQuery", retry: SANITY_RETRY },
   deleteByQueryImpl,

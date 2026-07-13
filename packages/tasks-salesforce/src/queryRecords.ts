@@ -15,7 +15,7 @@ export async function queryRecordsImpl(
   return deps.salesforce.queryRecords(input);
 }
 
-/** salesforce.queryRecords — run SOQL or follow a pagination cursor. */
+/** Run SOQL or follow a pagination cursor. */
 export const queryRecords = task(
   { name: "salesforce.queryRecords", retry: SALESFORCE_READ_RETRY },
   queryRecordsImpl,

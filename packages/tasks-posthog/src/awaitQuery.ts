@@ -43,7 +43,7 @@ export async function awaitQueryImpl(
   return result;
 }
 
-/** posthog.awaitQuery — block until an async query completes, bounded by bytes. */
+/** Block until an async query completes, bounded by bytes. */
 export const awaitQuery = task(
   { name: "posthog.awaitQuery", retry: POSTHOG_QUERY_RETRY },
   awaitQueryImpl,

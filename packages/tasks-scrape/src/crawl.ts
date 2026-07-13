@@ -49,7 +49,7 @@ export async function crawlImpl(
   return { pages };
 }
 
-/** scrape.crawl — bounded BFS crawl following same-host links from a start URL. */
+/** Bounded BFS crawl following same-host links from a start URL. */
 export const crawl = task(
   { name: "scrape.crawl", retry: SCRAPE_RETRY },
   crawlImpl,

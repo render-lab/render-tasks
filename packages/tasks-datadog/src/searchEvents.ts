@@ -21,7 +21,7 @@ export async function searchEventsImpl(
   return deps.datadog.searchEvents(input);
 }
 
-/** datadog.searchEvents — search the event stream one bounded page at a time. */
+/** Search the event stream one bounded page at a time. */
 export const searchEvents = task(
   { name: "datadog.searchEvents", retry: DATADOG_RETRY },
   searchEventsImpl,

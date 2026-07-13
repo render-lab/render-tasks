@@ -29,5 +29,5 @@ export async function queryImpl(
   );
 }
 
-/** snowflake.query — run a read-only statement synchronously and return bounded rows. */
+/** Run a read-only statement synchronously and return bounded rows. */
 export const query = task({ name: "snowflake.query", retry: SNOWFLAKE_REQUEST_RETRY }, queryImpl);

@@ -16,7 +16,7 @@ export async function postMessageImpl(
   return { messageId: id, channelId: input.channelId };
 }
 
-/** discord.postMessage — post a message to a channel (bot token). */
+/** Post a message to a channel (bot token). */
 export const postMessage = task(
   { name: "discord.postMessage", retry: DISCORD_RETRY },
   postMessageImpl,

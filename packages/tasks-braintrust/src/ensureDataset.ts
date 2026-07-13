@@ -22,7 +22,7 @@ export async function ensureDatasetImpl(
   return deps.braintrust.ensureDataset(input);
 }
 
-/** braintrust.ensureDataset — find or create a dataset by project and name. */
+/** Find or create a dataset by project and name. */
 export const ensureDataset = task(
   { name: "braintrust.ensureDataset", retry: BRAINTRUST_RETRY },
   ensureDatasetImpl,

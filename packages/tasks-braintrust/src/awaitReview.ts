@@ -29,7 +29,7 @@ export async function awaitReviewImpl(
   }, `Braintrust review of experiment "${input.experimentId}" for score "${input.scoreKey}" is still pending.`);
 }
 
-/** braintrust.awaitReview — durably block until human review is complete. */
+/** Block until human review is complete. */
 export const awaitReview = task(
   { name: "braintrust.awaitReview", retry: BRAINTRUST_REVIEW_RETRY },
   awaitReviewImpl,

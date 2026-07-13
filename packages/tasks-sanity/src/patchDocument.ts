@@ -27,7 +27,7 @@ export async function patchDocumentImpl(
   return deps.sanity.patch(input);
 }
 
-/** sanity.patchDocument — apply a targeted patch to a single document. */
+/** Apply a targeted patch to a single document. */
 export const patchDocument = task(
   { name: "sanity.patchDocument", retry: SANITY_RETRY },
   patchDocumentImpl,

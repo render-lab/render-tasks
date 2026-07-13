@@ -12,7 +12,7 @@ export async function updateProductImpl(
   return deps.shopify.updateProduct(productId, fields);
 }
 
-/** shopify.updateProduct — update a product's fields (and/or variants) by id. */
+/** Update a product's fields (and/or variants) by id. */
 export const updateProduct = task(
   { name: "shopify.updateProduct", retry: SHOPIFY_RETRY },
   updateProductImpl,

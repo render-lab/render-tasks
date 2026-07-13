@@ -25,7 +25,7 @@ export async function createIssueImpl(
   return { id, key, url: `${deps.jira.baseUrl}/browse/${key}` };
 }
 
-/** jira.createIssue — create an issue in a project (issueType defaults to "Task"). */
+/** Create an issue in a project (issueType defaults to "Task"). */
 export const createIssue = task(
   { name: "jira.createIssue", retry: JIRA_RETRY },
   createIssueImpl,

@@ -70,5 +70,5 @@ export async function paginateImpl(
   return { pages, items, count: input.itemsPath !== undefined ? items.length : pages.length };
 }
 
-/** http.paginate — durably follow `Link` `rel="next"` pagination, retrying 5xx. */
+/** Follow `Link` `rel="next"` pagination, retrying 5xx. */
 export const paginate = task({ name: "http.paginate", retry: HTTP_RETRY }, paginateImpl);

@@ -16,7 +16,7 @@ export async function cancelImportImpl(
   return { indexName: input.indexName, importId: input.importId, cancelled: true };
 }
 
-/** pinecone.cancelImport — cancel a bulk import; absent or terminal is success. */
+/** Cancel a bulk import; absent or terminal is success. */
 export const cancelImport = task(
   { name: "pinecone.cancelImport", retry: PINECONE_RETRY },
   cancelImportImpl,

@@ -14,7 +14,7 @@ export async function findMediaImpl(
   return deps.strapi.findMedia(input);
 }
 
-/** strapi.findMedia — list Media Library files. */
+/** List Media Library files. */
 export const findMedia = task(
   { name: "strapi.findMedia", retry: STRAPI_RETRY },
   findMediaImpl,

@@ -19,7 +19,7 @@ export async function ensureDatasetImpl(
   return deps.langsmith.ensureDataset(input);
 }
 
-/** langsmith.ensureDataset — find or create a dataset by exact name. */
+/** Find or create a dataset by exact name. */
 export const ensureDataset = task(
   { name: "langsmith.ensureDataset", retry: LANGSMITH_RETRY },
   ensureDatasetImpl,

@@ -28,7 +28,7 @@ export async function searchImpl(
   return deps.pinecone.search(input);
 }
 
-/** pinecone.search — top-K nearest neighbors by query vector or existing id. */
+/** Top-K nearest neighbors by query vector or existing id. */
 export const search = task(
   { name: "pinecone.search", retry: PINECONE_RETRY },
   searchImpl,

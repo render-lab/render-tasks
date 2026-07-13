@@ -16,7 +16,7 @@ export async function listDirectoriesImpl(
   return deps.workos.listDirectories(input);
 }
 
-/** workos.listDirectories — read one page of directories. Read-only, retryable. */
+/** Read one page of directories. Read-only, retryable. */
 export const listDirectories = task(
   { name: "workos.listDirectories", retry: WORKOS_RETRY },
   listDirectoriesImpl,

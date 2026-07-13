@@ -17,7 +17,7 @@ export async function deleteDubbingImpl(
   return { dubbingId: input.dubbingId, deleted: true };
 }
 
-/** elevenlabs.deleteDubbing — delete a dubbing job; already-gone is treated as success. */
+/** Delete a dubbing job; already-gone is treated as success. */
 export const deleteDubbing = task(
   { name: "elevenlabs.deleteDubbing", retry: ELEVENLABS_READ_RETRY },
   deleteDubbingImpl,

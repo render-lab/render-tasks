@@ -14,7 +14,7 @@ export async function getCustomerImpl(
   return deps.stripe.getCustomer(input.customerId);
 }
 
-/** stripe.getCustomer — fetch a customer as a CustomerDTO. */
+/** Fetch a customer as a CustomerDTO. */
 export const getCustomer = task(
   { name: "stripe.getCustomer", retry: STRIPE_RETRY },
   getCustomerImpl,

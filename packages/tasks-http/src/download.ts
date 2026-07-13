@@ -38,5 +38,5 @@ export async function downloadImpl(
   };
 }
 
-/** http.download — durably fetch a resource and return it base64-encoded. */
+/** Fetch a resource and return it base64-encoded. */
 export const download = task({ name: "http.download", retry: HTTP_RETRY }, downloadImpl);

@@ -16,7 +16,7 @@ export async function setFlagEnabledImpl(
   return deps.launchdarkly.setFlagEnabled(input);
 }
 
-/** launchdarkly.setFlagEnabled — turn a flag on or off in one environment. */
+/** Turn a flag on or off in one environment. */
 export const setFlagEnabled = task(
   { name: "launchdarkly.setFlagEnabled", retry: LAUNCHDARKLY_RETRY },
   setFlagEnabledImpl,

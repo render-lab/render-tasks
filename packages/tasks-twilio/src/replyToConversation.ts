@@ -15,7 +15,7 @@ export async function replyToConversationImpl(
   return deps.twilio.replyToConversation(input);
 }
 
-/** twilio.replyToConversation — add an authored message to a Conversation. */
+/** Add an authored message to a Conversation. */
 export const replyToConversation = task(
   { name: "twilio.replyToConversation", retry: TWILIO_NO_RETRY },
   replyToConversationImpl,

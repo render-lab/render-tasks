@@ -12,5 +12,5 @@ export async function getPageImpl(
   return simplifyPage(raw);
 }
 
-/** notion.getPage — retrieve one page, flattened to a DTO. */
+/** Retrieve one page, flattened to a DTO. */
 export const getPage = task({ name: "notion.getPage", retry: NOTION_RETRY }, getPageImpl);

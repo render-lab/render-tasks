@@ -32,7 +32,7 @@ export async function createComparisonImpl(
   return deps.langsmith.createComparison(input);
 }
 
-/** langsmith.createComparison — create a comparative experiment by stable id. */
+/** Create a comparative experiment by stable id. */
 export const createComparison = task(
   { name: "langsmith.createComparison", retry: LANGSMITH_RETRY },
   createComparisonImpl,

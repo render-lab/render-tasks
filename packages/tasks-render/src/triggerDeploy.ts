@@ -13,9 +13,9 @@ export async function triggerDeployImpl(
 }
 
 /**
- * render.triggerDeploy — kick a service deploy and return its id.
+ * Kick a service deploy and return its id.
  *
- * Pair with `render.awaitDeploy` to durably wait for the result. Not idempotent:
+ * Pair with `render.awaitDeploy` to wait for the result. Not idempotent:
  * see RENDER_RETRY's note on double-triggering.
  */
 export const triggerDeploy = task(

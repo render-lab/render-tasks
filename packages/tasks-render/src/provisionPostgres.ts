@@ -28,7 +28,7 @@ export async function provisionPostgresImpl(
   return latest!;
 }
 
-/** render.provisionPostgres — create a Render Postgres and wait until available. */
+/** Create a Render Postgres and wait until available. */
 export const provisionPostgres = task(
   { name: "render.provisionPostgres", retry: PROVISION_RETRY },
   provisionPostgresImpl,

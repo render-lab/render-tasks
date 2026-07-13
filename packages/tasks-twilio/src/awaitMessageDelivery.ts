@@ -60,7 +60,7 @@ export async function awaitMessageDeliveryImpl(
   }
 }
 
-/** twilio.awaitMessageDelivery — block until a message reaches its delivery target. */
+/** Block until a message reaches its delivery target. */
 export const awaitMessageDelivery = task(
   { name: "twilio.awaitMessageDelivery", retry: TWILIO_AWAIT_RETRY },
   awaitMessageDeliveryImpl,

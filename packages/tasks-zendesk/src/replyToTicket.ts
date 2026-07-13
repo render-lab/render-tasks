@@ -16,7 +16,7 @@ export async function replyToTicketImpl(
   return { ticket };
 }
 
-/** zendesk.replyToTicket — add a public or internal comment. Not retried. */
+/** Add a public or internal comment. Not retried. */
 export const replyToTicket = task(
   { name: "zendesk.replyToTicket", retry: ZENDESK_NO_RETRY },
   replyToTicketImpl,

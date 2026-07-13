@@ -58,7 +58,7 @@ export async function getSandboxLogsImpl(
   };
 }
 
-/** e2b.getSandboxLogs — page through a sandbox's logs with a bounded byte budget. */
+/** Page through a sandbox's logs with a bounded byte budget. */
 export const getSandboxLogs = task(
   { name: "e2b.getSandboxLogs", retry: E2B_READ_RETRY },
   getSandboxLogsImpl,

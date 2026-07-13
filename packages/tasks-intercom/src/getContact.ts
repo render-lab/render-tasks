@@ -11,7 +11,7 @@ export async function getContactImpl(
   return deps.intercom.getContact(input.contactId);
 }
 
-/** intercom.getContact — read a contact (user or lead) as a JSON DTO. */
+/** Read a contact (user or lead) as a JSON DTO. */
 export const getContact = task(
   { name: "intercom.getContact", retry: INTERCOM_RETRY },
   getContactImpl,

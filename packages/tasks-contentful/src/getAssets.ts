@@ -14,7 +14,7 @@ export async function getAssetsImpl(
   return deps.contentful.getAssets(input.query ?? {});
 }
 
-/** contentful.getAssets — query published assets (Delivery API). */
+/** Query published assets (Delivery API). */
 export const getAssets = task(
   { name: "contentful.getAssets", retry: CONTENTFUL_RETRY },
   getAssetsImpl,

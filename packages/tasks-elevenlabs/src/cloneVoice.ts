@@ -19,7 +19,7 @@ export async function cloneVoiceImpl(
   return { voice: await deps.elevenlabs.cloneVoice(input) };
 }
 
-/** elevenlabs.cloneVoice — create an instant voice clone from audio samples. */
+/** Create an instant voice clone from audio samples. */
 export const cloneVoice = task(
   { name: "elevenlabs.cloneVoice", retry: ELEVENLABS_NO_RETRY },
   cloneVoiceImpl,

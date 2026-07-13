@@ -18,7 +18,7 @@ export async function getEntryImpl(
   return deps.contentful.getEntry(input.id);
 }
 
-/** contentful.getEntry — read one entry with its current version (Management API). */
+/** Read one entry with its current version (Management API). */
 export const getEntry = task(
   { name: "contentful.getEntry", retry: CONTENTFUL_RETRY },
   getEntryImpl,

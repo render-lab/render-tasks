@@ -11,7 +11,7 @@ export async function getMessageImpl(
   return deps.gmail.getFullMessage(input.id);
 }
 
-/** gmail.getMessage — read one full message including its decoded body. */
+/** Read one full message including its decoded body. */
 export const getMessage = task(
   { name: "gmail.getMessage", retry: GMAIL_RETRY },
   getMessageImpl,

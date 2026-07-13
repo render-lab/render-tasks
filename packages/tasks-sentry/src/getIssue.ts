@@ -11,7 +11,7 @@ export async function getIssueImpl(
   return deps.sentry.getIssue(input.issueId);
 }
 
-/** sentry.getIssue — fetch a single issue by id. */
+/** Fetch a single issue by id. */
 export const getIssue = task(
   { name: "sentry.getIssue", retry: SENTRY_RETRY },
   getIssueImpl,

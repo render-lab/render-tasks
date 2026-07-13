@@ -11,7 +11,7 @@ export async function commentOnIssueImpl(
   return deps.linear.commentOnIssue(input);
 }
 
-/** linear.commentOnIssue — add a comment to an issue. */
+/** Add a comment to an issue. */
 export const commentOnIssue = task(
   { name: "linear.commentOnIssue", retry: LINEAR_RETRY },
   commentOnIssueImpl,

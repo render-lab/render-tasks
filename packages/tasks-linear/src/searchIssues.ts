@@ -11,7 +11,7 @@ export async function searchIssuesImpl(
   return deps.linear.searchIssues(input);
 }
 
-/** linear.searchIssues — search/filter issues (e.g. dedupe before creating). */
+/** Search/filter issues (e.g. dedupe before creating). */
 export const searchIssues = task(
   { name: "linear.searchIssues", retry: LINEAR_RETRY },
   searchIssuesImpl,

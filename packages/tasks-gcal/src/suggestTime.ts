@@ -37,7 +37,7 @@ export async function suggestTimeImpl(
   return slot;
 }
 
-/** gcal.suggestTime — find the first free slot of a given length. */
+/** Find the first free slot of a given length. */
 export const suggestTime = task(
   { name: "gcal.suggestTime", retry: GCAL_RETRY },
   suggestTimeImpl,

@@ -17,7 +17,7 @@ export async function editMessageImpl(
   return { id };
 }
 
-/** discord.editMessage — edit an existing message's content/components (bot token). */
+/** Edit an existing message's content/components (bot token). */
 export const editMessage = task(
   { name: "discord.editMessage", retry: DISCORD_RETRY },
   editMessageImpl,

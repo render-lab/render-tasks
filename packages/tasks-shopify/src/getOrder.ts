@@ -11,7 +11,7 @@ export async function getOrderImpl(
   return deps.shopify.getOrder(input.orderId);
 }
 
-/** shopify.getOrder — fetch a single order (with line items) by id. */
+/** Fetch a single order (with line items) by id. */
 export const getOrder = task(
   { name: "shopify.getOrder", retry: SHOPIFY_RETRY },
   getOrderImpl,

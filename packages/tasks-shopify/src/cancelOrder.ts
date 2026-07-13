@@ -11,7 +11,7 @@ export async function cancelOrderImpl(
   return deps.shopify.cancelOrder(input.orderId, input.reason);
 }
 
-/** shopify.cancelOrder — cancel an order (optionally with a reason). */
+/** Cancel an order (optionally with a reason). */
 export const cancelOrder = task(
   { name: "shopify.cancelOrder", retry: SHOPIFY_RETRY },
   cancelOrderImpl,

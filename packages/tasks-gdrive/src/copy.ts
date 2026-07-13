@@ -11,7 +11,7 @@ export async function copyImpl(
   return deps.drive.copy(input.fileId, input.name);
 }
 
-/** gdrive.copy — duplicate a file, optionally renaming the copy. */
+/** Duplicate a file, optionally renaming the copy. */
 export const copy = task(
   { name: "gdrive.copy", retry: GDRIVE_RETRY },
   copyImpl,

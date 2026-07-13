@@ -18,7 +18,7 @@ export async function uploadAssetImpl(
   return { asset: await deps.cloudinary.ensureUpload(input) };
 }
 
-/** cloudinary.uploadAsset — convergent upload keyed by a deterministic public id. */
+/** Convergent upload keyed by a deterministic public id. */
 export const uploadAsset = task(
   { name: "cloudinary.uploadAsset", retry: CLOUDINARY_SAFE_RETRY },
   uploadAssetImpl,

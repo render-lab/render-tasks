@@ -12,7 +12,7 @@ export async function getIssueImpl(
   return deps.github.getIssue(owner, repo, input.number);
 }
 
-/** github.getIssue — fetch a single issue as an IssueDTO. */
+/** Fetch a single issue as an IssueDTO. */
 export const getIssue = task(
   { name: "github.getIssue", retry: GITHUB_RETRY },
   getIssueImpl,

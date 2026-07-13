@@ -12,7 +12,7 @@ export async function workersKvPutImpl(
   return { key, stored: true };
 }
 
-/** cloudflare.workersKvPut — write a value into a Workers KV namespace. */
+/** Write a value into a Workers KV namespace. */
 export const workersKvPut = task(
   { name: "cloudflare.workersKvPut", retry: CLOUDFLARE_RETRY },
   workersKvPutImpl,

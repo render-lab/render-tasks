@@ -15,7 +15,7 @@ export async function createContextImpl(
 }
 
 /**
- * browserbase.createContext — provision a persistent browser context.
+ * Provision a persistent browser context.
  *
  * Zero retries: Browserbase has no find-or-create for contexts, so a silent
  * replay after an ambiguous failure would leak a second paid context. Resume

@@ -16,7 +16,7 @@ export async function cancelTrainingImpl(
   return { training: await deps.replicate.cancelTraining(input.trainingId) };
 }
 
-/** replicate.cancelTraining — cancel a running training (idempotent). */
+/** Cancel a running training (idempotent). */
 export const cancelTraining = task(
   { name: "replicate.cancelTraining", retry: REPLICATE_READ_RETRY },
   cancelTrainingImpl,

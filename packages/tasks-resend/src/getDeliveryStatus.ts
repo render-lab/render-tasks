@@ -11,7 +11,7 @@ export async function getDeliveryStatusImpl(
   return deps.email.getDeliveryStatus(input.id);
 }
 
-/** resend.getDeliveryStatus — poll a message's delivery/bounce status (requires a key). */
+/** Poll a message's delivery/bounce status (requires a key). */
 export const getDeliveryStatus = task(
   { name: "resend.getDeliveryStatus", retry: EMAIL_RETRY },
   getDeliveryStatusImpl,

@@ -18,7 +18,7 @@ export async function replaceAssetImpl(
   return { asset: await deps.cloudinary.replaceAsset(input) };
 }
 
-/** cloudinary.replaceAsset — destructive overwrite of an existing public id. */
+/** Destructive overwrite of an existing public id. */
 export const replaceAsset = task(
   { name: "cloudinary.replaceAsset", retry: CLOUDINARY_NO_RETRY },
   replaceAssetImpl,

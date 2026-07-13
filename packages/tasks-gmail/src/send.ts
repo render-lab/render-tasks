@@ -12,5 +12,5 @@ export async function sendImpl(
   return { messageId: id };
 }
 
-/** gmail.send — send a message (base64url RFC822). */
+/** Send a message (base64url RFC822). */
 export const send = task({ name: "gmail.send", retry: GMAIL_RETRY }, sendImpl);

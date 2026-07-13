@@ -32,7 +32,7 @@ export async function awaitExtractImpl(
   }
 }
 
-/** firecrawl.awaitExtract — block until an extraction completes, or throw on failure. */
+/** Block until an extraction completes, or throw on failure. */
 export const awaitExtract = task(
   { name: "firecrawl.awaitExtract", retry: FIRECRAWL_AWAIT_RETRY },
   awaitExtractImpl,

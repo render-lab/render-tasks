@@ -11,7 +11,7 @@ export async function ignoreIssueImpl(
   return deps.sentry.updateIssue(input.issueId, { status: "ignored" });
 }
 
-/** sentry.ignoreIssue — mute a noisy issue group. */
+/** Mute a noisy issue group. */
 export const ignoreIssue = task(
   { name: "sentry.ignoreIssue", retry: SENTRY_RETRY },
   ignoreIssueImpl,

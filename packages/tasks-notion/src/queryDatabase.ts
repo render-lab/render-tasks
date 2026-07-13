@@ -17,7 +17,7 @@ export async function queryDatabaseImpl(
   return raw.map(simplifyPage);
 }
 
-/** notion.queryDatabase — pages in a database, flattened to DTOs. */
+/** Pages in a database, flattened to DTOs. */
 export const queryDatabase = task(
   { name: "notion.queryDatabase", retry: NOTION_RETRY },
   queryDatabaseImpl,

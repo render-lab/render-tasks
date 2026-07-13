@@ -20,7 +20,7 @@ export async function fetchUrlImpl(
   return res;
 }
 
-/** scrape.fetch — fetch a URL and return status + body. */
+/** Fetch a URL and return status + body. */
 export const fetchUrl = task(
   { name: "scrape.fetch", retry: SCRAPE_RETRY },
   fetchUrlImpl,

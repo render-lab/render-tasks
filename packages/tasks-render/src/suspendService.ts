@@ -12,7 +12,7 @@ export async function suspendServiceImpl(
   return { serviceId: input.serviceId, suspended: true };
 }
 
-/** render.suspendService — suspend a service (cost/ops automation). Idempotent. */
+/** Suspend a service (cost/ops automation). Idempotent. */
 export const suspendService = task(
   { name: "render.suspendService", retry: RENDER_RETRY },
   suspendServiceImpl,

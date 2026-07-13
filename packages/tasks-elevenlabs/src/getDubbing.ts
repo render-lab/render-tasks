@@ -11,7 +11,7 @@ export async function getDubbingImpl(
   return { dubbing: await deps.elevenlabs.getDubbing(input.dubbingId) };
 }
 
-/** elevenlabs.getDubbing — fetch the current metadata for a dubbing job. */
+/** Fetch the current metadata for a dubbing job. */
 export const getDubbing = task(
   { name: "elevenlabs.getDubbing", retry: ELEVENLABS_READ_RETRY },
   getDubbingImpl,

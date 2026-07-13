@@ -36,7 +36,7 @@ export async function getSandboxMetricsImpl(
   };
 }
 
-/** e2b.getSandboxMetrics — read a bounded, time-ordered page of sandbox metrics. */
+/** Read a bounded, time-ordered page of sandbox metrics. */
 export const getSandboxMetrics = task(
   { name: "e2b.getSandboxMetrics", retry: E2B_READ_RETRY },
   getSandboxMetricsImpl,

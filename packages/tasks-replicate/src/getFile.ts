@@ -14,7 +14,7 @@ export async function getFileImpl(
   return { file: await deps.replicate.getFile(input.fileId) };
 }
 
-/** replicate.getFile — read a file's metadata and download URL. */
+/** Read a file's metadata and download URL. */
 export const getFile = task(
   { name: "replicate.getFile", retry: REPLICATE_READ_RETRY },
   getFileImpl,

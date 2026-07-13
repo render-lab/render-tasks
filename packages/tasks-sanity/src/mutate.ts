@@ -23,5 +23,5 @@ export async function mutateImpl(
   return deps.sanity.mutate(input.mutations);
 }
 
-/** sanity.mutate — apply a raw transaction of mutations atomically. */
+/** Apply a raw transaction of mutations atomically. */
 export const mutate = task({ name: "sanity.mutate", retry: SANITY_RETRY }, mutateImpl);

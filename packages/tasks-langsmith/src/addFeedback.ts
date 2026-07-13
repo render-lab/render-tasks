@@ -35,7 +35,7 @@ export async function addFeedbackImpl(
   return { feedbackId: input.feedbackId, runId: input.runId, applied: true };
 }
 
-/** langsmith.addFeedback — attach a score/comment to a run by stable feedback id. */
+/** Attach a score/comment to a run by stable feedback id. */
 export const addFeedback = task(
   { name: "langsmith.addFeedback", retry: LANGSMITH_RETRY },
   addFeedbackImpl,

@@ -24,7 +24,7 @@ export async function updateIncidentImpl(
   return deps.datadog.updateIncident(input);
 }
 
-/** datadog.updateIncident — apply an absolute, convergent incident patch. */
+/** Apply an absolute, convergent incident patch. */
 export const updateIncident = task(
   { name: "datadog.updateIncident", retry: DATADOG_RETRY },
   updateIncidentImpl,

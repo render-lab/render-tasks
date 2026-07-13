@@ -92,7 +92,7 @@ export async function getSessionLogsImpl(
   };
 }
 
-/** browserbase.getSessionLogs — read bounded CDP session logs. */
+/** Read bounded CDP session logs. */
 export const getSessionLogs = task(
   { name: "browserbase.getSessionLogs", retry: BROWSERBASE_READ_RETRY },
   getSessionLogsImpl,

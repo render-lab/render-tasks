@@ -11,7 +11,7 @@ export async function getAssetImpl(
   return { asset: await deps.cloudinary.getAsset(input) };
 }
 
-/** cloudinary.getAsset — fetch one asset's metadata by public id. */
+/** Fetch one asset's metadata by public id. */
 export const getAsset = task(
   { name: "cloudinary.getAsset", retry: CLOUDINARY_SAFE_RETRY },
   getAssetImpl,

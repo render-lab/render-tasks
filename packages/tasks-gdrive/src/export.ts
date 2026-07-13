@@ -12,7 +12,7 @@ export async function exportFileImpl(
   return { fileId: input.fileId, content };
 }
 
-/** gdrive.export — export a Doc/Sheet/Slide to a text MIME type. */
+/** Export a Doc/Sheet/Slide to a text MIME type. */
 export const exportFile = task(
   { name: "gdrive.export", retry: GDRIVE_RETRY },
   exportFileImpl,

@@ -12,7 +12,7 @@ export async function purgeCacheImpl(
   return { zoneId, purged: true };
 }
 
-/** cloudflare.purgeCache — purge everything or specific files from a zone's cache. */
+/** Purge everything or specific files from a zone's cache. */
 export const purgeCache = task(
   { name: "cloudflare.purgeCache", retry: CLOUDFLARE_RETRY },
   purgeCacheImpl,

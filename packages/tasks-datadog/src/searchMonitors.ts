@@ -21,7 +21,7 @@ export async function searchMonitorsImpl(
   return deps.datadog.searchMonitors(input);
 }
 
-/** datadog.searchMonitors — search monitors by query, one page at a time. */
+/** Search monitors by query, one page at a time. */
 export const searchMonitors = task(
   { name: "datadog.searchMonitors", retry: DATADOG_RETRY },
   searchMonitorsImpl,

@@ -43,7 +43,7 @@ export async function runToolImpl(
   return { tool: input.tool, output };
 }
 
-/** agent.runTool — run one registered tool as a durable subtask. */
+/** Run one registered tool as a subtask. */
 export const runTool = task(
   { name: "agent.runTool", retry: AGENT_RETRY },
   runToolImpl,

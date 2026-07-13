@@ -11,7 +11,7 @@ export async function getDocumentImpl(
   return deps.sanity.getDocument(input.id);
 }
 
-/** sanity.getDocument — fetch a single document by `_id`. */
+/** Fetch a single document by `_id`. */
 export const getDocument = task(
   { name: "sanity.getDocument", retry: SANITY_RETRY },
   getDocumentImpl,

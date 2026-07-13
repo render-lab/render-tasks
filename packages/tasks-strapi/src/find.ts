@@ -18,5 +18,5 @@ export async function findImpl(
   return deps.strapi.find(input);
 }
 
-/** strapi.find — list documents in a collection type. */
+/** List documents in a collection type. */
 export const find = task({ name: "strapi.find", retry: STRAPI_RETRY }, findImpl);

@@ -12,7 +12,7 @@ export async function logActivityImpl(
   return { contactId: input.contactId, engagementId: id };
 }
 
-/** hubspot.logActivity — attach a NOTE engagement to a contact. */
+/** Attach a NOTE engagement to a contact. */
 export const logActivity = task(
   { name: "hubspot.logActivity", retry: HUBSPOT_RETRY },
   logActivityImpl,

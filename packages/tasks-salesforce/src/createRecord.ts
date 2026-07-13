@@ -16,7 +16,7 @@ export async function createRecordImpl(
   return { id: result.id, object: input.object, created: true };
 }
 
-/** salesforce.createRecord — insert one record (zero retries). */
+/** Insert one record (zero retries). */
 export const createRecord = task(
   { name: "salesforce.createRecord", retry: SALESFORCE_NO_RETRY },
   createRecordImpl,

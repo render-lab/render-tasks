@@ -14,7 +14,7 @@ export async function listMessagesImpl(
   return deps.twilio.listMessages(input);
 }
 
-/** twilio.listMessages — one bounded page of messages with an opaque next token. */
+/** One bounded page of messages with an opaque next token. */
 export const listMessages = task(
   { name: "twilio.listMessages", retry: TWILIO_READ_RETRY },
   listMessagesImpl,

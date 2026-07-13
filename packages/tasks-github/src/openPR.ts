@@ -18,7 +18,7 @@ export async function openPRImpl(
   });
 }
 
-/** github.openPR — open a pull request from head into base. */
+/** Open a pull request from head into base. */
 export const openPR = task(
   { name: "github.openPR", retry: GITHUB_RETRY },
   openPRImpl,

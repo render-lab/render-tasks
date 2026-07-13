@@ -39,7 +39,7 @@ export async function upsertDatasetRowsImpl(
   return { rowIds };
 }
 
-/** braintrust.upsertDatasetRows — insert or overwrite dataset rows by stable id. */
+/** Insert or overwrite dataset rows by stable id. */
 export const upsertDatasetRows = task(
   { name: "braintrust.upsertDatasetRows", retry: BRAINTRUST_RETRY },
   upsertDatasetRowsImpl,

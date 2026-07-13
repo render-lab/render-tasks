@@ -17,7 +17,7 @@ export async function listEventsImpl(
   return deps.workos.listEvents(input);
 }
 
-/** workos.listEvents — read one ordered page of events. Read-only, retryable. */
+/** Read one ordered page of events. Read-only, retryable. */
 export const listEvents = task(
   { name: "workos.listEvents", retry: WORKOS_RETRY },
   listEventsImpl,

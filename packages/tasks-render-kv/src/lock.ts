@@ -15,7 +15,7 @@ export async function lockImpl(input: LockInput, deps: KvDeps = defaultDeps): Pr
   return { acquired };
 }
 
-/** kv.lock — try to acquire a TTL'd distributed lock (non-blocking). */
+/** Try to acquire a TTL'd distributed lock (non-blocking). */
 export const lock = task({ name: "kv.lock", retry: KV_RETRY }, lockImpl);
 
 /**
@@ -33,5 +33,5 @@ export async function unlockImpl(
   return { released };
 }
 
-/** kv.unlock — release a lock only if this token still holds it. */
+/** Release a lock only if this token still holds it. */
 export const unlock = task({ name: "kv.unlock", retry: KV_RETRY }, unlockImpl);

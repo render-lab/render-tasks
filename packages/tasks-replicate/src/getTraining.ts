@@ -14,7 +14,7 @@ export async function getTrainingImpl(
   return { training: await deps.replicate.getTraining(input.trainingId) };
 }
 
-/** replicate.getTraining — read a training's current state. */
+/** Read a training's current state. */
 export const getTraining = task(
   { name: "replicate.getTraining", retry: REPLICATE_READ_RETRY },
   getTrainingImpl,

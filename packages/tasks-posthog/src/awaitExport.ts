@@ -42,7 +42,7 @@ export async function awaitExportImpl(
   }
 }
 
-/** posthog.awaitExport — block until an export completes; returns a URL only. */
+/** Block until an export completes; returns a URL only. */
 export const awaitExport = task(
   { name: "posthog.awaitExport", retry: POSTHOG_EXPORT_RETRY },
   awaitExportImpl,

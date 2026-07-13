@@ -18,7 +18,7 @@ export async function listExamplesImpl(
   return deps.langsmith.listExamples(input);
 }
 
-/** langsmith.listExamples — read one bounded page of dataset examples. */
+/** Read one bounded page of dataset examples. */
 export const listExamples = task(
   { name: "langsmith.listExamples", retry: LANGSMITH_RETRY },
   listExamplesImpl,

@@ -12,7 +12,7 @@ export async function searchContactsImpl(
   return { contacts };
 }
 
-/** hubspot.searchContacts — search contacts by query and/or filter groups. */
+/** Search contacts by query and/or filter groups. */
 export const searchContacts = task(
   { name: "hubspot.searchContacts", retry: HUBSPOT_RETRY },
   searchContactsImpl,

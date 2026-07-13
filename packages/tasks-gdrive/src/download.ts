@@ -12,7 +12,7 @@ export async function downloadImpl(
   return { fileId: input.fileId, content };
 }
 
-/** gdrive.download — download a file's raw bytes as text (alt=media). */
+/** Download a file's raw bytes as text (alt=media). */
 export const download = task(
   { name: "gdrive.download", retry: GDRIVE_RETRY },
   downloadImpl,

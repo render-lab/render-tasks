@@ -40,7 +40,7 @@ export async function compressHistoryImpl(
   return { summary: res.text.trim() };
 }
 
-/** agent.compressHistory — durable trace summarization. */
+/** Trace summarization. */
 export const compressHistory = task(
   { name: "agent.compressHistory", retry: AGENT_RETRY },
   compressHistoryImpl,

@@ -52,7 +52,7 @@ export async function dunningStepImpl(
   };
 }
 
-/** stripe.dunningStep — attempt payment and classify the dunning outcome. */
+/** Attempt payment and classify the dunning outcome. */
 export const dunningStep = task(
   { name: "stripe.dunningStep", retry: STRIPE_RETRY },
   dunningStepImpl,

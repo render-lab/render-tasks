@@ -21,7 +21,7 @@ export async function runQueryImpl(
   return deps.posthog.runQuery(input);
 }
 
-/** posthog.runQuery — start an async HogQL query and return its id. */
+/** Start an async HogQL query and return its id. */
 export const runQuery = task(
   { name: "posthog.runQuery", retry: POSTHOG_NO_RETRY },
   runQueryImpl,

@@ -26,7 +26,7 @@ export async function createWebsetMonitorImpl(
   });
 }
 
-/** exa.createWebsetMonitor — schedule a recurring Webset refresh. */
+/** Schedule a recurring Webset refresh. */
 export const createWebsetMonitor = task(
   { name: "exa.createWebsetMonitor", retry: EXA_CREATE_RETRY },
   createWebsetMonitorImpl,

@@ -12,5 +12,5 @@ export async function expireImpl(
   return { applied };
 }
 
-/** kv.expire — set a key's time-to-live in seconds. */
+/** Set a key's time-to-live in seconds. */
 export const expire = task({ name: "kv.expire", retry: KV_RETRY }, expireImpl);

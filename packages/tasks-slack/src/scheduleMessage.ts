@@ -16,7 +16,7 @@ export async function scheduleMessageImpl(
   });
 }
 
-/** slack.scheduleMessage — schedule a message for a future time (Web API). */
+/** Schedule a message for a future time (Web API). */
 export const scheduleMessage = task(
   { name: "slack.scheduleMessage", retry: SLACK_RETRY },
   scheduleMessageImpl,

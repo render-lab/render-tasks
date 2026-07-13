@@ -12,5 +12,5 @@ export async function executeImpl(
   return { rowCount };
 }
 
-/** postgres.execute — run a parameterized write and return the affected row count. */
+/** Run a parameterized write and return the affected row count. */
 export const execute = task({ name: "postgres.execute", retry: PG_RETRY }, executeImpl);

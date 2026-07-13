@@ -16,7 +16,7 @@ export async function deleteContextImpl(
   return { contextId: input.contextId, deleted };
 }
 
-/** browserbase.deleteContext — delete a context; convergent on repeat. */
+/** Delete a context; convergent on repeat. */
 export const deleteContext = task(
   { name: "browserbase.deleteContext", retry: BROWSERBASE_CONVERGENT_RETRY },
   deleteContextImpl,

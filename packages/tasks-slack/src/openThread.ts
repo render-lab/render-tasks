@@ -12,7 +12,7 @@ export async function openThreadImpl(
   return web.postThreaded({ channel: input.channel, text: input.text });
 }
 
-/** slack.openThread — post a root message (Web API) and return its thread ref. */
+/** Post a root message (Web API) and return its thread ref. */
 export const openThread = task(
   { name: "slack.openThread", retry: SLACK_RETRY },
   openThreadImpl,

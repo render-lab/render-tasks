@@ -11,7 +11,7 @@ export async function searchImpl(
   return deps.drive.search(input.query, input.limit);
 }
 
-/** gdrive.search — find files with a Drive query string. */
+/** Find files with a Drive query string. */
 export const search = task(
   { name: "gdrive.search", retry: GDRIVE_RETRY },
   searchImpl,

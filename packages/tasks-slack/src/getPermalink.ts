@@ -12,7 +12,7 @@ export async function getPermalinkImpl(
   return web.getPermalink(input.channel, input.ts);
 }
 
-/** slack.getPermalink — resolve a permalink URL for a message (Web API). */
+/** Resolve a permalink URL for a message (Web API). */
 export const getPermalink = task(
   { name: "slack.getPermalink", retry: SLACK_RETRY },
   getPermalinkImpl,
