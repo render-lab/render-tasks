@@ -79,6 +79,7 @@ const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
 
   .example-packs {
     align-content: start;
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -94,11 +95,13 @@ const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
     display: inline-flex;
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
-    line-height: 1.35;
+    block-size: 2rem;
+    box-sizing: border-box;
+    line-height: 1;
+    margin: 0;
     max-width: 100%;
-    min-block-size: 2rem;
     overflow-wrap: anywhere;
-    padding: 0.25rem 0.45rem;
+    padding: 0 0.45rem;
   }
 
   .source-link {

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import fg from "fast-glob";
 import ts from "typescript";
+import { packageDescriptions } from "../data/packageDescriptions.js";
 import {
   CatalogValidationError,
   type Catalog,
@@ -194,8 +195,11 @@ async function loadPackage(
     }
 
     const readmePath = resolve(packageRoot, "README.md");
+    const slug = rawPackage.name.replace("@render-lab/tasks-", "");
     const description =
-      rawPackage.description ?? descriptionFromReadme(await readFile(readmePath, "utf8"));
+      packageDescriptions[slug] ??
+      rawPackage.description ??
+      descriptionFromReadme(await readFile(readmePath, "utf8"));
     if (!description) {
       throw new CatalogValidationError(
         `${repoRelative(repoRoot, packageJsonPath)} needs a description or README summary`,
@@ -234,7 +238,7 @@ async function loadPackage(
     }
 
     return {
-      slug: rawPackage.name.replace("@render-lab/tasks-", ""),
+      slug,
       name: rawPackage.name,
       version: rawPackage.version,
       description,

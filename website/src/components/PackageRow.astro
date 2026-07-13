@@ -99,6 +99,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
 
   .task-preview {
     align-content: start;
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -108,14 +109,19 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
   }
 
   .task-preview li {
+    align-items: center;
     background: var(--sl-color-bg-inline-code);
     border: 1px solid var(--sl-color-hairline-light);
+    block-size: 2rem;
+    box-sizing: border-box;
+    display: inline-flex;
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
-    line-height: 1.35;
+    line-height: 1;
+    margin: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
-    padding: 0.25rem 0.45rem;
+    padding: 0 0.45rem;
   }
 
   .task-preview .remaining-tasks {

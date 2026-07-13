@@ -62,6 +62,68 @@ test("home uses the documentation layout with a single hero heading", async ({
   ).toHaveCount(1);
 });
 
+test("desktop headers stay contained across sidebar breakpoints", async ({
+  page,
+}) => {
+  for (const width of [800, 820, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/tasks/");
+
+    const bounds = await page.evaluate(() => {
+      const visibleControls = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "header a, header button, header input, header select, header textarea",
+        ),
+      ).filter((element) => {
+        const styles = getComputedStyle(element);
+        const { height, width } = element.getBoundingClientRect();
+        return (
+          styles.display !== "none" &&
+          styles.visibility !== "hidden" &&
+          width > 0 &&
+          height > 0
+        );
+      });
+
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        header: document.querySelector("header")?.getBoundingClientRect().toJSON(),
+        controls: visibleControls.map((element) =>
+          element.getBoundingClientRect().toJSON(),
+        ),
+        viewportWidth: document.documentElement.clientWidth,
+      };
+    });
+
+    expect(bounds.documentWidth).toBeLessThanOrEqual(bounds.viewportWidth);
+    expect(bounds.header?.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.header?.right).toBeLessThanOrEqual(bounds.viewportWidth);
+    for (const control of bounds.controls) {
+      expect(control.left).toBeGreaterThanOrEqual(0);
+      expect(control.right).toBeLessThanOrEqual(bounds.viewportWidth);
+    }
+  }
+});
+
+test("interactive surfaces use square corners", async ({ page }) => {
+  const expectSquareCorners = async (selector: string) => {
+    await expect(page.locator(selector).first()).toHaveCSS("border-radius", "0px");
+  };
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/");
+  await expectSquareCorners(".hero .primary-action");
+  await expectSquareCorners(".hero .secondary-action");
+  await expectSquareCorners("button[data-open-modal]");
+  await expectSquareCorners("starlight-theme-select select");
+
+  await page.goto("/tasks/");
+  await expectSquareCorners("#catalog-filter");
+  await expectSquareCorners("[data-package-row] .task-preview li");
+  await expectSquareCorners("[data-package-row] .task-count");
+  await expectSquareCorners("#starlight__sidebar a[aria-current='page']");
+});
+
 test("custom pages omit an Overview-only table of contents", async ({ page }) => {
   for (const path of ["/", "/tasks/", "/tasks/slack/", "/examples/"]) {
     await page.goto(path);
@@ -88,6 +150,10 @@ test("package directory rows stack without overflow at 412px", async ({
   await expect(identity).toBeVisible();
   await expect(preview).toContainText("braintrust.deleteDatasetRows");
   await expect(count).toBeVisible();
+  const taskBadgeHeights = await preview.locator("li").evaluateAll((badges) =>
+    badges.map((badge) => badge.getBoundingClientRect().height),
+  );
+  expect(new Set(taskBadgeHeights).size).toBe(1);
 
   const [rowBox, identityBox, previewBox, countBox] = await Promise.all([
     row.boundingBox(),
@@ -117,6 +183,24 @@ test("package directory rows stack without overflow at 412px", async ({
   });
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   expect(widths.row).toBeLessThanOrEqual(widths.rowVisible);
+});
+
+test("task badges share a common baseline and height", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/tasks/");
+
+  const badges = page
+    .locator("[data-package-row]")
+    .filter({ hasText: "@render-lab/tasks-github" })
+    .locator("[data-package-task-preview] li");
+  const boxes = await badges.evaluateAll((elements) =>
+    elements.slice(0, 2).map((element) => {
+      const box = element.getBoundingClientRect();
+      return { height: Math.round(box.height), top: Math.round(box.top) };
+    }),
+  );
+  expect(new Set(boxes.map(({ height }) => height)).size).toBe(1);
+  expect(new Set(boxes.map(({ top }) => top)).size).toBe(1);
 });
 
 test("pages do not overflow horizontally at the active viewport", async ({
@@ -166,7 +250,11 @@ test("example directory uses aligned rows with consistent package labels", async
   const labelHeights = await labels.evaluateAll((elements) =>
     elements.map((element) => Math.round(element.getBoundingClientRect().height)),
   );
+  const labelTops = await labels.evaluateAll((elements) =>
+    elements.slice(0, 2).map((element) => Math.round(element.getBoundingClientRect().top)),
+  );
   expect(new Set(labelHeights).size).toBe(1);
+  expect(new Set(labelTops).size).toBe(1);
 });
 
 test("example rows stack at 412px without horizontal overflow", async ({

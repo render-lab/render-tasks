@@ -1,0 +1,54 @@
+---
+import DefaultSidebar from "@astrojs/starlight/components/Sidebar.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<div class="sidebar-shell">
+  <button
+    class="sidebar-toggle"
+    type="button"
+    aria-controls="starlight__sidebar"
+    aria-expanded="true"
+    aria-label="Collapse sidebar"
+    data-sidebar-toggle
+  >
+    <Icon class="sidebar-toggle-icon icon-collapse" name="lucide:panel-left-close" />
+    <Icon class="sidebar-toggle-icon icon-expand" name="lucide:panel-left-open" />
+  </button>
+  <DefaultSidebar><slot /></DefaultSidebar>
+</div>
+
+<script>
+  const storageKey = "render-tasks-sidebar-collapsed";
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>("[data-sidebar-toggle]");
+
+  if (toggle) {
+    document.body.append(toggle);
+  }
+
+  function setCollapsed(collapsed: boolean): void {
+    root.classList.toggle("sidebar-collapsed", collapsed);
+    toggle?.setAttribute("aria-expanded", String(!collapsed));
+    toggle?.setAttribute(
+      "aria-label",
+      collapsed ? "Expand sidebar" : "Collapse sidebar",
+    );
+  }
+
+  try {
+    setCollapsed(localStorage.getItem(storageKey) === "true");
+  } catch {
+    setCollapsed(false);
+  }
+
+  toggle?.addEventListener("click", () => {
+    const collapsed = !root.classList.contains("sidebar-collapsed");
+    setCollapsed(collapsed);
+    try {
+      localStorage.setItem(storageKey, String(collapsed));
+    } catch {
+      // Persistence is optional. The control remains usable without storage.
+    }
+  });
+</script>

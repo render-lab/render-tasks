@@ -10,7 +10,7 @@ export default defineConfig({
     command:
       "pnpm build && pnpm exec vite preview --host 127.0.0.1 --port 4322 --strictPort",
     port: 4322,
-    reuseExistingServer: false,
+    reuseExistingServer: true,
   },
   projects: [
     {

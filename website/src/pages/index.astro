@@ -1,6 +1,7 @@
 ---
 import { resolve } from "node:path";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Code } from "astro:components";
 import ExampleRow from "../components/ExampleRow.astro";
 import Hero from "../components/Hero.astro";
 import PackageRow from "../components/PackageRow.astro";
@@ -22,6 +23,11 @@ const featuredExampleSlugs = new Set([
 const featuredExamples = examples.filter((entry) =>
   featuredExampleSlugs.has(entry.slug),
 );
+const compositionCode = `const issues = await listNewIssues({ repo });
+const labels = await Promise.all(
+  issues.map((issue) => classify({ text: issue.body })),
+);
+await applyLabels({ issues, labels });`;
 ---
 
 <StarlightPage
@@ -32,6 +38,7 @@ const featuredExamples = examples.filter((entry) =>
     pagefind: false,
   }}
 >
+  <div class="landing not-prose">
   <Hero />
 
   <section class="composition" aria-labelledby="composition-title">
@@ -40,11 +47,14 @@ const featuredExamples = examples.filter((entry) =>
       <h2 id="composition-title">Workflow code stays focused on composition.</h2>
     </div>
     <div class="composition-grid">
-      <pre aria-label="Issue-triage workflow composition" tabindex="0"><code>{`const issues = await listNewIssues({ repo });
-const labels = await Promise.all(
-  issues.map((issue) => classify({ text: issue.body })),
-);
-await applyLabels({ issues, labels });`}</code></pre>
+      <div
+        class="composition-code"
+        role="region"
+        aria-label="Issue-triage workflow composition"
+        tabindex="0"
+      >
+        <Code code={compositionCode} lang="ts" theme="github-dark" />
+      </div>
       <div class="durability-note">
         <p class="run-label">Durable child runs</p>
         <p>
@@ -87,15 +97,16 @@ await applyLabels({ issues, labels });`}</code></pre>
       production use.
     </p>
   </aside>
+  </div>
 </StarlightPage>
 
 <style>
-  :global(h1#_top) {
+  :global(main > .content-panel:first-child) {
     display: none;
   }
 
   section {
-    padding-block: clamp(3.5rem, 8vw, 5.5rem);
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
   }
 
   .composition {
@@ -125,27 +136,45 @@ await applyLabels({ issues, labels });`}</code></pre>
   }
 
   .composition-grid {
+    --composition-pad: clamp(1.25rem, 4vw, 2rem);
+    align-items: stretch;
     display: grid;
     gap: 2rem;
-    grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.8fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     margin-top: 2rem;
   }
 
-  pre {
+  .composition-code {
     border: 1px solid var(--sl-color-hairline-light);
-    border-radius: 0;
-    font-size: clamp(0.75rem, 1.75vw, 0.95rem);
-    line-height: 1.65;
+    display: flex;
     margin: 0;
     min-width: 0;
     overflow-x: auto;
-    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  .composition-code :global(pre) {
+    border-radius: 0;
+    flex: 1;
+    font-size: clamp(0.75rem, 1.75vw, 0.95rem);
+    line-height: 1.65;
+    margin: 0;
+    min-width: max-content;
+    padding: var(--composition-pad);
   }
 
   .durability-note {
-    align-self: center;
     border-left: 1px solid var(--sl-color-hairline-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    min-width: 0;
+    padding-block: var(--composition-pad);
     padding-left: 1.5rem;
+  }
+
+  .durability-note .run-label {
+    margin: 0;
   }
 
   .durability-note p:last-child {
@@ -197,7 +226,7 @@ await applyLabels({ issues, labels });`}</code></pre>
     .durability-note {
       border-left: 0;
       border-top: 1px solid var(--sl-color-hairline-light);
-      padding: 1.5rem 0 0;
+      padding: var(--composition-pad) 0 0;
     }
   }
 </style>

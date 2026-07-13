@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-07-13T13:04:55.212Z",
+  "generatedAt": "2026-07-13T14:53:40.720Z",
   "packages": [
     {
       "slug": "agent",
       "name": "@render-lab/tasks-agent",
       "version": "0.1.0",
-      "description": "Durable ReAct agent tasks for Render Workflows: agent.plan, agent.step, agent.reflect, agent.loop (tools are durable subtasks).",
+      "description": "Build observable ReAct agents with durable planning, tool calls, memory, and reflection.",
       "readmePath": "packages/tasks-agent/README.md",
       "tasks": [
         {
@@ -78,7 +78,7 @@
       "slug": "braintrust",
       "name": "@render-lab/tasks-braintrust",
       "version": "0.1.0",
-      "description": "Durable Braintrust dataset, evaluation, experiment, and review tasks for Render Workflows.",
+      "description": "Manage evaluation datasets, run experiments, compare results, collect reviews, and gate releases.",
       "readmePath": "packages/tasks-braintrust/README.md",
       "tasks": [
         {
@@ -183,7 +183,7 @@
       "slug": "browserbase",
       "name": "@render-lab/tasks-browserbase",
       "version": "0.1.0",
-      "description": "Durable [Browserbase](https://browserbase.com) tasks for [Render Workflows](https://render.com/docs/workflows).",
+      "description": "Run managed browser sessions, execute browser actions, and collect session recordings and results.",
       "readmePath": "packages/tasks-browserbase/README.md",
       "tasks": [
         {
@@ -288,7 +288,7 @@
       "slug": "cloudflare",
       "name": "@render-lab/tasks-cloudflare",
       "version": "0.1.0",
-      "description": "Durable Cloudflare tasks for Render Workflows: cloudflare.purgeCache/dnsUpsert/deployWorker.",
+      "description": "Purge cached content, manage DNS, deploy Workers, and record edge release state.",
       "readmePath": "packages/tasks-cloudflare/README.md",
       "tasks": [
         {
@@ -353,7 +353,7 @@
       "slug": "cloudinary",
       "name": "@render-lab/tasks-cloudinary",
       "version": "0.1.0",
-      "description": "Durable Cloudinary asset lifecycle tasks for Render Workflows.",
+      "description": "Upload, transform, inspect, and delete media assets in automated content pipelines.",
       "readmePath": "packages/tasks-cloudinary/README.md",
       "tasks": [
         {
@@ -458,7 +458,7 @@
       "slug": "contentful",
       "name": "@render-lab/tasks-contentful",
       "version": "0.1.0",
-      "description": "Durable Contentful tasks for Render Workflows: contentful.getEntries/createEntry/updateEntry/publishEntry/createAsset.",
+      "description": "Read and publish entries, update structured content, and manage assets in Contentful spaces.",
       "readmePath": "packages/tasks-contentful/README.md",
       "tasks": [
         {
@@ -552,10 +552,115 @@
       ]
     },
     {
+      "slug": "datadog",
+      "name": "@render-lab/tasks-datadog",
+      "version": "0.1.0",
+      "description": "Manage monitors, incidents, downtime windows, and operational events from workflows.",
+      "readmePath": "packages/tasks-datadog/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitMonitorRecovery",
+          "registeredName": "datadog.awaitMonitorRecovery",
+          "summary": "datadog.awaitMonitorRecovery — block until a monitor returns to OK.",
+          "inputType": "AwaitMonitorRecoveryInput",
+          "outputType": "AwaitMonitorRecoveryResult",
+          "sourcePath": "packages/tasks-datadog/src/awaitMonitorRecovery.ts"
+        },
+        {
+          "exportName": "cancelDowntime",
+          "registeredName": "datadog.cancelDowntime",
+          "summary": "datadog.cancelDowntime — cancel a downtime; a repeated delete converges.",
+          "inputType": "CancelDowntimeInput",
+          "outputType": "CancelDowntimeResult",
+          "sourcePath": "packages/tasks-datadog/src/cancelDowntime.ts"
+        },
+        {
+          "exportName": "createIncident",
+          "registeredName": "datadog.createIncident",
+          "summary": "datadog.createIncident — open a new incident (non-idempotent, no retry).",
+          "inputType": "CreateIncidentInput",
+          "outputType": "IncidentDTO",
+          "sourcePath": "packages/tasks-datadog/src/createIncident.ts"
+        },
+        {
+          "exportName": "createIncidentTodo",
+          "registeredName": "datadog.createIncidentTodo",
+          "summary": "datadog.createIncidentTodo — add a follow-up item (non-idempotent, no retry).",
+          "inputType": "CreateIncidentTodoInput",
+          "outputType": "IncidentTodoDTO",
+          "sourcePath": "packages/tasks-datadog/src/createIncidentTodo.ts"
+        },
+        {
+          "exportName": "getIncident",
+          "registeredName": "datadog.getIncident",
+          "summary": "datadog.getIncident — fetch a single incident's current state.",
+          "inputType": "GetIncidentInput",
+          "outputType": "IncidentDTO",
+          "sourcePath": "packages/tasks-datadog/src/getIncident.ts"
+        },
+        {
+          "exportName": "getMonitor",
+          "registeredName": "datadog.getMonitor",
+          "summary": "datadog.getMonitor — fetch a single monitor's current state.",
+          "inputType": "GetMonitorInput",
+          "outputType": "MonitorDTO",
+          "sourcePath": "packages/tasks-datadog/src/getMonitor.ts"
+        },
+        {
+          "exportName": "postEvent",
+          "registeredName": "datadog.postEvent",
+          "summary": "datadog.postEvent — submit an event to the event stream (no retry).",
+          "inputType": "PostEventInput",
+          "outputType": "EventDTO",
+          "sourcePath": "packages/tasks-datadog/src/postEvent.ts"
+        },
+        {
+          "exportName": "scheduleDowntime",
+          "registeredName": "datadog.scheduleDowntime",
+          "summary": "datadog.scheduleDowntime — mute alerts for a scope (non-idempotent, no retry).",
+          "inputType": "ScheduleDowntimeInput",
+          "outputType": "DowntimeDTO",
+          "sourcePath": "packages/tasks-datadog/src/scheduleDowntime.ts"
+        },
+        {
+          "exportName": "searchEvents",
+          "registeredName": "datadog.searchEvents",
+          "summary": "datadog.searchEvents — search the event stream one bounded page at a time.",
+          "inputType": "SearchEventsInput",
+          "outputType": "EventPage",
+          "sourcePath": "packages/tasks-datadog/src/searchEvents.ts"
+        },
+        {
+          "exportName": "searchMonitors",
+          "registeredName": "datadog.searchMonitors",
+          "summary": "datadog.searchMonitors — search monitors by query, one page at a time.",
+          "inputType": "SearchMonitorsInput",
+          "outputType": "MonitorDTO[]",
+          "sourcePath": "packages/tasks-datadog/src/searchMonitors.ts"
+        },
+        {
+          "exportName": "updateIncident",
+          "registeredName": "datadog.updateIncident",
+          "summary": "datadog.updateIncident — apply an absolute, convergent incident patch.",
+          "inputType": "UpdateIncidentInput",
+          "outputType": "IncidentDTO",
+          "sourcePath": "packages/tasks-datadog/src/updateIncident.ts"
+        },
+        {
+          "exportName": "updateIncidentTodo",
+          "registeredName": "datadog.updateIncidentTodo",
+          "summary": "datadog.updateIncidentTodo — apply an absolute, convergent todo patch.",
+          "inputType": "UpdateIncidentTodoInput",
+          "outputType": "IncidentTodoDTO",
+          "sourcePath": "packages/tasks-datadog/src/updateIncidentTodo.ts"
+        }
+      ]
+    },
+    {
       "slug": "discord",
       "name": "@render-lab/tasks-discord",
       "version": "0.1.0",
-      "description": "Durable Discord tasks for Render Workflows: discord.postMessage, discord.createThread, discord.awaitButton (bot token via fetch).",
+      "description": "Send messages, create threads, and pause workflows for button-driven responses in Discord.",
       "readmePath": "packages/tasks-discord/README.md",
       "tasks": [
         {
@@ -628,7 +733,7 @@
       "slug": "e2b",
       "name": "@render-lab/tasks-e2b",
       "version": "0.1.0",
-      "description": "Durable [E2B](https://e2b.dev) sandbox tasks for [Render Workflows](https://render.com/docs/workflows).",
+      "description": "Create isolated code sandboxes, run commands, manage files, and collect execution results.",
       "readmePath": "packages/tasks-e2b/README.md",
       "tasks": [
         {
@@ -733,7 +838,7 @@
       "slug": "elevenlabs",
       "name": "@render-lab/tasks-elevenlabs",
       "version": "0.1.0",
-      "description": "Durable ElevenLabs voice and audio tasks for Render Workflows.",
+      "description": "Generate speech and audio, manage voices, and wait for long-running media jobs.",
       "readmePath": "packages/tasks-elevenlabs/README.md",
       "tasks": [
         {
@@ -838,7 +943,7 @@
       "slug": "exa",
       "name": "@render-lab/tasks-exa",
       "version": "0.1.0",
-      "description": "Durable Exa tasks for Render Workflows.",
+      "description": "Search the web, answer research questions, and run asynchronous research agents and websets.",
       "readmePath": "packages/tasks-exa/README.md",
       "tasks": [
         {
@@ -943,7 +1048,7 @@
       "slug": "figma",
       "name": "@render-lab/tasks-figma",
       "version": "0.1.0",
-      "description": "Durable Figma tasks for Render Workflows: figma.getFile/exportFrame/listComments.",
+      "description": "Inspect design files, export frames, and read or respond to design review comments.",
       "readmePath": "packages/tasks-figma/README.md",
       "tasks": [
         {
@@ -1016,7 +1121,7 @@
       "slug": "firecrawl",
       "name": "@render-lab/tasks-firecrawl",
       "version": "0.1.0",
-      "description": "Durable Firecrawl tasks for Render Workflows.",
+      "description": "Crawl, scrape, search, map, and extract structured information from websites.",
       "readmePath": "packages/tasks-firecrawl/README.md",
       "tasks": [
         {
@@ -1121,7 +1226,7 @@
       "slug": "gcal",
       "name": "@render-lab/tasks-gcal",
       "version": "0.1.0",
-      "description": "Durable Google Calendar tasks for Render Workflows: gcal.createEvent/suggestTime/respond/listEvents.",
+      "description": "Create calendar events, find suitable meeting times, respond to invitations, and list schedules.",
       "readmePath": "packages/tasks-gcal/README.md",
       "tasks": [
         {
@@ -1202,7 +1307,7 @@
       "slug": "gdrive",
       "name": "@render-lab/tasks-gdrive",
       "version": "0.1.0",
-      "description": "Durable Google Drive tasks for Render Workflows: gdrive.upload/search/export.",
+      "description": "Upload, find, download, and export files stored in Google Drive.",
       "readmePath": "packages/tasks-gdrive/README.md",
       "tasks": [
         {
@@ -1291,7 +1396,7 @@
       "slug": "github",
       "name": "@render-lab/tasks-github",
       "version": "0.1.0",
-      "description": "Durable GitHub tasks for Render Workflows: github.listNewIssues, github.applyLabels, github.openPR, github.reviewPR, github.mergeWhenGreen, github.dispatchWorkflow, github.searchCode.",
+      "description": "Automate issues, pull requests, reviews, repository files, labels, merges, and Actions workflows.",
       "readmePath": "packages/tasks-github/README.md",
       "tasks": [
         {
@@ -1412,7 +1517,7 @@
       "slug": "gitlab",
       "name": "@render-lab/tasks-gitlab",
       "version": "0.1.0",
-      "description": "Durable GitLab tasks for Render Workflows: gitlab.listMergeRequests/mergeWhenGreen/createIssue/comment.",
+      "description": "Automate merge requests, issues, comments, repository files, and merge readiness in GitLab.",
       "readmePath": "packages/tasks-gitlab/README.md",
       "tasks": [
         {
@@ -1501,7 +1606,7 @@
       "slug": "gmail",
       "name": "@render-lab/tasks-gmail",
       "version": "0.1.0",
-      "description": "Durable Gmail tasks for Render Workflows: gmail.search/draft/label/send.",
+      "description": "Search mail, create drafts, apply labels, send messages, and build email-driven workflows.",
       "readmePath": "packages/tasks-gmail/README.md",
       "tasks": [
         {
@@ -1606,7 +1711,7 @@
       "slug": "http",
       "name": "@render-lab/tasks-http",
       "version": "0.1.0",
-      "description": "Durable HTTP tasks for Render Workflows: http.request, http.poll, http.webhookVerify (fetch-only, no vendor SDK).",
+      "description": "Call JSON APIs, poll asynchronous endpoints, and verify signed webhook payloads.",
       "readmePath": "packages/tasks-http/README.md",
       "tasks": [
         {
@@ -1663,7 +1768,7 @@
       "slug": "hubspot",
       "name": "@render-lab/tasks-hubspot",
       "version": "0.1.0",
-      "description": "Durable HubSpot tasks for Render Workflows: hubspot.upsertContact/logActivity/createDeal.",
+      "description": "Sync contacts, record customer activity, and create or update sales deals.",
       "readmePath": "packages/tasks-hubspot/README.md",
       "tasks": [
         {
@@ -1752,7 +1857,7 @@
       "slug": "intercom",
       "name": "@render-lab/tasks-intercom",
       "version": "0.1.0",
-      "description": "Durable Intercom tasks for Render Workflows: intercom.getConversation/reply/tagUser/createTicket.",
+      "description": "Read support conversations, reply to customers, tag users, and create support tickets.",
       "readmePath": "packages/tasks-intercom/README.md",
       "tasks": [
         {
@@ -1841,7 +1946,7 @@
       "slug": "jira",
       "name": "@render-lab/tasks-jira",
       "version": "0.1.0",
-      "description": "Durable Jira tasks for Render Workflows: jira.createIssue/transition/comment/jql (Jira Cloud REST v3).",
+      "description": "Create and transition issues, add comments, and search Jira projects with JQL.",
       "readmePath": "packages/tasks-jira/README.md",
       "tasks": [
         {
@@ -1930,7 +2035,7 @@
       "slug": "langsmith",
       "name": "@render-lab/tasks-langsmith",
       "version": "0.1.0",
-      "description": "Durable LangSmith dataset, experiment, comparison, review, and Engine webhook tools for Render Workflows.",
+      "description": "Manage datasets, run and compare experiments, collect reviews, and gate evaluated releases.",
       "readmePath": "packages/tasks-langsmith/README.md",
       "tasks": [
         {
@@ -2032,10 +2137,115 @@
       ]
     },
     {
+      "slug": "launchdarkly",
+      "name": "@render-lab/tasks-launchdarkly",
+      "version": "0.1.0",
+      "description": "Read and change feature flags, request approvals, and schedule controlled rollouts.",
+      "readmePath": "packages/tasks-launchdarkly/README.md",
+      "tasks": [
+        {
+          "exportName": "addFlagTarget",
+          "registeredName": "launchdarkly.addFlagTarget",
+          "summary": "launchdarkly.addFlagTarget — add individually-targeted context keys to a variation.",
+          "inputType": "AddFlagTargetInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/addFlagTarget.ts"
+        },
+        {
+          "exportName": "applyApprovalRequest",
+          "registeredName": "launchdarkly.applyApprovalRequest",
+          "summary": "launchdarkly.applyApprovalRequest — execute an approved flag change.",
+          "inputType": "ApplyApprovalRequestInput",
+          "outputType": "ApplyApprovalRequestResult",
+          "sourcePath": "packages/tasks-launchdarkly/src/applyApprovalRequest.ts"
+        },
+        {
+          "exportName": "awaitApproval",
+          "registeredName": "launchdarkly.awaitApproval",
+          "summary": "launchdarkly.awaitApproval — block until an approval request is approved, or throw.",
+          "inputType": "AwaitApprovalInput",
+          "outputType": "AwaitApprovalResult",
+          "sourcePath": "packages/tasks-launchdarkly/src/awaitApproval.ts"
+        },
+        {
+          "exportName": "createApprovalRequest",
+          "registeredName": "launchdarkly.createApprovalRequest",
+          "summary": "launchdarkly.createApprovalRequest — open an approval request for a flag change.",
+          "inputType": "CreateApprovalRequestInput",
+          "outputType": "ApprovalRequestDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/createApprovalRequest.ts"
+        },
+        {
+          "exportName": "createFlag",
+          "registeredName": "launchdarkly.createFlag",
+          "summary": "launchdarkly.createFlag — create a feature flag in a project.",
+          "inputType": "CreateFlagInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/createFlag.ts"
+        },
+        {
+          "exportName": "getApprovalRequest",
+          "registeredName": "launchdarkly.getApprovalRequest",
+          "summary": "launchdarkly.getApprovalRequest — read an approval request's review and execution status.",
+          "inputType": "GetApprovalRequestInput",
+          "outputType": "ApprovalRequestDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/getApprovalRequest.ts"
+        },
+        {
+          "exportName": "getFlag",
+          "registeredName": "launchdarkly.getFlag",
+          "summary": "launchdarkly.getFlag — read one feature flag's full state across environments.",
+          "inputType": "GetFlagInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/getFlag.ts"
+        },
+        {
+          "exportName": "removeFlagTarget",
+          "registeredName": "launchdarkly.removeFlagTarget",
+          "summary": "launchdarkly.removeFlagTarget — remove individually-targeted context keys from a variation.",
+          "inputType": "RemoveFlagTargetInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/removeFlagTarget.ts"
+        },
+        {
+          "exportName": "reviewApprovalRequest",
+          "registeredName": "launchdarkly.reviewApprovalRequest",
+          "summary": "launchdarkly.reviewApprovalRequest — approve, decline, or comment on a request.",
+          "inputType": "ReviewApprovalRequestInput",
+          "outputType": "ApprovalRequestDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/reviewApprovalRequest.ts"
+        },
+        {
+          "exportName": "scheduleFlagChange",
+          "registeredName": "launchdarkly.scheduleFlagChange",
+          "summary": "launchdarkly.scheduleFlagChange — schedule a flag change for a future time.",
+          "inputType": "ScheduleFlagChangeInput",
+          "outputType": "ScheduledChangeDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/scheduleFlagChange.ts"
+        },
+        {
+          "exportName": "setFlagEnabled",
+          "registeredName": "launchdarkly.setFlagEnabled",
+          "summary": "launchdarkly.setFlagEnabled — turn a flag on or off in one environment.",
+          "inputType": "SetFlagEnabledInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/setFlagEnabled.ts"
+        },
+        {
+          "exportName": "setFlagRollout",
+          "registeredName": "launchdarkly.setFlagRollout",
+          "summary": "launchdarkly.setFlagRollout — set an absolute weighted fallthrough rollout.",
+          "inputType": "SetFlagRolloutInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-launchdarkly/src/setFlagRollout.ts"
+        }
+      ]
+    },
+    {
       "slug": "linear",
       "name": "@render-lab/tasks-linear",
       "version": "0.1.0",
-      "description": "Durable Linear tasks for Render Workflows: linear.createIssue/moveIssue/commentOnIssue/listCycleIssues/linkPR.",
+      "description": "Create and move issues, add comments, inspect cycles, and connect pull requests to work.",
       "readmePath": "packages/tasks-linear/README.md",
       "tasks": [
         {
@@ -2140,7 +2350,7 @@
       "slug": "llm",
       "name": "@render-lab/tasks-llm",
       "version": "0.1.0",
-      "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete.",
+      "description": "Classify, summarize, generate, extract, translate, moderate, and rank text across model providers.",
       "readmePath": "packages/tasks-llm/README.md",
       "tasks": [
         {
@@ -2213,7 +2423,7 @@
       "slug": "notion",
       "name": "@render-lab/tasks-notion",
       "version": "0.1.0",
-      "description": "Durable Notion tasks for Render Workflows: notion.queryDatabase, notion.upsertPage, notion.appendBlock, notion.pageToMarkdown.",
+      "description": "Query databases, create or update pages, append content, and convert pages to Markdown.",
       "readmePath": "packages/tasks-notion/README.md",
       "tasks": [
         {
@@ -2302,7 +2512,7 @@
       "slug": "pagerduty",
       "name": "@render-lab/tasks-pagerduty",
       "version": "0.1.0",
-      "description": "Durable PagerDuty tasks for Render Workflows: pagerduty.trigger/acknowledge/resolve/addNote.",
+      "description": "Trigger, acknowledge, resolve, and annotate incidents in automated response workflows.",
       "readmePath": "packages/tasks-pagerduty/README.md",
       "tasks": [
         {
@@ -2383,7 +2593,7 @@
       "slug": "pinecone",
       "name": "@render-lab/tasks-pinecone",
       "version": "0.1.0",
-      "description": "Durable Pinecone vector and import tasks for Render Workflows.",
+      "description": "Upsert, search, fetch, and delete vectors, and manage large asynchronous data imports.",
       "readmePath": "packages/tasks-pinecone/README.md",
       "tasks": [
         {
@@ -2485,10 +2695,115 @@
       ]
     },
     {
+      "slug": "posthog",
+      "name": "@render-lab/tasks-posthog",
+      "version": "0.1.0",
+      "description": "Capture events, evaluate feature flags, query analytics, export data, and add annotations.",
+      "readmePath": "packages/tasks-posthog/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitExport",
+          "registeredName": "posthog.awaitExport",
+          "summary": "posthog.awaitExport — block until an export completes; returns a URL only.",
+          "inputType": "AwaitExportInput",
+          "outputType": "ExportResultDTO",
+          "sourcePath": "packages/tasks-posthog/src/awaitExport.ts"
+        },
+        {
+          "exportName": "awaitQuery",
+          "registeredName": "posthog.awaitQuery",
+          "summary": "posthog.awaitQuery — block until an async query completes, bounded by bytes.",
+          "inputType": "AwaitQueryInput",
+          "outputType": "QueryResultDTO",
+          "sourcePath": "packages/tasks-posthog/src/awaitQuery.ts"
+        },
+        {
+          "exportName": "capture",
+          "registeredName": "posthog.capture",
+          "summary": "posthog.capture — ingest a single analytics event.",
+          "inputType": "CaptureInput",
+          "outputType": "IngestionResult",
+          "sourcePath": "packages/tasks-posthog/src/capture.ts"
+        },
+        {
+          "exportName": "captureBatch",
+          "registeredName": "posthog.captureBatch",
+          "summary": "posthog.captureBatch — ingest a bounded batch of analytics events.",
+          "inputType": "CaptureBatchInput",
+          "outputType": "IngestionResult",
+          "sourcePath": "packages/tasks-posthog/src/captureBatch.ts"
+        },
+        {
+          "exportName": "createAnnotation",
+          "registeredName": "posthog.createAnnotation",
+          "summary": "posthog.createAnnotation — add a timeline annotation.",
+          "inputType": "CreateAnnotationInput",
+          "outputType": "AnnotationDTO",
+          "sourcePath": "packages/tasks-posthog/src/createAnnotation.ts"
+        },
+        {
+          "exportName": "createExport",
+          "registeredName": "posthog.createExport",
+          "summary": "posthog.createExport — start an insight, dashboard, or query export.",
+          "inputType": "CreateExportInput",
+          "outputType": "ExportRunDTO",
+          "sourcePath": "packages/tasks-posthog/src/createExport.ts"
+        },
+        {
+          "exportName": "createFeatureFlag",
+          "registeredName": "posthog.createFeatureFlag",
+          "summary": "posthog.createFeatureFlag — create a feature flag.",
+          "inputType": "CreateFeatureFlagInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-posthog/src/createFeatureFlag.ts"
+        },
+        {
+          "exportName": "evaluateFlags",
+          "registeredName": "posthog.evaluateFlags",
+          "summary": "posthog.evaluateFlags — evaluate feature flags for a distinct id.",
+          "inputType": "EvaluateFlagsInput",
+          "outputType": "EvaluateFlagsResult",
+          "sourcePath": "packages/tasks-posthog/src/evaluateFlags.ts"
+        },
+        {
+          "exportName": "groupIdentify",
+          "registeredName": "posthog.groupIdentify",
+          "summary": "posthog.groupIdentify — attach properties to a group.",
+          "inputType": "GroupIdentifyInput",
+          "outputType": "IngestionResult",
+          "sourcePath": "packages/tasks-posthog/src/groupIdentify.ts"
+        },
+        {
+          "exportName": "identify",
+          "registeredName": "posthog.identify",
+          "summary": "posthog.identify — attach person properties to a distinct id.",
+          "inputType": "IdentifyInput",
+          "outputType": "IngestionResult",
+          "sourcePath": "packages/tasks-posthog/src/identify.ts"
+        },
+        {
+          "exportName": "runQuery",
+          "registeredName": "posthog.runQuery",
+          "summary": "posthog.runQuery — start an async HogQL query and return its id.",
+          "inputType": "RunQueryInput",
+          "outputType": "QueryRunDTO",
+          "sourcePath": "packages/tasks-posthog/src/runQuery.ts"
+        },
+        {
+          "exportName": "updateFeatureFlag",
+          "registeredName": "posthog.updateFeatureFlag",
+          "summary": "posthog.updateFeatureFlag — patch a feature flag with absolute values.",
+          "inputType": "UpdateFeatureFlagInput",
+          "outputType": "FeatureFlagDTO",
+          "sourcePath": "packages/tasks-posthog/src/updateFeatureFlag.ts"
+        }
+      ]
+    },
+    {
       "slug": "render-kv",
       "name": "@render-lab/tasks-render-kv",
       "version": "0.1.0",
-      "description": "Durable Render Key Value tasks for Render Workflows: kv.get/set/incr/expire/delete/lock/unlock (ioredis over the private network).",
+      "description": "Store shared workflow state, counters, expirations, and distributed locks on Render Key Value.",
       "readmePath": "packages/tasks-render-kv/README.md",
       "tasks": [
         {
@@ -2553,7 +2868,7 @@
       "slug": "render-postgres",
       "name": "@render-lab/tasks-render-postgres",
       "version": "0.1.0",
-      "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
+      "description": "Query and update Render Postgres, run transactions, perform upserts, and apply migrations.",
       "readmePath": "packages/tasks-render-postgres/README.md",
       "tasks": [
         {
@@ -2602,7 +2917,7 @@
       "slug": "render",
       "name": "@render-lab/tasks-render",
       "version": "0.1.0",
-      "description": "Durable Render control-plane tasks for Render Workflows: render.triggerDeploy/awaitDeploy/scaleService/suspendService/resumeService/provisionPostgres/provisionKeyValue/createPrivateService/getService (Render API).",
+      "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [
         {
@@ -2683,7 +2998,7 @@
       "slug": "replicate",
       "name": "@render-lab/tasks-replicate",
       "version": "0.1.0",
-      "description": "Durable Replicate prediction, training, and file tasks for Render Workflows.",
+      "description": "Run model predictions and training jobs, manage files, and wait for generated outputs.",
       "readmePath": "packages/tasks-replicate/README.md",
       "tasks": [
         {
@@ -2788,7 +3103,7 @@
       "slug": "resend",
       "name": "@render-lab/tasks-resend",
       "version": "0.1.0",
-      "description": "Durable Resend email tasks for Render Workflows: resend.send, resend.template, resend.awaitReply (Resend via fetch, console fallback).",
+      "description": "Send transactional email, render templates, and pause workflows until a reply arrives.",
       "readmePath": "packages/tasks-resend/README.md",
       "tasks": [
         {
@@ -2874,10 +3189,115 @@
       ]
     },
     {
+      "slug": "salesforce",
+      "name": "@render-lab/tasks-salesforce",
+      "version": "0.1.0",
+      "description": "Durable Salesforce REST and Bulk API 2.0 tasks for Render Workflows.",
+      "readmePath": "packages/tasks-salesforce/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitBulkJob",
+          "registeredName": "salesforce.awaitBulkJob",
+          "summary": "salesforce.awaitBulkJob — block until a Bulk job completes, or throw on failure.",
+          "inputType": "AwaitBulkJobInput",
+          "outputType": "BulkJob",
+          "sourcePath": "packages/tasks-salesforce/src/awaitBulkJob.ts"
+        },
+        {
+          "exportName": "cancelBulkJob",
+          "registeredName": "salesforce.cancelBulkJob",
+          "summary": "salesforce.cancelBulkJob — abort a Bulk ingest or query job.",
+          "inputType": "CancelBulkJobInput",
+          "outputType": "CancelBulkJobResult",
+          "sourcePath": "packages/tasks-salesforce/src/cancelBulkJob.ts"
+        },
+        {
+          "exportName": "createRecord",
+          "registeredName": "salesforce.createRecord",
+          "summary": "salesforce.createRecord — insert one record (zero retries).",
+          "inputType": "CreateRecordInput",
+          "outputType": "RecordMutationResult",
+          "sourcePath": "packages/tasks-salesforce/src/createRecord.ts"
+        },
+        {
+          "exportName": "deleteRecord",
+          "registeredName": "salesforce.deleteRecord",
+          "summary": "salesforce.deleteRecord — convergent delete by record ID.",
+          "inputType": "DeleteRecordInput",
+          "outputType": "DeleteRecordResult",
+          "sourcePath": "packages/tasks-salesforce/src/deleteRecord.ts"
+        },
+        {
+          "exportName": "getBulkJob",
+          "registeredName": "salesforce.getBulkJob",
+          "summary": "salesforce.getBulkJob — read a Bulk job's state and counters.",
+          "inputType": "GetBulkJobInput",
+          "outputType": "BulkJob",
+          "sourcePath": "packages/tasks-salesforce/src/getBulkJob.ts"
+        },
+        {
+          "exportName": "getBulkResults",
+          "registeredName": "salesforce.getBulkResults",
+          "summary": "salesforce.getBulkResults — fetch one bounded CSV page of Bulk results.",
+          "inputType": "GetBulkResultsInput",
+          "outputType": "BulkResults",
+          "sourcePath": "packages/tasks-salesforce/src/getBulkResults.ts"
+        },
+        {
+          "exportName": "getRecord",
+          "registeredName": "salesforce.getRecord",
+          "summary": "salesforce.getRecord — read one record by object + ID.",
+          "inputType": "GetRecordInput",
+          "outputType": "SalesforceRecord",
+          "sourcePath": "packages/tasks-salesforce/src/getRecord.ts"
+        },
+        {
+          "exportName": "queryRecords",
+          "registeredName": "salesforce.queryRecords",
+          "summary": "salesforce.queryRecords — run SOQL or follow a pagination cursor.",
+          "inputType": "QueryRecordsInput",
+          "outputType": "QueryRecordsResult",
+          "sourcePath": "packages/tasks-salesforce/src/queryRecords.ts"
+        },
+        {
+          "exportName": "submitBulkIngest",
+          "registeredName": "salesforce.submitBulkIngest",
+          "summary": "salesforce.submitBulkIngest — create + upload + close a Bulk ingest job (zero retries).",
+          "inputType": "SubmitBulkIngestInput",
+          "outputType": "BulkJobRef",
+          "sourcePath": "packages/tasks-salesforce/src/submitBulkIngest.ts"
+        },
+        {
+          "exportName": "submitBulkQuery",
+          "registeredName": "salesforce.submitBulkQuery",
+          "summary": "salesforce.submitBulkQuery — submit a Bulk query job (zero retries).",
+          "inputType": "SubmitBulkQueryInput",
+          "outputType": "BulkJobRef",
+          "sourcePath": "packages/tasks-salesforce/src/submitBulkQuery.ts"
+        },
+        {
+          "exportName": "updateRecord",
+          "registeredName": "salesforce.updateRecord",
+          "summary": "salesforce.updateRecord — convergent PATCH by record ID.",
+          "inputType": "UpdateRecordInput",
+          "outputType": "UpdateRecordResult",
+          "sourcePath": "packages/tasks-salesforce/src/updateRecord.ts"
+        },
+        {
+          "exportName": "upsertRecord",
+          "registeredName": "salesforce.upsertRecord",
+          "summary": "salesforce.upsertRecord — idempotent external-ID upsert.",
+          "inputType": "UpsertRecordInput",
+          "outputType": "RecordMutationResult",
+          "sourcePath": "packages/tasks-salesforce/src/upsertRecord.ts"
+        }
+      ]
+    },
+    {
       "slug": "sanity",
       "name": "@render-lab/tasks-sanity",
       "version": "0.1.0",
-      "description": "Durable Sanity tasks for Render Workflows: sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset.",
+      "description": "Query and mutate documents, publish structured content, and upload media assets to Sanity.",
       "readmePath": "packages/tasks-sanity/README.md",
       "tasks": [
         {
@@ -2966,7 +3386,7 @@
       "slug": "scrape",
       "name": "@render-lab/tasks-scrape",
       "version": "0.1.0",
-      "description": "Durable web-scrape tasks for Render Workflows: scrape.fetch, scrape.extract.",
+      "description": "Fetch web pages and extract readable or structured content for downstream workflow steps.",
       "readmePath": "packages/tasks-scrape/README.md",
       "tasks": [
         {
@@ -3031,7 +3451,7 @@
       "slug": "sentry",
       "name": "@render-lab/tasks-sentry",
       "version": "0.1.0",
-      "description": "Durable Sentry tasks for Render Workflows: sentry.listNewErrors/getIssue/resolveIssue/assignIssue.",
+      "description": "Find new errors, inspect issue details, assign ownership, and resolve incidents in Sentry.",
       "readmePath": "packages/tasks-sentry/README.md",
       "tasks": [
         {
@@ -3112,7 +3532,7 @@
       "slug": "shopify",
       "name": "@render-lab/tasks-shopify",
       "version": "0.1.0",
-      "description": "Durable Shopify tasks for Render Workflows: shopify.getOrder/listOrders/fulfillOrder/updateInventory.",
+      "description": "Read orders, fulfill purchases, and keep product inventory synchronized.",
       "readmePath": "packages/tasks-shopify/README.md",
       "tasks": [
         {
@@ -3217,7 +3637,7 @@
       "slug": "slack",
       "name": "@render-lab/tasks-slack",
       "version": "0.1.0",
-      "description": "Durable Slack tasks for Render Workflows: slack.postMessage (incoming webhook, console fallback).",
+      "description": "Send and update messages, manage threads and reactions, upload files, and await team responses.",
       "readmePath": "packages/tasks-slack/README.md",
       "tasks": [
         {
@@ -3303,10 +3723,91 @@
       ]
     },
     {
+      "slug": "snowflake",
+      "name": "@render-lab/tasks-snowflake",
+      "version": "0.1.0",
+      "description": "Durable Snowflake SQL API tasks for Render Workflows.",
+      "readmePath": "packages/tasks-snowflake/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitStatement",
+          "registeredName": "snowflake.awaitStatement",
+          "summary": "snowflake.awaitStatement — block until a statement succeeds, or throw on failure.",
+          "inputType": "AwaitStatementInput",
+          "outputType": "StatementStatusResult",
+          "sourcePath": "packages/tasks-snowflake/src/awaitStatement.ts"
+        },
+        {
+          "exportName": "cancelStatement",
+          "registeredName": "snowflake.cancelStatement",
+          "summary": "snowflake.cancelStatement — cancel a running statement (idempotent, convergent).",
+          "inputType": "CancelStatementInput",
+          "outputType": "CancelStatementResult",
+          "sourcePath": "packages/tasks-snowflake/src/cancelStatement.ts"
+        },
+        {
+          "exportName": "execute",
+          "registeredName": "snowflake.execute",
+          "summary": "snowflake.execute — run one DML/DDL statement and return affected-row metadata.",
+          "inputType": "ExecuteInput",
+          "outputType": "ExecuteResult",
+          "sourcePath": "packages/tasks-snowflake/src/execute.ts"
+        },
+        {
+          "exportName": "executeMany",
+          "registeredName": "snowflake.executeMany",
+          "summary": "snowflake.executeMany — run several statements in one multi-statement submission.",
+          "inputType": "ExecuteManyInput",
+          "outputType": "ExecuteManyResult",
+          "sourcePath": "packages/tasks-snowflake/src/executeMany.ts"
+        },
+        {
+          "exportName": "getStatementResults",
+          "registeredName": "snowflake.getStatementResults",
+          "summary": "snowflake.getStatementResults — fetch one bounded result partition.",
+          "inputType": "GetStatementResultsInput",
+          "outputType": "StatementResult",
+          "sourcePath": "packages/tasks-snowflake/src/getStatementResults.ts"
+        },
+        {
+          "exportName": "getStatementStatus",
+          "registeredName": "snowflake.getStatementStatus",
+          "summary": "snowflake.getStatementStatus — read a statement's current status once.",
+          "inputType": "GetStatementStatusInput",
+          "outputType": "StatementStatusResult",
+          "sourcePath": "packages/tasks-snowflake/src/getStatementStatus.ts"
+        },
+        {
+          "exportName": "insertRows",
+          "registeredName": "snowflake.insertRows",
+          "summary": "snowflake.insertRows — insert rows via a parameterized, bind-safe INSERT.",
+          "inputType": "InsertRowsInput",
+          "outputType": "InsertRowsResult",
+          "sourcePath": "packages/tasks-snowflake/src/insertRows.ts"
+        },
+        {
+          "exportName": "query",
+          "registeredName": "snowflake.query",
+          "summary": "snowflake.query — run a read-only statement synchronously and return bounded rows.",
+          "inputType": "QueryInput",
+          "outputType": "StatementResult",
+          "sourcePath": "packages/tasks-snowflake/src/query.ts"
+        },
+        {
+          "exportName": "submitStatement",
+          "registeredName": "snowflake.submitStatement",
+          "summary": "snowflake.submitStatement — start an asynchronous statement and return its handle.",
+          "inputType": "SubmitStatementInput",
+          "outputType": "StatementRef",
+          "sourcePath": "packages/tasks-snowflake/src/submitStatement.ts"
+        }
+      ]
+    },
+    {
       "slug": "strapi",
       "name": "@render-lab/tasks-strapi",
       "version": "0.1.0",
-      "description": "Durable Strapi tasks for Render Workflows: strapi.find/findOne/create/update/delete/upload.",
+      "description": "Read, create, update, and delete content entries, and upload media to Strapi.",
       "readmePath": "packages/tasks-strapi/README.md",
       "tasks": [
         {
@@ -3379,7 +3880,7 @@
       "slug": "stripe",
       "name": "@render-lab/tasks-stripe",
       "version": "0.1.0",
-      "description": "Durable Stripe tasks for Render Workflows: stripe.getFailedInvoice/retryCharge/dunningStep/refund.",
+      "description": "Inspect failed invoices, retry payments, run recovery steps, and issue refunds.",
       "readmePath": "packages/tasks-stripe/README.md",
       "tasks": [
         {
@@ -3477,6 +3978,297 @@
           "inputType": "VerifyWebhookInput",
           "outputType": "WebhookEventDTO",
           "sourcePath": "packages/tasks-stripe/src/verifyWebhook.ts"
+        }
+      ]
+    },
+    {
+      "slug": "twilio",
+      "name": "@render-lab/tasks-twilio",
+      "version": "0.1.0",
+      "description": "Durable Twilio Messaging, Conversations, Verify, and webhook tasks for Render Workflows.",
+      "readmePath": "packages/tasks-twilio/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitMessageDelivery",
+          "registeredName": "twilio.awaitMessageDelivery",
+          "summary": "twilio.awaitMessageDelivery — block until a message reaches its delivery target.",
+          "inputType": "AwaitMessageDeliveryInput",
+          "outputType": "TwilioMessage",
+          "sourcePath": "packages/tasks-twilio/src/awaitMessageDelivery.ts"
+        },
+        {
+          "exportName": "cancelScheduledMessage",
+          "registeredName": "twilio.cancelScheduledMessage",
+          "summary": "twilio.cancelScheduledMessage — cancel a message scheduled via a Messaging Service.",
+          "inputType": "CancelScheduledMessageInput",
+          "outputType": "CancelScheduledMessageResult",
+          "sourcePath": "packages/tasks-twilio/src/cancelScheduledMessage.ts"
+        },
+        {
+          "exportName": "checkVerification",
+          "registeredName": "twilio.checkVerification",
+          "summary": "twilio.checkVerification — verify a submitted Twilio Verify code.",
+          "inputType": "CheckVerificationInput",
+          "outputType": "Verification",
+          "sourcePath": "packages/tasks-twilio/src/checkVerification.ts"
+        },
+        {
+          "exportName": "getMessage",
+          "registeredName": "twilio.getMessage",
+          "summary": "twilio.getMessage — fetch a single message resource by SID.",
+          "inputType": "GetMessageInput",
+          "outputType": "TwilioMessage",
+          "sourcePath": "packages/tasks-twilio/src/getMessage.ts"
+        },
+        {
+          "exportName": "listConversationMessages",
+          "registeredName": "twilio.listConversationMessages",
+          "summary": "twilio.listConversationMessages — one bounded page of a Conversation's messages.",
+          "inputType": "ListConversationMessagesInput",
+          "outputType": "ConversationMessagePage",
+          "sourcePath": "packages/tasks-twilio/src/listConversationMessages.ts"
+        },
+        {
+          "exportName": "listMessages",
+          "registeredName": "twilio.listMessages",
+          "summary": "twilio.listMessages — one bounded page of messages with an opaque next token.",
+          "inputType": "ListMessagesInput",
+          "outputType": "MessagePage",
+          "sourcePath": "packages/tasks-twilio/src/listMessages.ts"
+        },
+        {
+          "exportName": "replyToConversation",
+          "registeredName": "twilio.replyToConversation",
+          "summary": "twilio.replyToConversation — add an authored message to a Conversation.",
+          "inputType": "ReplyToConversationInput",
+          "outputType": "ConversationMessage",
+          "sourcePath": "packages/tasks-twilio/src/replyToConversation.ts"
+        },
+        {
+          "exportName": "sendMessage",
+          "registeredName": "twilio.sendMessage",
+          "summary": "twilio.sendMessage — send one SMS/MMS or schedule it via a Messaging Service.",
+          "inputType": "SendMessageInput",
+          "outputType": "TwilioMessage",
+          "sourcePath": "packages/tasks-twilio/src/sendMessage.ts"
+        },
+        {
+          "exportName": "startVerification",
+          "registeredName": "twilio.startVerification",
+          "summary": "twilio.startVerification — start a Twilio Verify challenge.",
+          "inputType": "StartVerificationInput",
+          "outputType": "Verification",
+          "sourcePath": "packages/tasks-twilio/src/startVerification.ts"
+        },
+        {
+          "exportName": "verifyWebhook",
+          "registeredName": "twilio.verifyWebhook",
+          "summary": "twilio.verifyWebhook — verify an inbound Twilio request signature.",
+          "inputType": "VerifyWebhookInput",
+          "outputType": "VerifyWebhookResult",
+          "sourcePath": "packages/tasks-twilio/src/verifyWebhook.ts"
+        }
+      ]
+    },
+    {
+      "slug": "workos",
+      "name": "@render-lab/tasks-workos",
+      "version": "0.1.0",
+      "description": "Manage organizations, invitations, directory users, and enterprise identity events.",
+      "readmePath": "packages/tasks-workos/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitEvent",
+          "registeredName": "workos.awaitEvent",
+          "summary": "workos.awaitEvent — block until the next matching event appears. Fixed- interval polling via a read-only Events API query; safe to re-run.",
+          "inputType": "AwaitEventInput",
+          "outputType": "AwaitEventResult",
+          "sourcePath": "packages/tasks-workos/src/awaitEvent.ts"
+        },
+        {
+          "exportName": "createInvitation",
+          "registeredName": "workos.createInvitation",
+          "summary": "workos.createInvitation — invite a user. Zero retries: a retried attempt could send a duplicate invitation email.",
+          "inputType": "CreateInvitationInput",
+          "outputType": "InvitationDTO",
+          "sourcePath": "packages/tasks-workos/src/createInvitation.ts"
+        },
+        {
+          "exportName": "createOrganization",
+          "registeredName": "workos.createOrganization",
+          "summary": "workos.createOrganization — create an organization. Zero retries: WorkOS exposes no proven request idempotency key (`externalId` is not one), so a retried attempt could create a second organization.",
+          "inputType": "CreateOrganizationInput",
+          "outputType": "OrganizationDTO",
+          "sourcePath": "packages/tasks-workos/src/createOrganization.ts"
+        },
+        {
+          "exportName": "createPortalLink",
+          "registeredName": "workos.createPortalLink",
+          "summary": "workos.createPortalLink — generate a short-lived Admin Portal link. Zero retries: each call mints a new link, so a retry would waste a fresh one.",
+          "inputType": "CreatePortalLinkInput",
+          "outputType": "PortalLinkDTO",
+          "sourcePath": "packages/tasks-workos/src/createPortalLink.ts"
+        },
+        {
+          "exportName": "getDirectoryUser",
+          "registeredName": "workos.getDirectoryUser",
+          "summary": "workos.getDirectoryUser — read a single directory user. Read-only, retryable.",
+          "inputType": "GetDirectoryUserInput",
+          "outputType": "DirectoryUserDTO",
+          "sourcePath": "packages/tasks-workos/src/getDirectoryUser.ts"
+        },
+        {
+          "exportName": "listDirectories",
+          "registeredName": "workos.listDirectories",
+          "summary": "workos.listDirectories — read one page of directories. Read-only, retryable.",
+          "inputType": "ListDirectoriesInput",
+          "outputType": "Page<DirectoryDTO>",
+          "sourcePath": "packages/tasks-workos/src/listDirectories.ts"
+        },
+        {
+          "exportName": "listDirectoryGroups",
+          "registeredName": "workos.listDirectoryGroups",
+          "summary": "workos.listDirectoryGroups — read one page of directory groups. Read-only.",
+          "inputType": "ListDirectoryGroupsInput",
+          "outputType": "Page<DirectoryGroupDTO>",
+          "sourcePath": "packages/tasks-workos/src/listDirectoryGroups.ts"
+        },
+        {
+          "exportName": "listDirectoryUsers",
+          "registeredName": "workos.listDirectoryUsers",
+          "summary": "workos.listDirectoryUsers — read one page of directory users. Read-only.",
+          "inputType": "ListDirectoryUsersInput",
+          "outputType": "Page<DirectoryUserDTO>",
+          "sourcePath": "packages/tasks-workos/src/listDirectoryUsers.ts"
+        },
+        {
+          "exportName": "listEvents",
+          "registeredName": "workos.listEvents",
+          "summary": "workos.listEvents — read one ordered page of events. Read-only, retryable.",
+          "inputType": "ListEventsInput",
+          "outputType": "Page<WorkOSEventDTO>",
+          "sourcePath": "packages/tasks-workos/src/listEvents.ts"
+        },
+        {
+          "exportName": "listGroupUsers",
+          "registeredName": "workos.listGroupUsers",
+          "summary": "workos.listGroupUsers — read one page of a group's members. Read-only.",
+          "inputType": "ListGroupUsersInput",
+          "outputType": "Page<DirectoryUserDTO>",
+          "sourcePath": "packages/tasks-workos/src/listGroupUsers.ts"
+        },
+        {
+          "exportName": "revokeInvitation",
+          "registeredName": "workos.revokeInvitation",
+          "summary": "workos.revokeInvitation — revoke an invitation. Retryable: a repeated revoke normalizes an already-terminal or absent invitation to success.",
+          "inputType": "RevokeInvitationInput",
+          "outputType": "RevokeInvitationResult",
+          "sourcePath": "packages/tasks-workos/src/revokeInvitation.ts"
+        },
+        {
+          "exportName": "updateOrganization",
+          "registeredName": "workos.updateOrganization",
+          "summary": "workos.updateOrganization — apply an absolute convergent patch. Retryable: replaying the same patch produces the same organization state.",
+          "inputType": "UpdateOrganizationInput",
+          "outputType": "OrganizationDTO",
+          "sourcePath": "packages/tasks-workos/src/updateOrganization.ts"
+        }
+      ]
+    },
+    {
+      "slug": "zendesk",
+      "name": "@render-lab/tasks-zendesk",
+      "version": "0.1.0",
+      "description": "Durable Zendesk ticket, bulk job, incremental export, and webhook tasks for Render Workflows.",
+      "readmePath": "packages/tasks-zendesk/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitJob",
+          "registeredName": "zendesk.awaitJob",
+          "summary": "zendesk.awaitJob — block until a bulk/async job completes, or throw on failure.",
+          "inputType": "AwaitJobInput",
+          "outputType": "ZendeskJob",
+          "sourcePath": "packages/tasks-zendesk/src/awaitJob.ts"
+        },
+        {
+          "exportName": "createTicket",
+          "registeredName": "zendesk.createTicket",
+          "summary": "zendesk.createTicket — open a new ticket. Not retried (no idempotency key).",
+          "inputType": "CreateTicketInput",
+          "outputType": "CreateTicketResult",
+          "sourcePath": "packages/tasks-zendesk/src/createTicket.ts"
+        },
+        {
+          "exportName": "getJobStatus",
+          "registeredName": "zendesk.getJobStatus",
+          "summary": "zendesk.getJobStatus — read a bulk/async job's current status once.",
+          "inputType": "GetJobStatusInput",
+          "outputType": "ZendeskJob",
+          "sourcePath": "packages/tasks-zendesk/src/getJobStatus.ts"
+        },
+        {
+          "exportName": "getTicket",
+          "registeredName": "zendesk.getTicket",
+          "summary": "zendesk.getTicket — fetch one ticket by ID.",
+          "inputType": "GetTicketInput",
+          "outputType": "ZendeskTicket",
+          "sourcePath": "packages/tasks-zendesk/src/getTicket.ts"
+        },
+        {
+          "exportName": "incrementalExportTickets",
+          "registeredName": "zendesk.incrementalExportTickets",
+          "summary": "zendesk.incrementalExportTickets — one page of the cursor incremental ticket export.",
+          "inputType": "IncrementalExportTicketsInput",
+          "outputType": "IncrementalTicketPage",
+          "sourcePath": "packages/tasks-zendesk/src/incrementalExportTickets.ts"
+        },
+        {
+          "exportName": "listTicketComments",
+          "registeredName": "zendesk.listTicketComments",
+          "summary": "zendesk.listTicketComments — one cursor page of a ticket's comments.",
+          "inputType": "ListTicketCommentsInput",
+          "outputType": "CommentPage",
+          "sourcePath": "packages/tasks-zendesk/src/listTicketComments.ts"
+        },
+        {
+          "exportName": "replyToTicket",
+          "registeredName": "zendesk.replyToTicket",
+          "summary": "zendesk.replyToTicket — add a public or internal comment. Not retried.",
+          "inputType": "ReplyToTicketInput",
+          "outputType": "ReplyToTicketResult",
+          "sourcePath": "packages/tasks-zendesk/src/replyToTicket.ts"
+        },
+        {
+          "exportName": "searchTickets",
+          "registeredName": "zendesk.searchTickets",
+          "summary": "zendesk.searchTickets — one cursor page of tickets matching a search query.",
+          "inputType": "SearchTicketsInput",
+          "outputType": "TicketPage",
+          "sourcePath": "packages/tasks-zendesk/src/searchTickets.ts"
+        },
+        {
+          "exportName": "startBulkUpdate",
+          "registeredName": "zendesk.startBulkUpdate",
+          "summary": "zendesk.startBulkUpdate — start a safe-update `update_many` job over up to 100 tickets.",
+          "inputType": "StartBulkUpdateInput",
+          "outputType": "ZendeskJobRef",
+          "sourcePath": "packages/tasks-zendesk/src/startBulkUpdate.ts"
+        },
+        {
+          "exportName": "updateTicket",
+          "registeredName": "zendesk.updateTicket",
+          "summary": "zendesk.updateTicket — optimistic (safe) update of a single ticket.",
+          "inputType": "UpdateTicketInput",
+          "outputType": "UpdateTicketResult",
+          "sourcePath": "packages/tasks-zendesk/src/updateTicket.ts"
+        },
+        {
+          "exportName": "verifyWebhook",
+          "registeredName": "zendesk.verifyWebhook",
+          "summary": "zendesk.verifyWebhook — verify a Zendesk webhook signature over timestamp + raw body.",
+          "inputType": "VerifyWebhookInput",
+          "outputType": "VerifyWebhookResult",
+          "sourcePath": "packages/tasks-zendesk/src/verifyWebhook.ts"
         }
       ]
     }

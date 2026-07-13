@@ -3,6 +3,7 @@
 @import "@astrojs/starlight-tailwind";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@plugin "@tailwindcss/typography";
 
 @theme {
   --font-sans:
@@ -56,4 +57,144 @@ html {
 :focus-visible {
   outline: 2px solid var(--sl-color-accent);
   outline-offset: 3px;
+}
+
+@media (min-width: 50rem) {
+  .sidebar-shell {
+    position: relative;
+  }
+
+  .sidebar-toggle {
+    align-items: center;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-hairline-light);
+    block-size: 2.25rem;
+    color: var(--sl-color-text);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: 2.25rem;
+    inset-block-start: calc(var(--sl-nav-height, 64px) + 0.5rem);
+    inset-inline-start: calc(var(--sl-sidebar-width) - 1.125rem);
+    justify-content: center;
+    padding: 0;
+    position: fixed;
+    z-index: 10;
+  }
+
+  .sidebar-toggle:hover {
+    border-color: var(--sl-color-gray-3);
+  }
+
+  .sidebar-toggle-icon {
+    block-size: 1.15rem;
+    inline-size: 1.15rem;
+  }
+
+  .icon-expand,
+  html.sidebar-collapsed .icon-collapse {
+    display: none;
+  }
+
+  html.sidebar-collapsed .icon-expand {
+    display: block;
+  }
+
+  html.sidebar-collapsed .sidebar-toggle {
+    inset-inline-start: 0.75rem;
+  }
+
+  html.sidebar-collapsed #starlight__sidebar {
+    pointer-events: none;
+    transform: translateX(-100%);
+  }
+
+  html.sidebar-collapsed .main-pane {
+    margin-inline-start: 0 !important;
+  }
+
+  #starlight__sidebar,
+  .main-pane,
+  .sidebar-toggle {
+    transition:
+      inset-inline-start 160ms ease,
+      margin-inline-start 160ms ease,
+      transform 160ms ease;
+  }
+}
+
+@media (max-width: 49.999rem) {
+  .sidebar-toggle {
+    display: none;
+  }
+}
+
+/*
+ * Starlight's desktop header uses a three-column grid. Allow its title and
+ * search columns to contract before their intrinsic content can widen the
+ * fixed viewport header.
+ */
+@media (min-width: 50rem) {
+  header > .header,
+  header > .header > *,
+  header > .header > :nth-child(2) site-search,
+  header > .header button[data-open-modal] {
+    min-width: 0;
+  }
+
+  @media (max-width: 55rem) {
+    header > .header .social-icons {
+      display: none;
+    }
+  }
+}
+
+/*
+ * Square every interactive surface. Targeted selectors use Starlight's public
+ * element and state hooks rather than generated component classes, and keep
+ * normal specificity so no !important override is needed.
+ */
+button,
+input,
+select,
+textarea,
+[role="button"],
+[aria-current="page"],
+.primary-action,
+.secondary-action,
+.sidebar-toggle,
+.task-preview li,
+.task-count,
+.example-packs li,
+.pagination-links a,
+dialog,
+kbd,
+.pagefind-ui__search-input,
+.pagefind-ui__search-clear,
+.pagefind-ui__result-inner,
+.pagefind-ui__result-link,
+.pagefind-ui__filter-value {
+  border-radius: 0;
+}
+
+#starlight__search {
+  --sl-search-corners: 0px;
+}
+
+/*
+ * Render all doc code blocks as flush dark panels, matching the homepage
+ * composition sample. Expressive Code otherwise adds a macOS "terminal"
+ * title bar with traffic-light dots to shell blocks and an editor tab to
+ * others, which clashes with the square, chrome-free aesthetic.
+ */
+.expressive-code .frame .header {
+  display: none;
+}
+
+.expressive-code .frame.is-terminal .header::before,
+.expressive-code .frame.is-terminal .header::after {
+  content: none;
+}
+
+.expressive-code .frame pre {
+  border-radius: 0;
 }
