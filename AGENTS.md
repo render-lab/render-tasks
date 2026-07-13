@@ -29,6 +29,7 @@ render-tasks/
   examples/
     issue-triage/   # triage demo: github + llm + slack
     deep-research/  # research demo: scrape + llm + notion (reuses tasks-llm)
+  website/          # Astro + Starlight project site and generated task reference
   docs/adr/         # architecture decision records — the "why"
 ```
 
@@ -44,11 +45,14 @@ mapping ([ADR-0014](docs/adr/0014-shared-task-core-mechanism-library.md)).
 ## Commands
 
 ```bash
-pnpm install          # Node.js 20.18.1 or later and pnpm 10
+pnpm install          # Node.js 22.12 or later and pnpm 10
 pnpm -r build         # build every package (tsc)
 pnpm -r test          # Tier 1: hermetic unit/composition tests — no secrets, no network
 pnpm test:live        # Tier 2: opt-in live integration tests — needs RUN_LIVE=1 + real secrets
 pnpm -r typecheck     # type-check without emitting
+pnpm website:dev      # run the local Astro site
+pnpm website:build    # regenerate the catalog and build static assets
+pnpm website:test     # run unit, link, accessibility, and responsive checks
 
 # Local dev against the Render dev task server (Render CLI 2.11+):
 render workflows dev -- pnpm -C examples/issue-triage dev
@@ -57,6 +61,9 @@ render workflows start triage.runTriage --local --input='[{}]'     # run the dem
 ```
 
 Run `pnpm -r build` before `render workflows dev` — the example imports the built packages.
+
+The task packages aren't published to npm yet. Keep website setup instructions focused
+on cloning this repository and using the workspace commands above.
 
 ## The package contract (hard rules)
 
@@ -104,6 +111,16 @@ preferences; violating them breaks durability, registration, or upgrades.
    string (`anthropic/…`, `openai/…`), resolved by a thin in-package adapter. Do not
    reach for a provider SDK directly in a task signature.
    ([ADR-0006](docs/adr/0006-provider-agnostic-llm-contract.md))
+
+8. **Media crosses task boundaries through `@render-lab/media-contract`.** Use its
+   `MediaSource`, `MediaDestination`, and `MediaResult` shapes — a URL source or a
+   signed PUT destination is the default handoff. Decoded inline media (data URIs,
+   base64 results) is capped at `MAX_INLINE_MEDIA_BYTES` (1 MiB); reject anything
+   larger with guidance to use a URL or signed PUT destination. Never return a
+   `Buffer`, `Blob`, `ReadableStream`, or an unbounded binary string from a task.
+   The contract package is registration-free (no `task()`, no vendor SDK, no
+   credentials) and delegates generic byte-limit mechanism to `tasks-core`.
+   ([ADR-0022](docs/adr/0022-bounded-media-handoff.md))
 
 ## Conventions
 

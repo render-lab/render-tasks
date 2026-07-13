@@ -1,0 +1,58 @@
+---
+interface Props {
+  total: number;
+}
+
+const { total } = Astro.props;
+---
+
+<div class="mb-8 border-y border-(--sl-color-hairline-light) py-5">
+  <label class="mb-2 block text-sm font-semibold" for="catalog-filter">
+    Filter task packs
+  </label>
+  <input
+    class="w-full border border-(--sl-color-hairline-light) bg-(--sl-color-bg) px-3 py-2.5 text-(--sl-color-text) placeholder:text-(--sl-color-gray-3)"
+    id="catalog-filter"
+    type="search"
+    placeholder="Try Slack, research, or github.openPR"
+    autocomplete="off"
+    aria-describedby="catalog-status"
+  />
+  <p
+    class="mt-2 text-sm tabular-nums text-(--sl-color-gray-3)"
+    id="catalog-status"
+    aria-live="polite"
+  >
+    {total} {total === 1 ? "pack" : "packs"}
+  </p>
+</div>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#catalog-filter");
+  const status = document.querySelector<HTMLElement>("#catalog-status");
+  const noResults = document.querySelector<HTMLElement>("[data-no-results]");
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-package-row]"),
+  );
+
+  function filterCatalog(): void {
+    const query = input?.value.trim().toLowerCase() ?? "";
+    let visible = 0;
+
+    for (const card of cards) {
+      const matches = card.dataset.search?.includes(query) ?? false;
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    }
+
+    if (status) {
+      status.textContent = `${visible} ${visible === 1 ? "pack" : "packs"}`;
+    }
+    if (noResults) {
+      noResults.hidden = visible !== 0;
+    }
+  }
+
+  input?.addEventListener("input", filterCatalog);
+  filterCatalog();
+</script>

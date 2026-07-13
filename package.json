@@ -5,7 +5,7 @@
   "type": "module",
   "description": "The workflow stdlib: namespaced, versioned durable tasks for Render Workflows. POC monorepo.",
   "engines": {
-    "node": ">=20.18.1"
+    "node": ">=22.12.0"
   },
   "packageManager": "pnpm@10.28.1",
   "scripts": {
@@ -14,7 +14,10 @@
     "test": "pnpm -r --if-present test",
     "test:live": "RUN_LIVE=1 pnpm -r --if-present test:live",
     "clean": "pnpm -r exec rm -rf dist",
-    "triage:dev": "render workflows dev -- pnpm -C examples/issue-triage dev"
+    "triage:dev": "render workflows dev -- pnpm -C examples/issue-triage dev",
+    "website:dev": "pnpm --filter @render-lab/website dev",
+    "website:build": "pnpm --filter @render-lab/website build",
+    "website:test": "pnpm --filter @render-lab/website test && pnpm --filter @render-lab/website test:links && pnpm --filter @render-lab/website test:e2e"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

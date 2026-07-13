@@ -1,0 +1,147 @@
+---
+import type { CatalogPackage } from "../lib/types.js";
+
+interface Props {
+  entry: CatalogPackage;
+}
+
+const { entry } = Astro.props;
+const searchText = [
+  entry.name,
+  entry.description,
+  ...entry.tasks.flatMap((task) => [task.registeredName, task.summary]),
+]
+  .join(" ")
+  .toLowerCase();
+const visibleTasks = entry.tasks.slice(0, 6);
+const remainingTaskCount = entry.tasks.length - visibleTasks.length;
+---
+
+<article
+  class="package-row"
+  data-package-row
+  data-search={searchText}
+>
+  <div class="package-identity" data-package-identity>
+    <h2>
+      <a href={`/tasks/${entry.slug}/`}>{entry.name}</a>
+    </h2>
+    <p>{entry.description}</p>
+  </div>
+
+  <ul
+    class="task-preview"
+    aria-label={`Tasks in ${entry.name}`}
+    data-package-task-preview
+  >
+    {
+      visibleTasks.map((task) => (
+        <li>
+          {task.registeredName}
+        </li>
+      ))
+    }
+    {
+      remainingTaskCount > 0 && (
+        <li class="remaining-tasks">
+          +{remainingTaskCount} more
+        </li>
+      )
+    }
+  </ul>
+
+  <span class="task-count" data-package-task-count>
+    {entry.tasks.length} {entry.tasks.length === 1 ? "task" : "tasks"}
+  </span>
+</article>
+
+<style>
+  .package-row {
+    align-items: start;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.5fr) auto;
+    padding: 1.5rem 0;
+  }
+
+  .package-row[hidden] {
+    display: none;
+  }
+
+  .package-identity,
+  .task-preview {
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: var(--sl-text-base);
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  h2 a {
+    color: var(--sl-color-text);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .package-identity p {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    line-height: 1.55;
+    margin: 0.5rem 0 0;
+  }
+
+  .task-preview {
+    align-content: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .task-preview li {
+    background: var(--sl-color-bg-inline-code);
+    border: 1px solid var(--sl-color-hairline-light);
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    line-height: 1.35;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 0.25rem 0.45rem;
+  }
+
+  .task-preview .remaining-tasks {
+    background: transparent;
+    border-color: transparent;
+    color: var(--sl-color-gray-3);
+  }
+
+  .task-count {
+    border: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1;
+    padding: 0.45rem 0.55rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 44rem) {
+    .package-row {
+      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .task-count {
+      justify-self: start;
+    }
+  }
+</style>

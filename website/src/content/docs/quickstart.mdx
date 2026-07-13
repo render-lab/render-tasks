@@ -1,0 +1,44 @@
+---
+title: Quickstart
+description: Install a task pack and compose your first durable workflow.
+---
+
+Render Tasks is a proof of concept for Render Workflows, which is currently in beta.
+
+The packages are not published yet. Clone this repository to try the examples:
+
+```bash
+git clone https://github.com/render-lab/render-tasks.git
+cd render-tasks
+pnpm install
+pnpm -r build
+```
+
+Import task packs and compose them with ordinary `await` calls:
+
+```ts
+import { listNewIssues } from "@render-lab/tasks-github";
+import { classify } from "@render-lab/tasks-llm";
+
+const issues = await listNewIssues({ repo: "render/render" });
+const labels = await Promise.all(
+  issues.map((issue) =>
+    classify({
+      text: issue.body,
+      labels: [
+        { name: "bug" },
+        { name: "feature" },
+        { name: "question" },
+      ],
+    }),
+  ),
+);
+```
+
+Next, [browse task packs](/tasks/) or open a complete
+[workflow example](/examples/).
+
+For local Workflow development and deployment, use the
+[Render Workflows documentation](https://render.com/docs/workflows).
+
+Each package task runs as a separate durable child run with its own retry policy.

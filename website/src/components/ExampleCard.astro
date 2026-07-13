@@ -1,0 +1,93 @@
+---
+import type { ExampleEntry } from "../lib/examples.js";
+
+interface Props {
+  example: ExampleEntry;
+}
+
+const { example } = Astro.props;
+const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
+---
+
+<article>
+  <h2>
+    <a href={`${repositoryBase}/examples/${example.slug}`}>{example.name}</a>
+  </h2>
+  <p>{example.description}</p>
+  {
+    example.packages.length > 0 && (
+      <ul aria-label="Task packs used">
+        {example.packages.map((name) => (
+          <li>{name.replace("@render-lab/tasks-", "")}</li>
+        ))}
+      </ul>
+    )
+  }
+  <a class="source-link" href={`${repositoryBase}/${example.readmePath}`}>
+    Read the example <span aria-hidden="true">↗</span>
+  </a>
+</article>
+
+<style>
+  article {
+    border: 1px solid var(--sl-color-hairline-light);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+  }
+
+  h2 {
+    font-size: var(--sl-text-lg);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  h2 a {
+    color: var(--sl-color-text);
+    text-decoration: none;
+  }
+
+  h2 a::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  p {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+    margin: 0.85rem 0 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: auto 0 0;
+    padding: 1.5rem 0 0;
+  }
+
+  li {
+    background: var(--sl-color-bg-inline-code);
+    border: 1px solid var(--sl-color-hairline-light);
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    padding: 0.25rem 0.4rem;
+  }
+
+  .source-link {
+    align-self: flex-start;
+    font-size: var(--sl-text-sm);
+    font-weight: 650;
+    margin-top: 1.25rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  article {
+    position: relative;
+  }
+</style>

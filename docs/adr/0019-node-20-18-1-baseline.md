@@ -1,6 +1,6 @@
 # ADR-0019: Require Node.js 20.18.1 or later
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0021
 - **Date:** 2026-07-13
 - **Deciders:** Raph
 

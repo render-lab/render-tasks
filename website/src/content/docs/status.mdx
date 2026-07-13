@@ -1,0 +1,37 @@
+---
+title: Project Status
+description: Current scope, limitations, and verification coverage for Render Tasks.
+---
+
+Render Tasks is a proof of concept. Render Workflows is in public beta, and the
+task packs have not all been verified against live vendor APIs.
+
+## Current scope
+
+The proof of concept covers:
+
+- TypeScript task packs
+- One Workflow service that composes task packs
+- Vendor-first integrations and a small set of capability packs
+- Cron, HTTP, and webhook triggers through a separate trigger package
+
+## Verification
+
+The repository tracks three levels of evidence:
+
+1. A hermetic unit test passes with an injected fake.
+2. A guarded live test exists.
+3. A maintainer observed the task working against the real service.
+
+The [verification tracker](https://github.com/render-lab/render-tasks/blob/main/docs/verification-tracker.md)
+is the canonical source. Do not interpret a passing unit test as live
+verification.
+
+## Known limitations
+
+Current limitations include:
+
+- Render Workflows and its SDK can introduce breaking changes during beta.
+- The proof of concept does not provide Python task packs.
+- You cannot currently create or manage Workflow services with a Blueprint.
+- Package publishing and support guarantees remain separate release concerns.

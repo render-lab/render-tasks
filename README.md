@@ -52,7 +52,7 @@ checklist.
 ## Quickstart
 
 ```bash
-# Node.js 20.18.1 or later and pnpm 10. Render CLI 2.11+ for local dev.
+# Node.js 22.12 or later and pnpm 10. Render CLI 2.11+ for local dev.
 pnpm install
 pnpm -r build      # build the task packages
 pnpm -r test       # 103 unit tests, no secrets needed
@@ -69,6 +69,23 @@ render workflows start triage.runTriage --local --input='[{}]'     # config from
 ```
 
 With `DRY_RUN=true` (default) and no `SLACK_WEBHOOK_URL`, it classifies and prints the digest to the console without writing anything back to GitHub.
+
+## Website
+
+The project website explains the package contract and generates its task catalog
+from package source. The task packages aren't published to npm yet, so clone this
+repository to run the site locally.
+
+```bash
+pnpm website:dev
+```
+
+Before opening a website pull request, run:
+
+```bash
+pnpm website:build
+pnpm website:test
+```
 
 ## Why this proves the idea
 

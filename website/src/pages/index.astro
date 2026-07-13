@@ -1,0 +1,209 @@
+---
+import { resolve } from "node:path";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ExampleCard from "../components/ExampleCard.astro";
+import Hero from "../components/Hero.astro";
+import PackageRow from "../components/PackageRow.astro";
+import catalog from "../generated/catalog.json";
+import { loadExamples } from "../lib/examples.js";
+import type { Catalog } from "../lib/types.js";
+
+const typedCatalog = catalog as Catalog;
+const examples = await loadExamples(resolve(process.cwd(), ".."));
+const featuredSlugs = new Set(["github", "llm", "slack", "exa"]);
+const featuredPackages = typedCatalog.packages.filter((entry) =>
+  featuredSlugs.has(entry.slug),
+);
+const featuredExampleSlugs = new Set([
+  "issue-triage",
+  "deep-research",
+  "browser-code-agent",
+]);
+const featuredExamples = examples.filter((entry) =>
+  featuredExampleSlugs.has(entry.slug),
+);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Render Tasks",
+    description: "The workflow stdlib for Render Workflows.",
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <Hero />
+
+  <section class="composition" aria-labelledby="composition-title">
+    <div class="section-heading">
+      <p class="section-label">A small orchestration surface</p>
+      <h2 id="composition-title">Workflow code stays focused on composition.</h2>
+    </div>
+    <div class="composition-grid">
+      <pre aria-label="Issue-triage workflow composition" tabindex="0"><code>{`const issues = await listNewIssues({ repo });
+const labels = await Promise.all(
+  issues.map((issue) => classify({ text: issue.body })),
+);
+await applyLabels({ issues, labels });`}</code></pre>
+      <div class="durability-note">
+        <p class="run-label">Durable child runs</p>
+        <p>
+          Each <code>await</code> is a separate durable run. Task packs keep
+          retries and vendor-specific failure handling at that boundary, with
+          lineage visible in the Render dashboard.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="packs-title">
+    <div class="section-heading">
+      <p class="section-label">Task packs</p>
+      <h2 id="packs-title">Start with one integration.</h2>
+    </div>
+    <div class="package-directory">
+      {featuredPackages.map((entry) => <PackageRow entry={entry} />)}
+    </div>
+    <p class="section-link"><a href="/tasks/">Browse every task pack</a></p>
+  </section>
+
+  <section aria-labelledby="examples-title">
+    <div class="section-heading">
+      <p class="section-label">Working compositions</p>
+      <h2 id="examples-title">See complete workflows.</h2>
+    </div>
+    <div class="example-grid">
+      {featuredExamples.map((example) => <ExampleCard example={example} />)}
+    </div>
+    <p class="section-link"><a href="/examples/">View every example</a></p>
+  </section>
+
+  <aside class="project-status" aria-labelledby="status-title">
+    <p class="section-label">Project status</p>
+    <h2 id="status-title">A proof of concept for a beta platform.</h2>
+    <p>
+      Render Tasks is a proof of concept. Render Workflows is currently in
+      beta. Check the <a href="/status/">verification status</a> before
+      production use.
+    </p>
+  </aside>
+</StarlightPage>
+
+<style>
+  :global(h1#_top) {
+    display: none;
+  }
+
+  section {
+    padding-block: clamp(3.5rem, 8vw, 5.5rem);
+  }
+
+  .composition {
+    border-block: 1px solid var(--sl-color-hairline-light);
+  }
+
+  .section-heading {
+    max-width: 42rem;
+  }
+
+  .section-label,
+  .run-label {
+    color: var(--sl-color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .composition-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1.65fr) minmax(12rem, 0.8fr);
+    margin-top: 2rem;
+  }
+
+  pre {
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0;
+    font-size: clamp(0.75rem, 1.75vw, 0.95rem);
+    line-height: 1.65;
+    margin: 0;
+    min-width: 0;
+    overflow-x: auto;
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  .durability-note {
+    align-self: center;
+    border-left: 1px solid var(--sl-color-hairline-light);
+    padding-left: 1.5rem;
+  }
+
+  .durability-note p:last-child {
+    color: var(--sl-color-gray-2);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .example-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .package-directory {
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    margin-top: 2rem;
+  }
+
+  .example-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .section-link {
+    margin: 1.5rem 0 0;
+  }
+
+  .section-link a {
+    font-weight: 650;
+  }
+
+  .project-status {
+    border-block: 1px solid var(--sl-color-hairline-light);
+    margin-block: 1.5rem 5rem;
+    padding-block: 2.5rem;
+  }
+
+  .project-status h2 {
+    font-size: var(--sl-text-xl);
+  }
+
+  .project-status > p:last-child {
+    color: var(--sl-color-gray-2);
+    line-height: 1.65;
+    margin: 1rem 0 0;
+    max-width: 44rem;
+  }
+
+  @media (max-width: 50rem) {
+    .composition-grid,
+    .example-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .durability-note {
+      border-left: 0;
+      border-top: 1px solid var(--sl-color-hairline-light);
+      padding: 1.5rem 0 0;
+    }
+  }
+</style>

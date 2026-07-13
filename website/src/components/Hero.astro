@@ -1,0 +1,73 @@
+<section class="hero">
+  <p class="eyebrow">The workflow stdlib</p>
+  <h1>Assemble durable workflows from reusable tasks.</h1>
+  <p class="summary">
+    Compose namespaced task packs for Render Workflows. Each call becomes a
+    durable child run with its own retry policy and dashboard lineage.
+  </p>
+  <div class="actions">
+    <a class="primary-action" href="/quickstart/">Start building</a>
+    <a class="secondary-action" href="/tasks/">Browse tasks</a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    max-width: 48rem;
+    padding-block: clamp(4rem, 10vw, 7rem) clamp(3.5rem, 8vw, 5.5rem);
+  }
+
+  .eyebrow {
+    color: var(--sl-color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0 0 1.25rem;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    margin: 0;
+    max-width: 12ch;
+  }
+
+  .summary {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-lg);
+    line-height: 1.6;
+    margin: 1.75rem 0 0;
+    max-width: 40rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .actions a {
+    font-weight: 650;
+    padding: 0.7rem 1rem;
+    text-decoration: none;
+  }
+
+  .primary-action {
+    background: var(--color-accent-action);
+    color: white;
+  }
+
+  .secondary-action {
+    border: 1px solid var(--sl-color-hairline-light);
+    color: var(--sl-color-text);
+  }
+
+  .secondary-action:hover {
+    border-color: var(--sl-color-gray-3);
+  }
+</style>

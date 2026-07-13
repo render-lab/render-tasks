@@ -6,7 +6,7 @@ in [`proposal.md`](../../proposal.md)) in one durable,
 linkable place so a new contributor or coding agent doesn't re-litigate them.
 
 Format is lightweight [MADR](https://adr.github.io/madr/)/Nygard-style: Context, Decision,
-Consequences. All are **Accepted** as of the POC.
+Consequences. Each ADR states its current status.
 
 | # | Decision |
 | --- | --- |
@@ -30,6 +30,8 @@ Consequences. All are **Accepted** as of the POC.
 | [0018](0018-idempotent-provision-find-or-create.md) | Provision tasks are idempotent by name (find-or-create), then poll — the durable retry must not spawn duplicate resources |
 | [0019](0019-node-20-18-1-baseline.md) | Require Node.js 20.18.1 or later across development, builds, tests, and workflow runtime |
 | [0020](0020-bounded-task-artifact-handoff.md) | Generic task artifacts use bounded base64 binary, bounded UTF-8 text with truncation metadata, and explicit collection limits |
+| [0021](0021-node-22-12-baseline.md) | Require Node.js 22.12 or later across development, builds, tests, workflow runtime, and the website |
+| [0022](0022-bounded-media-handoff.md) | A registration-free `@render-lab/media-contract` owns media sources, destinations, results, and the 1 MiB inline cap; URL and signed-PUT handoff is the default |
 
 ## Adding an ADR
 

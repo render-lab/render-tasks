@@ -1,0 +1,49 @@
+---
+title: Contributing
+description: Add a task or task pack without breaking durability or registration.
+---
+
+Start with an existing package that resembles the integration you are adding.
+Use one task per file, and keep vendor SDK objects behind the implementation
+boundary.
+
+## Before writing code
+
+Follow these steps before you implement a task:
+
+1. Choose a vendor pack unless the capability is an established commodity.
+2. Pick one package namespace.
+3. Define JSON-serializable input and output types.
+4. Identify retryable vendor failures.
+5. Document the required environment variables.
+
+## Required exports
+
+Each operation exports a wrapped task and its raw implementation:
+
+```ts
+export async function createThingImpl(
+  input: CreateThingInput,
+  deps: ThingDeps = defaultDeps,
+): Promise<CreateThingResult> {
+  return deps.client.create(input);
+}
+
+export const createThing = task(
+  { name: "vendor.createThing", retry: VENDOR_RETRY },
+  createThingImpl,
+);
+```
+
+## Before opening a pull request
+
+Complete this checklist:
+
+1. Export every new task from the package index.
+2. Add hermetic tests with injected fakes.
+3. Document installation, tasks, environment variables, and retry behavior.
+4. Run `pnpm -r build && pnpm -r test`.
+5. Update the verification tracker only after observing a real service call.
+
+Read [Build a Task Pack](https://github.com/render-lab/render-tasks/blob/main/docs/build-a-task-pack.md)
+for the complete workflow and checklist.

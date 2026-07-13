@@ -1,0 +1,47 @@
+---
+title: Design Principles
+description: The rules that keep Render task packs durable, composable, and replaceable.
+---
+
+Render task packs follow one contract. These rules protect task registration,
+durability, and upgrades across independently installed packs.
+
+## Share one task registry
+
+Every task pack declares `@renderinc/sdk` as an exact peer dependency. A second
+physical SDK copy creates a second task registry and prevents tasks from
+registering with the workflow service.
+
+## Use namespaced task names
+
+Task names use `namespace.taskName`, such as `github.listNewIssues`. Names are
+global within a workflow service.
+
+## Keep boundaries serializable
+
+Only JSON-serializable data crosses a task boundary. Packs map vendor SDK objects
+to plain input and output objects.
+
+## Export the task and its implementation
+
+Each operation exports the wrapped durable task and a raw `*Impl` function. You
+can wrap the task, register the implementation under your own name and retry
+policy, or copy the source into your workflow.
+
+## Put retries at the durable boundary
+
+Each pack ships vendor-appropriate retry behavior. Vendor SDK retries stay
+disabled, so one durable attempt corresponds to one observable vendor attempt.
+
+## Read credentials at first use
+
+Task packs document their environment variables and read credentials lazily.
+Importing one operation must not require secrets for unrelated operations.
+
+## Keep tests hermetic by default
+
+Unit tests inject fakes at vendor boundaries. Live tests require `RUN_LIVE=1`
+and explicit credentials, and they never gate the default test suite.
+
+Read the [architectural decisions](/decisions/) for the rationale behind each
+rule.

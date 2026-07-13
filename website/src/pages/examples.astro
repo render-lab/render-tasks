@@ -1,0 +1,34 @@
+---
+import { resolve } from "node:path";
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import ExampleCard from "../components/ExampleCard.astro";
+import { loadExamples } from "../lib/examples.js";
+
+const examples = await loadExamples(resolve(process.cwd(), ".."));
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Workflow Examples",
+    description: "See how task packs compose into durable workflows.",
+    tableOfContents: false,
+  }}
+>
+  <p>
+    These repository examples combine task packs into complete workflows. Use
+    one as a starting point, then replace or extend individual tasks without
+    rewriting the orchestration.
+  </p>
+  <div class="example-grid">
+    {examples.map((example) => <ExampleCard example={example} />)}
+  </div>
+</StarlightPage>
+
+<style>
+  .example-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    margin-top: 2rem;
+  }
+</style>

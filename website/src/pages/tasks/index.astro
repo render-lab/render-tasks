@@ -1,0 +1,49 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import CatalogFilter from "../../components/CatalogFilter.astro";
+import PackageRow from "../../components/PackageRow.astro";
+import catalog from "../../generated/catalog.json";
+import type { Catalog } from "../../lib/types.js";
+
+const typedCatalog = catalog as Catalog;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Task Catalog",
+    description: "Browse durable task packs for Render Workflows.",
+    tableOfContents: false,
+  }}
+>
+  <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
+    Find a task pack, inspect its registered task names, and open its source.
+    Every package call runs as a durable child run.
+  </p>
+
+  <CatalogFilter total={typedCatalog.packages.length} />
+
+  <div class="package-directory">
+    {
+      typedCatalog.packages.map((entry) => (
+        <PackageRow entry={entry} />
+      ))
+    }
+  </div>
+
+  <div
+    class="mt-6 border border-(--sl-color-hairline-light) p-6 text-center"
+    data-no-results
+    hidden
+  >
+    <p class="m-0 font-semibold">No task packs match that search.</p>
+    <p class="mb-0 mt-1 text-sm text-(--sl-color-gray-3)">
+      Try a package name, task name, or capability.
+    </p>
+  </div>
+</StarlightPage>
+
+<style>
+  .package-directory {
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+  }
+</style>

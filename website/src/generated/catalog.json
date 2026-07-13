@@ -1,0 +1,3484 @@
+{
+  "generatedAt": "2026-07-13T12:53:12.910Z",
+  "packages": [
+    {
+      "slug": "agent",
+      "name": "@render-lab/tasks-agent",
+      "version": "0.1.0",
+      "description": "Durable ReAct agent tasks for Render Workflows: agent.plan, agent.step, agent.reflect, agent.loop (tools are durable subtasks).",
+      "readmePath": "packages/tasks-agent/README.md",
+      "tasks": [
+        {
+          "exportName": "compressHistory",
+          "registeredName": "agent.compressHistory",
+          "summary": "agent.compressHistory — durable trace summarization.",
+          "inputType": "CompressHistoryInput",
+          "outputType": "CompressHistoryResult",
+          "sourcePath": "packages/tasks-agent/src/compressHistory.ts"
+        },
+        {
+          "exportName": "loop",
+          "registeredName": "agent.loop",
+          "summary": "agent.loop — the durable ReAct loop; drives step -> tool -> step.",
+          "inputType": "LoopInput",
+          "outputType": "LoopResult",
+          "sourcePath": "packages/tasks-agent/src/loop.ts"
+        },
+        {
+          "exportName": "memory",
+          "registeredName": "agent.memory",
+          "summary": "agent.memory — durable KV-backed scratchpad across runs.",
+          "inputType": "MemoryInput",
+          "outputType": "MemoryResult",
+          "sourcePath": "packages/tasks-agent/src/memory.ts"
+        },
+        {
+          "exportName": "plan",
+          "registeredName": "agent.plan",
+          "summary": "agent.plan — durable goal decomposition.",
+          "inputType": "PlanInput",
+          "outputType": "PlanResult",
+          "sourcePath": "packages/tasks-agent/src/plan.ts"
+        },
+        {
+          "exportName": "reflect",
+          "registeredName": "agent.reflect",
+          "summary": "agent.reflect — durable progress critique.",
+          "inputType": "ReflectInput",
+          "outputType": "ReflectResult",
+          "sourcePath": "packages/tasks-agent/src/reflect.ts"
+        },
+        {
+          "exportName": "route",
+          "registeredName": "agent.route",
+          "summary": "agent.route — durable goal-to-route selection.",
+          "inputType": "RouteInput",
+          "outputType": "RouteResult",
+          "sourcePath": "packages/tasks-agent/src/route.ts"
+        },
+        {
+          "exportName": "runTool",
+          "registeredName": "agent.runTool",
+          "summary": "agent.runTool — run one registered tool as a durable subtask.",
+          "inputType": "RunToolInput",
+          "outputType": "RunToolResult",
+          "sourcePath": "packages/tasks-agent/src/runTool.ts"
+        },
+        {
+          "exportName": "step",
+          "registeredName": "agent.step",
+          "summary": "agent.step — one durable ReAct decision.",
+          "inputType": "StepInput",
+          "outputType": "StepResult",
+          "sourcePath": "packages/tasks-agent/src/step.ts"
+        }
+      ]
+    },
+    {
+      "slug": "braintrust",
+      "name": "@render-lab/tasks-braintrust",
+      "version": "0.1.0",
+      "description": "Durable Braintrust dataset, evaluation, experiment, and review tasks for Render Workflows.",
+      "readmePath": "packages/tasks-braintrust/README.md",
+      "tasks": [
+        {
+          "exportName": "addFeedback",
+          "registeredName": "braintrust.addFeedback",
+          "summary": "braintrust.addFeedback — apply scores/comment to one stable experiment row.",
+          "inputType": "AddFeedbackInput",
+          "outputType": "AddFeedbackResult",
+          "sourcePath": "packages/tasks-braintrust/src/addFeedback.ts"
+        },
+        {
+          "exportName": "awaitReview",
+          "registeredName": "braintrust.awaitReview",
+          "summary": "braintrust.awaitReview — durably block until human review is complete.",
+          "inputType": "AwaitReviewInput",
+          "outputType": "ReviewProgressDTO",
+          "sourcePath": "packages/tasks-braintrust/src/awaitReview.ts"
+        },
+        {
+          "exportName": "deleteDatasetRows",
+          "registeredName": "braintrust.deleteDatasetRows",
+          "summary": "braintrust.deleteDatasetRows — soft-delete dataset rows by stable id.",
+          "inputType": "DeleteDatasetRowsInput",
+          "outputType": "DeleteDatasetRowsResult",
+          "sourcePath": "packages/tasks-braintrust/src/deleteDatasetRows.ts"
+        },
+        {
+          "exportName": "ensureDataset",
+          "registeredName": "braintrust.ensureDataset",
+          "summary": "braintrust.ensureDataset — find or create a dataset by project and name.",
+          "inputType": "EnsureDatasetInput",
+          "outputType": "DatasetDTO",
+          "sourcePath": "packages/tasks-braintrust/src/ensureDataset.ts"
+        },
+        {
+          "exportName": "ensureExperiment",
+          "registeredName": "braintrust.ensureExperiment",
+          "summary": "braintrust.ensureExperiment — find or create an experiment by project and name.",
+          "inputType": "EnsureExperimentInput",
+          "outputType": "ExperimentDTO",
+          "sourcePath": "packages/tasks-braintrust/src/ensureExperiment.ts"
+        },
+        {
+          "exportName": "gateExperiment",
+          "registeredName": "braintrust.gateExperiment",
+          "summary": "braintrust.gateExperiment — pass only when every release threshold is met.",
+          "inputType": "GateExperimentInput",
+          "outputType": "GateExperimentResult",
+          "sourcePath": "packages/tasks-braintrust/src/gateExperiment.ts"
+        },
+        {
+          "exportName": "getReviewProgress",
+          "registeredName": "braintrust.getReviewProgress",
+          "summary": "braintrust.getReviewProgress — read human-review progress for an experiment.",
+          "inputType": "GetReviewProgressInput",
+          "outputType": "ReviewProgressDTO",
+          "sourcePath": "packages/tasks-braintrust/src/getReviewProgress.ts"
+        },
+        {
+          "exportName": "listDatasetRows",
+          "registeredName": "braintrust.listDatasetRows",
+          "summary": "braintrust.listDatasetRows — read one bounded page of dataset rows.",
+          "inputType": "ListDatasetRowsInput",
+          "outputType": "ListDatasetRowsResult",
+          "sourcePath": "packages/tasks-braintrust/src/listDatasetRows.ts"
+        },
+        {
+          "exportName": "logExperimentResults",
+          "registeredName": "braintrust.logExperimentResults",
+          "summary": "braintrust.logExperimentResults — log experiment result rows by stable id.",
+          "inputType": "LogExperimentResultsInput",
+          "outputType": "LogExperimentResultsResult",
+          "sourcePath": "packages/tasks-braintrust/src/logExperimentResults.ts"
+        },
+        {
+          "exportName": "runEval",
+          "registeredName": "braintrust.runEval",
+          "summary": "braintrust.runEval — run a saved-function evaluation and map its summary.",
+          "inputType": "RunEvalInput",
+          "outputType": "ExperimentSummaryDTO",
+          "sourcePath": "packages/tasks-braintrust/src/runEval.ts"
+        },
+        {
+          "exportName": "summarizeExperiment",
+          "registeredName": "braintrust.summarizeExperiment",
+          "summary": "braintrust.summarizeExperiment — read an experiment's score and metric summary.",
+          "inputType": "SummarizeExperimentInput",
+          "outputType": "ExperimentSummaryDTO",
+          "sourcePath": "packages/tasks-braintrust/src/summarizeExperiment.ts"
+        },
+        {
+          "exportName": "upsertDatasetRows",
+          "registeredName": "braintrust.upsertDatasetRows",
+          "summary": "braintrust.upsertDatasetRows — insert or overwrite dataset rows by stable id.",
+          "inputType": "UpsertDatasetRowsInput",
+          "outputType": "UpsertDatasetRowsResult",
+          "sourcePath": "packages/tasks-braintrust/src/upsertDatasetRows.ts"
+        }
+      ]
+    },
+    {
+      "slug": "browserbase",
+      "name": "@render-lab/tasks-browserbase",
+      "version": "0.1.0",
+      "description": "Durable [Browserbase](https://browserbase.com) tasks for [Render Workflows](https://render.com/docs/workflows).",
+      "readmePath": "packages/tasks-browserbase/README.md",
+      "tasks": [
+        {
+          "exportName": "captureScreenshot",
+          "registeredName": "browserbase.captureScreenshot",
+          "summary": "browserbase.captureScreenshot — capture a bounded screenshot. Zero retries: capture is a live-page side effect against an ephemeral connection, so it is never silently replayed.",
+          "inputType": "CaptureScreenshotInput",
+          "outputType": "CaptureScreenshotResult",
+          "sourcePath": "packages/tasks-browserbase/src/captureScreenshot.ts"
+        },
+        {
+          "exportName": "closeSession",
+          "registeredName": "browserbase.closeSession",
+          "summary": "browserbase.closeSession — release a session; convergent on repeat.",
+          "inputType": "SessionIdInput",
+          "outputType": "CloseSessionResult",
+          "sourcePath": "packages/tasks-browserbase/src/closeSession.ts"
+        },
+        {
+          "exportName": "createContext",
+          "registeredName": "browserbase.createContext",
+          "summary": "browserbase.createContext — provision a persistent browser context. Zero retries: Browserbase has no find-or-create for contexts, so a silent replay after an ambiguous failure would leak a second paid context. Resume by re-issuing the create explicitly if it failed.",
+          "inputType": "CreateContextInput",
+          "outputType": "CreateContextResult",
+          "sourcePath": "packages/tasks-browserbase/src/createContext.ts"
+        },
+        {
+          "exportName": "createSession",
+          "registeredName": "browserbase.createSession",
+          "summary": "browserbase.createSession — start a browser session, idempotent by caller key. Convergent retry: the find-before-create makes a retried attempt settle on the same session rather than duplicating paid work.",
+          "inputType": "CreateSessionInput",
+          "outputType": "CreateSessionResult",
+          "sourcePath": "packages/tasks-browserbase/src/createSession.ts"
+        },
+        {
+          "exportName": "deleteContext",
+          "registeredName": "browserbase.deleteContext",
+          "summary": "browserbase.deleteContext — delete a context; convergent on repeat.",
+          "inputType": "DeleteContextInput",
+          "outputType": "DeleteContextResult",
+          "sourcePath": "packages/tasks-browserbase/src/deleteContext.ts"
+        },
+        {
+          "exportName": "getDownload",
+          "registeredName": "browserbase.getDownload",
+          "summary": "browserbase.getDownload — fetch one bounded download by id.",
+          "inputType": "GetDownloadInput",
+          "outputType": "GetDownloadResult",
+          "sourcePath": "packages/tasks-browserbase/src/getDownload.ts"
+        },
+        {
+          "exportName": "getSession",
+          "registeredName": "browserbase.getSession",
+          "summary": "browserbase.getSession — read the current session DTO.",
+          "inputType": "SessionIdInput",
+          "outputType": "SessionDTO",
+          "sourcePath": "packages/tasks-browserbase/src/getSession.ts"
+        },
+        {
+          "exportName": "getSessionLogs",
+          "registeredName": "browserbase.getSessionLogs",
+          "summary": "browserbase.getSessionLogs — read bounded CDP session logs.",
+          "inputType": "GetSessionLogsInput",
+          "outputType": "GetSessionLogsResult",
+          "sourcePath": "packages/tasks-browserbase/src/getSessionLogs.ts"
+        },
+        {
+          "exportName": "getSessionReplay",
+          "registeredName": "browserbase.getSessionReplay",
+          "summary": "browserbase.getSessionReplay — read replay page metadata and playlist URLs.",
+          "inputType": "GetSessionReplayInput",
+          "outputType": "GetSessionReplayResult",
+          "sourcePath": "packages/tasks-browserbase/src/getSessionReplay.ts"
+        },
+        {
+          "exportName": "listDownloads",
+          "registeredName": "browserbase.listDownloads",
+          "summary": "browserbase.listDownloads — list session download metadata.",
+          "inputType": "ListDownloadsInput",
+          "outputType": "ListDownloadsResult",
+          "sourcePath": "packages/tasks-browserbase/src/listDownloads.ts"
+        },
+        {
+          "exportName": "runActions",
+          "registeredName": "browserbase.runActions",
+          "summary": "browserbase.runActions — drive a bounded browser action sequence. Zero retries: a click, fill, or navigation is side-effecting and must never be silently replayed after an ambiguous connection failure. Every attempt is one observable durable run.",
+          "inputType": "RunActionsInput",
+          "outputType": "RunActionsResult",
+          "sourcePath": "packages/tasks-browserbase/src/runActions.ts"
+        },
+        {
+          "exportName": "uploadFiles",
+          "registeredName": "browserbase.uploadFiles",
+          "summary": "browserbase.uploadFiles — stage files for the session's file chooser. Zero retries: an upload is a side effect with no find-or-create, so a replay could double-upload.",
+          "inputType": "UploadFilesInput",
+          "outputType": "UploadFilesResult",
+          "sourcePath": "packages/tasks-browserbase/src/uploadFiles.ts"
+        }
+      ]
+    },
+    {
+      "slug": "cloudflare",
+      "name": "@render-lab/tasks-cloudflare",
+      "version": "0.1.0",
+      "description": "Durable Cloudflare tasks for Render Workflows: cloudflare.purgeCache/dnsUpsert/deployWorker.",
+      "readmePath": "packages/tasks-cloudflare/README.md",
+      "tasks": [
+        {
+          "exportName": "deleteDnsRecord",
+          "registeredName": "cloudflare.deleteDnsRecord",
+          "summary": "cloudflare.deleteDnsRecord — delete a DNS record by id.",
+          "inputType": "DeleteDnsRecordInput",
+          "outputType": "DeleteDnsRecordResult",
+          "sourcePath": "packages/tasks-cloudflare/src/deleteDnsRecord.ts"
+        },
+        {
+          "exportName": "deployWorker",
+          "registeredName": "cloudflare.deployWorker",
+          "summary": "cloudflare.deployWorker — upload/replace a Worker script.",
+          "inputType": "DeployWorkerInput",
+          "outputType": "DeployWorkerResult",
+          "sourcePath": "packages/tasks-cloudflare/src/deployWorker.ts"
+        },
+        {
+          "exportName": "dnsUpsert",
+          "registeredName": "cloudflare.dnsUpsert",
+          "summary": "cloudflare.dnsUpsert — create or update a DNS record (idempotent by name+type).",
+          "inputType": "DnsUpsertInput",
+          "outputType": "DnsUpsertResult",
+          "sourcePath": "packages/tasks-cloudflare/src/dnsUpsert.ts"
+        },
+        {
+          "exportName": "listDnsRecords",
+          "registeredName": "cloudflare.listDnsRecords",
+          "summary": "cloudflare.listDnsRecords — list a zone's DNS records, optionally filtered by type/name.",
+          "inputType": "ListDnsRecordsInput",
+          "outputType": "DnsRecord[]",
+          "sourcePath": "packages/tasks-cloudflare/src/listDnsRecords.ts"
+        },
+        {
+          "exportName": "purgeCache",
+          "registeredName": "cloudflare.purgeCache",
+          "summary": "cloudflare.purgeCache — purge everything or specific files from a zone's cache.",
+          "inputType": "PurgeCacheInput",
+          "outputType": "PurgeCacheResult",
+          "sourcePath": "packages/tasks-cloudflare/src/purgeCache.ts"
+        },
+        {
+          "exportName": "workersKvGet",
+          "registeredName": "cloudflare.workersKvGet",
+          "summary": "cloudflare.workersKvGet — read a value from a Workers KV namespace (null if absent).",
+          "inputType": "WorkersKvGetInput",
+          "outputType": "WorkersKvGetResult",
+          "sourcePath": "packages/tasks-cloudflare/src/workersKvGet.ts"
+        },
+        {
+          "exportName": "workersKvPut",
+          "registeredName": "cloudflare.workersKvPut",
+          "summary": "cloudflare.workersKvPut — write a value into a Workers KV namespace.",
+          "inputType": "WorkersKvPutInput",
+          "outputType": "WorkersKvPutResult",
+          "sourcePath": "packages/tasks-cloudflare/src/workersKvPut.ts"
+        }
+      ]
+    },
+    {
+      "slug": "cloudinary",
+      "name": "@render-lab/tasks-cloudinary",
+      "version": "0.1.0",
+      "description": "Durable Cloudinary asset lifecycle tasks for Render Workflows.",
+      "readmePath": "packages/tasks-cloudinary/README.md",
+      "tasks": [
+        {
+          "exportName": "addTags",
+          "registeredName": "cloudinary.addTags",
+          "summary": "cloudinary.addTags — add tags to a set of assets, convergently.",
+          "inputType": "AddTagsInput",
+          "outputType": "TagAssetsResult",
+          "sourcePath": "packages/tasks-cloudinary/src/addTags.ts"
+        },
+        {
+          "exportName": "deleteAsset",
+          "registeredName": "cloudinary.deleteAsset",
+          "summary": "cloudinary.deleteAsset — delete an asset; missing is treated as success.",
+          "inputType": "DeleteAssetInput",
+          "outputType": "DeleteAssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/deleteAsset.ts"
+        },
+        {
+          "exportName": "generateDerivatives",
+          "registeredName": "cloudinary.generateDerivatives",
+          "summary": "cloudinary.generateDerivatives — submit async eager transformations.",
+          "inputType": "GenerateDerivativesInput",
+          "outputType": "GenerateDerivativesResult",
+          "sourcePath": "packages/tasks-cloudinary/src/generateDerivatives.ts"
+        },
+        {
+          "exportName": "getAsset",
+          "registeredName": "cloudinary.getAsset",
+          "summary": "cloudinary.getAsset — fetch one asset's metadata by public id.",
+          "inputType": "GetAssetInput",
+          "outputType": "AssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/getAsset.ts"
+        },
+        {
+          "exportName": "removeTags",
+          "registeredName": "cloudinary.removeTags",
+          "summary": "cloudinary.removeTags — remove tags from a set of assets, convergently.",
+          "inputType": "RemoveTagsInput",
+          "outputType": "TagAssetsResult",
+          "sourcePath": "packages/tasks-cloudinary/src/removeTags.ts"
+        },
+        {
+          "exportName": "renameAsset",
+          "registeredName": "cloudinary.renameAsset",
+          "summary": "cloudinary.renameAsset — move an asset to a new public id, convergently.",
+          "inputType": "RenameAssetInput",
+          "outputType": "RenameAssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/renameAsset.ts"
+        },
+        {
+          "exportName": "replaceAsset",
+          "registeredName": "cloudinary.replaceAsset",
+          "summary": "cloudinary.replaceAsset — destructive overwrite of an existing public id.",
+          "inputType": "ReplaceAssetInput",
+          "outputType": "AssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/replaceAsset.ts"
+        },
+        {
+          "exportName": "restoreAssets",
+          "registeredName": "cloudinary.restoreAssets",
+          "summary": "cloudinary.restoreAssets — restore soft-deleted assets by id.",
+          "inputType": "RestoreAssetsInput",
+          "outputType": "RestoreAssetsResult",
+          "sourcePath": "packages/tasks-cloudinary/src/restoreAssets.ts"
+        },
+        {
+          "exportName": "searchAssets",
+          "registeredName": "cloudinary.searchAssets",
+          "summary": "cloudinary.searchAssets — search the asset library with pagination.",
+          "inputType": "SearchAssetsInput",
+          "outputType": "SearchAssetsResult",
+          "sourcePath": "packages/tasks-cloudinary/src/searchAssets.ts"
+        },
+        {
+          "exportName": "updateAsset",
+          "registeredName": "cloudinary.updateAsset",
+          "summary": "cloudinary.updateAsset — absolute update of asset metadata.",
+          "inputType": "UpdateAssetInput",
+          "outputType": "AssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/updateAsset.ts"
+        },
+        {
+          "exportName": "uploadAsset",
+          "registeredName": "cloudinary.uploadAsset",
+          "summary": "cloudinary.uploadAsset — convergent upload keyed by a deterministic public id.",
+          "inputType": "UploadAssetInput",
+          "outputType": "AssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/uploadAsset.ts"
+        },
+        {
+          "exportName": "uploadLargeAsset",
+          "registeredName": "cloudinary.uploadLargeAsset",
+          "summary": "cloudinary.uploadLargeAsset — chunked convergent upload for large media.",
+          "inputType": "UploadLargeAssetInput",
+          "outputType": "AssetResult",
+          "sourcePath": "packages/tasks-cloudinary/src/uploadLargeAsset.ts"
+        }
+      ]
+    },
+    {
+      "slug": "contentful",
+      "name": "@render-lab/tasks-contentful",
+      "version": "0.1.0",
+      "description": "Durable Contentful tasks for Render Workflows: contentful.getEntries/createEntry/updateEntry/publishEntry/createAsset.",
+      "readmePath": "packages/tasks-contentful/README.md",
+      "tasks": [
+        {
+          "exportName": "createAsset",
+          "registeredName": "contentful.createAsset",
+          "summary": "contentful.createAsset — create and process an asset (Management API).",
+          "inputType": "CreateAssetInput",
+          "outputType": "AssetDTO",
+          "sourcePath": "packages/tasks-contentful/src/createAsset.ts"
+        },
+        {
+          "exportName": "createEntry",
+          "registeredName": "contentful.createEntry",
+          "summary": "contentful.createEntry — create an entry (Management API).",
+          "inputType": "CreateEntryInput",
+          "outputType": "EntryDTO",
+          "sourcePath": "packages/tasks-contentful/src/createEntry.ts"
+        },
+        {
+          "exportName": "deleteEntry",
+          "registeredName": "contentful.deleteEntry",
+          "summary": "contentful.deleteEntry — delete an entry by id (must be unpublished first).",
+          "inputType": "DeleteEntryInput",
+          "outputType": "DeleteEntryResult",
+          "sourcePath": "packages/tasks-contentful/src/deleteEntry.ts"
+        },
+        {
+          "exportName": "getAssets",
+          "registeredName": "contentful.getAssets",
+          "summary": "contentful.getAssets — query published assets (Delivery API).",
+          "inputType": "GetAssetsInput",
+          "outputType": "AssetCollection",
+          "sourcePath": "packages/tasks-contentful/src/getAssets.ts"
+        },
+        {
+          "exportName": "getContentTypes",
+          "registeredName": "contentful.getContentTypes",
+          "summary": "contentful.getContentTypes — list the content model (Management API).",
+          "inputType": "GetContentTypesInput",
+          "outputType": "ContentTypeCollection",
+          "sourcePath": "packages/tasks-contentful/src/getContentTypes.ts"
+        },
+        {
+          "exportName": "getEntries",
+          "registeredName": "contentful.getEntries",
+          "summary": "contentful.getEntries — query published entries (Delivery API).",
+          "inputType": "GetEntriesInput",
+          "outputType": "EntryCollection",
+          "sourcePath": "packages/tasks-contentful/src/getEntries.ts"
+        },
+        {
+          "exportName": "getEntry",
+          "registeredName": "contentful.getEntry",
+          "summary": "contentful.getEntry — read one entry with its current version (Management API).",
+          "inputType": "GetEntryInput",
+          "outputType": "EntryDTO",
+          "sourcePath": "packages/tasks-contentful/src/getEntry.ts"
+        },
+        {
+          "exportName": "publishAsset",
+          "registeredName": "contentful.publishAsset",
+          "summary": "contentful.publishAsset — publish an asset at a known version.",
+          "inputType": "PublishAssetInput",
+          "outputType": "AssetDTO",
+          "sourcePath": "packages/tasks-contentful/src/publishAsset.ts"
+        },
+        {
+          "exportName": "publishEntry",
+          "registeredName": "contentful.publishEntry",
+          "summary": "contentful.publishEntry — publish an entry at a known version.",
+          "inputType": "PublishEntryInput",
+          "outputType": "EntryDTO",
+          "sourcePath": "packages/tasks-contentful/src/publishEntry.ts"
+        },
+        {
+          "exportName": "unpublishEntry",
+          "registeredName": "contentful.unpublishEntry",
+          "summary": "contentful.unpublishEntry — unpublish an entry at a known version.",
+          "inputType": "UnpublishEntryInput",
+          "outputType": "EntryDTO",
+          "sourcePath": "packages/tasks-contentful/src/unpublishEntry.ts"
+        },
+        {
+          "exportName": "updateEntry",
+          "registeredName": "contentful.updateEntry",
+          "summary": "contentful.updateEntry — update an entry's fields at a known version.",
+          "inputType": "UpdateEntryInput",
+          "outputType": "EntryDTO",
+          "sourcePath": "packages/tasks-contentful/src/updateEntry.ts"
+        }
+      ]
+    },
+    {
+      "slug": "discord",
+      "name": "@render-lab/tasks-discord",
+      "version": "0.1.0",
+      "description": "Durable Discord tasks for Render Workflows: discord.postMessage, discord.createThread, discord.awaitButton (bot token via fetch).",
+      "readmePath": "packages/tasks-discord/README.md",
+      "tasks": [
+        {
+          "exportName": "addReaction",
+          "registeredName": "discord.addReaction",
+          "summary": "discord.addReaction — react to a message as the bot (bot token).",
+          "inputType": "AddReactionInput",
+          "outputType": "AddReactionResult",
+          "sourcePath": "packages/tasks-discord/src/addReaction.ts"
+        },
+        {
+          "exportName": "awaitButton",
+          "registeredName": "discord.awaitButton",
+          "summary": "discord.awaitButton — durably block until a matching button click appears.",
+          "inputType": "AwaitButtonInput",
+          "outputType": "AwaitButtonResult",
+          "sourcePath": "packages/tasks-discord/src/awaitButton.ts"
+        },
+        {
+          "exportName": "awaitReaction",
+          "registeredName": "discord.awaitReaction",
+          "summary": "discord.awaitReaction — durably block until a matching reaction appears.",
+          "inputType": "AwaitReactionInput",
+          "outputType": "AwaitReactionResult",
+          "sourcePath": "packages/tasks-discord/src/awaitReaction.ts"
+        },
+        {
+          "exportName": "createThread",
+          "registeredName": "discord.createThread",
+          "summary": "discord.createThread — create a thread on a channel or from a message.",
+          "inputType": "CreateThreadInput",
+          "outputType": "ThreadRef",
+          "sourcePath": "packages/tasks-discord/src/createThread.ts"
+        },
+        {
+          "exportName": "createWebhookMessage",
+          "registeredName": "discord.createWebhookMessage",
+          "summary": "discord.createWebhookMessage — post to an arbitrary Discord webhook URL. This targets a full webhook URL rather than the bot API, so it needs no bot token; the URL itself carries the credential.",
+          "inputType": "CreateWebhookMessageInput",
+          "outputType": "CreateWebhookMessageResult",
+          "sourcePath": "packages/tasks-discord/src/createWebhookMessage.ts"
+        },
+        {
+          "exportName": "editMessage",
+          "registeredName": "discord.editMessage",
+          "summary": "discord.editMessage — edit an existing message's content/components (bot token).",
+          "inputType": "EditMessageInput",
+          "outputType": "EditMessageResult",
+          "sourcePath": "packages/tasks-discord/src/editMessage.ts"
+        },
+        {
+          "exportName": "listMessages",
+          "registeredName": "discord.listMessages",
+          "summary": "discord.listMessages — read recent messages from a channel (bot token).",
+          "inputType": "ListMessagesInput",
+          "outputType": "DiscordMessage[]",
+          "sourcePath": "packages/tasks-discord/src/listMessages.ts"
+        },
+        {
+          "exportName": "postMessage",
+          "registeredName": "discord.postMessage",
+          "summary": "discord.postMessage — post a message to a channel (bot token).",
+          "inputType": "PostMessageInput",
+          "outputType": "MessageRef",
+          "sourcePath": "packages/tasks-discord/src/postMessage.ts"
+        }
+      ]
+    },
+    {
+      "slug": "e2b",
+      "name": "@render-lab/tasks-e2b",
+      "version": "0.1.0",
+      "description": "Durable [E2B](https://e2b.dev) sandbox tasks for [Render Workflows](https://render.com/docs/workflows).",
+      "readmePath": "packages/tasks-e2b/README.md",
+      "tasks": [
+        {
+          "exportName": "createSandbox",
+          "registeredName": "e2b.createSandbox",
+          "summary": "e2b.createSandbox — idempotent find-or-create of a sandbox by idempotency key.",
+          "inputType": "CreateSandboxInput",
+          "outputType": "CreateSandboxResult",
+          "sourcePath": "packages/tasks-e2b/src/createSandbox.ts"
+        },
+        {
+          "exportName": "getSandbox",
+          "registeredName": "e2b.getSandbox",
+          "summary": "e2b.getSandbox — fetch the current JSON state of a sandbox by id.",
+          "inputType": "SandboxIdInput",
+          "outputType": "SandboxDTO",
+          "sourcePath": "packages/tasks-e2b/src/getSandbox.ts"
+        },
+        {
+          "exportName": "getSandboxLogs",
+          "registeredName": "e2b.getSandboxLogs",
+          "summary": "e2b.getSandboxLogs — page through a sandbox's logs with a bounded byte budget.",
+          "inputType": "GetSandboxLogsInput",
+          "outputType": "GetSandboxLogsResult",
+          "sourcePath": "packages/tasks-e2b/src/getSandboxLogs.ts"
+        },
+        {
+          "exportName": "getSandboxMetrics",
+          "registeredName": "e2b.getSandboxMetrics",
+          "summary": "e2b.getSandboxMetrics — read a bounded, time-ordered page of sandbox metrics.",
+          "inputType": "GetSandboxMetricsInput",
+          "outputType": "GetSandboxMetricsResult",
+          "sourcePath": "packages/tasks-e2b/src/getSandboxMetrics.ts"
+        },
+        {
+          "exportName": "killSandbox",
+          "registeredName": "e2b.killSandbox",
+          "summary": "e2b.killSandbox — terminate a sandbox; not-found normalizes to success.",
+          "inputType": "SandboxIdInput",
+          "outputType": "SandboxLifecycleResult",
+          "sourcePath": "packages/tasks-e2b/src/killSandbox.ts"
+        },
+        {
+          "exportName": "listFiles",
+          "registeredName": "e2b.listFiles",
+          "summary": "e2b.listFiles — list a sandbox directory with a bounded page of entries.",
+          "inputType": "ListFilesInput",
+          "outputType": "ListFilesResult",
+          "sourcePath": "packages/tasks-e2b/src/listFiles.ts"
+        },
+        {
+          "exportName": "pauseSandbox",
+          "registeredName": "e2b.pauseSandbox",
+          "summary": "e2b.pauseSandbox — snapshot a running sandbox; already-paused is a no-op.",
+          "inputType": "PauseSandboxInput",
+          "outputType": "SandboxLifecycleResult",
+          "sourcePath": "packages/tasks-e2b/src/pauseSandbox.ts"
+        },
+        {
+          "exportName": "readFile",
+          "registeredName": "e2b.readFile",
+          "summary": "e2b.readFile — read a size-checked sandbox file as UTF-8 or base64.",
+          "inputType": "ReadFileInput",
+          "outputType": "ReadFileResult",
+          "sourcePath": "packages/tasks-e2b/src/readFile.ts"
+        },
+        {
+          "exportName": "resumeSandbox",
+          "registeredName": "e2b.resumeSandbox",
+          "summary": "e2b.resumeSandbox — bring a paused sandbox back to running.",
+          "inputType": "SandboxIdInput",
+          "outputType": "SandboxLifecycleResult",
+          "sourcePath": "packages/tasks-e2b/src/resumeSandbox.ts"
+        },
+        {
+          "exportName": "runCode",
+          "registeredName": "e2b.runCode",
+          "summary": "e2b.runCode — execute code in a sandbox, once, with bounded text and images.",
+          "inputType": "RunCodeInput",
+          "outputType": "RunCodeResult",
+          "sourcePath": "packages/tasks-e2b/src/runCode.ts"
+        },
+        {
+          "exportName": "runCommand",
+          "registeredName": "e2b.runCommand",
+          "summary": "e2b.runCommand — run a shell command in a sandbox, once, with bounded output.",
+          "inputType": "RunCommandInput",
+          "outputType": "RunCommandResult",
+          "sourcePath": "packages/tasks-e2b/src/runCommand.ts"
+        },
+        {
+          "exportName": "writeFiles",
+          "registeredName": "e2b.writeFiles",
+          "summary": "e2b.writeFiles — write a bounded batch of files into a sandbox, once.",
+          "inputType": "WriteFilesInput",
+          "outputType": "WriteFilesResult",
+          "sourcePath": "packages/tasks-e2b/src/writeFiles.ts"
+        }
+      ]
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "@render-lab/tasks-elevenlabs",
+      "version": "0.1.0",
+      "description": "Durable ElevenLabs voice and audio tasks for Render Workflows.",
+      "readmePath": "packages/tasks-elevenlabs/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitDubbing",
+          "registeredName": "elevenlabs.awaitDubbing",
+          "summary": "elevenlabs.awaitDubbing — block until a dubbing job completes, or throw on failure.",
+          "inputType": "AwaitDubbingInput",
+          "outputType": "AwaitDubbingResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/awaitDubbing.ts"
+        },
+        {
+          "exportName": "cloneVoice",
+          "registeredName": "elevenlabs.cloneVoice",
+          "summary": "elevenlabs.cloneVoice — create an instant voice clone from audio samples.",
+          "inputType": "CloneVoiceInput",
+          "outputType": "CloneVoiceResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/cloneVoice.ts"
+        },
+        {
+          "exportName": "createDubbing",
+          "registeredName": "elevenlabs.createDubbing",
+          "summary": "elevenlabs.createDubbing — start dubbing a source into a target language.",
+          "inputType": "CreateDubbingInput",
+          "outputType": "CreateDubbingResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/createDubbing.ts"
+        },
+        {
+          "exportName": "createSoundEffect",
+          "registeredName": "elevenlabs.createSoundEffect",
+          "summary": "elevenlabs.createSoundEffect — generate a sound effect from a text prompt.",
+          "inputType": "CreateSoundEffectInput",
+          "outputType": "CreateSoundEffectResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/createSoundEffect.ts"
+        },
+        {
+          "exportName": "createSpeech",
+          "registeredName": "elevenlabs.createSpeech",
+          "summary": "elevenlabs.createSpeech — synthesize speech from text and deliver bounded media.",
+          "inputType": "CreateSpeechInput",
+          "outputType": "CreateSpeechResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/createSpeech.ts"
+        },
+        {
+          "exportName": "deleteDubbing",
+          "registeredName": "elevenlabs.deleteDubbing",
+          "summary": "elevenlabs.deleteDubbing — delete a dubbing job; already-gone is treated as success.",
+          "inputType": "DeleteDubbingInput",
+          "outputType": "DeleteDubbingResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/deleteDubbing.ts"
+        },
+        {
+          "exportName": "deleteVoice",
+          "registeredName": "elevenlabs.deleteVoice",
+          "summary": "elevenlabs.deleteVoice — delete a voice; already-removed is treated as success.",
+          "inputType": "DeleteVoiceInput",
+          "outputType": "DeleteVoiceResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/deleteVoice.ts"
+        },
+        {
+          "exportName": "exportDubbing",
+          "registeredName": "elevenlabs.exportDubbing",
+          "summary": "elevenlabs.exportDubbing — download a completed dub track as bounded media.",
+          "inputType": "ExportDubbingInput",
+          "outputType": "ExportDubbingResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/exportDubbing.ts"
+        },
+        {
+          "exportName": "getDubbing",
+          "registeredName": "elevenlabs.getDubbing",
+          "summary": "elevenlabs.getDubbing — fetch the current metadata for a dubbing job.",
+          "inputType": "GetDubbingInput",
+          "outputType": "GetDubbingResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/getDubbing.ts"
+        },
+        {
+          "exportName": "isolateAudio",
+          "registeredName": "elevenlabs.isolateAudio",
+          "summary": "elevenlabs.isolateAudio — remove background noise, isolating the voice track.",
+          "inputType": "IsolateAudioInput",
+          "outputType": "IsolateAudioResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/isolateAudio.ts"
+        },
+        {
+          "exportName": "listVoices",
+          "registeredName": "elevenlabs.listVoices",
+          "summary": "elevenlabs.listVoices — list the account's voices, optionally filtered by search.",
+          "inputType": "ListVoicesInput",
+          "outputType": "ListVoicesResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/listVoices.ts"
+        },
+        {
+          "exportName": "transformVoice",
+          "registeredName": "elevenlabs.transformVoice",
+          "summary": "elevenlabs.transformVoice — re-voice source audio and deliver bounded media.",
+          "inputType": "TransformVoiceInput",
+          "outputType": "TransformVoiceResult",
+          "sourcePath": "packages/tasks-elevenlabs/src/transformVoice.ts"
+        }
+      ]
+    },
+    {
+      "slug": "exa",
+      "name": "@render-lab/tasks-exa",
+      "version": "0.1.0",
+      "description": "Durable Exa tasks for Render Workflows.",
+      "readmePath": "packages/tasks-exa/README.md",
+      "tasks": [
+        {
+          "exportName": "answer",
+          "registeredName": "exa.answer",
+          "summary": "exa.answer — get a cited answer for a query with bounded citation text.",
+          "inputType": "AnswerInput",
+          "outputType": "AnswerResult",
+          "sourcePath": "packages/tasks-exa/src/answer.ts"
+        },
+        {
+          "exportName": "awaitAgent",
+          "registeredName": "exa.awaitAgent",
+          "summary": "exa.awaitAgent — block until an agent run completes, or throw on failure.",
+          "inputType": "AwaitAgentInput",
+          "outputType": "AgentResult",
+          "sourcePath": "packages/tasks-exa/src/awaitAgent.ts"
+        },
+        {
+          "exportName": "awaitWebset",
+          "registeredName": "exa.awaitWebset",
+          "summary": "exa.awaitWebset — block until a Webset becomes idle.",
+          "inputType": "AwaitWebsetInput",
+          "outputType": "WebsetDTO",
+          "sourcePath": "packages/tasks-exa/src/awaitWebset.ts"
+        },
+        {
+          "exportName": "cancelAgent",
+          "registeredName": "exa.cancelAgent",
+          "summary": "exa.cancelAgent — cancel an agent run, idempotent to a terminal result.",
+          "inputType": "CancelAgentInput",
+          "outputType": "CancelAgentResult",
+          "sourcePath": "packages/tasks-exa/src/cancelAgent.ts"
+        },
+        {
+          "exportName": "cancelWebset",
+          "registeredName": "exa.cancelWebset",
+          "summary": "exa.cancelWebset — cancel a Webset's running searches, idempotent to idle.",
+          "inputType": "CancelWebsetInput",
+          "outputType": "CancelWebsetResult",
+          "sourcePath": "packages/tasks-exa/src/cancelWebset.ts"
+        },
+        {
+          "exportName": "createWebset",
+          "registeredName": "exa.createWebset",
+          "summary": "exa.createWebset — create a Webset, idempotent by the caller's externalId.",
+          "inputType": "CreateWebsetInput",
+          "outputType": "WebsetDTO",
+          "sourcePath": "packages/tasks-exa/src/createWebset.ts"
+        },
+        {
+          "exportName": "createWebsetMonitor",
+          "registeredName": "exa.createWebsetMonitor",
+          "summary": "exa.createWebsetMonitor — schedule a recurring Webset refresh.",
+          "inputType": "CreateWebsetMonitorInput",
+          "outputType": "WebsetMonitorDTO",
+          "sourcePath": "packages/tasks-exa/src/createWebsetMonitor.ts"
+        },
+        {
+          "exportName": "deleteWebset",
+          "registeredName": "exa.deleteWebset",
+          "summary": "exa.deleteWebset — delete a Webset, idempotent to an already-gone resource.",
+          "inputType": "DeleteWebsetInput",
+          "outputType": "DeleteWebsetResult",
+          "sourcePath": "packages/tasks-exa/src/deleteWebset.ts"
+        },
+        {
+          "exportName": "getContents",
+          "registeredName": "exa.getContents",
+          "summary": "exa.getContents — fetch bounded page contents for a set of URLs.",
+          "inputType": "GetContentsInput",
+          "outputType": "ContentsResult",
+          "sourcePath": "packages/tasks-exa/src/getContents.ts"
+        },
+        {
+          "exportName": "listWebsetItems",
+          "registeredName": "exa.listWebsetItems",
+          "summary": "exa.listWebsetItems — read one bounded page of a Webset's items.",
+          "inputType": "ListWebsetItemsInput",
+          "outputType": "WebsetItemsPage",
+          "sourcePath": "packages/tasks-exa/src/listWebsetItems.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "exa.search",
+          "summary": "exa.search — run a bounded Exa search and map hits into JSON documents.",
+          "inputType": "SearchInput",
+          "outputType": "SearchResult",
+          "sourcePath": "packages/tasks-exa/src/search.ts"
+        },
+        {
+          "exportName": "startAgent",
+          "registeredName": "exa.startAgent",
+          "summary": "exa.startAgent — start an async Exa agent research run.",
+          "inputType": "StartAgentInput",
+          "outputType": "AgentRunRef",
+          "sourcePath": "packages/tasks-exa/src/startAgent.ts"
+        }
+      ]
+    },
+    {
+      "slug": "figma",
+      "name": "@render-lab/tasks-figma",
+      "version": "0.1.0",
+      "description": "Durable Figma tasks for Render Workflows: figma.getFile/exportFrame/listComments.",
+      "readmePath": "packages/tasks-figma/README.md",
+      "tasks": [
+        {
+          "exportName": "exportFrame",
+          "registeredName": "figma.exportFrame",
+          "summary": "figma.exportFrame — render a node to an image URL (default png",
+          "inputType": "ExportFrameInput",
+          "outputType": "ExportFrameResult",
+          "sourcePath": "packages/tasks-figma/src/exportFrame.ts"
+        },
+        {
+          "exportName": "getComponents",
+          "registeredName": "figma.getComponents",
+          "summary": "figma.getComponents — list a file's published components.",
+          "inputType": "GetComponentsInput",
+          "outputType": "FigmaComponent[]",
+          "sourcePath": "packages/tasks-figma/src/getComponents.ts"
+        },
+        {
+          "exportName": "getFile",
+          "registeredName": "figma.getFile",
+          "summary": "figma.getFile — fetch a file's metadata by key.",
+          "inputType": "GetFileInput",
+          "outputType": "FigmaFile",
+          "sourcePath": "packages/tasks-figma/src/getFile.ts"
+        },
+        {
+          "exportName": "getFileNodes",
+          "registeredName": "figma.getFileNodes",
+          "summary": "figma.getFileNodes — fetch specific nodes flattened to id/name/type.",
+          "inputType": "GetFileNodesInput",
+          "outputType": "GetFileNodesResult",
+          "sourcePath": "packages/tasks-figma/src/getFileNodes.ts"
+        },
+        {
+          "exportName": "getStyles",
+          "registeredName": "figma.getStyles",
+          "summary": "figma.getStyles — list a file's published styles.",
+          "inputType": "GetStylesInput",
+          "outputType": "FigmaStyle[]",
+          "sourcePath": "packages/tasks-figma/src/getStyles.ts"
+        },
+        {
+          "exportName": "getVersions",
+          "registeredName": "figma.getVersions",
+          "summary": "figma.getVersions — list a file's saved version history.",
+          "inputType": "GetVersionsInput",
+          "outputType": "FigmaVersion[]",
+          "sourcePath": "packages/tasks-figma/src/getVersions.ts"
+        },
+        {
+          "exportName": "listComments",
+          "registeredName": "figma.listComments",
+          "summary": "figma.listComments — list the comments on a file.",
+          "inputType": "ListCommentsInput",
+          "outputType": "FigmaComment[]",
+          "sourcePath": "packages/tasks-figma/src/listComments.ts"
+        },
+        {
+          "exportName": "postComment",
+          "registeredName": "figma.postComment",
+          "summary": "figma.postComment — post a comment back into a file.",
+          "inputType": "PostCommentInput",
+          "outputType": "FigmaComment",
+          "sourcePath": "packages/tasks-figma/src/postComment.ts"
+        }
+      ]
+    },
+    {
+      "slug": "firecrawl",
+      "name": "@render-lab/tasks-firecrawl",
+      "version": "0.1.0",
+      "description": "Durable Firecrawl tasks for Render Workflows.",
+      "readmePath": "packages/tasks-firecrawl/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitBatchScrape",
+          "registeredName": "firecrawl.awaitBatchScrape",
+          "summary": "firecrawl.awaitBatchScrape — block until a batch scrape completes, or throw on failure.",
+          "inputType": "AwaitJobInput",
+          "outputType": "FirecrawlJobState",
+          "sourcePath": "packages/tasks-firecrawl/src/awaitBatchScrape.ts"
+        },
+        {
+          "exportName": "awaitCrawl",
+          "registeredName": "firecrawl.awaitCrawl",
+          "summary": "firecrawl.awaitCrawl — block until a crawl completes, or throw on failure.",
+          "inputType": "AwaitJobInput",
+          "outputType": "FirecrawlJobState",
+          "sourcePath": "packages/tasks-firecrawl/src/awaitCrawl.ts"
+        },
+        {
+          "exportName": "awaitExtract",
+          "registeredName": "firecrawl.awaitExtract",
+          "summary": "firecrawl.awaitExtract — block until an extraction completes, or throw on failure.",
+          "inputType": "AwaitExtractInput",
+          "outputType": "ExtractResult",
+          "sourcePath": "packages/tasks-firecrawl/src/awaitExtract.ts"
+        },
+        {
+          "exportName": "cancelBatchScrape",
+          "registeredName": "firecrawl.cancelBatchScrape",
+          "summary": "firecrawl.cancelBatchScrape — cancel a running batch scrape job.",
+          "inputType": "CancelJobInput",
+          "outputType": "CancelJobResult",
+          "sourcePath": "packages/tasks-firecrawl/src/cancelBatchScrape.ts"
+        },
+        {
+          "exportName": "cancelCrawl",
+          "registeredName": "firecrawl.cancelCrawl",
+          "summary": "firecrawl.cancelCrawl — cancel a running crawl job.",
+          "inputType": "CancelJobInput",
+          "outputType": "CancelJobResult",
+          "sourcePath": "packages/tasks-firecrawl/src/cancelCrawl.ts"
+        },
+        {
+          "exportName": "getJobResults",
+          "registeredName": "firecrawl.getJobResults",
+          "summary": "firecrawl.getJobResults — read one bounded page of a job's scraped documents.",
+          "inputType": "GetJobResultsInput",
+          "outputType": "JobResultsPage",
+          "sourcePath": "packages/tasks-firecrawl/src/getJobResults.ts"
+        },
+        {
+          "exportName": "map",
+          "registeredName": "firecrawl.map",
+          "summary": "firecrawl.map — enumerate a site's links up to `limit`.",
+          "inputType": "MapInput",
+          "outputType": "MapResult",
+          "sourcePath": "packages/tasks-firecrawl/src/map.ts"
+        },
+        {
+          "exportName": "scrape",
+          "registeredName": "firecrawl.scrape",
+          "summary": "firecrawl.scrape — scrape one URL into a bounded document.",
+          "inputType": "ScrapeInput",
+          "outputType": "ScrapeResult",
+          "sourcePath": "packages/tasks-firecrawl/src/scrape.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "firecrawl.search",
+          "summary": "firecrawl.search — search the web/news with optional per-hit scraping.",
+          "inputType": "SearchInput",
+          "outputType": "SearchResult",
+          "sourcePath": "packages/tasks-firecrawl/src/search.ts"
+        },
+        {
+          "exportName": "startBatchScrape",
+          "registeredName": "firecrawl.startBatchScrape",
+          "summary": "firecrawl.startBatchScrape — start an async batch scrape job.",
+          "inputType": "StartBatchScrapeInput",
+          "outputType": "FirecrawlJobRef",
+          "sourcePath": "packages/tasks-firecrawl/src/startBatchScrape.ts"
+        },
+        {
+          "exportName": "startCrawl",
+          "registeredName": "firecrawl.startCrawl",
+          "summary": "firecrawl.startCrawl — start an async crawl job.",
+          "inputType": "StartCrawlInput",
+          "outputType": "FirecrawlJobRef",
+          "sourcePath": "packages/tasks-firecrawl/src/startCrawl.ts"
+        },
+        {
+          "exportName": "startExtract",
+          "registeredName": "firecrawl.startExtract",
+          "summary": "firecrawl.startExtract — start an async structured-extraction job.",
+          "inputType": "StartExtractInput",
+          "outputType": "ExtractJobRef",
+          "sourcePath": "packages/tasks-firecrawl/src/startExtract.ts"
+        }
+      ]
+    },
+    {
+      "slug": "gcal",
+      "name": "@render-lab/tasks-gcal",
+      "version": "0.1.0",
+      "description": "Durable Google Calendar tasks for Render Workflows: gcal.createEvent/suggestTime/respond/listEvents.",
+      "readmePath": "packages/tasks-gcal/README.md",
+      "tasks": [
+        {
+          "exportName": "createEvent",
+          "registeredName": "gcal.createEvent",
+          "summary": "gcal.createEvent — create a calendar event.",
+          "inputType": "CreateEventInput",
+          "outputType": "CalEvent",
+          "sourcePath": "packages/tasks-gcal/src/createEvent.ts"
+        },
+        {
+          "exportName": "deleteEvent",
+          "registeredName": "gcal.deleteEvent",
+          "summary": "gcal.deleteEvent — remove an event by id.",
+          "inputType": "DeleteEventInput",
+          "outputType": "DeleteEventResult",
+          "sourcePath": "packages/tasks-gcal/src/deleteEvent.ts"
+        },
+        {
+          "exportName": "findFreeBusy",
+          "registeredName": "gcal.findFreeBusy",
+          "summary": "gcal.findFreeBusy — busy intervals per calendar over a window.",
+          "inputType": "FindFreeBusyInput",
+          "outputType": "FreeBusyCalendar[]",
+          "sourcePath": "packages/tasks-gcal/src/findFreeBusy.ts"
+        },
+        {
+          "exportName": "getEvent",
+          "registeredName": "gcal.getEvent",
+          "summary": "gcal.getEvent — fetch a single event by id.",
+          "inputType": "GetEventInput",
+          "outputType": "CalEvent",
+          "sourcePath": "packages/tasks-gcal/src/getEvent.ts"
+        },
+        {
+          "exportName": "listEvents",
+          "registeredName": "gcal.listEvents",
+          "summary": "gcal.listEvents — list events in a window (single, time-ordered).",
+          "inputType": "ListEventsInput",
+          "outputType": "CalEvent[]",
+          "sourcePath": "packages/tasks-gcal/src/listEvents.ts"
+        },
+        {
+          "exportName": "quickAdd",
+          "registeredName": "gcal.quickAdd",
+          "summary": "gcal.quickAdd — create an event from a natural-language phrase.",
+          "inputType": "QuickAddInput",
+          "outputType": "CalEvent",
+          "sourcePath": "packages/tasks-gcal/src/quickAdd.ts"
+        },
+        {
+          "exportName": "respond",
+          "registeredName": "gcal.respond",
+          "summary": "gcal.respond — set the current user's RSVP (accepted/declined/tentative).",
+          "inputType": "RespondInput",
+          "outputType": "RespondResult",
+          "sourcePath": "packages/tasks-gcal/src/respond.ts"
+        },
+        {
+          "exportName": "suggestTime",
+          "registeredName": "gcal.suggestTime",
+          "summary": "gcal.suggestTime — find the first free slot of a given length.",
+          "inputType": "SuggestTimeInput",
+          "outputType": "SuggestTimeResult",
+          "sourcePath": "packages/tasks-gcal/src/suggestTime.ts"
+        },
+        {
+          "exportName": "updateEvent",
+          "registeredName": "gcal.updateEvent",
+          "summary": "gcal.updateEvent — partial update of an event (only the passed fields).",
+          "inputType": "UpdateEventInput",
+          "outputType": "CalEvent",
+          "sourcePath": "packages/tasks-gcal/src/updateEvent.ts"
+        }
+      ]
+    },
+    {
+      "slug": "gdrive",
+      "name": "@render-lab/tasks-gdrive",
+      "version": "0.1.0",
+      "description": "Durable Google Drive tasks for Render Workflows: gdrive.upload/search/export.",
+      "readmePath": "packages/tasks-gdrive/README.md",
+      "tasks": [
+        {
+          "exportName": "copy",
+          "registeredName": "gdrive.copy",
+          "summary": "gdrive.copy — duplicate a file, optionally renaming the copy.",
+          "inputType": "CopyInput",
+          "outputType": "DriveFile",
+          "sourcePath": "packages/tasks-gdrive/src/copy.ts"
+        },
+        {
+          "exportName": "createFolder",
+          "registeredName": "gdrive.createFolder",
+          "summary": "gdrive.createFolder — create a folder, optionally under a parent.",
+          "inputType": "CreateFolderInput",
+          "outputType": "DriveFile",
+          "sourcePath": "packages/tasks-gdrive/src/create-folder.ts"
+        },
+        {
+          "exportName": "deleteFile",
+          "registeredName": "gdrive.delete",
+          "summary": "gdrive.delete — permanently delete a file by id.",
+          "inputType": "DeleteInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-gdrive/src/delete.ts"
+        },
+        {
+          "exportName": "download",
+          "registeredName": "gdrive.download",
+          "summary": "gdrive.download — download a file's raw bytes as text (alt=media).",
+          "inputType": "DownloadInput",
+          "outputType": "DownloadResult",
+          "sourcePath": "packages/tasks-gdrive/src/download.ts"
+        },
+        {
+          "exportName": "exportFile",
+          "registeredName": "gdrive.export",
+          "summary": "gdrive.export — export a Doc/Sheet/Slide to a text MIME type.",
+          "inputType": "ExportInput",
+          "outputType": "ExportResult",
+          "sourcePath": "packages/tasks-gdrive/src/export.ts"
+        },
+        {
+          "exportName": "getFile",
+          "registeredName": "gdrive.getFile",
+          "summary": "gdrive.getFile — fetch a single file's metadata by id.",
+          "inputType": "GetFileInput",
+          "outputType": "DriveFile",
+          "sourcePath": "packages/tasks-gdrive/src/get-file.ts"
+        },
+        {
+          "exportName": "move",
+          "registeredName": "gdrive.move",
+          "summary": "gdrive.move — move a file between folders via addParents/removeParents.",
+          "inputType": "MoveInput",
+          "outputType": "DriveFile",
+          "sourcePath": "packages/tasks-gdrive/src/move.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "gdrive.search",
+          "summary": "gdrive.search — find files with a Drive query string.",
+          "inputType": "SearchInput",
+          "outputType": "DriveFile[]",
+          "sourcePath": "packages/tasks-gdrive/src/search.ts"
+        },
+        {
+          "exportName": "share",
+          "registeredName": "gdrive.share",
+          "summary": "gdrive.share — grant a permission on a file (essential for hand-off).",
+          "inputType": "ShareInput",
+          "outputType": "ShareResult",
+          "sourcePath": "packages/tasks-gdrive/src/share.ts"
+        },
+        {
+          "exportName": "upload",
+          "registeredName": "gdrive.upload",
+          "summary": "gdrive.upload — create a file via multipart upload (defaults to text/plain).",
+          "inputType": "UploadInput",
+          "outputType": "UploadResult",
+          "sourcePath": "packages/tasks-gdrive/src/upload.ts"
+        }
+      ]
+    },
+    {
+      "slug": "github",
+      "name": "@render-lab/tasks-github",
+      "version": "0.1.0",
+      "description": "Durable GitHub tasks for Render Workflows: github.listNewIssues, github.applyLabels, github.openPR, github.reviewPR, github.mergeWhenGreen, github.dispatchWorkflow, github.searchCode.",
+      "readmePath": "packages/tasks-github/README.md",
+      "tasks": [
+        {
+          "exportName": "applyLabels",
+          "registeredName": "github.applyLabels",
+          "summary": "github.applyLabels — add labels to an issue.",
+          "inputType": "ApplyLabelsInput",
+          "outputType": "ApplyLabelsResult",
+          "sourcePath": "packages/tasks-github/src/applyLabels.ts"
+        },
+        {
+          "exportName": "commentOnIssue",
+          "registeredName": "github.commentOnIssue",
+          "summary": "github.commentOnIssue — add a comment to an issue (or PR).",
+          "inputType": "CommentOnIssueInput",
+          "outputType": "CommentResult",
+          "sourcePath": "packages/tasks-github/src/commentOnIssue.ts"
+        },
+        {
+          "exportName": "commitFile",
+          "registeredName": "github.commitFile",
+          "summary": "github.commitFile — create or update a file in one commit.",
+          "inputType": "CommitFileInput",
+          "outputType": "CommitFileResult",
+          "sourcePath": "packages/tasks-github/src/commitFile.ts"
+        },
+        {
+          "exportName": "createIssue",
+          "registeredName": "github.createIssue",
+          "summary": "github.createIssue — open a new issue and return it as an IssueDTO.",
+          "inputType": "CreateIssueInput",
+          "outputType": "IssueDTO",
+          "sourcePath": "packages/tasks-github/src/createIssue.ts"
+        },
+        {
+          "exportName": "dispatchWorkflow",
+          "registeredName": "github.dispatchWorkflow",
+          "summary": "github.dispatchWorkflow — trigger a GitHub Actions workflow run.",
+          "inputType": "DispatchWorkflowInput",
+          "outputType": "DispatchResult",
+          "sourcePath": "packages/tasks-github/src/dispatchWorkflow.ts"
+        },
+        {
+          "exportName": "getFileContents",
+          "registeredName": "github.getFileContents",
+          "summary": "github.getFileContents — read a file's decoded UTF-8 contents at a ref.",
+          "inputType": "GetFileContentsInput",
+          "outputType": "FileContentsDTO",
+          "sourcePath": "packages/tasks-github/src/getFileContents.ts"
+        },
+        {
+          "exportName": "getIssue",
+          "registeredName": "github.getIssue",
+          "summary": "github.getIssue — fetch a single issue as an IssueDTO.",
+          "inputType": "GetIssueInput",
+          "outputType": "IssueDTO",
+          "sourcePath": "packages/tasks-github/src/getIssue.ts"
+        },
+        {
+          "exportName": "getPR",
+          "registeredName": "github.getPR",
+          "summary": "github.getPR — fetch a PR's state, head/base, mergeable, and draft flags.",
+          "inputType": "GetPRInput",
+          "outputType": "PullRequestDetailDTO",
+          "sourcePath": "packages/tasks-github/src/getPR.ts"
+        },
+        {
+          "exportName": "listNewIssues",
+          "registeredName": "github.listNewIssues",
+          "summary": "github.listNewIssues — open issues in a repo, newest first.",
+          "inputType": "ListNewIssuesInput",
+          "outputType": "IssueDTO[]",
+          "sourcePath": "packages/tasks-github/src/listNewIssues.ts"
+        },
+        {
+          "exportName": "mergeWhenGreen",
+          "registeredName": "github.mergeWhenGreen",
+          "summary": "github.mergeWhenGreen — merge a PR once its checks pass (durable wait).",
+          "inputType": "MergeWhenGreenInput",
+          "outputType": "MergeResult",
+          "sourcePath": "packages/tasks-github/src/mergeWhenGreen.ts"
+        },
+        {
+          "exportName": "openPR",
+          "registeredName": "github.openPR",
+          "summary": "github.openPR — open a pull request from head into base.",
+          "inputType": "OpenPRInput",
+          "outputType": "PullRequestDTO",
+          "sourcePath": "packages/tasks-github/src/openPR.ts"
+        },
+        {
+          "exportName": "reviewPR",
+          "registeredName": "github.reviewPR",
+          "summary": "github.reviewPR — submit an approve/request-changes/comment review.",
+          "inputType": "ReviewPRInput",
+          "outputType": "ReviewResult",
+          "sourcePath": "packages/tasks-github/src/reviewPR.ts"
+        },
+        {
+          "exportName": "searchCode",
+          "registeredName": "github.searchCode",
+          "summary": "github.searchCode — search code and return flattened hits.",
+          "inputType": "SearchCodeInput",
+          "outputType": "CodeHitDTO[]",
+          "sourcePath": "packages/tasks-github/src/searchCode.ts"
+        },
+        {
+          "exportName": "updateIssue",
+          "registeredName": "github.updateIssue",
+          "summary": "github.updateIssue — patch an issue's state/body/assignees/labels.",
+          "inputType": "UpdateIssueInput",
+          "outputType": "IssueDTO",
+          "sourcePath": "packages/tasks-github/src/updateIssue.ts"
+        }
+      ]
+    },
+    {
+      "slug": "gitlab",
+      "name": "@render-lab/tasks-gitlab",
+      "version": "0.1.0",
+      "description": "Durable GitLab tasks for Render Workflows: gitlab.listMergeRequests/mergeWhenGreen/createIssue/comment.",
+      "readmePath": "packages/tasks-gitlab/README.md",
+      "tasks": [
+        {
+          "exportName": "closeIssue",
+          "registeredName": "gitlab.closeIssue",
+          "summary": "gitlab.closeIssue — close an open issue in a project.",
+          "inputType": "CloseIssueInput",
+          "outputType": "CloseIssueResult",
+          "sourcePath": "packages/tasks-gitlab/src/closeIssue.ts"
+        },
+        {
+          "exportName": "comment",
+          "registeredName": "gitlab.comment",
+          "summary": "gitlab.comment — add a note to an issue or merge request.",
+          "inputType": "CommentInput",
+          "outputType": "CommentResult",
+          "sourcePath": "packages/tasks-gitlab/src/comment.ts"
+        },
+        {
+          "exportName": "createIssue",
+          "registeredName": "gitlab.createIssue",
+          "summary": "gitlab.createIssue — open a new issue in a project.",
+          "inputType": "CreateIssueInput",
+          "outputType": "CreateIssueResult",
+          "sourcePath": "packages/tasks-gitlab/src/createIssue.ts"
+        },
+        {
+          "exportName": "createMergeRequest",
+          "registeredName": "gitlab.createMergeRequest",
+          "summary": "gitlab.createMergeRequest — open a new merge request in a project.",
+          "inputType": "CreateMergeRequestInput",
+          "outputType": "MergeRequest",
+          "sourcePath": "packages/tasks-gitlab/src/createMergeRequest.ts"
+        },
+        {
+          "exportName": "getIssue",
+          "registeredName": "gitlab.getIssue",
+          "summary": "gitlab.getIssue — fetch a single issue by iid.",
+          "inputType": "GetIssueInput",
+          "outputType": "Issue",
+          "sourcePath": "packages/tasks-gitlab/src/getIssue.ts"
+        },
+        {
+          "exportName": "getMergeRequest",
+          "registeredName": "gitlab.getMergeRequest",
+          "summary": "gitlab.getMergeRequest — fetch a single merge request by iid.",
+          "inputType": "GetMergeRequestInput",
+          "outputType": "MergeRequest",
+          "sourcePath": "packages/tasks-gitlab/src/getMergeRequest.ts"
+        },
+        {
+          "exportName": "getPipelineStatus",
+          "registeredName": "gitlab.getPipelineStatus",
+          "summary": "gitlab.getPipelineStatus — fetch a single pipeline by id.",
+          "inputType": "GetPipelineStatusInput",
+          "outputType": "Pipeline",
+          "sourcePath": "packages/tasks-gitlab/src/getPipelineStatus.ts"
+        },
+        {
+          "exportName": "listMergeRequests",
+          "registeredName": "gitlab.listMergeRequests",
+          "summary": "gitlab.listMergeRequests — list a project's merge requests.",
+          "inputType": "ListMergeRequestsInput",
+          "outputType": "MergeRequest[]",
+          "sourcePath": "packages/tasks-gitlab/src/listMergeRequests.ts"
+        },
+        {
+          "exportName": "mergeWhenGreen",
+          "registeredName": "gitlab.mergeWhenGreen",
+          "summary": "gitlab.mergeWhenGreen — merge an MR once its pipeline passes (durable wait).",
+          "inputType": "MergeWhenGreenInput",
+          "outputType": "MergeResult",
+          "sourcePath": "packages/tasks-gitlab/src/mergeWhenGreen.ts"
+        },
+        {
+          "exportName": "triggerPipeline",
+          "registeredName": "gitlab.triggerPipeline",
+          "summary": "gitlab.triggerPipeline — start a new pipeline on a branch or tag.",
+          "inputType": "TriggerPipelineInput",
+          "outputType": "Pipeline",
+          "sourcePath": "packages/tasks-gitlab/src/triggerPipeline.ts"
+        }
+      ]
+    },
+    {
+      "slug": "gmail",
+      "name": "@render-lab/tasks-gmail",
+      "version": "0.1.0",
+      "description": "Durable Gmail tasks for Render Workflows: gmail.search/draft/label/send.",
+      "readmePath": "packages/tasks-gmail/README.md",
+      "tasks": [
+        {
+          "exportName": "archive",
+          "registeredName": "gmail.archive",
+          "summary": "gmail.archive — remove the INBOX label (archive) from a message.",
+          "inputType": "ArchiveInput",
+          "outputType": "ArchiveResult",
+          "sourcePath": "packages/tasks-gmail/src/archive.ts"
+        },
+        {
+          "exportName": "awaitReply",
+          "registeredName": "gmail.awaitReply",
+          "summary": "gmail.awaitReply — durably block until a matching reply appears.",
+          "inputType": "AwaitReplyInput",
+          "outputType": "GmailMessage",
+          "sourcePath": "packages/tasks-gmail/src/awaitReply.ts"
+        },
+        {
+          "exportName": "createLabel",
+          "registeredName": "gmail.createLabel",
+          "summary": "gmail.createLabel — create a user label, returning its id and name.",
+          "inputType": "CreateLabelInput",
+          "outputType": "CreateLabelResult",
+          "sourcePath": "packages/tasks-gmail/src/createLabel.ts"
+        },
+        {
+          "exportName": "draft",
+          "registeredName": "gmail.draft",
+          "summary": "gmail.draft — create a draft message (base64url RFC822).",
+          "inputType": "DraftInput",
+          "outputType": "DraftResult",
+          "sourcePath": "packages/tasks-gmail/src/draft.ts"
+        },
+        {
+          "exportName": "forward",
+          "registeredName": "gmail.forward",
+          "summary": "gmail.forward — forward a message to new recipients with the original quoted.",
+          "inputType": "ForwardInput",
+          "outputType": "ThreadReplyResult",
+          "sourcePath": "packages/tasks-gmail/src/forward.ts"
+        },
+        {
+          "exportName": "getMessage",
+          "registeredName": "gmail.getMessage",
+          "summary": "gmail.getMessage — read one full message including its decoded body.",
+          "inputType": "GetMessageInput",
+          "outputType": "GmailFullMessage",
+          "sourcePath": "packages/tasks-gmail/src/getMessage.ts"
+        },
+        {
+          "exportName": "getThread",
+          "registeredName": "gmail.getThread",
+          "summary": "gmail.getThread — read a whole thread as its member message DTOs.",
+          "inputType": "GetThreadInput",
+          "outputType": "GmailThread",
+          "sourcePath": "packages/tasks-gmail/src/getThread.ts"
+        },
+        {
+          "exportName": "label",
+          "registeredName": "gmail.label",
+          "summary": "gmail.label — add/remove label ids on a message.",
+          "inputType": "LabelInput",
+          "outputType": "LabelResult",
+          "sourcePath": "packages/tasks-gmail/src/label.ts"
+        },
+        {
+          "exportName": "reply",
+          "registeredName": "gmail.reply",
+          "summary": "gmail.reply — reply in-thread with In-Reply-To/References set.",
+          "inputType": "ReplyInput",
+          "outputType": "ThreadReplyResult",
+          "sourcePath": "packages/tasks-gmail/src/reply.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "gmail.search",
+          "summary": "gmail.search — search messages with Gmail query syntax (default limit 20).",
+          "inputType": "SearchInput",
+          "outputType": "GmailMessage[]",
+          "sourcePath": "packages/tasks-gmail/src/search.ts"
+        },
+        {
+          "exportName": "send",
+          "registeredName": "gmail.send",
+          "summary": "gmail.send — send a message (base64url RFC822).",
+          "inputType": "SendInput",
+          "outputType": "SendResult",
+          "sourcePath": "packages/tasks-gmail/src/send.ts"
+        },
+        {
+          "exportName": "trash",
+          "registeredName": "gmail.trash",
+          "summary": "gmail.trash — move a message to the trash.",
+          "inputType": "TrashInput",
+          "outputType": "TrashResult",
+          "sourcePath": "packages/tasks-gmail/src/trash.ts"
+        }
+      ]
+    },
+    {
+      "slug": "http",
+      "name": "@render-lab/tasks-http",
+      "version": "0.1.0",
+      "description": "Durable HTTP tasks for Render Workflows: http.request, http.poll, http.webhookVerify (fetch-only, no vendor SDK).",
+      "readmePath": "packages/tasks-http/README.md",
+      "tasks": [
+        {
+          "exportName": "download",
+          "registeredName": "http.download",
+          "summary": "http.download — durably fetch a resource and return it base64-encoded.",
+          "inputType": "DownloadInput",
+          "outputType": "DownloadResult",
+          "sourcePath": "packages/tasks-http/src/download.ts"
+        },
+        {
+          "exportName": "graphql",
+          "registeredName": "http.graphql",
+          "summary": "http.graphql — a durable GraphQL query/mutation that retries transient 5xx.",
+          "inputType": "GraphqlInput",
+          "outputType": "GraphqlResult",
+          "sourcePath": "packages/tasks-http/src/graphql.ts"
+        },
+        {
+          "exportName": "paginate",
+          "registeredName": "http.paginate",
+          "summary": "http.paginate — durably follow `Link` `rel=\"next\"` pagination, retrying 5xx.",
+          "inputType": "PaginateInput",
+          "outputType": "PaginateResult",
+          "sourcePath": "packages/tasks-http/src/paginate.ts"
+        },
+        {
+          "exportName": "poll",
+          "registeredName": "http.poll",
+          "summary": "http.poll — durably block until the response matches `until`.",
+          "inputType": "PollInput",
+          "outputType": "PollResult",
+          "sourcePath": "packages/tasks-http/src/poll.ts"
+        },
+        {
+          "exportName": "request",
+          "registeredName": "http.request",
+          "summary": "http.request — a durable HTTP call that retries transient 5xx/network errors.",
+          "inputType": "RequestInput",
+          "outputType": "RequestResult",
+          "sourcePath": "packages/tasks-http/src/request.ts"
+        },
+        {
+          "exportName": "webhookVerify",
+          "registeredName": "http.webhookVerify",
+          "summary": "http.webhookVerify — verify an inbound webhook HMAC signature (pure, no retry).",
+          "inputType": "WebhookVerifyInput",
+          "outputType": "WebhookVerifyResult",
+          "sourcePath": "packages/tasks-http/src/webhookVerify.ts"
+        }
+      ]
+    },
+    {
+      "slug": "hubspot",
+      "name": "@render-lab/tasks-hubspot",
+      "version": "0.1.0",
+      "description": "Durable HubSpot tasks for Render Workflows: hubspot.upsertContact/logActivity/createDeal.",
+      "readmePath": "packages/tasks-hubspot/README.md",
+      "tasks": [
+        {
+          "exportName": "addToList",
+          "registeredName": "hubspot.addToList",
+          "summary": "hubspot.addToList — add a contact to a list.",
+          "inputType": "AddToListInput",
+          "outputType": "AddToListResult",
+          "sourcePath": "packages/tasks-hubspot/src/addToList.ts"
+        },
+        {
+          "exportName": "createCompany",
+          "registeredName": "hubspot.createCompany",
+          "summary": "hubspot.createCompany — create a company.",
+          "inputType": "CreateCompanyInput",
+          "outputType": "CreateCompanyResult",
+          "sourcePath": "packages/tasks-hubspot/src/createCompany.ts"
+        },
+        {
+          "exportName": "createDeal",
+          "registeredName": "hubspot.createDeal",
+          "summary": "hubspot.createDeal — create a deal, optionally associated to a contact.",
+          "inputType": "CreateDealInput",
+          "outputType": "CreateDealResult",
+          "sourcePath": "packages/tasks-hubspot/src/createDeal.ts"
+        },
+        {
+          "exportName": "createTask",
+          "registeredName": "hubspot.createTask",
+          "summary": "hubspot.createTask — create a task engagement, optionally on a contact.",
+          "inputType": "CreateTaskInput",
+          "outputType": "CreateTaskResult",
+          "sourcePath": "packages/tasks-hubspot/src/createTask.ts"
+        },
+        {
+          "exportName": "getContact",
+          "registeredName": "hubspot.getContact",
+          "summary": "hubspot.getContact — fetch a contact by id, optionally selecting properties.",
+          "inputType": "GetContactInput",
+          "outputType": "GetContactResult",
+          "sourcePath": "packages/tasks-hubspot/src/getContact.ts"
+        },
+        {
+          "exportName": "logActivity",
+          "registeredName": "hubspot.logActivity",
+          "summary": "hubspot.logActivity — attach a NOTE engagement to a contact.",
+          "inputType": "LogActivityInput",
+          "outputType": "LogActivityResult",
+          "sourcePath": "packages/tasks-hubspot/src/logActivity.ts"
+        },
+        {
+          "exportName": "moveDealStage",
+          "registeredName": "hubspot.moveDealStage",
+          "summary": "hubspot.moveDealStage — set a deal's stage.",
+          "inputType": "MoveDealStageInput",
+          "outputType": "MoveDealStageResult",
+          "sourcePath": "packages/tasks-hubspot/src/moveDealStage.ts"
+        },
+        {
+          "exportName": "searchContacts",
+          "registeredName": "hubspot.searchContacts",
+          "summary": "hubspot.searchContacts — search contacts by query and/or filter groups.",
+          "inputType": "SearchContactsInput",
+          "outputType": "SearchContactsResult",
+          "sourcePath": "packages/tasks-hubspot/src/searchContacts.ts"
+        },
+        {
+          "exportName": "updateDeal",
+          "registeredName": "hubspot.updateDeal",
+          "summary": "hubspot.updateDeal — update a deal's properties.",
+          "inputType": "UpdateDealInput",
+          "outputType": "UpdateDealResult",
+          "sourcePath": "packages/tasks-hubspot/src/updateDeal.ts"
+        },
+        {
+          "exportName": "upsertContact",
+          "registeredName": "hubspot.upsertContact",
+          "summary": "hubspot.upsertContact — find-or-create a contact by email.",
+          "inputType": "UpsertContactInput",
+          "outputType": "UpsertContactResult",
+          "sourcePath": "packages/tasks-hubspot/src/upsertContact.ts"
+        }
+      ]
+    },
+    {
+      "slug": "intercom",
+      "name": "@render-lab/tasks-intercom",
+      "version": "0.1.0",
+      "description": "Durable Intercom tasks for Render Workflows: intercom.getConversation/reply/tagUser/createTicket.",
+      "readmePath": "packages/tasks-intercom/README.md",
+      "tasks": [
+        {
+          "exportName": "addNote",
+          "registeredName": "intercom.addNote",
+          "summary": "intercom.addNote — attach an internal admin note to a conversation.",
+          "inputType": "AddNoteInput",
+          "outputType": "AddNoteResult",
+          "sourcePath": "packages/tasks-intercom/src/addNote.ts"
+        },
+        {
+          "exportName": "assignConversation",
+          "registeredName": "intercom.assignConversation",
+          "summary": "intercom.assignConversation — assign a conversation to an admin or team.",
+          "inputType": "AssignConversationInput",
+          "outputType": "Conversation",
+          "sourcePath": "packages/tasks-intercom/src/assignConversation.ts"
+        },
+        {
+          "exportName": "closeConversation",
+          "registeredName": "intercom.closeConversation",
+          "summary": "intercom.closeConversation — close a conversation as an admin.",
+          "inputType": "CloseConversationInput",
+          "outputType": "Conversation",
+          "sourcePath": "packages/tasks-intercom/src/closeConversation.ts"
+        },
+        {
+          "exportName": "createTicket",
+          "registeredName": "intercom.createTicket",
+          "summary": "intercom.createTicket — open a ticket, optionally tied to a contact.",
+          "inputType": "CreateTicketInput",
+          "outputType": "CreateTicketResult",
+          "sourcePath": "packages/tasks-intercom/src/createTicket.ts"
+        },
+        {
+          "exportName": "getContact",
+          "registeredName": "intercom.getContact",
+          "summary": "intercom.getContact — read a contact (user or lead) as a JSON DTO.",
+          "inputType": "GetContactInput",
+          "outputType": "Contact",
+          "sourcePath": "packages/tasks-intercom/src/getContact.ts"
+        },
+        {
+          "exportName": "getConversation",
+          "registeredName": "intercom.getConversation",
+          "summary": "intercom.getConversation — read a conversation with its parts flattened.",
+          "inputType": "GetConversationInput",
+          "outputType": "Conversation",
+          "sourcePath": "packages/tasks-intercom/src/getConversation.ts"
+        },
+        {
+          "exportName": "reply",
+          "registeredName": "intercom.reply",
+          "summary": "intercom.reply — post a public reply (default) or an internal note.",
+          "inputType": "ReplyInput",
+          "outputType": "ReplyResult",
+          "sourcePath": "packages/tasks-intercom/src/reply.ts"
+        },
+        {
+          "exportName": "searchConversations",
+          "registeredName": "intercom.searchConversations",
+          "summary": "intercom.searchConversations — search conversations by a single field query.",
+          "inputType": "SearchConversationsInput",
+          "outputType": "Conversation[]",
+          "sourcePath": "packages/tasks-intercom/src/searchConversations.ts"
+        },
+        {
+          "exportName": "tagUser",
+          "registeredName": "intercom.tagUser",
+          "summary": "intercom.tagUser — apply a tag to a contact.",
+          "inputType": "TagUserInput",
+          "outputType": "TagUserResult",
+          "sourcePath": "packages/tasks-intercom/src/tagUser.ts"
+        },
+        {
+          "exportName": "updateContact",
+          "registeredName": "intercom.updateContact",
+          "summary": "intercom.updateContact — update a contact's fields and return the DTO.",
+          "inputType": "UpdateContactInput",
+          "outputType": "Contact",
+          "sourcePath": "packages/tasks-intercom/src/updateContact.ts"
+        }
+      ]
+    },
+    {
+      "slug": "jira",
+      "name": "@render-lab/tasks-jira",
+      "version": "0.1.0",
+      "description": "Durable Jira tasks for Render Workflows: jira.createIssue/transition/comment/jql (Jira Cloud REST v3).",
+      "readmePath": "packages/tasks-jira/README.md",
+      "tasks": [
+        {
+          "exportName": "addAttachment",
+          "registeredName": "jira.addAttachment",
+          "summary": "jira.addAttachment — attach a file to an issue (multipart POST `/issue/{key}/attachments`).",
+          "inputType": "AddAttachmentInput",
+          "outputType": "AddAttachmentResult",
+          "sourcePath": "packages/tasks-jira/src/addAttachment.ts"
+        },
+        {
+          "exportName": "assignIssue",
+          "registeredName": "jira.assignIssue",
+          "summary": "jira.assignIssue — assign an issue to an account (PUT `/issue/{key}/assignee`).",
+          "inputType": "AssignIssueInput",
+          "outputType": "AssignIssueResult",
+          "sourcePath": "packages/tasks-jira/src/assignIssue.ts"
+        },
+        {
+          "exportName": "comment",
+          "registeredName": "jira.comment",
+          "summary": "jira.comment — add a comment to an issue (body converted to ADF).",
+          "inputType": "CommentInput",
+          "outputType": "CommentResult",
+          "sourcePath": "packages/tasks-jira/src/comment.ts"
+        },
+        {
+          "exportName": "createIssue",
+          "registeredName": "jira.createIssue",
+          "summary": "jira.createIssue — create an issue in a project (issueType defaults to \"Task\").",
+          "inputType": "CreateIssueInput",
+          "outputType": "CreateIssueResult",
+          "sourcePath": "packages/tasks-jira/src/createIssue.ts"
+        },
+        {
+          "exportName": "getIssue",
+          "registeredName": "jira.getIssue",
+          "summary": "jira.getIssue — fetch a single issue by key, mapped to a flat DTO.",
+          "inputType": "GetIssueInput",
+          "outputType": "JiraIssueDetail",
+          "sourcePath": "packages/tasks-jira/src/getIssue.ts"
+        },
+        {
+          "exportName": "jql",
+          "registeredName": "jira.jql",
+          "summary": "jira.jql — search issues with a JQL query (defaults to 50 results).",
+          "inputType": "JqlInput",
+          "outputType": "JiraIssue[]",
+          "sourcePath": "packages/tasks-jira/src/jql.ts"
+        },
+        {
+          "exportName": "linkIssues",
+          "registeredName": "jira.linkIssues",
+          "summary": "jira.linkIssues — link two issues by link-type name (POST `/issueLink`).",
+          "inputType": "LinkIssuesInput",
+          "outputType": "LinkIssuesResult",
+          "sourcePath": "packages/tasks-jira/src/linkIssues.ts"
+        },
+        {
+          "exportName": "listTransitions",
+          "registeredName": "jira.listTransitions",
+          "summary": "jira.listTransitions — discover the transitions valid from an issue's current status.",
+          "inputType": "ListTransitionsInput",
+          "outputType": "JiraTransition[]",
+          "sourcePath": "packages/tasks-jira/src/listTransitions.ts"
+        },
+        {
+          "exportName": "transition",
+          "registeredName": "jira.transition",
+          "summary": "jira.transition — move an issue to a workflow state (transition name or id).",
+          "inputType": "TransitionInput",
+          "outputType": "TransitionResult",
+          "sourcePath": "packages/tasks-jira/src/transition.ts"
+        },
+        {
+          "exportName": "updateIssue",
+          "registeredName": "jira.updateIssue",
+          "summary": "jira.updateIssue — set fields on an issue (PUT `/issue/{key}`).",
+          "inputType": "UpdateIssueInput",
+          "outputType": "UpdateIssueResult",
+          "sourcePath": "packages/tasks-jira/src/updateIssue.ts"
+        }
+      ]
+    },
+    {
+      "slug": "langsmith",
+      "name": "@render-lab/tasks-langsmith",
+      "version": "0.1.0",
+      "description": "Durable LangSmith dataset, experiment, comparison, review, and Engine webhook tools for Render Workflows.",
+      "readmePath": "packages/tasks-langsmith/README.md",
+      "tasks": [
+        {
+          "exportName": "addFeedback",
+          "registeredName": "langsmith.addFeedback",
+          "summary": "langsmith.addFeedback — attach a score/comment to a run by stable feedback id.",
+          "inputType": "AddFeedbackInput",
+          "outputType": "AddFeedbackResult",
+          "sourcePath": "packages/tasks-langsmith/src/addFeedback.ts"
+        },
+        {
+          "exportName": "awaitReview",
+          "registeredName": "langsmith.awaitReview",
+          "summary": "langsmith.awaitReview — durably block until every run is fully reviewed.",
+          "inputType": "AwaitReviewInput",
+          "outputType": "ReviewProgressDTO",
+          "sourcePath": "packages/tasks-langsmith/src/awaitReview.ts"
+        },
+        {
+          "exportName": "closeExperiment",
+          "registeredName": "langsmith.closeExperiment",
+          "summary": "langsmith.closeExperiment — set an experiment's end time (convergent).",
+          "inputType": "CloseExperimentInput",
+          "outputType": "CloseExperimentResult",
+          "sourcePath": "packages/tasks-langsmith/src/closeExperiment.ts"
+        },
+        {
+          "exportName": "createComparison",
+          "registeredName": "langsmith.createComparison",
+          "summary": "langsmith.createComparison — create a comparative experiment by stable id.",
+          "inputType": "CreateComparisonInput",
+          "outputType": "ComparisonDTO",
+          "sourcePath": "packages/tasks-langsmith/src/createComparison.ts"
+        },
+        {
+          "exportName": "ensureDataset",
+          "registeredName": "langsmith.ensureDataset",
+          "summary": "langsmith.ensureDataset — find or create a dataset by exact name.",
+          "inputType": "EnsureDatasetInput",
+          "outputType": "DatasetDTO",
+          "sourcePath": "packages/tasks-langsmith/src/ensureDataset.ts"
+        },
+        {
+          "exportName": "ensureExperiment",
+          "registeredName": "langsmith.ensureExperiment",
+          "summary": "langsmith.ensureExperiment — find or create an experiment by exact name.",
+          "inputType": "EnsureExperimentInput",
+          "outputType": "ExperimentDTO",
+          "sourcePath": "packages/tasks-langsmith/src/ensureExperiment.ts"
+        },
+        {
+          "exportName": "gateExperiment",
+          "registeredName": "langsmith.gateExperiment",
+          "summary": "langsmith.gateExperiment — pass only when every release threshold is met.",
+          "inputType": "GateExperimentInput",
+          "outputType": "GateExperimentResult",
+          "sourcePath": "packages/tasks-langsmith/src/gateExperiment.ts"
+        },
+        {
+          "exportName": "getExperimentStats",
+          "registeredName": "langsmith.getExperimentStats",
+          "summary": "langsmith.getExperimentStats — read aggregate stats for an experiment.",
+          "inputType": "GetExperimentStatsInput",
+          "outputType": "ExperimentStatsDTO",
+          "sourcePath": "packages/tasks-langsmith/src/getExperimentStats.ts"
+        },
+        {
+          "exportName": "listExamples",
+          "registeredName": "langsmith.listExamples",
+          "summary": "langsmith.listExamples — read one bounded page of dataset examples.",
+          "inputType": "ListExamplesInput",
+          "outputType": "ListExamplesResult",
+          "sourcePath": "packages/tasks-langsmith/src/listExamples.ts"
+        },
+        {
+          "exportName": "logExperimentRuns",
+          "registeredName": "langsmith.logExperimentRuns",
+          "summary": "langsmith.logExperimentRuns — batch-log experiment runs by stable id.",
+          "inputType": "LogExperimentRunsInput",
+          "outputType": "LogExperimentRunsResult",
+          "sourcePath": "packages/tasks-langsmith/src/logExperimentRuns.ts"
+        },
+        {
+          "exportName": "startReview",
+          "registeredName": "langsmith.startReview",
+          "summary": "langsmith.startReview — ensure a review queue and assign stable run IDs.",
+          "inputType": "StartReviewInput",
+          "outputType": "StartReviewResult",
+          "sourcePath": "packages/tasks-langsmith/src/startReview.ts"
+        },
+        {
+          "exportName": "upsertExamples",
+          "registeredName": "langsmith.upsertExamples",
+          "summary": "langsmith.upsertExamples — create or update dataset examples by stable id.",
+          "inputType": "UpsertExamplesInput",
+          "outputType": "UpsertExamplesResult",
+          "sourcePath": "packages/tasks-langsmith/src/upsertExamples.ts"
+        }
+      ]
+    },
+    {
+      "slug": "linear",
+      "name": "@render-lab/tasks-linear",
+      "version": "0.1.0",
+      "description": "Durable Linear tasks for Render Workflows: linear.createIssue/moveIssue/commentOnIssue/listCycleIssues/linkPR.",
+      "readmePath": "packages/tasks-linear/README.md",
+      "tasks": [
+        {
+          "exportName": "addLabel",
+          "registeredName": "linear.addLabel",
+          "summary": "linear.addLabel — add a label to an issue (merges with existing labels).",
+          "inputType": "AddLabelInput",
+          "outputType": "IssueDetail",
+          "sourcePath": "packages/tasks-linear/src/addLabel.ts"
+        },
+        {
+          "exportName": "assignIssue",
+          "registeredName": "linear.assignIssue",
+          "summary": "linear.assignIssue — assign an issue to a user.",
+          "inputType": "AssignIssueInput",
+          "outputType": "IssueDetail",
+          "sourcePath": "packages/tasks-linear/src/assignIssue.ts"
+        },
+        {
+          "exportName": "commentOnIssue",
+          "registeredName": "linear.commentOnIssue",
+          "summary": "linear.commentOnIssue — add a comment to an issue.",
+          "inputType": "CommentInput",
+          "outputType": "CommentResult",
+          "sourcePath": "packages/tasks-linear/src/commentOnIssue.ts"
+        },
+        {
+          "exportName": "createIssue",
+          "registeredName": "linear.createIssue",
+          "summary": "linear.createIssue — create an issue in a team.",
+          "inputType": "CreateIssueInput",
+          "outputType": "IssueRef",
+          "sourcePath": "packages/tasks-linear/src/createIssue.ts"
+        },
+        {
+          "exportName": "createProject",
+          "registeredName": "linear.createProject",
+          "summary": "linear.createProject — create a project spanning one or more teams.",
+          "inputType": "CreateProjectInput",
+          "outputType": "ProjectRef",
+          "sourcePath": "packages/tasks-linear/src/createProject.ts"
+        },
+        {
+          "exportName": "getIssue",
+          "registeredName": "linear.getIssue",
+          "summary": "linear.getIssue — fetch one issue by id or identifier.",
+          "inputType": "GetIssueInput",
+          "outputType": "IssueDetail",
+          "sourcePath": "packages/tasks-linear/src/getIssue.ts"
+        },
+        {
+          "exportName": "linkPR",
+          "registeredName": "linear.linkPR",
+          "summary": "linear.linkPR — attach a pull request URL to an issue.",
+          "inputType": "LinkPRInput",
+          "outputType": "LinkPRResult",
+          "sourcePath": "packages/tasks-linear/src/linkPR.ts"
+        },
+        {
+          "exportName": "listCycleIssues",
+          "registeredName": "linear.listCycleIssues",
+          "summary": "linear.listCycleIssues — issues in a team's cycle (active cycle if omitted).",
+          "inputType": "ListCycleIssuesInput",
+          "outputType": "IssueRef[]",
+          "sourcePath": "packages/tasks-linear/src/listCycleIssues.ts"
+        },
+        {
+          "exportName": "listTeams",
+          "registeredName": "linear.listTeams",
+          "summary": "linear.listTeams — list teams, for discovering a teamId.",
+          "inputType": "ListTeamsInput",
+          "outputType": "TeamRef[]",
+          "sourcePath": "packages/tasks-linear/src/listTeams.ts"
+        },
+        {
+          "exportName": "moveIssue",
+          "registeredName": "linear.moveIssue",
+          "summary": "linear.moveIssue — move an issue to a workflow state.",
+          "inputType": "MoveIssueInput",
+          "outputType": "IssueRef",
+          "sourcePath": "packages/tasks-linear/src/moveIssue.ts"
+        },
+        {
+          "exportName": "searchIssues",
+          "registeredName": "linear.searchIssues",
+          "summary": "linear.searchIssues — search/filter issues (e.g. dedupe before creating).",
+          "inputType": "SearchIssuesInput",
+          "outputType": "IssueDetail[]",
+          "sourcePath": "packages/tasks-linear/src/searchIssues.ts"
+        },
+        {
+          "exportName": "setPriority",
+          "registeredName": "linear.setPriority",
+          "summary": "linear.setPriority — set an issue's priority (0 none … 4 low).",
+          "inputType": "SetPriorityInput",
+          "outputType": "IssueDetail",
+          "sourcePath": "packages/tasks-linear/src/setPriority.ts"
+        }
+      ]
+    },
+    {
+      "slug": "llm",
+      "name": "@render-lab/tasks-llm",
+      "version": "0.1.0",
+      "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete.",
+      "readmePath": "packages/tasks-llm/README.md",
+      "tasks": [
+        {
+          "exportName": "chatTurn",
+          "registeredName": "llm.chat",
+          "summary": "llm.chat — durable, retry-tuned multi-turn conversation.",
+          "inputType": "ChatTurnInput",
+          "outputType": "ChatTurnResult",
+          "sourcePath": "packages/tasks-llm/src/chatTurn.ts"
+        },
+        {
+          "exportName": "classify",
+          "registeredName": "llm.classify",
+          "summary": "llm.classify — durable, retry-tuned classification.",
+          "inputType": "ClassifyInput",
+          "outputType": "ClassifyResult",
+          "sourcePath": "packages/tasks-llm/src/classify.ts"
+        },
+        {
+          "exportName": "complete",
+          "registeredName": "llm.complete",
+          "summary": "llm.complete — durable, retry-tuned free-form completion.",
+          "inputType": "CompleteInput",
+          "outputType": "CompleteResult",
+          "sourcePath": "packages/tasks-llm/src/complete.ts"
+        },
+        {
+          "exportName": "extract",
+          "registeredName": "llm.extract",
+          "summary": "llm.extract — durable, retry-tuned structured extraction.",
+          "inputType": "ExtractInput",
+          "outputType": "ExtractResult",
+          "sourcePath": "packages/tasks-llm/src/extract.ts"
+        },
+        {
+          "exportName": "moderate",
+          "registeredName": "llm.moderate",
+          "summary": "llm.moderate — durable, retry-tuned content moderation.",
+          "inputType": "ModerateInput",
+          "outputType": "ModerateResult",
+          "sourcePath": "packages/tasks-llm/src/moderate.ts"
+        },
+        {
+          "exportName": "rerank",
+          "registeredName": "llm.rerank",
+          "summary": "llm.rerank — durable, retry-tuned relevance reranking.",
+          "inputType": "RerankInput",
+          "outputType": "RerankResult",
+          "sourcePath": "packages/tasks-llm/src/rerank.ts"
+        },
+        {
+          "exportName": "summarize",
+          "registeredName": "llm.summarize",
+          "summary": "llm.summarize — durable, retry-tuned summarization.",
+          "inputType": "SummarizeInput",
+          "outputType": "SummarizeResult",
+          "sourcePath": "packages/tasks-llm/src/summarize.ts"
+        },
+        {
+          "exportName": "translate",
+          "registeredName": "llm.translate",
+          "summary": "llm.translate — durable, retry-tuned translation.",
+          "inputType": "TranslateInput",
+          "outputType": "TranslateResult",
+          "sourcePath": "packages/tasks-llm/src/translate.ts"
+        }
+      ]
+    },
+    {
+      "slug": "notion",
+      "name": "@render-lab/tasks-notion",
+      "version": "0.1.0",
+      "description": "Durable Notion tasks for Render Workflows: notion.queryDatabase, notion.upsertPage, notion.appendBlock, notion.pageToMarkdown.",
+      "readmePath": "packages/tasks-notion/README.md",
+      "tasks": [
+        {
+          "exportName": "appendBlock",
+          "registeredName": "notion.appendBlock",
+          "summary": "notion.appendBlock — append minimal-markdown content to a page.",
+          "inputType": "AppendBlockInput",
+          "outputType": "AppendBlockResult",
+          "sourcePath": "packages/tasks-notion/src/appendBlock.ts"
+        },
+        {
+          "exportName": "archivePage",
+          "registeredName": "notion.archivePage",
+          "summary": "notion.archivePage — move a page to the trash (archived).",
+          "inputType": "ArchivePageInput",
+          "outputType": "ArchivePageResult",
+          "sourcePath": "packages/tasks-notion/src/archivePage.ts"
+        },
+        {
+          "exportName": "createDatabase",
+          "registeredName": "notion.createDatabase",
+          "summary": "notion.createDatabase — create a database under a page to bootstrap a tracker.",
+          "inputType": "CreateDatabaseInput",
+          "outputType": "CreateDatabaseResult",
+          "sourcePath": "packages/tasks-notion/src/createDatabase.ts"
+        },
+        {
+          "exportName": "getPage",
+          "registeredName": "notion.getPage",
+          "summary": "notion.getPage — retrieve one page, flattened to a DTO.",
+          "inputType": "GetPageInput",
+          "outputType": "PageDTO",
+          "sourcePath": "packages/tasks-notion/src/getPage.ts"
+        },
+        {
+          "exportName": "listUsers",
+          "registeredName": "notion.listUsers",
+          "summary": "notion.listUsers — list workspace users to resolve assignees.",
+          "inputType": "ListUsersInput",
+          "outputType": "UserDTO[]",
+          "sourcePath": "packages/tasks-notion/src/listUsers.ts"
+        },
+        {
+          "exportName": "pageToMarkdown",
+          "registeredName": "notion.pageToMarkdown",
+          "summary": "notion.pageToMarkdown — read a page's top-level blocks as minimal markdown.",
+          "inputType": "PageToMarkdownInput",
+          "outputType": "PageToMarkdownResult",
+          "sourcePath": "packages/tasks-notion/src/pageToMarkdown.ts"
+        },
+        {
+          "exportName": "queryDatabase",
+          "registeredName": "notion.queryDatabase",
+          "summary": "notion.queryDatabase — pages in a database, flattened to DTOs.",
+          "inputType": "QueryDatabaseInput",
+          "outputType": "PageDTO[]",
+          "sourcePath": "packages/tasks-notion/src/queryDatabase.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "notion.search",
+          "summary": "notion.search — full-text search across pages and databases.",
+          "inputType": "SearchInput",
+          "outputType": "SearchResultDTO[]",
+          "sourcePath": "packages/tasks-notion/src/search.ts"
+        },
+        {
+          "exportName": "updateProperties",
+          "registeredName": "notion.updateProperties",
+          "summary": "notion.updateProperties — update a page's row fields, leaving its body untouched.",
+          "inputType": "UpdatePropertiesInput",
+          "outputType": "PageDTO",
+          "sourcePath": "packages/tasks-notion/src/updateProperties.ts"
+        },
+        {
+          "exportName": "upsertPage",
+          "registeredName": "notion.upsertPage",
+          "summary": "notion.upsertPage — create a database page, or update the row with a matching title.",
+          "inputType": "UpsertPageInput",
+          "outputType": "PageDTO",
+          "sourcePath": "packages/tasks-notion/src/upsertPage.ts"
+        }
+      ]
+    },
+    {
+      "slug": "pagerduty",
+      "name": "@render-lab/tasks-pagerduty",
+      "version": "0.1.0",
+      "description": "Durable PagerDuty tasks for Render Workflows: pagerduty.trigger/acknowledge/resolve/addNote.",
+      "readmePath": "packages/tasks-pagerduty/README.md",
+      "tasks": [
+        {
+          "exportName": "acknowledge",
+          "registeredName": "pagerduty.acknowledge",
+          "summary": "pagerduty.acknowledge — acknowledge an open incident by its dedup key.",
+          "inputType": "AckInput",
+          "outputType": "EventResult",
+          "sourcePath": "packages/tasks-pagerduty/src/acknowledge.ts"
+        },
+        {
+          "exportName": "addNote",
+          "registeredName": "pagerduty.addNote",
+          "summary": "pagerduty.addNote — append a note to an existing incident via the REST API.",
+          "inputType": "AddNoteInput",
+          "outputType": "AddNoteResult",
+          "sourcePath": "packages/tasks-pagerduty/src/addNote.ts"
+        },
+        {
+          "exportName": "assignIncident",
+          "registeredName": "pagerduty.assignIncident",
+          "summary": "pagerduty.assignIncident — (re)assign an incident to a user via the REST API.",
+          "inputType": "AssignIncidentInput",
+          "outputType": "Incident",
+          "sourcePath": "packages/tasks-pagerduty/src/assignIncident.ts"
+        },
+        {
+          "exportName": "getIncident",
+          "registeredName": "pagerduty.getIncident",
+          "summary": "pagerduty.getIncident — fetch a single incident by its REST id.",
+          "inputType": "GetIncidentInput",
+          "outputType": "Incident",
+          "sourcePath": "packages/tasks-pagerduty/src/getIncident.ts"
+        },
+        {
+          "exportName": "listIncidents",
+          "registeredName": "pagerduty.listIncidents",
+          "summary": "pagerduty.listIncidents — list incidents, optionally filtered by status/urgency.",
+          "inputType": "ListIncidentsInput",
+          "outputType": "Incident[]",
+          "sourcePath": "packages/tasks-pagerduty/src/listIncidents.ts"
+        },
+        {
+          "exportName": "listOnCall",
+          "registeredName": "pagerduty.listOnCall",
+          "summary": "pagerduty.listOnCall — list who is currently on call, optionally by schedule.",
+          "inputType": "ListOnCallInput",
+          "outputType": "OnCall[]",
+          "sourcePath": "packages/tasks-pagerduty/src/listOnCall.ts"
+        },
+        {
+          "exportName": "resolve",
+          "registeredName": "pagerduty.resolve",
+          "summary": "pagerduty.resolve — resolve an open incident by its dedup key.",
+          "inputType": "ResolveInput",
+          "outputType": "EventResult",
+          "sourcePath": "packages/tasks-pagerduty/src/resolve.ts"
+        },
+        {
+          "exportName": "snooze",
+          "registeredName": "pagerduty.snooze",
+          "summary": "pagerduty.snooze — snooze an incident for a number of seconds via the REST API.",
+          "inputType": "SnoozeInput",
+          "outputType": "Incident",
+          "sourcePath": "packages/tasks-pagerduty/src/snooze.ts"
+        },
+        {
+          "exportName": "trigger",
+          "registeredName": "pagerduty.trigger",
+          "summary": "pagerduty.trigger — open (or dedupe onto) an incident via the Events API.",
+          "inputType": "TriggerInput",
+          "outputType": "EventResult",
+          "sourcePath": "packages/tasks-pagerduty/src/trigger.ts"
+        }
+      ]
+    },
+    {
+      "slug": "pinecone",
+      "name": "@render-lab/tasks-pinecone",
+      "version": "0.1.0",
+      "description": "Durable Pinecone vector and import tasks for Render Workflows.",
+      "readmePath": "packages/tasks-pinecone/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitImport",
+          "registeredName": "pinecone.awaitImport",
+          "summary": "pinecone.awaitImport — block until a bulk import completes, or throw on failure.",
+          "inputType": "AwaitImportInput",
+          "outputType": "ImportDTO",
+          "sourcePath": "packages/tasks-pinecone/src/awaitImport.ts"
+        },
+        {
+          "exportName": "cancelImport",
+          "registeredName": "pinecone.cancelImport",
+          "summary": "pinecone.cancelImport — cancel a bulk import; absent or terminal is success.",
+          "inputType": "CancelImportInput",
+          "outputType": "CancelImportResult",
+          "sourcePath": "packages/tasks-pinecone/src/cancelImport.ts"
+        },
+        {
+          "exportName": "createNamespace",
+          "registeredName": "pinecone.createNamespace",
+          "summary": "pinecone.createNamespace — create (or converge on) a namespace in an index.",
+          "inputType": "CreateNamespaceInput",
+          "outputType": "NamespaceDTO",
+          "sourcePath": "packages/tasks-pinecone/src/createNamespace.ts"
+        },
+        {
+          "exportName": "deleteIndex",
+          "registeredName": "pinecone.deleteIndex",
+          "summary": "pinecone.deleteIndex — delete an index; a missing index is success.",
+          "inputType": "DeleteIndexInput",
+          "outputType": "DeleteIndexResult",
+          "sourcePath": "packages/tasks-pinecone/src/deleteIndex.ts"
+        },
+        {
+          "exportName": "deleteNamespace",
+          "registeredName": "pinecone.deleteNamespace",
+          "summary": "pinecone.deleteNamespace — delete a namespace; a missing namespace is success.",
+          "inputType": "DeleteNamespaceInput",
+          "outputType": "DeleteNamespaceResult",
+          "sourcePath": "packages/tasks-pinecone/src/deleteNamespace.ts"
+        },
+        {
+          "exportName": "deleteVectors",
+          "registeredName": "pinecone.deleteVectors",
+          "summary": "pinecone.deleteVectors — delete by IDs, filter, or the whole namespace.",
+          "inputType": "DeleteVectorsInput",
+          "outputType": "DeleteVectorsResult",
+          "sourcePath": "packages/tasks-pinecone/src/deleteVectors.ts"
+        },
+        {
+          "exportName": "fetchVectors",
+          "registeredName": "pinecone.fetchVectors",
+          "summary": "pinecone.fetchVectors — fetch up to 1,000 vectors by ID, keyed by ID.",
+          "inputType": "FetchVectorsInput",
+          "outputType": "FetchVectorsResult",
+          "sourcePath": "packages/tasks-pinecone/src/fetchVectors.ts"
+        },
+        {
+          "exportName": "listNamespaces",
+          "registeredName": "pinecone.listNamespaces",
+          "summary": "pinecone.listNamespaces — list an index's namespaces, one bounded page.",
+          "inputType": "ListNamespacesInput",
+          "outputType": "ListNamespacesResult",
+          "sourcePath": "packages/tasks-pinecone/src/listNamespaces.ts"
+        },
+        {
+          "exportName": "provisionIndex",
+          "registeredName": "pinecone.provisionIndex",
+          "summary": "pinecone.provisionIndex — find-or-create an index, then wait until it is Ready.",
+          "inputType": "ProvisionIndexInput",
+          "outputType": "IndexDTO",
+          "sourcePath": "packages/tasks-pinecone/src/provisionIndex.ts"
+        },
+        {
+          "exportName": "search",
+          "registeredName": "pinecone.search",
+          "summary": "pinecone.search — top-K nearest neighbors by query vector or existing id.",
+          "inputType": "SearchInput",
+          "outputType": "SearchResult",
+          "sourcePath": "packages/tasks-pinecone/src/search.ts"
+        },
+        {
+          "exportName": "startImport",
+          "registeredName": "pinecone.startImport",
+          "summary": "pinecone.startImport — start a bulk import from object storage.",
+          "inputType": "StartImportInput",
+          "outputType": "ImportDTO",
+          "sourcePath": "packages/tasks-pinecone/src/startImport.ts"
+        },
+        {
+          "exportName": "upsertVectors",
+          "registeredName": "pinecone.upsertVectors",
+          "summary": "pinecone.upsertVectors — upsert up to 1,000 vectors into a namespace.",
+          "inputType": "UpsertVectorsInput",
+          "outputType": "UpsertVectorsResult",
+          "sourcePath": "packages/tasks-pinecone/src/upsertVectors.ts"
+        }
+      ]
+    },
+    {
+      "slug": "render-kv",
+      "name": "@render-lab/tasks-render-kv",
+      "version": "0.1.0",
+      "description": "Durable Render Key Value tasks for Render Workflows: kv.get/set/incr/expire/delete/lock/unlock (ioredis over the private network).",
+      "readmePath": "packages/tasks-render-kv/README.md",
+      "tasks": [
+        {
+          "exportName": "deleteKeys",
+          "registeredName": "kv.delete",
+          "summary": "kv.delete — remove one or more keys.",
+          "inputType": "DeleteInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-render-kv/src/delete.ts"
+        },
+        {
+          "exportName": "expire",
+          "registeredName": "kv.expire",
+          "summary": "kv.expire — set a key's time-to-live in seconds.",
+          "inputType": "ExpireInput",
+          "outputType": "ExpireResult",
+          "sourcePath": "packages/tasks-render-kv/src/expire.ts"
+        },
+        {
+          "exportName": "get",
+          "registeredName": "kv.get",
+          "summary": "kv.get — read a key's string value.",
+          "inputType": "GetInput",
+          "outputType": "GetResult",
+          "sourcePath": "packages/tasks-render-kv/src/get.ts"
+        },
+        {
+          "exportName": "incr",
+          "registeredName": "kv.incr",
+          "summary": "kv.incr — atomic counter increment.",
+          "inputType": "IncrInput",
+          "outputType": "IncrResult",
+          "sourcePath": "packages/tasks-render-kv/src/incr.ts"
+        },
+        {
+          "exportName": "lock",
+          "registeredName": "kv.lock",
+          "summary": "kv.lock — try to acquire a TTL'd distributed lock (non-blocking).",
+          "inputType": "LockInput",
+          "outputType": "LockResult",
+          "sourcePath": "packages/tasks-render-kv/src/lock.ts"
+        },
+        {
+          "exportName": "set",
+          "registeredName": "kv.set",
+          "summary": "kv.set — write a key (optional `ttlSeconds`).",
+          "inputType": "SetInput",
+          "outputType": "SetResult",
+          "sourcePath": "packages/tasks-render-kv/src/set.ts"
+        },
+        {
+          "exportName": "unlock",
+          "registeredName": "kv.unlock",
+          "summary": "kv.unlock — release a lock only if this token still holds it.",
+          "inputType": "UnlockInput",
+          "outputType": "UnlockResult",
+          "sourcePath": "packages/tasks-render-kv/src/lock.ts"
+        }
+      ]
+    },
+    {
+      "slug": "render-postgres",
+      "name": "@render-lab/tasks-render-postgres",
+      "version": "0.1.0",
+      "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
+      "readmePath": "packages/tasks-render-postgres/README.md",
+      "tasks": [
+        {
+          "exportName": "execute",
+          "registeredName": "postgres.execute",
+          "summary": "postgres.execute — run a parameterized write and return the affected row count.",
+          "inputType": "ExecuteInput",
+          "outputType": "ExecuteResult",
+          "sourcePath": "packages/tasks-render-postgres/src/execute.ts"
+        },
+        {
+          "exportName": "migrate",
+          "registeredName": "postgres.migrate",
+          "summary": "postgres.migrate — apply named, idempotent schema migrations.",
+          "inputType": "MigrateInput",
+          "outputType": "MigrateResult",
+          "sourcePath": "packages/tasks-render-postgres/src/migrate.ts"
+        },
+        {
+          "exportName": "query",
+          "registeredName": "postgres.query",
+          "summary": "postgres.query — run a parameterized SELECT and return the rows.",
+          "inputType": "QueryInput",
+          "outputType": "QueryResult",
+          "sourcePath": "packages/tasks-render-postgres/src/query.ts"
+        },
+        {
+          "exportName": "transaction",
+          "registeredName": "postgres.transaction",
+          "summary": "postgres.transaction — run a set of statements atomically.",
+          "inputType": "TransactionInput",
+          "outputType": "TransactionResult",
+          "sourcePath": "packages/tasks-render-postgres/src/transaction.ts"
+        },
+        {
+          "exportName": "upsert",
+          "registeredName": "postgres.upsert",
+          "summary": "postgres.upsert — bulk insert-or-update by conflict key.",
+          "inputType": "UpsertInput",
+          "outputType": "UpsertResult",
+          "sourcePath": "packages/tasks-render-postgres/src/upsert.ts"
+        }
+      ]
+    },
+    {
+      "slug": "render",
+      "name": "@render-lab/tasks-render",
+      "version": "0.1.0",
+      "description": "Durable Render control-plane tasks for Render Workflows: render.triggerDeploy/awaitDeploy/scaleService/suspendService/resumeService/provisionPostgres/provisionKeyValue/createPrivateService/getService (Render API).",
+      "readmePath": "packages/tasks-render/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitDeploy",
+          "registeredName": "render.awaitDeploy",
+          "summary": "render.awaitDeploy — durably poll until a deploy is live (or fail loudly).",
+          "inputType": "AwaitDeployInput",
+          "outputType": "AwaitDeployResult",
+          "sourcePath": "packages/tasks-render/src/awaitDeploy.ts"
+        },
+        {
+          "exportName": "createPrivateService",
+          "registeredName": "render.createPrivateService",
+          "summary": "render.createPrivateService — provision a private service and wait until live.",
+          "inputType": "CreatePrivateServiceInput",
+          "outputType": "CreatePrivateServiceResult",
+          "sourcePath": "packages/tasks-render/src/createPrivateService.ts"
+        },
+        {
+          "exportName": "getService",
+          "registeredName": "render.getService",
+          "summary": "render.getService — minimal read to resolve ids / poll state.",
+          "inputType": "GetServiceInput",
+          "outputType": "ServiceDTO",
+          "sourcePath": "packages/tasks-render/src/getService.ts"
+        },
+        {
+          "exportName": "provisionKeyValue",
+          "registeredName": "render.provisionKeyValue",
+          "summary": "render.provisionKeyValue — create a Render Key Value and wait until available.",
+          "inputType": "ProvisionKeyValueInput",
+          "outputType": "KeyValueDTO",
+          "sourcePath": "packages/tasks-render/src/provisionKeyValue.ts"
+        },
+        {
+          "exportName": "provisionPostgres",
+          "registeredName": "render.provisionPostgres",
+          "summary": "render.provisionPostgres — create a Render Postgres and wait until available.",
+          "inputType": "ProvisionPostgresInput",
+          "outputType": "PostgresDTO",
+          "sourcePath": "packages/tasks-render/src/provisionPostgres.ts"
+        },
+        {
+          "exportName": "resumeService",
+          "registeredName": "render.resumeService",
+          "summary": "render.resumeService — resume a suspended service. Idempotent.",
+          "inputType": "ResumeServiceInput",
+          "outputType": "ResumeServiceResult",
+          "sourcePath": "packages/tasks-render/src/resumeService.ts"
+        },
+        {
+          "exportName": "scaleService",
+          "registeredName": "render.scaleService",
+          "summary": "render.scaleService — set instance count and/or plan. Setting an absolute target is idempotent, so the durable retry is safe. Scale up before a batch job and back down after.",
+          "inputType": "ScaleServiceInput",
+          "outputType": "ScaleServiceResult",
+          "sourcePath": "packages/tasks-render/src/scaleService.ts"
+        },
+        {
+          "exportName": "suspendService",
+          "registeredName": "render.suspendService",
+          "summary": "render.suspendService — suspend a service (cost/ops automation). Idempotent.",
+          "inputType": "SuspendServiceInput",
+          "outputType": "SuspendServiceResult",
+          "sourcePath": "packages/tasks-render/src/suspendService.ts"
+        },
+        {
+          "exportName": "triggerDeploy",
+          "registeredName": "render.triggerDeploy",
+          "summary": "render.triggerDeploy — kick a service deploy and return its id. Pair with `render.awaitDeploy` to durably wait for the result. Not idempotent: see RENDER_RETRY's note on double-triggering.",
+          "inputType": "TriggerDeployInput",
+          "outputType": "TriggerDeployResult",
+          "sourcePath": "packages/tasks-render/src/triggerDeploy.ts"
+        }
+      ]
+    },
+    {
+      "slug": "replicate",
+      "name": "@render-lab/tasks-replicate",
+      "version": "0.1.0",
+      "description": "Durable Replicate prediction, training, and file tasks for Render Workflows.",
+      "readmePath": "packages/tasks-replicate/README.md",
+      "tasks": [
+        {
+          "exportName": "awaitPrediction",
+          "registeredName": "replicate.awaitPrediction",
+          "summary": "replicate.awaitPrediction — block until a prediction succeeds, or throw.",
+          "inputType": "AwaitPredictionInput",
+          "outputType": "AwaitPredictionResult",
+          "sourcePath": "packages/tasks-replicate/src/awaitPrediction.ts"
+        },
+        {
+          "exportName": "awaitTraining",
+          "registeredName": "replicate.awaitTraining",
+          "summary": "replicate.awaitTraining — block until a training succeeds, or throw.",
+          "inputType": "AwaitTrainingInput",
+          "outputType": "AwaitTrainingResult",
+          "sourcePath": "packages/tasks-replicate/src/awaitTraining.ts"
+        },
+        {
+          "exportName": "cancelPrediction",
+          "registeredName": "replicate.cancelPrediction",
+          "summary": "replicate.cancelPrediction — cancel a running prediction (idempotent).",
+          "inputType": "CancelPredictionInput",
+          "outputType": "CancelPredictionResult",
+          "sourcePath": "packages/tasks-replicate/src/cancelPrediction.ts"
+        },
+        {
+          "exportName": "cancelTraining",
+          "registeredName": "replicate.cancelTraining",
+          "summary": "replicate.cancelTraining — cancel a running training (idempotent).",
+          "inputType": "CancelTrainingInput",
+          "outputType": "CancelTrainingResult",
+          "sourcePath": "packages/tasks-replicate/src/cancelTraining.ts"
+        },
+        {
+          "exportName": "createPrediction",
+          "registeredName": "replicate.createPrediction",
+          "summary": "replicate.createPrediction — start an async prediction.",
+          "inputType": "CreatePredictionInput",
+          "outputType": "CreatePredictionResult",
+          "sourcePath": "packages/tasks-replicate/src/createPrediction.ts"
+        },
+        {
+          "exportName": "createTraining",
+          "registeredName": "replicate.createTraining",
+          "summary": "replicate.createTraining — start an async training run.",
+          "inputType": "CreateTrainingInput",
+          "outputType": "CreateTrainingResult",
+          "sourcePath": "packages/tasks-replicate/src/createTraining.ts"
+        },
+        {
+          "exportName": "deleteFile",
+          "registeredName": "replicate.deleteFile",
+          "summary": "replicate.deleteFile — delete an uploaded file (idempotent).",
+          "inputType": "DeleteFileInput",
+          "outputType": "DeleteFileResult",
+          "sourcePath": "packages/tasks-replicate/src/deleteFile.ts"
+        },
+        {
+          "exportName": "getFile",
+          "registeredName": "replicate.getFile",
+          "summary": "replicate.getFile — read a file's metadata and download URL.",
+          "inputType": "GetFileInput",
+          "outputType": "GetFileResult",
+          "sourcePath": "packages/tasks-replicate/src/getFile.ts"
+        },
+        {
+          "exportName": "getModel",
+          "registeredName": "replicate.getModel",
+          "summary": "replicate.getModel — read a model's metadata and latest version.",
+          "inputType": "GetModelInput",
+          "outputType": "GetModelResult",
+          "sourcePath": "packages/tasks-replicate/src/getModel.ts"
+        },
+        {
+          "exportName": "getPrediction",
+          "registeredName": "replicate.getPrediction",
+          "summary": "replicate.getPrediction — read a prediction's current state.",
+          "inputType": "GetPredictionInput",
+          "outputType": "GetPredictionResult",
+          "sourcePath": "packages/tasks-replicate/src/getPrediction.ts"
+        },
+        {
+          "exportName": "getTraining",
+          "registeredName": "replicate.getTraining",
+          "summary": "replicate.getTraining — read a training's current state.",
+          "inputType": "GetTrainingInput",
+          "outputType": "GetTrainingResult",
+          "sourcePath": "packages/tasks-replicate/src/getTraining.ts"
+        },
+        {
+          "exportName": "uploadFile",
+          "registeredName": "replicate.uploadFile",
+          "summary": "replicate.uploadFile — upload a bounded media source to Replicate files.",
+          "inputType": "UploadFileInput",
+          "outputType": "UploadFileResult",
+          "sourcePath": "packages/tasks-replicate/src/uploadFile.ts"
+        }
+      ]
+    },
+    {
+      "slug": "resend",
+      "name": "@render-lab/tasks-resend",
+      "version": "0.1.0",
+      "description": "Durable Resend email tasks for Render Workflows: resend.send, resend.template, resend.awaitReply (Resend via fetch, console fallback).",
+      "readmePath": "packages/tasks-resend/README.md",
+      "tasks": [
+        {
+          "exportName": "addContact",
+          "registeredName": "resend.addContact",
+          "summary": "resend.addContact — add a contact to an audience (requires a key).",
+          "inputType": "AddContactInput",
+          "outputType": "ContactResult",
+          "sourcePath": "packages/tasks-resend/src/addContact.ts"
+        },
+        {
+          "exportName": "awaitReply",
+          "registeredName": "resend.awaitReply",
+          "summary": "resend.awaitReply — durably block until a matching reply arrives.",
+          "inputType": "AwaitReplyInput",
+          "outputType": "AwaitReplyResult",
+          "sourcePath": "packages/tasks-resend/src/awaitReply.ts"
+        },
+        {
+          "exportName": "createBroadcast",
+          "registeredName": "resend.createBroadcast",
+          "summary": "resend.createBroadcast — create a broadcast against an audience (requires a key).",
+          "inputType": "CreateBroadcastInput",
+          "outputType": "BroadcastResult",
+          "sourcePath": "packages/tasks-resend/src/createBroadcast.ts"
+        },
+        {
+          "exportName": "getDeliveryStatus",
+          "registeredName": "resend.getDeliveryStatus",
+          "summary": "resend.getDeliveryStatus — poll a message's delivery/bounce status (requires a key).",
+          "inputType": "DeliveryStatusInput",
+          "outputType": "DeliveryStatusResult",
+          "sourcePath": "packages/tasks-resend/src/getDeliveryStatus.ts"
+        },
+        {
+          "exportName": "listAudiences",
+          "registeredName": "resend.listAudiences",
+          "summary": "resend.listAudiences — list the account's audiences (requires a key).",
+          "inputType": "ListAudiencesInput",
+          "outputType": "AudienceDTO[]",
+          "sourcePath": "packages/tasks-resend/src/listAudiences.ts"
+        },
+        {
+          "exportName": "send",
+          "registeredName": "resend.send",
+          "summary": "resend.send — send via Resend (console fallback if no key set).",
+          "inputType": "SendInput",
+          "outputType": "SendResult",
+          "sourcePath": "packages/tasks-resend/src/send.ts"
+        },
+        {
+          "exportName": "sendBatch",
+          "registeredName": "resend.sendBatch",
+          "summary": "resend.sendBatch — batch-send messages (console fallback if no key set).",
+          "inputType": "SendBatchInput",
+          "outputType": "SendBatchResult",
+          "sourcePath": "packages/tasks-resend/src/sendBatch.ts"
+        },
+        {
+          "exportName": "sendBroadcast",
+          "registeredName": "resend.sendBroadcast",
+          "summary": "resend.sendBroadcast — send (or schedule) a created broadcast (requires a key).",
+          "inputType": "SendBroadcastInput",
+          "outputType": "BroadcastResult",
+          "sourcePath": "packages/tasks-resend/src/sendBroadcast.ts"
+        },
+        {
+          "exportName": "template",
+          "registeredName": "resend.template",
+          "summary": "resend.template — render subject/body with `{{var}}` substitution (pure, no retry).",
+          "inputType": "TemplateInput",
+          "outputType": "TemplateResult",
+          "sourcePath": "packages/tasks-resend/src/template.ts"
+        },
+        {
+          "exportName": "verifyWebhook",
+          "registeredName": "resend.verifyWebhook",
+          "summary": "resend.verifyWebhook — verify a Resend (Svix) webhook signature. Pure and deterministic, so it takes no retry (mirrors `resend.template`): a bad signature is a permanent failure, and re-running it would never change the result.",
+          "inputType": "VerifyWebhookInput",
+          "outputType": "VerifyWebhookResult",
+          "sourcePath": "packages/tasks-resend/src/verifyWebhook.ts"
+        }
+      ]
+    },
+    {
+      "slug": "sanity",
+      "name": "@render-lab/tasks-sanity",
+      "version": "0.1.0",
+      "description": "Durable Sanity tasks for Render Workflows: sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset.",
+      "readmePath": "packages/tasks-sanity/README.md",
+      "tasks": [
+        {
+          "exportName": "createDocument",
+          "registeredName": "sanity.createDocument",
+          "summary": "sanity.createDocument — create (or replace) a document in the Content Lake.",
+          "inputType": "CreateDocumentInput",
+          "outputType": "SanityDocument",
+          "sourcePath": "packages/tasks-sanity/src/createDocument.ts"
+        },
+        {
+          "exportName": "deleteAsset",
+          "registeredName": "sanity.deleteAsset",
+          "summary": "sanity.deleteAsset — remove an asset document by id.",
+          "inputType": "DeleteAssetInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-sanity/src/deleteAsset.ts"
+        },
+        {
+          "exportName": "deleteByQuery",
+          "registeredName": "sanity.deleteByQuery",
+          "summary": "sanity.deleteByQuery — delete all documents matching a GROQ query.",
+          "inputType": "DeleteByQueryInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-sanity/src/deleteByQuery.ts"
+        },
+        {
+          "exportName": "deleteDocument",
+          "registeredName": "sanity.deleteDocument",
+          "summary": "sanity.deleteDocument — remove a single document by `_id`.",
+          "inputType": "DeleteDocumentInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-sanity/src/deleteDocument.ts"
+        },
+        {
+          "exportName": "getDocument",
+          "registeredName": "sanity.getDocument",
+          "summary": "sanity.getDocument — fetch a single document by `_id`.",
+          "inputType": "GetDocumentInput",
+          "outputType": "SanityDocument | null",
+          "sourcePath": "packages/tasks-sanity/src/getDocument.ts"
+        },
+        {
+          "exportName": "getDocuments",
+          "registeredName": "sanity.getDocuments",
+          "summary": "sanity.getDocuments — batch-fetch documents by id, preserving order.",
+          "inputType": "GetDocumentsInput",
+          "outputType": "GetDocumentsResult",
+          "sourcePath": "packages/tasks-sanity/src/getDocuments.ts"
+        },
+        {
+          "exportName": "mutate",
+          "registeredName": "sanity.mutate",
+          "summary": "sanity.mutate — apply a raw transaction of mutations atomically.",
+          "inputType": "MutateInput",
+          "outputType": "MutateResult",
+          "sourcePath": "packages/tasks-sanity/src/mutate.ts"
+        },
+        {
+          "exportName": "patchDocument",
+          "registeredName": "sanity.patchDocument",
+          "summary": "sanity.patchDocument — apply a targeted patch to a single document.",
+          "inputType": "PatchDocumentInput",
+          "outputType": "SanityDocument",
+          "sourcePath": "packages/tasks-sanity/src/patchDocument.ts"
+        },
+        {
+          "exportName": "query",
+          "registeredName": "sanity.query",
+          "summary": "sanity.query — run a GROQ query against the Content Lake.",
+          "inputType": "QueryInput",
+          "outputType": "QueryResult",
+          "sourcePath": "packages/tasks-sanity/src/query.ts"
+        },
+        {
+          "exportName": "uploadAsset",
+          "registeredName": "sanity.uploadAsset",
+          "summary": "sanity.uploadAsset — upload an image or file to the Content Lake.",
+          "inputType": "UploadAssetInput",
+          "outputType": "AssetDTO",
+          "sourcePath": "packages/tasks-sanity/src/uploadAsset.ts"
+        }
+      ]
+    },
+    {
+      "slug": "scrape",
+      "name": "@render-lab/tasks-scrape",
+      "version": "0.1.0",
+      "description": "Durable web-scrape tasks for Render Workflows: scrape.fetch, scrape.extract.",
+      "readmePath": "packages/tasks-scrape/README.md",
+      "tasks": [
+        {
+          "exportName": "crawl",
+          "registeredName": "scrape.crawl",
+          "summary": "scrape.crawl — bounded BFS crawl following same-host links from a start URL.",
+          "inputType": "CrawlInput",
+          "outputType": "CrawlResult",
+          "sourcePath": "packages/tasks-scrape/src/crawl.ts"
+        },
+        {
+          "exportName": "extractContent",
+          "registeredName": "scrape.extract",
+          "summary": "scrape.extract — pull title, visible text, and links out of HTML.",
+          "inputType": "ExtractInput",
+          "outputType": "ExtractResult",
+          "sourcePath": "packages/tasks-scrape/src/extract.ts"
+        },
+        {
+          "exportName": "extractPageLinks",
+          "registeredName": "scrape.extractLinks",
+          "summary": "scrape.extractLinks — fetch a URL and return its absolute links.",
+          "inputType": "FetchInput",
+          "outputType": "LinksResult",
+          "sourcePath": "packages/tasks-scrape/src/links.ts"
+        },
+        {
+          "exportName": "extractPageMetadata",
+          "registeredName": "scrape.extractMetadata",
+          "summary": "scrape.extractMetadata — fetch a URL and return its head metadata.",
+          "inputType": "FetchInput",
+          "outputType": "MetadataResult",
+          "sourcePath": "packages/tasks-scrape/src/metadata.ts"
+        },
+        {
+          "exportName": "fetchUrl",
+          "registeredName": "scrape.fetch",
+          "summary": "scrape.fetch — fetch a URL and return status + body.",
+          "inputType": "FetchInput",
+          "outputType": "FetchResult",
+          "sourcePath": "packages/tasks-scrape/src/fetch.ts"
+        },
+        {
+          "exportName": "sitemap",
+          "registeredName": "scrape.sitemap",
+          "summary": "scrape.sitemap — fetch a sitemap.xml and return its listed URLs.",
+          "inputType": "FetchInput",
+          "outputType": "SitemapResult",
+          "sourcePath": "packages/tasks-scrape/src/sitemap.ts"
+        },
+        {
+          "exportName": "toMarkdown",
+          "registeredName": "scrape.toMarkdown",
+          "summary": "scrape.toMarkdown — fetch a URL and convert its content to markdown.",
+          "inputType": "FetchInput",
+          "outputType": "ToMarkdownResult",
+          "sourcePath": "packages/tasks-scrape/src/toMarkdown.ts"
+        }
+      ]
+    },
+    {
+      "slug": "sentry",
+      "name": "@render-lab/tasks-sentry",
+      "version": "0.1.0",
+      "description": "Durable Sentry tasks for Render Workflows: sentry.listNewErrors/getIssue/resolveIssue/assignIssue.",
+      "readmePath": "packages/tasks-sentry/README.md",
+      "tasks": [
+        {
+          "exportName": "addComment",
+          "registeredName": "sentry.addComment",
+          "summary": "sentry.addComment — post a note on an issue's activity feed.",
+          "inputType": "AddCommentInput",
+          "outputType": "CommentResult",
+          "sourcePath": "packages/tasks-sentry/src/addComment.ts"
+        },
+        {
+          "exportName": "assignIssue",
+          "registeredName": "sentry.assignIssue",
+          "summary": "sentry.assignIssue — assign an issue to a user or team.",
+          "inputType": "AssignIssueInput",
+          "outputType": "AssignResult",
+          "sourcePath": "packages/tasks-sentry/src/assignIssue.ts"
+        },
+        {
+          "exportName": "getIssue",
+          "registeredName": "sentry.getIssue",
+          "summary": "sentry.getIssue — fetch a single issue by id.",
+          "inputType": "GetIssueInput",
+          "outputType": "SentryIssue",
+          "sourcePath": "packages/tasks-sentry/src/getIssue.ts"
+        },
+        {
+          "exportName": "getLatestEvent",
+          "registeredName": "sentry.getLatestEvent",
+          "summary": "sentry.getLatestEvent — fetch the most recent event for an issue (for triage).",
+          "inputType": "GetLatestEventInput",
+          "outputType": "SentryEvent",
+          "sourcePath": "packages/tasks-sentry/src/getLatestEvent.ts"
+        },
+        {
+          "exportName": "ignoreIssue",
+          "registeredName": "sentry.ignoreIssue",
+          "summary": "sentry.ignoreIssue — mute a noisy issue group.",
+          "inputType": "IgnoreIssueInput",
+          "outputType": "SentryIssue",
+          "sourcePath": "packages/tasks-sentry/src/ignoreIssue.ts"
+        },
+        {
+          "exportName": "listEvents",
+          "registeredName": "sentry.listEvents",
+          "summary": "sentry.listEvents — list recent events (occurrences) for an issue.",
+          "inputType": "ListEventsInput",
+          "outputType": "SentryEvent[]",
+          "sourcePath": "packages/tasks-sentry/src/listEvents.ts"
+        },
+        {
+          "exportName": "listNewErrors",
+          "registeredName": "sentry.listNewErrors",
+          "summary": "sentry.listNewErrors — list a project's issues (defaults to Sentry's own filter).",
+          "inputType": "ListNewErrorsInput",
+          "outputType": "SentryIssue[]",
+          "sourcePath": "packages/tasks-sentry/src/listNewErrors.ts"
+        },
+        {
+          "exportName": "listProjects",
+          "registeredName": "sentry.listProjects",
+          "summary": "sentry.listProjects — list the org's projects.",
+          "inputType": "ListProjectsInput",
+          "outputType": "SentryProject[]",
+          "sourcePath": "packages/tasks-sentry/src/listProjects.ts"
+        },
+        {
+          "exportName": "resolveIssue",
+          "registeredName": "sentry.resolveIssue",
+          "summary": "sentry.resolveIssue — mark an issue resolved.",
+          "inputType": "ResolveIssueInput",
+          "outputType": "ResolveResult",
+          "sourcePath": "packages/tasks-sentry/src/resolveIssue.ts"
+        }
+      ]
+    },
+    {
+      "slug": "shopify",
+      "name": "@render-lab/tasks-shopify",
+      "version": "0.1.0",
+      "description": "Durable Shopify tasks for Render Workflows: shopify.getOrder/listOrders/fulfillOrder/updateInventory.",
+      "readmePath": "packages/tasks-shopify/README.md",
+      "tasks": [
+        {
+          "exportName": "cancelOrder",
+          "registeredName": "shopify.cancelOrder",
+          "summary": "shopify.cancelOrder — cancel an order (optionally with a reason).",
+          "inputType": "CancelOrderInput",
+          "outputType": "Order",
+          "sourcePath": "packages/tasks-shopify/src/cancelOrder.ts"
+        },
+        {
+          "exportName": "createProduct",
+          "registeredName": "shopify.createProduct",
+          "summary": "shopify.createProduct — create a product (optionally with variants).",
+          "inputType": "CreateProductInput",
+          "outputType": "Product",
+          "sourcePath": "packages/tasks-shopify/src/createProduct.ts"
+        },
+        {
+          "exportName": "fulfillOrder",
+          "registeredName": "shopify.fulfillOrder",
+          "summary": "shopify.fulfillOrder — create a fulfillment for an order (optionally with tracking).",
+          "inputType": "FulfillOrderInput",
+          "outputType": "FulfillResult",
+          "sourcePath": "packages/tasks-shopify/src/fulfillOrder.ts"
+        },
+        {
+          "exportName": "getCustomer",
+          "registeredName": "shopify.getCustomer",
+          "summary": "shopify.getCustomer — fetch a single customer by id.",
+          "inputType": "GetCustomerInput",
+          "outputType": "Customer",
+          "sourcePath": "packages/tasks-shopify/src/getCustomer.ts"
+        },
+        {
+          "exportName": "getOrder",
+          "registeredName": "shopify.getOrder",
+          "summary": "shopify.getOrder — fetch a single order (with line items) by id.",
+          "inputType": "GetOrderInput",
+          "outputType": "Order",
+          "sourcePath": "packages/tasks-shopify/src/getOrder.ts"
+        },
+        {
+          "exportName": "getProduct",
+          "registeredName": "shopify.getProduct",
+          "summary": "shopify.getProduct — fetch a single product (with variants) by id.",
+          "inputType": "GetProductInput",
+          "outputType": "Product",
+          "sourcePath": "packages/tasks-shopify/src/getProduct.ts"
+        },
+        {
+          "exportName": "listOrders",
+          "registeredName": "shopify.listOrders",
+          "summary": "shopify.listOrders — list orders filtered by status.",
+          "inputType": "ListOrdersInput",
+          "outputType": "Order[]",
+          "sourcePath": "packages/tasks-shopify/src/listOrders.ts"
+        },
+        {
+          "exportName": "listProducts",
+          "registeredName": "shopify.listProducts",
+          "summary": "shopify.listProducts — list products.",
+          "inputType": "ListProductsInput",
+          "outputType": "Product[]",
+          "sourcePath": "packages/tasks-shopify/src/listProducts.ts"
+        },
+        {
+          "exportName": "refundOrder",
+          "registeredName": "shopify.refundOrder",
+          "summary": "shopify.refundOrder — create a refund on an order (optionally for an amount).",
+          "inputType": "RefundOrderInput",
+          "outputType": "RefundResult",
+          "sourcePath": "packages/tasks-shopify/src/refundOrder.ts"
+        },
+        {
+          "exportName": "searchCustomers",
+          "registeredName": "shopify.searchCustomers",
+          "summary": "shopify.searchCustomers — search customers by a Shopify query string.",
+          "inputType": "SearchCustomersInput",
+          "outputType": "Customer[]",
+          "sourcePath": "packages/tasks-shopify/src/searchCustomers.ts"
+        },
+        {
+          "exportName": "updateInventory",
+          "registeredName": "shopify.updateInventory",
+          "summary": "shopify.updateInventory — adjust an inventory item's available count at a location.",
+          "inputType": "UpdateInventoryInput",
+          "outputType": "UpdateInventoryResult",
+          "sourcePath": "packages/tasks-shopify/src/updateInventory.ts"
+        },
+        {
+          "exportName": "updateProduct",
+          "registeredName": "shopify.updateProduct",
+          "summary": "shopify.updateProduct — update a product's fields (and/or variants) by id.",
+          "inputType": "UpdateProductInput",
+          "outputType": "Product",
+          "sourcePath": "packages/tasks-shopify/src/updateProduct.ts"
+        }
+      ]
+    },
+    {
+      "slug": "slack",
+      "name": "@render-lab/tasks-slack",
+      "version": "0.1.0",
+      "description": "Durable Slack tasks for Render Workflows: slack.postMessage (incoming webhook, console fallback).",
+      "readmePath": "packages/tasks-slack/README.md",
+      "tasks": [
+        {
+          "exportName": "addReaction",
+          "registeredName": "slack.addReaction",
+          "summary": "slack.addReaction — add an emoji reaction to a message (Web API).",
+          "inputType": "AddReactionInput",
+          "outputType": "AddReactionResult",
+          "sourcePath": "packages/tasks-slack/src/addReaction.ts"
+        },
+        {
+          "exportName": "awaitReaction",
+          "registeredName": "slack.awaitReaction",
+          "summary": "slack.awaitReaction — durably block until a matching reaction appears.",
+          "inputType": "AwaitReactionInput",
+          "outputType": "ReactionResult",
+          "sourcePath": "packages/tasks-slack/src/awaitReaction.ts"
+        },
+        {
+          "exportName": "awaitReply",
+          "registeredName": "slack.awaitReply",
+          "summary": "slack.awaitReply — durably block until a reply appears in a thread.",
+          "inputType": "AwaitReplyInput",
+          "outputType": "ReplyResult",
+          "sourcePath": "packages/tasks-slack/src/awaitReply.ts"
+        },
+        {
+          "exportName": "getPermalink",
+          "registeredName": "slack.getPermalink",
+          "summary": "slack.getPermalink — resolve a permalink URL for a message (Web API).",
+          "inputType": "GetPermalinkInput",
+          "outputType": "PermalinkResult",
+          "sourcePath": "packages/tasks-slack/src/getPermalink.ts"
+        },
+        {
+          "exportName": "listChannelHistory",
+          "registeredName": "slack.listChannelHistory",
+          "summary": "slack.listChannelHistory — read recent channel messages (Web API).",
+          "inputType": "ListChannelHistoryInput",
+          "outputType": "ChannelMessage[]",
+          "sourcePath": "packages/tasks-slack/src/listChannelHistory.ts"
+        },
+        {
+          "exportName": "openThread",
+          "registeredName": "slack.openThread",
+          "summary": "slack.openThread — post a root message (Web API) and return its thread ref.",
+          "inputType": "OpenThreadInput",
+          "outputType": "ThreadRef",
+          "sourcePath": "packages/tasks-slack/src/openThread.ts"
+        },
+        {
+          "exportName": "postMessage",
+          "registeredName": "slack.postMessage",
+          "summary": "slack.postMessage — post to an incoming webhook (console fallback if unset).",
+          "inputType": "PostMessageInput",
+          "outputType": "PostMessageResult",
+          "sourcePath": "packages/tasks-slack/src/postMessage.ts"
+        },
+        {
+          "exportName": "scheduleMessage",
+          "registeredName": "slack.scheduleMessage",
+          "summary": "slack.scheduleMessage — schedule a message for a future time (Web API).",
+          "inputType": "ScheduleMessageInput",
+          "outputType": "ScheduleMessageResult",
+          "sourcePath": "packages/tasks-slack/src/scheduleMessage.ts"
+        },
+        {
+          "exportName": "updateMessage",
+          "registeredName": "slack.updateMessage",
+          "summary": "slack.updateMessage — edit an existing message in place (Web API).",
+          "inputType": "UpdateMessageInput",
+          "outputType": "ThreadRef",
+          "sourcePath": "packages/tasks-slack/src/updateMessage.ts"
+        },
+        {
+          "exportName": "uploadFile",
+          "registeredName": "slack.uploadFile",
+          "summary": "slack.uploadFile — upload a text snippet to a channel/thread (Web API).",
+          "inputType": "UploadFileInput",
+          "outputType": "UploadFileResult",
+          "sourcePath": "packages/tasks-slack/src/uploadFile.ts"
+        }
+      ]
+    },
+    {
+      "slug": "strapi",
+      "name": "@render-lab/tasks-strapi",
+      "version": "0.1.0",
+      "description": "Durable Strapi tasks for Render Workflows: strapi.find/findOne/create/update/delete/upload.",
+      "readmePath": "packages/tasks-strapi/README.md",
+      "tasks": [
+        {
+          "exportName": "create",
+          "registeredName": "strapi.create",
+          "summary": "strapi.create — create a document in a collection type.",
+          "inputType": "CreateInput",
+          "outputType": "WriteResult",
+          "sourcePath": "packages/tasks-strapi/src/create.ts"
+        },
+        {
+          "exportName": "deleteDocument",
+          "registeredName": "strapi.delete",
+          "summary": "strapi.delete — delete a document by documentId.",
+          "inputType": "DeleteInput",
+          "outputType": "DeleteResult",
+          "sourcePath": "packages/tasks-strapi/src/deleteDocument.ts"
+        },
+        {
+          "exportName": "deleteMedia",
+          "registeredName": "strapi.deleteMedia",
+          "summary": "strapi.deleteMedia — delete a Media Library file by id.",
+          "inputType": "DeleteMediaInput",
+          "outputType": "MediaFile",
+          "sourcePath": "packages/tasks-strapi/src/deleteMedia.ts"
+        },
+        {
+          "exportName": "find",
+          "registeredName": "strapi.find",
+          "summary": "strapi.find — list documents in a collection type.",
+          "inputType": "FindInput",
+          "outputType": "FindResult",
+          "sourcePath": "packages/tasks-strapi/src/find.ts"
+        },
+        {
+          "exportName": "findMedia",
+          "registeredName": "strapi.findMedia",
+          "summary": "strapi.findMedia — list Media Library files.",
+          "inputType": "FindMediaInput",
+          "outputType": "MediaFile[]",
+          "sourcePath": "packages/tasks-strapi/src/findMedia.ts"
+        },
+        {
+          "exportName": "findOne",
+          "registeredName": "strapi.findOne",
+          "summary": "strapi.findOne — fetch a single document by documentId.",
+          "inputType": "FindOneInput",
+          "outputType": "FindOneResult",
+          "sourcePath": "packages/tasks-strapi/src/findOne.ts"
+        },
+        {
+          "exportName": "update",
+          "registeredName": "strapi.update",
+          "summary": "strapi.update — partially update a document by documentId.",
+          "inputType": "UpdateInput",
+          "outputType": "WriteResult",
+          "sourcePath": "packages/tasks-strapi/src/update.ts"
+        },
+        {
+          "exportName": "upload",
+          "registeredName": "strapi.upload",
+          "summary": "strapi.upload — upload a file to the Media Library.",
+          "inputType": "UploadInput",
+          "outputType": "MediaFile[]",
+          "sourcePath": "packages/tasks-strapi/src/upload.ts"
+        }
+      ]
+    },
+    {
+      "slug": "stripe",
+      "name": "@render-lab/tasks-stripe",
+      "version": "0.1.0",
+      "description": "Durable Stripe tasks for Render Workflows: stripe.getFailedInvoice/retryCharge/dunningStep/refund.",
+      "readmePath": "packages/tasks-stripe/README.md",
+      "tasks": [
+        {
+          "exportName": "cancelSubscription",
+          "registeredName": "stripe.cancelSubscription",
+          "summary": "stripe.cancelSubscription — cancel a subscription now or at period end.",
+          "inputType": "CancelSubscriptionInput",
+          "outputType": "SubscriptionDTO",
+          "sourcePath": "packages/tasks-stripe/src/cancelSubscription.ts"
+        },
+        {
+          "exportName": "createCheckoutSession",
+          "registeredName": "stripe.createCheckoutSession",
+          "summary": "stripe.createCheckoutSession — create a hosted Checkout session.",
+          "inputType": "CreateCheckoutSessionInput",
+          "outputType": "CheckoutSessionDTO",
+          "sourcePath": "packages/tasks-stripe/src/createCheckoutSession.ts"
+        },
+        {
+          "exportName": "createCustomer",
+          "registeredName": "stripe.createCustomer",
+          "summary": "stripe.createCustomer — create a customer and return a CustomerDTO.",
+          "inputType": "CreateCustomerInput",
+          "outputType": "CustomerDTO",
+          "sourcePath": "packages/tasks-stripe/src/createCustomer.ts"
+        },
+        {
+          "exportName": "createInvoice",
+          "registeredName": "stripe.createInvoice",
+          "summary": "stripe.createInvoice — create an invoice as an InvoiceDTO.",
+          "inputType": "CreateInvoiceInput",
+          "outputType": "InvoiceDTO",
+          "sourcePath": "packages/tasks-stripe/src/createInvoice.ts"
+        },
+        {
+          "exportName": "createPaymentIntent",
+          "registeredName": "stripe.createPaymentIntent",
+          "summary": "stripe.createPaymentIntent — create a payment intent.",
+          "inputType": "CreatePaymentIntentInput",
+          "outputType": "PaymentIntentDTO",
+          "sourcePath": "packages/tasks-stripe/src/createPaymentIntent.ts"
+        },
+        {
+          "exportName": "dunningStep",
+          "registeredName": "stripe.dunningStep",
+          "summary": "stripe.dunningStep — attempt payment and classify the dunning outcome.",
+          "inputType": "DunningStepInput",
+          "outputType": "DunningStepResult",
+          "sourcePath": "packages/tasks-stripe/src/dunningStep.ts"
+        },
+        {
+          "exportName": "getCustomer",
+          "registeredName": "stripe.getCustomer",
+          "summary": "stripe.getCustomer — fetch a customer as a CustomerDTO.",
+          "inputType": "GetCustomerInput",
+          "outputType": "CustomerDTO",
+          "sourcePath": "packages/tasks-stripe/src/getCustomer.ts"
+        },
+        {
+          "exportName": "getFailedInvoice",
+          "registeredName": "stripe.getFailedInvoice",
+          "summary": "stripe.getFailedInvoice — fetch an invoice as an InvoiceDTO.",
+          "inputType": "GetFailedInvoiceInput",
+          "outputType": "InvoiceDTO",
+          "sourcePath": "packages/tasks-stripe/src/getFailedInvoice.ts"
+        },
+        {
+          "exportName": "listSubscriptions",
+          "registeredName": "stripe.listSubscriptions",
+          "summary": "stripe.listSubscriptions — list a customer's subscriptions.",
+          "inputType": "ListSubscriptionsInput",
+          "outputType": "SubscriptionDTO[]",
+          "sourcePath": "packages/tasks-stripe/src/listSubscriptions.ts"
+        },
+        {
+          "exportName": "refund",
+          "registeredName": "stripe.refund",
+          "summary": "stripe.refund — refund a charge or payment intent.",
+          "inputType": "RefundInput",
+          "outputType": "RefundResult",
+          "sourcePath": "packages/tasks-stripe/src/refund.ts"
+        },
+        {
+          "exportName": "retryCharge",
+          "registeredName": "stripe.retryCharge",
+          "summary": "stripe.retryCharge — attempt payment on an open invoice.",
+          "inputType": "RetryChargeInput",
+          "outputType": "RetryChargeResult",
+          "sourcePath": "packages/tasks-stripe/src/retryCharge.ts"
+        },
+        {
+          "exportName": "verifyWebhook",
+          "registeredName": "stripe.verifyWebhook",
+          "summary": "stripe.verifyWebhook — verify a webhook signature and return the event.",
+          "inputType": "VerifyWebhookInput",
+          "outputType": "WebhookEventDTO",
+          "sourcePath": "packages/tasks-stripe/src/verifyWebhook.ts"
+        }
+      ]
+    }
+  ]
+}
