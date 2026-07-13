@@ -220,6 +220,19 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `gdrive.search` | ✅ | ⬜ | |
 | `gdrive.export` | ✅ | ⬜ | |
 
+### tasks-render *(first-party control-plane — ADR-0015)*
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `render.getService` | ✅ | ⬜ | |
+| `render.triggerDeploy` | ✅ | ⬜ | |
+| `render.awaitDeploy` | ✅ | ⬜ | |
+| `render.scaleService` | ✅ | ⬜ | |
+| `render.suspendService` | ✅ | ⬜ | |
+| `render.resumeService` | ✅ | ⬜ | |
+| `render.provisionPostgres` | ✅ | ⬜ | |
+| `render.provisionKeyValue` | ✅ | ⬜ | |
+| `render.createPrivateService` | ✅ | ⬜ | |
+
 ---
 
 ## Example workflows

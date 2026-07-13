@@ -114,13 +114,13 @@ stay with the Dashboard / CLI / [Render MCP](../README.md). Lower priority than 
 packs above.
 | Task | Status | Note |
 | --- | --- | --- |
-| `render.triggerDeploy` | ⬜ | Kick a service deploy. |
-| `render.awaitDeploy` | ⬜ | Durably poll until a deploy is live/failed (`pollGate`, like `mergeWhenGreen`). CI/CD promote-or-rollback. |
-| `render.scaleService` | ⬜ | Set instance count / plan — scale up before a batch job, down after. |
-| `render.suspendService` · `render.resumeService` | ⬜ | Cost/ops automation. |
-| `render.provisionPostgres` · `render.provisionKeyValue` | ⬜ | Create data primitives + wait ready (ephemeral envs). |
-| `render.createPrivateService` | ⬜ | Provision a **private service** (the "pserv" ask) + wait ready. A private service is reached over plain private-network HTTP; the only pack-worthy verb is provisioning it. |
-| `render.getService` | ⬜ | Minimal read to resolve ids / poll state (not a full listing API). |
+| `render.triggerDeploy` | ✅ | Kick a service deploy. Non-idempotent fire; pair with `awaitDeploy`. |
+| `render.awaitDeploy` | ✅ | Durably poll until a deploy is live/failed (`pollGate`, like `mergeWhenGreen`). CI/CD promote-or-rollback. |
+| `render.scaleService` | ✅ | Set instance count / plan — scale up before a batch job, down after. |
+| `render.suspendService` · `render.resumeService` | ✅ | Cost/ops automation. |
+| `render.provisionPostgres` · `render.provisionKeyValue` | ✅ | Create data primitives + wait ready (ephemeral envs). Idempotent by name ([ADR-0018](adr/0018-idempotent-provision-find-or-create.md)). |
+| `render.createPrivateService` | ✅ | Provision a **private service** (the "pserv" ask) + wait ready. A private service is reached over plain private-network HTTP; the only pack-worthy verb is provisioning it. Idempotent by name ([ADR-0018](adr/0018-idempotent-provision-find-or-create.md)). |
+| `render.getService` | ✅ | Minimal read to resolve ids / poll state (not a full listing API). |
 
 ---
 
