@@ -1,0 +1,227 @@
+// JSON-serializable DTOs for the render.* control-plane tasks (ADR-0003).
+// Never return a raw Render API object across a task boundary — map it to one of
+// these plain shapes in the port.
+
+import type { GateState } from "@render-lab/tasks-core";
+
+/**
+ * A Render deploy's lifecycle status. The pending states re-poll; `live` is the
+ * success terminal; the rest are failure terminals (see {@link classifyDeploy}).
+ */
+export type DeployStatus =
+  | "created"
+  | "queued"
+  | "build_in_progress"
+  | "update_in_progress"
+  | "pre_deploy_in_progress"
+  | "live"
+  | "build_failed"
+  | "update_failed"
+  | "pre_deploy_failed"
+  | "canceled"
+  | "deactivated";
+
+/**
+ * A Render data primitive's (Postgres / Key Value) provisioning status.
+ * `available` is ready; `creating`/maintenance re-poll; the rest fail.
+ */
+export type ResourceStatus =
+  | "creating"
+  | "available"
+  | "unavailable"
+  | "suspended"
+  | "maintenance_in_progress"
+  | "recovery_in_progress"
+  | "recovery_failed"
+  | "unknown";
+
+/** Minimal Render service, mapped to a plain DTO. */
+export interface ServiceDTO {
+  id: string;
+  name: string;
+  /** e.g. "web_service", "private_service", "background_worker", "cron_job". */
+  type: string;
+  /** True when the service is currently suspended. */
+  suspended: boolean;
+  /** Public (web) or internal (private) URL if the API exposed one, else null. */
+  url: string | null;
+  dashboardUrl: string | null;
+}
+
+/** A Render deploy, mapped to a plain DTO. */
+export interface DeployDTO {
+  id: string;
+  serviceId: string;
+  status: DeployStatus;
+  commitId: string | null;
+}
+
+/** A Render Postgres instance, mapped to a plain DTO. */
+export interface PostgresDTO {
+  id: string;
+  name: string;
+  status: ResourceStatus;
+  plan: string | null;
+  region: string | null;
+}
+
+/** A Render Key Value instance, mapped to a plain DTO. */
+export interface KeyValueDTO {
+  id: string;
+  name: string;
+  status: ResourceStatus;
+  plan: string | null;
+  region: string | null;
+}
+
+// ── Task inputs / outputs ──────────────────────────────────────────────────
+
+/** POST /v1/services/{serviceId}/deploys */
+export interface TriggerDeployInput {
+  serviceId: string;
+  /** Clear the build cache for this deploy. */
+  clearCache?: boolean;
+  /** Deploy a specific commit SHA (defaults to the branch head). */
+  commitId?: string;
+}
+
+export interface TriggerDeployResult {
+  serviceId: string;
+  deployId: string;
+  status: DeployStatus;
+}
+
+/** Durably poll GET /v1/services/{serviceId}/deploys/{deployId} until terminal. */
+export interface AwaitDeployInput {
+  serviceId: string;
+  deployId: string;
+}
+
+export interface AwaitDeployResult {
+  serviceId: string;
+  deployId: string;
+  status: DeployStatus;
+  /** True when the deploy reached `live`. */
+  live: boolean;
+}
+
+/** POST /v1/services/{serviceId}/scale (numInstances) and/or PATCH plan. */
+export interface ScaleServiceInput {
+  serviceId: string;
+  /** Target instance count. */
+  numInstances?: number;
+  /** Target instance plan (e.g. "starter", "standard"). */
+  plan?: string;
+}
+
+export interface ScaleServiceResult {
+  serviceId: string;
+  numInstances: number | null;
+  plan: string | null;
+}
+
+export interface SuspendServiceInput {
+  serviceId: string;
+}
+
+export interface SuspendServiceResult {
+  serviceId: string;
+  suspended: boolean;
+}
+
+export interface ResumeServiceInput {
+  serviceId: string;
+}
+
+export interface ResumeServiceResult {
+  serviceId: string;
+  suspended: boolean;
+}
+
+/** POST /v1/postgres, then poll until `available`. Idempotent by `name`. */
+export interface ProvisionPostgresInput {
+  name: string;
+  /** Owner (team/user) id; defaults to RENDER_OWNER_ID. */
+  ownerId?: string;
+  plan?: string;
+  region?: string;
+  /** Postgres major version, e.g. "16". */
+  version?: string;
+  databaseName?: string;
+  databaseUser?: string;
+}
+
+/** POST /v1/key-value, then poll until `available`. Idempotent by `name`. */
+export interface ProvisionKeyValueInput {
+  name: string;
+  /** Owner (team/user) id; defaults to RENDER_OWNER_ID. */
+  ownerId?: string;
+  plan?: string;
+  region?: string;
+  /** Eviction policy, e.g. "allkeys-lru", "noeviction". */
+  maxmemoryPolicy?: string;
+}
+
+/**
+ * POST /v1/services (type=private_service), then poll its initial deploy until
+ * live. Idempotent by `name`. A source is required: a git `repo` (+`branch`) or
+ * a container `image`.
+ */
+export interface CreatePrivateServiceInput {
+  name: string;
+  /** Owner (team/user) id; defaults to RENDER_OWNER_ID. */
+  ownerId?: string;
+  region?: string;
+  plan?: string;
+  /** Git repo URL to deploy (mutually exclusive with `image`). */
+  repo?: string;
+  /** Branch to track when deploying from `repo`. */
+  branch?: string;
+  /** Container image URL to deploy (mutually exclusive with `repo`). */
+  image?: string;
+  /** Non-secret env vars to seed the service with. */
+  envVars?: Array<{ key: string; value: string }>;
+}
+
+export interface CreatePrivateServiceResult {
+  serviceId: string;
+  name: string;
+  status: DeployStatus;
+  live: boolean;
+  url: string | null;
+}
+
+export interface GetServiceInput {
+  serviceId: string;
+}
+
+// ── Status classification (pure — the poll gates share these) ────────────────
+
+/** Deploy statuses that mean "give up and alert a human". */
+const DEPLOY_FAILED: ReadonlySet<string> = new Set([
+  "build_failed",
+  "update_failed",
+  "pre_deploy_failed",
+  "canceled",
+  "deactivated",
+]);
+
+/** Map a deploy status to a {@link GateState} for `pollGate`. */
+export function classifyDeploy(status: string): GateState {
+  if (status === "live") return "done";
+  if (DEPLOY_FAILED.has(status)) return "fail";
+  return "wait";
+}
+
+/** Resource statuses that mean "give up and alert a human". */
+const RESOURCE_FAILED: ReadonlySet<string> = new Set([
+  "unavailable",
+  "recovery_failed",
+]);
+
+/** Map a Postgres/Key Value status to a {@link GateState} for `pollGate`. */
+export function classifyResource(status: string): GateState {
+  if (status === "available") return "done";
+  if (RESOURCE_FAILED.has(status)) return "fail";
+  return "wait";
+}
