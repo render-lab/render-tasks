@@ -15,3 +15,14 @@ export {
 } from "./http.js";
 export { isRetryable } from "./retryable.js";
 export { pollUntil, pollGate, awaitRetry, type GateState } from "./poll.js";
+export {
+  boundedText,
+  boundedBinary,
+  assertByteLimit,
+  validateByteLimit,
+  MAX_TEXT_BYTES,
+  MAX_BINARY_BYTES,
+  type BoundedText,
+  type BoundedBinary,
+  type BoundedCollection,
+} from "./bounded.js";
