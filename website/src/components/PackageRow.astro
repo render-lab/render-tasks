@@ -3,12 +3,14 @@ import type { CatalogPackage } from "../lib/types.js";
 
 interface Props {
   entry: CatalogPackage;
+  category?: string;
 }
 
-const { entry } = Astro.props;
+const { entry, category } = Astro.props;
 const searchText = [
   entry.name,
   entry.description,
+  category ?? "",
   ...entry.tasks.flatMap((task) => [task.registeredName, task.summary]),
 ]
   .join(" ")
@@ -109,24 +111,19 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
   }
 
   .task-preview li {
-    align-items: center;
     background: var(--sl-color-bg-inline-code);
-    border: 1px solid var(--sl-color-hairline-light);
-    block-size: 2rem;
-    box-sizing: border-box;
-    display: inline-flex;
+    color: var(--sl-color-text);
     font-family: var(--font-mono);
-    font-size: var(--sl-text-xs);
-    line-height: 1;
+    font-size: 0.6875rem;
+    line-height: 1.4;
     margin: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
-    padding: 0 0.45rem;
+    padding: 0.1rem 0.35rem;
   }
 
   .task-preview .remaining-tasks {
     background: transparent;
-    border-color: transparent;
     color: var(--sl-color-gray-3);
   }
 

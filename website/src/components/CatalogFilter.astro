@@ -6,7 +6,7 @@ interface Props {
 const { total } = Astro.props;
 ---
 
-<div class="mb-8 border-y border-(--sl-color-hairline-light) py-5">
+<div class="mb-8 border-t border-(--sl-color-hairline-light) pt-5">
   <label class="mb-2 block text-sm font-semibold" for="catalog-filter">
     Filter task packs
   </label>
@@ -34,6 +34,9 @@ const { total } = Astro.props;
   const cards = Array.from(
     document.querySelectorAll<HTMLElement>("[data-package-row]"),
   );
+  const groups = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-catalog-group]"),
+  );
 
   function filterCatalog(): void {
     const query = input?.value.trim().toLowerCase() ?? "";
@@ -43,6 +46,13 @@ const { total } = Astro.props;
       const matches = card.dataset.search?.includes(query) ?? false;
       card.hidden = !matches;
       if (matches) visible += 1;
+    }
+
+    for (const group of groups) {
+      const hasVisibleRow = group.querySelector(
+        "[data-package-row]:not([hidden])",
+      );
+      group.hidden = !hasVisibleRow;
     }
 
     if (status) {

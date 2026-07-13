@@ -2,10 +2,27 @@
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import CatalogFilter from "../../components/CatalogFilter.astro";
 import PackageRow from "../../components/PackageRow.astro";
+import {
+  categoryForSlug,
+  categoryOrder,
+  type Category,
+} from "../../data/packageCategories.js";
 import catalog from "../../generated/catalog.json";
-import type { Catalog } from "../../lib/types.js";
+import type { Catalog, CatalogPackage } from "../../lib/types.js";
 
 const typedCatalog = catalog as Catalog;
+
+const grouped = new Map<Category, CatalogPackage[]>();
+for (const entry of typedCatalog.packages) {
+  const category = categoryForSlug(entry.slug);
+  const bucket = grouped.get(category) ?? [];
+  bucket.push(entry);
+  grouped.set(category, bucket);
+}
+
+const groups = categoryOrder
+  .map((category) => ({ category, packages: grouped.get(category) ?? [] }))
+  .filter((group) => group.packages.length > 0);
 ---
 
 <StarlightPage
@@ -22,13 +39,18 @@ const typedCatalog = catalog as Catalog;
 
   <CatalogFilter total={typedCatalog.packages.length} />
 
-  <div class="package-directory">
-    {
-      typedCatalog.packages.map((entry) => (
-        <PackageRow entry={entry} />
-      ))
-    }
-  </div>
+  {
+    groups.map((group) => (
+      <section class="catalog-group" data-catalog-group>
+        <h2 class="catalog-group-title">{group.category}</h2>
+        <div class="package-directory">
+          {group.packages.map((entry) => (
+            <PackageRow entry={entry} category={group.category} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
 
   <div
     class="mt-6 border border-(--sl-color-hairline-light) p-6 text-center"
@@ -43,7 +65,22 @@ const typedCatalog = catalog as Catalog;
 </StarlightPage>
 
 <style>
+  .catalog-group {
+    margin-top: 2.5rem;
+  }
+
+  .catalog-group-title {
+    color: var(--sl-color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
   .package-directory {
     border-bottom: 1px solid var(--sl-color-hairline-light);
+    margin-top: 1rem;
   }
 </style>
