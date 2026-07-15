@@ -622,4 +622,29 @@ describe("commitFilesImpl", () => {
       ),
     ).rejects.toThrow(/expected head/i);
   });
+
+  it("rejects oversized input without allocating a payload-sized byte array", async () => {
+    const originalUint8Array = globalThis.Uint8Array;
+    const uint8Array = vi.fn(function (
+      this: Uint8Array,
+      length: number,
+    ) {
+      return new originalUint8Array(length);
+    });
+    globalThis.Uint8Array = uint8Array as unknown as Uint8ArrayConstructor;
+    try {
+      await expect(
+        commitFilesImpl({
+          owner: "o",
+          repo: "r",
+          branch: "main",
+          message: "oversized",
+          files: [{ path: "big.txt", content: "x".repeat(3_500_001) }],
+        }),
+      ).rejects.toThrow(/above the maxBytes limit/);
+      expect(uint8Array).not.toHaveBeenCalledWith(3_500_001);
+    } finally {
+      globalThis.Uint8Array = originalUint8Array;
+    }
+  });
 });

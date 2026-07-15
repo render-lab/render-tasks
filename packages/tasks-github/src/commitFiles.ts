@@ -1,4 +1,3 @@
-import { assertByteLimit } from "@render-lab/tasks-core";
 import { task } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
@@ -10,6 +9,15 @@ function contentBytes(file: CommitFilesFileInput): number {
   return file.encoding === "base64"
     ? Buffer.from(file.content, "base64").byteLength
     : Buffer.byteLength(file.content, "utf8");
+}
+
+function assertTotalByteLimit(totalBytes: number): void {
+  if (totalBytes > MAX_COMMIT_FILES_BYTES) {
+    throw new Error(
+      `github.commitFiles payload is ${totalBytes} bytes, above the maxBytes limit of ${MAX_COMMIT_FILES_BYTES}. ` +
+        "Narrow the request or write it to an external destination and return a reference.",
+    );
+  }
 }
 
 function validateFiles(files: CommitFilesFileInput[]): void {
@@ -28,7 +36,7 @@ function validateFiles(files: CommitFilesFileInput[]): void {
     seen.add(file.path);
     totalBytes += contentBytes(file);
   }
-  assertByteLimit("github.commitFiles payload", new Uint8Array(totalBytes), MAX_COMMIT_FILES_BYTES);
+  assertTotalByteLimit(totalBytes);
 }
 
 /** Raw implementation of github.commitFiles. */
