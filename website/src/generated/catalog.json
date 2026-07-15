@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-15T12:51:10.420Z",
+  "generatedAt": "2026-07-15T13:16:54.060Z",
   "packages": [
     {
       "slug": "agent",
@@ -1395,7 +1395,7 @@
     {
       "slug": "github",
       "name": "@render-lab/tasks-github",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Automate issues, pull requests, reviews, repository files, labels, merges, and Actions workflows.",
       "readmePath": "packages/tasks-github/README.md",
       "tasks": [
@@ -1424,6 +1424,14 @@
           "sourcePath": "packages/tasks-github/src/commitFile.ts"
         },
         {
+          "exportName": "commitFiles",
+          "registeredName": "github.commitFiles",
+          "summary": "Commit multiple bounded file updates to one branch.",
+          "inputType": "CommitFilesInput",
+          "outputType": "CommitFilesResult",
+          "sourcePath": "packages/tasks-github/src/commitFiles.ts"
+        },
+        {
           "exportName": "createIssue",
           "registeredName": "github.createIssue",
           "summary": "Open a new issue and return it as an IssueDTO.",
@@ -1432,12 +1440,36 @@
           "sourcePath": "packages/tasks-github/src/createIssue.ts"
         },
         {
+          "exportName": "deleteRepository",
+          "registeredName": "github.deleteRepository",
+          "summary": "Delete a repository, treating 404 as already deleted.",
+          "inputType": "DeleteRepositoryInput",
+          "outputType": "DeleteRepositoryResult",
+          "sourcePath": "packages/tasks-github/src/deleteRepository.ts"
+        },
+        {
           "exportName": "dispatchWorkflow",
           "registeredName": "github.dispatchWorkflow",
           "summary": "Trigger a GitHub Actions workflow run.",
           "inputType": "DispatchWorkflowInput",
           "outputType": "DispatchResult",
           "sourcePath": "packages/tasks-github/src/dispatchWorkflow.ts"
+        },
+        {
+          "exportName": "ensureOrganizationRepository",
+          "registeredName": "github.ensureOrganizationRepository",
+          "summary": "Find or create an organization repository.",
+          "inputType": "EnsureOrganizationRepositoryInput",
+          "outputType": "EnsureOrganizationRepositoryResult",
+          "sourcePath": "packages/tasks-github/src/ensureOrganizationRepository.ts"
+        },
+        {
+          "exportName": "getBranch",
+          "registeredName": "github.getBranch",
+          "summary": "Fetch one branch's head commit metadata.",
+          "inputType": "GetBranchInput",
+          "outputType": "GetBranchResult",
+          "sourcePath": "packages/tasks-github/src/getBranch.ts"
         },
         {
           "exportName": "getFileContents",
@@ -1464,12 +1496,28 @@
           "sourcePath": "packages/tasks-github/src/getPR.ts"
         },
         {
+          "exportName": "getRepository",
+          "registeredName": "github.getRepository",
+          "summary": "Fetch one GitHub repository as a RepositoryDTO.",
+          "inputType": "GetRepositoryInput",
+          "outputType": "GetRepositoryResult",
+          "sourcePath": "packages/tasks-github/src/getRepository.ts"
+        },
+        {
           "exportName": "listNewIssues",
           "registeredName": "github.listNewIssues",
           "summary": "Open issues in a repo, newest first.",
           "inputType": "ListNewIssuesInput",
           "outputType": "IssueDTO[]",
           "sourcePath": "packages/tasks-github/src/listNewIssues.ts"
+        },
+        {
+          "exportName": "listOrganizationRepositories",
+          "registeredName": "github.listOrganizationRepositories",
+          "summary": "List repositories in one GitHub organization.",
+          "inputType": "ListOrganizationRepositoriesInput",
+          "outputType": "ListOrganizationRepositoriesResult",
+          "sourcePath": "packages/tasks-github/src/listOrganizationRepositories.ts"
         },
         {
           "exportName": "mergeWhenGreen",
@@ -1510,6 +1558,14 @@
           "inputType": "UpdateIssueInput",
           "outputType": "IssueDTO",
           "sourcePath": "packages/tasks-github/src/updateIssue.ts"
+        },
+        {
+          "exportName": "updateRepository",
+          "registeredName": "github.updateRepository",
+          "summary": "Update convergent repository settings.",
+          "inputType": "UpdateRepositoryInput",
+          "outputType": "UpdateRepositoryResult",
+          "sourcePath": "packages/tasks-github/src/updateRepository.ts"
         }
       ]
     },
@@ -2422,7 +2478,7 @@
     {
       "slug": "notion",
       "name": "@render-lab/tasks-notion",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Query databases, create or update pages, append content, and convert pages to Markdown.",
       "readmePath": "packages/tasks-notion/README.md",
       "tasks": [
@@ -2443,6 +2499,14 @@
           "sourcePath": "packages/tasks-notion/src/archivePage.ts"
         },
         {
+          "exportName": "createComment",
+          "registeredName": "notion.createComment",
+          "summary": "Create a Notion page or block comment.",
+          "inputType": "CreateCommentInput",
+          "outputType": "CommentDTO",
+          "sourcePath": "packages/tasks-notion/src/createComment.ts"
+        },
+        {
           "exportName": "createDatabase",
           "registeredName": "notion.createDatabase",
           "summary": "Create a database under a page to bootstrap a tracker.",
@@ -2457,6 +2521,14 @@
           "inputType": "GetPageInput",
           "outputType": "PageDTO",
           "sourcePath": "packages/tasks-notion/src/getPage.ts"
+        },
+        {
+          "exportName": "listComments",
+          "registeredName": "notion.listComments",
+          "summary": "List comments for a Notion page or block.",
+          "inputType": "ListCommentsInput",
+          "outputType": "ListCommentsResult",
+          "sourcePath": "packages/tasks-notion/src/listComments.ts"
         },
         {
           "exportName": "listUsers",
@@ -2481,6 +2553,14 @@
           "inputType": "QueryDatabaseInput",
           "outputType": "PageDTO[]",
           "sourcePath": "packages/tasks-notion/src/queryDatabase.ts"
+        },
+        {
+          "exportName": "queryDataSource",
+          "registeredName": "notion.queryDataSource",
+          "summary": "Pages in a data source, flattened to DTOs.",
+          "inputType": "QueryDataSourceInput",
+          "outputType": "QueryDataSourceResult",
+          "sourcePath": "packages/tasks-notion/src/queryDataSource.ts"
         },
         {
           "exportName": "search",
@@ -2916,7 +2996,7 @@
     {
       "slug": "render",
       "name": "@render-lab/tasks-render",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [
@@ -2935,6 +3015,22 @@
           "inputType": "CreatePrivateServiceInput",
           "outputType": "CreatePrivateServiceResult",
           "sourcePath": "packages/tasks-render/src/createPrivateService.ts"
+        },
+        {
+          "exportName": "deleteResource",
+          "registeredName": "render.deleteResource",
+          "summary": "Delete a Render resource, treating missing resources as already deleted.",
+          "inputType": "DeleteResourceInput",
+          "outputType": "DeleteResourceResult",
+          "sourcePath": "packages/tasks-render/src/deleteResource.ts"
+        },
+        {
+          "exportName": "getDeployDiagnostics",
+          "registeredName": "render.getDeployDiagnostics",
+          "summary": "Return bounded deploy status and log diagnostics.",
+          "inputType": "GetDeployDiagnosticsInput",
+          "outputType": "DeployDiagnosticsResult",
+          "sourcePath": "packages/tasks-render/src/getDeployDiagnostics.ts"
         },
         {
           "exportName": "getService",
@@ -2959,6 +3055,14 @@
           "inputType": "ProvisionPostgresInput",
           "outputType": "PostgresDTO",
           "sourcePath": "packages/tasks-render/src/provisionPostgres.ts"
+        },
+        {
+          "exportName": "provisionService",
+          "registeredName": "render.provisionService",
+          "summary": "Provision or reconcile a Render service and wait for its deploy.",
+          "inputType": "ProvisionServiceInput",
+          "outputType": "ProvisionServiceResult",
+          "sourcePath": "packages/tasks-render/src/provisionService.ts"
         },
         {
           "exportName": "resumeService",
