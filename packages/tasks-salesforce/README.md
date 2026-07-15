@@ -1,5 +1,7 @@
 # @render-lab/tasks-salesforce
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Salesforce](https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/) REST and Bulk API 2.0 tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack talks to the Salesforce REST and Bulk API 2.0 over HTTP directly rather than through a helper library. A helper would retry, poll, and paginate internally, hiding each attempt from Render Workflows. Direct HTTP keeps every poll, result page, and retry as one observable durable run, with the baked-in retry policy as the single source of truth (vendor retries are off). All calls are pinned to API version **`v67.0`** under `/services/data/v67.0`.

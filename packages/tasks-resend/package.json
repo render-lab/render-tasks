@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-resend",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Resend email tasks for Render Workflows: resend.send, resend.template, resend.awaitReply (Resend via fetch, console fallback).",
   "type": "module",
   "main": "./dist/index.js",

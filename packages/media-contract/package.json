@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/media-contract",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Registration-free bounded media handoff contract shared by Render task packs: JSON-safe media sources, destinations, results, and validation.",
   "type": "module",
   "main": "./dist/index.js",

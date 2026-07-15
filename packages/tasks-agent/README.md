@@ -1,5 +1,7 @@
 # @render-lab/tasks-agent
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable ReAct **agent** tasks for [Render Workflows](https://render.com/docs/workflows). A crash-safe agent loop where every reasoning step and every tool call is a durable subtask — so an agent that dies mid-loop resumes exactly where it left off.
 
 ```ts

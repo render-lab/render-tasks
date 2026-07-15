@@ -1,5 +1,7 @@
 # @render-lab/tasks-launchdarkly
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [LaunchDarkly](https://launchdarkly.com) flag, approval, and scheduled-change tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This is a **vendor-first** pack: it talks to the LaunchDarkly REST API v2 directly over `fetch` rather than through the official SDK. A vendor SDK retries, polls, and paginates internally, which would hide each attempt from Render Workflows. Direct HTTP keeps every read, convergent patch, poll, and retry as one observable durable run, with the baked-in retry policy as the single source of truth (vendor retries are off).

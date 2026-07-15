@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-strapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Strapi tasks for Render Workflows: strapi.find/findOne/create/update/delete/upload.",
   "type": "module",
   "main": "./dist/index.js",

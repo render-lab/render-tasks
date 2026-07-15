@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-langsmith",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable LangSmith dataset, experiment, comparison, review, and Engine webhook tools for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",

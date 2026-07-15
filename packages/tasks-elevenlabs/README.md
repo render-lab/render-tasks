@@ -1,5 +1,7 @@
 # @render-lab/tasks-elevenlabs
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [ElevenLabs](https://elevenlabs.io) voice and audio tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack wraps the official `@elevenlabs/elevenlabs-js` SDK with vendor retries turned off (`{ maxRetries: 0 }` on every request), so each attempt is one observable durable run and the baked-in retry policy is the single source of truth (ADR-0005). Binary audio never crosses a task boundary as a `Buffer`, stream, or SDK object — it crosses only as the shared bounded-media handoff from [`@render-lab/media-contract`](../media-contract) (ADR-0003, ADR-0021): a URL/data-URI input source or a URL/base64/uploaded result.

@@ -1,5 +1,7 @@
 # @render-lab/tasks-e2b
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [E2B](https://e2b.dev) sandbox tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack runs commands, executes code, and moves files inside an E2B sandbox as durable, JSON-only tasks. It follows a **reconnect-per-operation** model: no long-lived `Sandbox` handle is passed between tasks. Each task takes a `sandboxId`, reconnects through the `@e2b/code-interpreter` SDK, performs one bounded operation, and returns plain data. This keeps every attempt a single observable durable run and means only sandbox ids ever cross a task boundary — never a `Sandbox`, `Execution`, `Buffer`, `Date`, or vendor error (ADR-0003). The baked-in retry policy is the single source of truth; the E2B SDK does no automatic API retries.

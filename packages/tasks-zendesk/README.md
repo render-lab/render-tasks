@@ -1,5 +1,7 @@
 # @render-lab/tasks-zendesk
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Zendesk](https://developer.zendesk.com/api-reference/) Support tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack talks to the Zendesk Support API v2 over direct HTTP rather than through a helper library. Zendesk's helpers paginate, poll job statuses, and retry internally, which would hide each attempt from Render Workflows. Direct HTTP keeps every cursor page, incremental-export step, and bulk-job poll as one observable durable run, with the baked-in retry policy as the single source of truth (vendor retries are off).

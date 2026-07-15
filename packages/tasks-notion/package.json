@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-notion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Notion tasks for Render Workflows: notion.queryDatabase, notion.upsertPage, notion.appendBlock, notion.pageToMarkdown.",
   "type": "module",
   "main": "./dist/index.js",

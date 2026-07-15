@@ -1,5 +1,7 @@
 # @render-lab/tasks-datadog
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Datadog](https://www.datadoghq.com) monitor, incident, downtime, and event tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack talks to the Datadog v1/v2 REST APIs directly rather than through a vendor SDK. An SDK retries, polls, and paginates internally, which would hide each attempt from Render Workflows. Direct HTTP keeps every poll, page fetch, and retry as one observable durable run, with the baked-in retry policy as the single source of truth (vendor retries are off). Datadog is a tool teams *choose*, so it ships as a vendor-first brand pack (ADR-0013).

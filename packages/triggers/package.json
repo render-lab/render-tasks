@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/triggers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Trigger layer for Render Workflows: an HTTP/webhook dispatch server and a cron helper that start workflow runs via the Render SDK.",
   "type": "module",
   "main": "./dist/index.js",

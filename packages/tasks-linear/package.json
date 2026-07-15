@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-linear",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Linear tasks for Render Workflows: linear.createIssue/moveIssue/commentOnIssue/listCycleIssues/linkPR.",
   "type": "module",
   "main": "./dist/index.js",

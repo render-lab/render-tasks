@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-workos",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable WorkOS organization, invitation, directory, and event tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",

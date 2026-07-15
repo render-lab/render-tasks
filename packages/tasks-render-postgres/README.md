@@ -1,5 +1,7 @@
 # @render-lab/tasks-render-postgres
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Render Postgres](https://render.com/docs/postgresql) tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack
 ([ADR-0015](../../docs/adr/0015-render-first-party-primitive-packs.md)): it owns the

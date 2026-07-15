@@ -1,5 +1,7 @@
 # @render-lab/triggers
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 The **trigger layer** for [Render Workflows](https://render.com/docs/workflows). Workflows have no built-in scheduler or HTTP entry point — a run is started by an SDK/API call. This package gives you the two triggers you deploy *alongside* a workflow:
 
 - **`createDispatchServer` / `serveDispatchServer`** — a [Hono](https://hono.dev) web service: an on-demand HTTP dispatcher plus signed inbound webhooks.

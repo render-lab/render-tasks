@@ -1,5 +1,7 @@
 # @render-lab/tasks-exa
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Exa](https://exa.ai) tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack wraps the official `exa-js` SDK but never calls its convenience waiters (`agent.runs.pollUntilFinished`, `agent.runs.createAndWait`, `websets.waitUntilIdle`). Those hide the waiting inside a single opaque call; here the durable task retry owns the waiting, so every poll of an agent run or Webset is one observable durable run. Only package-owned JSON DTOs cross a task boundary — no `exa-js` type leaks out (ADR-0003). Vendor retries are off (`exa-js` has no configurable retry); the baked-in retry policy is the single source of truth.

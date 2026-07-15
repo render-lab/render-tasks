@@ -1,5 +1,7 @@
 # @render-lab/tasks-pinecone
 
+> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+
 Durable [Pinecone](https://www.pinecone.io) vector and bulk-import tasks for [Render Workflows](https://render.com/docs/workflows).
 
 This pack wraps the official `@pinecone-database/pinecone` SDK, but constructs it with `maxRetries: 0` so vendor retries are **off**. The SDK's internal retry and backoff would collapse several attempts into one opaque call and hide them from Render Workflows. With vendor retries disabled, the baked-in durable retry policy is the single source of truth: every poll and every attempt is one observable durable run (ADR-0005). Only JSON-serializable DTOs cross a task boundary — no SDK object, `Date`, or vendor error ever escapes (ADR-0003); `createdAt`/`finishedAt` cross as ISO-8601 strings.

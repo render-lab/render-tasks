@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-figma",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Figma tasks for Render Workflows: figma.getFile/exportFrame/listComments.",
   "type": "module",
   "main": "./dist/index.js",

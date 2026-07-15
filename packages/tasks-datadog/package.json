@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-datadog",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Durable Datadog monitor, incident, downtime, and event tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
