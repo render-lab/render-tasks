@@ -3,13 +3,21 @@ import type {
   CodeHitDTO,
   CommentResult,
   CommitFileResult,
+  CommitFilesFileInput,
   DispatchResult,
   FileContentsDTO,
   IssueDTO,
+  ListOrganizationRepositoriesInput,
+  ListOrganizationRepositoriesResult,
   MergeResult,
   PullRequestDTO,
   PullRequestDetailDTO,
+  BranchDTO,
+  RepositoryDTO,
+  RepositoryVisibility,
   ReviewResult,
+  UpdateRepositoryInput,
+  EnsureOrganizationRepositoryInput,
 } from "./types.js";
 
 /** Aggregate CI state of a PR's head commit. */
@@ -119,6 +127,46 @@ export interface GitHubPort {
       sha?: string;
     },
   ): Promise<CommitFileResult>;
+  getRepository(owner: string, repo: string): Promise<RepositoryDTO>;
+  createOrganizationRepository(
+    org: string,
+    input: Omit<EnsureOrganizationRepositoryInput, "org">,
+  ): Promise<RepositoryDTO>;
+  updateRepository(
+    owner: string,
+    repo: string,
+    input: Omit<UpdateRepositoryInput, "owner" | "repo">,
+  ): Promise<RepositoryDTO>;
+  deleteRepository(owner: string, repo: string): Promise<{ alreadyMissing: boolean }>;
+  listOrganizationRepositories(
+    org: string,
+    input: Omit<ListOrganizationRepositoriesInput, "org">,
+  ): Promise<ListOrganizationRepositoriesResult>;
+  getBranch(owner: string, repo: string, branch: string): Promise<BranchDTO>;
+  getRef(
+    owner: string,
+    repo: string,
+    branch: string,
+  ): Promise<{ sha: string; treeSha: string }>;
+  createBlob(
+    owner: string,
+    repo: string,
+    input: Pick<CommitFilesFileInput, "content" | "encoding">,
+  ): Promise<{ sha: string }>;
+  createTree(
+    owner: string,
+    repo: string,
+    input: {
+      baseTree: string;
+      tree: Array<{ path: string; mode: "100644" | "100755"; type: "blob"; sha: string }>;
+    },
+  ): Promise<{ sha: string }>;
+  createCommit(
+    owner: string,
+    repo: string,
+    input: { message: string; treeSha: string; parentSha: string },
+  ): Promise<{ sha: string }>;
+  updateRef(owner: string, repo: string, branch: string, sha: string): Promise<void>;
 }
 
 export interface GitHubDeps {
@@ -211,6 +259,61 @@ export function toFileContentsDTO(raw: RawFileContent): FileContentsDTO {
       ? Buffer.from(raw.content, "base64").toString("utf-8")
       : raw.content;
   return { path: raw.path, content, sha: raw.sha, encoding: "utf-8" };
+}
+
+export interface RawRepository {
+  id: number;
+  node_id?: string;
+  name: string;
+  full_name: string;
+  owner?: { login?: string };
+  html_url: string;
+  clone_url?: string;
+  ssh_url?: string;
+  default_branch?: string;
+  visibility?: string;
+  private?: boolean;
+  is_template?: boolean;
+  archived?: boolean;
+  disabled?: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+  pushed_at?: string | null;
+}
+
+export function toRepositoryDTO(raw: RawRepository): RepositoryDTO {
+  const visibility = (raw.visibility ??
+    (raw.private ? "private" : "public")) as RepositoryVisibility;
+  return {
+    id: raw.id,
+    nodeId: raw.node_id ?? "",
+    owner: raw.owner?.login ?? raw.full_name.split("/")[0] ?? "",
+    name: raw.name,
+    fullName: raw.full_name,
+    htmlUrl: raw.html_url,
+    cloneUrl: raw.clone_url ?? "",
+    sshUrl: raw.ssh_url ?? "",
+    defaultBranch: raw.default_branch ?? "",
+    visibility,
+    isTemplate: raw.is_template ?? false,
+    archived: raw.archived ?? false,
+    disabled: raw.disabled ?? false,
+    createdAt: raw.created_at ?? "",
+    updatedAt: raw.updated_at ?? "",
+    pushedAt: raw.pushed_at ?? null,
+  };
+}
+
+export function toBranchDTO(raw: {
+  name: string;
+  commit: { sha: string };
+  protected?: boolean;
+}): BranchDTO {
+  return {
+    name: raw.name,
+    commitSha: raw.commit.sha,
+    protected: raw.protected ?? false,
+  };
 }
 
 /**
@@ -488,6 +591,142 @@ export function octokitPort(): GitHubPort {
         contentSha: data.content?.sha ?? "",
         path: input.path,
       };
+    },
+    async getRepository(owner, repo) {
+      const { data } = await get().repos.get({ owner, repo });
+      return toRepositoryDTO(data);
+    },
+    async createOrganizationRepository(org, input) {
+      const { data } = await get().repos.createInOrg({
+        org,
+        name: input.name,
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.homepage !== undefined ? { homepage: input.homepage } : {}),
+        ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+        ...(input.hasIssues !== undefined ? { has_issues: input.hasIssues } : {}),
+        ...(input.hasProjects !== undefined ? { has_projects: input.hasProjects } : {}),
+        ...(input.hasWiki !== undefined ? { has_wiki: input.hasWiki } : {}),
+        ...(input.hasDiscussions !== undefined
+          ? { has_discussions: input.hasDiscussions }
+          : {}),
+        ...(input.isTemplate !== undefined ? { is_template: input.isTemplate } : {}),
+        ...(input.autoInit !== undefined ? { auto_init: input.autoInit } : {}),
+        ...(input.gitignoreTemplate !== undefined
+          ? { gitignore_template: input.gitignoreTemplate }
+          : {}),
+        ...(input.licenseTemplate !== undefined
+          ? { license_template: input.licenseTemplate }
+          : {}),
+      } as never);
+      return toRepositoryDTO(data);
+    },
+    async updateRepository(owner, repo, input) {
+      const { data } = await get().repos.update({
+        owner,
+        repo,
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.homepage !== undefined ? { homepage: input.homepage } : {}),
+        ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
+        ...(input.defaultBranch !== undefined ? { default_branch: input.defaultBranch } : {}),
+        ...(input.hasIssues !== undefined ? { has_issues: input.hasIssues } : {}),
+        ...(input.hasProjects !== undefined ? { has_projects: input.hasProjects } : {}),
+        ...(input.hasWiki !== undefined ? { has_wiki: input.hasWiki } : {}),
+        ...(input.hasDiscussions !== undefined
+          ? { has_discussions: input.hasDiscussions }
+          : {}),
+        ...(input.isTemplate !== undefined ? { is_template: input.isTemplate } : {}),
+        ...(input.archived !== undefined ? { archived: input.archived } : {}),
+      } as never);
+      return toRepositoryDTO(data);
+    },
+    async deleteRepository(owner, repo) {
+      try {
+        await get().repos.delete({ owner, repo });
+        return { alreadyMissing: false };
+      } catch (err: unknown) {
+        if ((err as { status?: number })?.status === 404) {
+          return { alreadyMissing: true };
+        }
+        throw err;
+      }
+    },
+    async listOrganizationRepositories(org, input) {
+      const perPage = input.pageSize ?? 100;
+      const limit = input.limit ?? 100;
+      let page = input.startPage ?? 1;
+      const repositories: RepositoryDTO[] = [];
+      while (repositories.length < limit) {
+        const { data } = await get().repos.listForOrg({
+          org,
+          type: input.type ?? "all",
+          ...(input.sort !== undefined ? { sort: input.sort } : {}),
+          ...(input.direction !== undefined ? { direction: input.direction } : {}),
+          per_page: perPage,
+          page,
+        });
+        for (const raw of data) {
+          const dto = toRepositoryDTO(raw);
+          if (input.namePrefix && !dto.name.startsWith(input.namePrefix)) continue;
+          repositories.push(dto);
+          if (repositories.length >= limit) break;
+        }
+        if (data.length < perPage) {
+          return { repositories, nextPage: null };
+        }
+        page += 1;
+      }
+      return { repositories, nextPage: page };
+    },
+    async getBranch(owner, repo, branch) {
+      const { data } = await get().repos.getBranch({ owner, repo, branch });
+      return toBranchDTO(data);
+    },
+    async getRef(owner, repo, branch) {
+      const { data } = await get().git.getRef({
+        owner,
+        repo,
+        ref: `heads/${branch}`,
+      });
+      const object = data.object as { sha: string; type: string };
+      const commit = await get().git.getCommit({ owner, repo, commit_sha: object.sha });
+      return { sha: object.sha, treeSha: commit.data.tree.sha };
+    },
+    async createBlob(owner, repo, input) {
+      const { data } = await get().git.createBlob({
+        owner,
+        repo,
+        content: input.content,
+        encoding: input.encoding === "base64" ? "base64" : "utf-8",
+      });
+      return { sha: data.sha };
+    },
+    async createTree(owner, repo, input) {
+      const { data } = await get().git.createTree({
+        owner,
+        repo,
+        base_tree: input.baseTree,
+        tree: input.tree,
+      });
+      return { sha: data.sha };
+    },
+    async createCommit(owner, repo, input) {
+      const { data } = await get().git.createCommit({
+        owner,
+        repo,
+        message: input.message,
+        tree: input.treeSha,
+        parents: [input.parentSha],
+      });
+      return { sha: data.sha };
+    },
+    async updateRef(owner, repo, branch, sha) {
+      await get().git.updateRef({
+        owner,
+        repo,
+        ref: `heads/${branch}`,
+        sha,
+      });
     },
   };
 }

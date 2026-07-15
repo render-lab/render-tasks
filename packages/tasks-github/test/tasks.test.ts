@@ -13,8 +13,15 @@ import { updateIssueImpl } from "../src/updateIssue.js";
 import { getPRImpl } from "../src/getPR.js";
 import { getFileContentsImpl } from "../src/getFileContents.js";
 import { commitFileImpl } from "../src/commitFile.js";
+import { getRepositoryImpl } from "../src/getRepository.js";
+import { ensureOrganizationRepositoryImpl } from "../src/ensureOrganizationRepository.js";
+import { updateRepositoryImpl } from "../src/updateRepository.js";
+import { deleteRepositoryImpl } from "../src/deleteRepository.js";
+import { listOrganizationRepositoriesImpl } from "../src/listOrganizationRepositories.js";
+import { getBranchImpl } from "../src/getBranch.js";
+import { commitFilesImpl } from "../src/commitFiles.js";
 import type { GitHubPort } from "../src/client.js";
-import type { IssueDTO } from "../src/types.js";
+import type { BranchDTO, IssueDTO, RepositoryDTO } from "../src/types.js";
 
 const issue: IssueDTO = {
   number: 1,
@@ -24,6 +31,25 @@ const issue: IssueDTO = {
   labels: [],
   createdAt: "c",
   author: null,
+};
+
+const repository: RepositoryDTO = {
+  id: 1,
+  nodeId: "R_1",
+  owner: "o",
+  name: "r",
+  fullName: "o/r",
+  htmlUrl: "https://github.com/o/r",
+  cloneUrl: "https://github.com/o/r.git",
+  sshUrl: "git@github.com:o/r.git",
+  defaultBranch: "main",
+  visibility: "private",
+  isTemplate: false,
+  archived: false,
+  disabled: false,
+  createdAt: "2026-07-01T00:00:00Z",
+  updatedAt: "2026-07-01T00:00:00Z",
+  pushedAt: null,
 };
 
 /** Full GitHubPort with vi.fn stubs; override only the methods a test needs. */
@@ -73,6 +99,24 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
       contentSha: "",
       path: "",
     })),
+    getRepository: vi.fn(async () => repository),
+    createOrganizationRepository: vi.fn(async () => repository),
+    updateRepository: vi.fn(async () => repository),
+    deleteRepository: vi.fn(async () => ({ alreadyMissing: false })),
+    listOrganizationRepositories: vi.fn(async () => ({
+      repositories: [],
+      nextPage: null,
+    })),
+    getBranch: vi.fn(async () => ({
+      name: "main",
+      commitSha: "head",
+      protected: false,
+    })),
+    getRef: vi.fn(async () => ({ sha: "head", treeSha: "tree" })),
+    createBlob: vi.fn(async () => ({ sha: "blob" })),
+    createTree: vi.fn(async () => ({ sha: "tree2" })),
+    createCommit: vi.fn(async () => ({ sha: "commit" })),
+    updateRef: vi.fn(async () => {}),
     ...overrides,
   };
 }
@@ -369,5 +413,213 @@ describe("commitFileImpl", () => {
       sha: "old",
     });
     expect(res).toEqual(result);
+  });
+});
+
+describe("getRepositoryImpl", () => {
+  it("delegates exact owner and repo and returns the repository DTO", async () => {
+    const getRepository = vi.fn(async () => repository);
+    const res = await getRepositoryImpl({ owner: "o", repo: "r" }, { github: stubPort({ getRepository }) });
+    expect(getRepository).toHaveBeenCalledWith("o", "r");
+    expect(res).toEqual({ repository });
+  });
+});
+
+describe("ensureOrganizationRepositoryImpl", () => {
+  it("returns a compatible existing repository", async () => {
+    const getRepository = vi.fn(async () => repository);
+    const createOrganizationRepository = vi.fn(async () => repository);
+    const res = await ensureOrganizationRepositoryImpl(
+      { org: "o", name: "r", visibility: "private", isTemplate: false },
+      { github: stubPort({ getRepository, createOrganizationRepository }) },
+    );
+    expect(createOrganizationRepository).not.toHaveBeenCalled();
+    expect(res).toEqual({ repository, created: false });
+  });
+
+  it("creates a missing repository", async () => {
+    const missing = Object.assign(new Error("missing"), { status: 404 });
+    const getRepository = vi.fn(async () => {
+      throw missing;
+    });
+    const createOrganizationRepository = vi.fn(async () => repository);
+    const res = await ensureOrganizationRepositoryImpl(
+      { org: "o", name: "r", description: "repo", visibility: "private" },
+      { github: stubPort({ getRepository, createOrganizationRepository }) },
+    );
+    expect(createOrganizationRepository).toHaveBeenCalledWith("o", {
+      name: "r",
+      description: "repo",
+      homepage: undefined,
+      visibility: "private",
+      hasIssues: undefined,
+      hasProjects: undefined,
+      hasWiki: undefined,
+      hasDiscussions: undefined,
+      isTemplate: undefined,
+      autoInit: undefined,
+      gitignoreTemplate: undefined,
+      licenseTemplate: undefined,
+    });
+    expect(res).toEqual({ repository, created: true });
+  });
+
+  it("rejects an incompatible existing repository", async () => {
+    await expect(
+      ensureOrganizationRepositoryImpl(
+        { org: "o", name: "r", visibility: "public" },
+        { github: stubPort({ getRepository: vi.fn(async () => repository) }) },
+      ),
+    ).rejects.toThrow(/incompatible/);
+  });
+});
+
+describe("updateRepositoryImpl", () => {
+  it("forwards update fields and returns the updated repository", async () => {
+    const updated = { ...repository, defaultBranch: "stable", isTemplate: true };
+    const updateRepository = vi.fn(async () => updated);
+    const res = await updateRepositoryImpl(
+      { owner: "o", repo: "r", defaultBranch: "stable", isTemplate: true, archived: true },
+      { github: stubPort({ updateRepository }) },
+    );
+    expect(updateRepository).toHaveBeenCalledWith("o", "r", {
+      name: undefined,
+      description: undefined,
+      homepage: undefined,
+      visibility: undefined,
+      defaultBranch: "stable",
+      hasIssues: undefined,
+      hasProjects: undefined,
+      hasWiki: undefined,
+      hasDiscussions: undefined,
+      isTemplate: true,
+      archived: true,
+    });
+    expect(res).toEqual({ repository: updated });
+  });
+});
+
+describe("deleteRepositoryImpl", () => {
+  it("treats a missing repository as already deleted", async () => {
+    const deleteRepository = vi.fn(async () => ({ alreadyMissing: true }));
+    const res = await deleteRepositoryImpl(
+      { owner: "o", repo: "r" },
+      { github: stubPort({ deleteRepository }) },
+    );
+    expect(res).toEqual({ owner: "o", repo: "r", deleted: true, alreadyMissing: true });
+  });
+});
+
+describe("listOrganizationRepositoriesImpl", () => {
+  it("delegates pagination options and returns repositories", async () => {
+    const listOrganizationRepositories = vi.fn(async () => ({
+      repositories: [repository],
+      nextPage: 3,
+    }));
+    const res = await listOrganizationRepositoriesImpl(
+      { org: "o", type: "private", startPage: 2, pageSize: 10, limit: 10, namePrefix: "r" },
+      { github: stubPort({ listOrganizationRepositories }) },
+    );
+    expect(listOrganizationRepositories).toHaveBeenCalledWith("o", {
+      type: "private",
+      sort: undefined,
+      direction: undefined,
+      pageSize: 10,
+      startPage: 2,
+      limit: 10,
+      namePrefix: "r",
+    });
+    expect(res).toEqual({ repositories: [repository], nextPage: 3 });
+  });
+});
+
+describe("getBranchImpl", () => {
+  it("returns branch head metadata", async () => {
+    const branch: BranchDTO = { name: "main", commitSha: "abc", protected: true };
+    const getBranch = vi.fn(async () => branch);
+    const res = await getBranchImpl(
+      { owner: "o", repo: "r", branch: "main" },
+      { github: stubPort({ getBranch }) },
+    );
+    expect(getBranch).toHaveBeenCalledWith("o", "r", "main");
+    expect(res).toEqual({ branch });
+  });
+});
+
+describe("commitFilesImpl", () => {
+  it("commits multiple files through the Git Data API", async () => {
+    const getRef = vi.fn(async () => ({ sha: "head", treeSha: "base-tree" }));
+    const createBlob = vi
+      .fn()
+      .mockResolvedValueOnce({ sha: "blob-1" })
+      .mockResolvedValueOnce({ sha: "blob-2" });
+    const createTree = vi.fn(async () => ({ sha: "tree-new" }));
+    const createCommit = vi.fn(async () => ({ sha: "commit-new" }));
+    const updateRef = vi.fn(async () => {});
+    const github = stubPort({ getRef, createBlob, createTree, createCommit, updateRef });
+
+    const res = await commitFilesImpl(
+      {
+        owner: "o",
+        repo: "r",
+        branch: "main",
+        message: "add files",
+        expectedHeadSha: "head",
+        files: [
+          { path: "README.md", content: "hello" },
+          { path: "bin/run.sh", content: "echo hi", mode: "100755" },
+        ],
+      },
+      { github },
+    );
+
+    expect(createBlob).toHaveBeenCalledTimes(2);
+    expect(createTree).toHaveBeenCalledWith("o", "r", {
+      baseTree: "base-tree",
+      tree: [
+        { path: "README.md", mode: "100644", type: "blob", sha: "blob-1" },
+        { path: "bin/run.sh", mode: "100755", type: "blob", sha: "blob-2" },
+      ],
+    });
+    expect(createCommit).toHaveBeenCalledWith("o", "r", {
+      message: "add files",
+      treeSha: "tree-new",
+      parentSha: "head",
+    });
+    expect(updateRef).toHaveBeenCalledWith("o", "r", "main", "commit-new");
+    expect(res).toEqual({
+      commitSha: "commit-new",
+      treeSha: "tree-new",
+      branch: "main",
+      fileCount: 2,
+    });
+  });
+
+  it("rejects duplicate paths and unexpected heads", async () => {
+    await expect(
+      commitFilesImpl({
+        owner: "o",
+        repo: "r",
+        branch: "main",
+        message: "dup",
+        files: [
+          { path: "a.txt", content: "a" },
+          { path: "a.txt", content: "b" },
+        ],
+      }),
+    ).rejects.toThrow(/duplicate/i);
+    await expect(
+      commitFilesImpl(
+        {
+          owner: "o",
+          repo: "r",
+          branch: "main",
+          message: "guard",
+          expectedHeadSha: "expected",
+          files: [{ path: "a.txt", content: "a" }],
+        },
+        { github: stubPort({ getRef: vi.fn(async () => ({ sha: "actual", treeSha: "tree" })) }) },
+      ),
+    ).rejects.toThrow(/expected head/i);
   });
 });

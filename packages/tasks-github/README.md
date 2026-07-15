@@ -20,31 +20,57 @@ import {
   getPR,
   getFileContents,
   commitFile,
+  getRepository,
+  ensureOrganizationRepository,
+  updateRepository,
+  deleteRepository,
+  listOrganizationRepositories,
+  getBranch,
+  commitFiles,
 } from "@render-lab/tasks-github";
 ```
 
-| Task                     | Input                                              | Output              |
-| ------------------------ | -------------------------------------------------- | ------------------- |
-| `github.listNewIssues`   | `{ repo, sinceISO?, limit? }`                      | `IssueDTO[]`        |
-| `github.applyLabels`     | `{ repo, issueNumber, labels }`                    | `{ issueNumber, labels }` |
-| `github.openPR`          | `{ repo, title, head, base, body?, draft? }`       | `PullRequestDTO`    |
-| `github.reviewPR`        | `{ repo, number, event, body? }`                   | `ReviewResult`      |
-| `github.mergeWhenGreen`  | `{ repo, number, method? }`                        | `MergeResult`       |
-| `github.dispatchWorkflow`| `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
-| `github.searchCode`      | `{ query, limit? }`                                | `CodeHitDTO[]`      |
-| `github.createIssue`     | `{ repo, title, body?, labels?, assignees? }`      | `IssueDTO`          |
-| `github.getIssue`        | `{ repo, number }`                                 | `IssueDTO`          |
-| `github.commentOnIssue`  | `{ repo, number, body }`                           | `{ id, url }`       |
-| `github.updateIssue`     | `{ repo, number, state?, body?, assignees?, labels? }` | `IssueDTO`      |
-| `github.getPR`           | `{ repo, number }`                                 | `PullRequestDetailDTO` |
-| `github.getFileContents` | `{ repo, path, ref? }`                             | `FileContentsDTO`   |
-| `github.commitFile`      | `{ repo, path, content, message, branch?, sha? }`  | `{ commitSha, contentSha, path }` |
+| Task                                  | Input                                              | Output              |
+| ------------------------------------- | -------------------------------------------------- | ------------------- |
+| `github.listNewIssues`                | `{ repo, sinceISO?, limit? }`                      | `IssueDTO[]`        |
+| `github.applyLabels`                  | `{ repo, issueNumber, labels }`                    | `{ issueNumber, labels }` |
+| `github.openPR`                       | `{ repo, title, head, base, body?, draft? }`       | `PullRequestDTO`    |
+| `github.reviewPR`                     | `{ repo, number, event, body? }`                   | `ReviewResult`      |
+| `github.mergeWhenGreen`               | `{ repo, number, method? }`                        | `MergeResult`       |
+| `github.dispatchWorkflow`             | `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
+| `github.searchCode`                   | `{ query, limit? }`                                | `CodeHitDTO[]`      |
+| `github.createIssue`                  | `{ repo, title, body?, labels?, assignees? }`      | `IssueDTO`          |
+| `github.getIssue`                     | `{ repo, number }`                                 | `IssueDTO`          |
+| `github.commentOnIssue`               | `{ repo, number, body }`                           | `{ id, url }`       |
+| `github.updateIssue`                  | `{ repo, number, state?, body?, assignees?, labels? }` | `IssueDTO`      |
+| `github.getPR`                        | `{ repo, number }`                                 | `PullRequestDetailDTO` |
+| `github.getFileContents`              | `{ repo, path, ref? }`                             | `FileContentsDTO`   |
+| `github.commitFile`                   | `{ repo, path, content, message, branch?, sha? }`  | `{ commitSha, contentSha, path }` |
+| `github.getRepository`                | `{ owner, repo }`                                  | `{ repository }`    |
+| `github.ensureOrganizationRepository` | `{ org, name, ...settings }`                       | `{ repository, created }` |
+| `github.updateRepository`             | `{ owner, repo, ...settings }`                     | `{ repository }`    |
+| `github.deleteRepository`             | `{ owner, repo }`                                  | `{ owner, repo, deleted, alreadyMissing }` |
+| `github.listOrganizationRepositories` | `{ org, type?, sort?, direction?, pageSize?, startPage?, limit?, namePrefix? }` | `{ repositories, nextPage }` |
+| `github.getBranch`                    | `{ owner, repo, branch }`                          | `{ branch }`        |
+| `github.commitFiles`                  | `{ owner, repo, branch, message, files, expectedHeadSha? }` | `{ commitSha, treeSha, branch, fileCount }` |
 
 `repo` is `"owner/name"`. `listNewIssues` returns open issues, newest first, with pull requests filtered out. `applyLabels` is a **pure writer** — dry-run behavior belongs in the caller, not this task, so it never silently no-ops on other consumers.
 
 `mergeWhenGreen` is a **durable wait**: SDK 0.6.0 has no native await primitive, so it polls PR check state via throw-to-retry — it throws (`checks pending`) while checks run, which the baked-in `GITHUB_RETRY` re-runs until they resolve. Green → it merges; failing → it throws `checks failing` so a human is alerted instead of the PR silently merging.
 
 `getFileContents` decodes GitHub's base64 blob to UTF-8. `commitFile` is a **read-modify-write**: pass a `sha` to update a known blob, or omit it and the task looks up the current file's SHA first (creating the file if it doesn't exist) so an update never 409s on a stale/absent SHA.
+
+`RepositoryDTO` is a stable repository shape: `{ id, nodeId, owner, name, fullName, htmlUrl, cloneUrl, sshUrl, defaultBranch, visibility, isTemplate, archived, disabled, createdAt, updatedAt, pushedAt }`. Organization-scoped repository tasks take `org` separately instead of `repo: "owner/name"`.
+
+`ensureOrganizationRepository` finds the exact `org/name` repository before creating it. Existing repositories are reused only when safety-relevant settings match: `visibility` and `isTemplate` are compatibility checks today. A retry after a create timeout re-finds the repository by exact name to avoid duplicate creation.
+
+`updateRepository` forwards GitHub repository settings such as visibility, default branch, `isTemplate`, feature flags, and archive state. Repeating the same update is convergent.
+
+`deleteRepository` is convergent: GitHub `404` is returned as `alreadyMissing: true` with `deleted: true`. Permission errors still fail.
+
+`listOrganizationRepositories` paginates organization repositories, applies `namePrefix` after retrieval, and returns `nextPage` when more pages may remain.
+
+`commitFiles` creates blobs, a tree, a commit, and updates the branch ref. It rejects duplicate paths, absolute paths, parent-directory segments, and total inline file content over 3.5 MB. Pass `expectedHeadSha` to enforce optimistic concurrency before the branch ref is updated.
 
 ## Webhook adapter
 
@@ -96,6 +122,7 @@ import { listNewIssuesImpl, type GitHubPort } from "@render-lab/tasks-github";
 const github: GitHubPort = {
   listIssues: async () => [/* IssueDTO[] */],
   addLabels: async () => {},
+  // ...implement the remaining port methods your test calls
 };
 await listNewIssuesImpl({ repo: "owner/name" }, { github });
 ```

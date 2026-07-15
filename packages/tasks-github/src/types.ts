@@ -222,6 +222,144 @@ export interface CommitFileResult {
   path: string;
 }
 
+export type RepositoryVisibility = "public" | "private" | "internal";
+
+export interface RepositoryDTO {
+  id: number;
+  nodeId: string;
+  owner: string;
+  name: string;
+  fullName: string;
+  htmlUrl: string;
+  cloneUrl: string;
+  sshUrl: string;
+  defaultBranch: string;
+  visibility: RepositoryVisibility;
+  isTemplate: boolean;
+  archived: boolean;
+  disabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  pushedAt: string | null;
+}
+
+export interface GetRepositoryInput {
+  owner: string;
+  repo: string;
+}
+
+export interface GetRepositoryResult {
+  repository: RepositoryDTO;
+}
+
+export interface EnsureOrganizationRepositoryInput {
+  org: string;
+  name: string;
+  description?: string;
+  homepage?: string;
+  visibility?: RepositoryVisibility;
+  hasIssues?: boolean;
+  hasProjects?: boolean;
+  hasWiki?: boolean;
+  hasDiscussions?: boolean;
+  isTemplate?: boolean;
+  autoInit?: boolean;
+  gitignoreTemplate?: string;
+  licenseTemplate?: string;
+}
+
+export interface EnsureOrganizationRepositoryResult {
+  repository: RepositoryDTO;
+  created: boolean;
+}
+
+export interface UpdateRepositoryInput {
+  owner: string;
+  repo: string;
+  name?: string;
+  description?: string;
+  homepage?: string;
+  visibility?: RepositoryVisibility;
+  defaultBranch?: string;
+  hasIssues?: boolean;
+  hasProjects?: boolean;
+  hasWiki?: boolean;
+  hasDiscussions?: boolean;
+  isTemplate?: boolean;
+  archived?: boolean;
+}
+
+export interface UpdateRepositoryResult {
+  repository: RepositoryDTO;
+}
+
+export interface DeleteRepositoryInput {
+  owner: string;
+  repo: string;
+}
+
+export interface DeleteRepositoryResult {
+  owner: string;
+  repo: string;
+  deleted: true;
+  alreadyMissing: boolean;
+}
+
+export interface ListOrganizationRepositoriesInput {
+  org: string;
+  type?: "all" | "public" | "private" | "forks" | "sources" | "member";
+  sort?: "created" | "updated" | "pushed" | "full_name";
+  direction?: "asc" | "desc";
+  pageSize?: number;
+  startPage?: number;
+  limit?: number;
+  namePrefix?: string;
+}
+
+export interface ListOrganizationRepositoriesResult {
+  repositories: RepositoryDTO[];
+  nextPage: number | null;
+}
+
+export interface GetBranchInput {
+  owner: string;
+  repo: string;
+  branch: string;
+}
+
+export interface BranchDTO {
+  name: string;
+  commitSha: string;
+  protected: boolean;
+}
+
+export interface GetBranchResult {
+  branch: BranchDTO;
+}
+
+export interface CommitFilesFileInput {
+  path: string;
+  content: string;
+  encoding?: "utf8" | "base64";
+  mode?: "100644" | "100755";
+}
+
+export interface CommitFilesInput {
+  owner: string;
+  repo: string;
+  branch: string;
+  message: string;
+  files: CommitFilesFileInput[];
+  expectedHeadSha?: string;
+}
+
+export interface CommitFilesResult {
+  commitSha: string;
+  treeSha: string;
+  branch: string;
+  fileCount: number;
+}
+
 export interface SearchCodeInput {
   query: string;
   /** Max hits to return. Default 30. */

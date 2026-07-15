@@ -3,7 +3,9 @@
 // Importing this module registers the github.* tasks (listNewIssues,
 // applyLabels, openPR, reviewPR, mergeWhenGreen, dispatchWorkflow, searchCode,
 // createIssue, getIssue, commentOnIssue, updateIssue, getPR, getFileContents,
-// commitFile) with the Workflows TaskRegistry as a side effect.
+// commitFile, getRepository, ensureOrganizationRepository, updateRepository,
+// deleteRepository, listOrganizationRepositories, getBranch, and commitFiles)
+// with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
@@ -12,6 +14,8 @@ export {
   toIssueDTO,
   toPullRequestDetailDTO,
   toFileContentsDTO,
+  toRepositoryDTO,
+  toBranchDTO,
   combineChecksState,
   octokitPort,
   defaultDeps,
@@ -34,3 +38,16 @@ export { updateIssue, updateIssueImpl } from "./updateIssue.js";
 export { getPR, getPRImpl } from "./getPR.js";
 export { getFileContents, getFileContentsImpl } from "./getFileContents.js";
 export { commitFile, commitFileImpl } from "./commitFile.js";
+export { getRepository, getRepositoryImpl } from "./getRepository.js";
+export {
+  ensureOrganizationRepository,
+  ensureOrganizationRepositoryImpl,
+} from "./ensureOrganizationRepository.js";
+export { updateRepository, updateRepositoryImpl } from "./updateRepository.js";
+export { deleteRepository, deleteRepositoryImpl } from "./deleteRepository.js";
+export {
+  listOrganizationRepositories,
+  listOrganizationRepositoriesImpl,
+} from "./listOrganizationRepositories.js";
+export { getBranch, getBranchImpl } from "./getBranch.js";
+export { commitFiles, commitFilesImpl } from "./commitFiles.js";

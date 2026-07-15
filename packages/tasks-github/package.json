@@ -1,7 +1,7 @@
 {
   "name": "@render-lab/tasks-github",
-  "version": "0.1.1",
-  "description": "Durable GitHub tasks for Render Workflows: github.listNewIssues, github.applyLabels, github.openPR, github.reviewPR, github.mergeWhenGreen, github.dispatchWorkflow, github.searchCode.",
+  "version": "0.2.0",
+  "description": "Durable GitHub tasks for Render Workflows: issues, pull requests, workflow dispatch, repository lifecycle, and bounded commits.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

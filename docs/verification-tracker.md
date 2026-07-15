@@ -58,6 +58,13 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `github.mergeWhenGreen` | ✅ | ⬜ | |
 | `github.dispatchWorkflow` | ✅ | ⬜ | |
 | `github.searchCode` | ✅ | ⬜ | |
+| `github.getRepository` | ✅ | ⬜ | |
+| `github.ensureOrganizationRepository` | ✅ | ⬜ | |
+| `github.updateRepository` | ✅ | ⬜ | |
+| `github.deleteRepository` | ✅ | ⬜ | |
+| `github.listOrganizationRepositories` | ✅ | ⬜ | |
+| `github.getBranch` | ✅ | ⬜ | |
+| `github.commitFiles` | ✅ | ⬜ | |
 
 ### tasks-slack
 | Task | Unit | E2E | Via |
