@@ -79,7 +79,9 @@ export function loadConfig(
     ),
     ...(pineconeNamespace !== undefined ? { pineconeNamespace } : {}),
     topK: clamp(input.topK ?? numberFromEnv(env.RAG_TOP_K, 5), 1, 1_000),
-    model: input.model ?? env.LLM_MODEL,
+    // Coalesce empty to undefined so a blank LLM_MODEL falls through to
+    // tasks-llm's DEFAULT_MODEL instead of a "" that fails provider resolution.
+    model: input.model || env.LLM_MODEL || undefined,
     braintrustProjectId: required(
       input.braintrustProjectId ?? env.BRAINTRUST_PROJECT_ID,
       "braintrustProjectId",
