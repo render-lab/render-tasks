@@ -9,12 +9,19 @@ on Render, so orchestrating Render itself is first-party, not "one cloud provide
 many."
 
 Scope is deliberately narrow: the **async orchestration verbs that benefit from
-durability** — deploy, scale, suspend/resume, provision. This is **not an API mirror.**
-Read-only browsing and config CRUD stay with the Dashboard, CLI, Blueprints, and the
-[Render MCP](https://render.com/docs/mcp-server).
+durability** — deploy, scale, suspend/resume, provision, convergent deletion, and bounded
+deploy diagnostics. This is **not an API mirror.** Low-level lookup, pagination, log
+filtering, and resource CRUD stay inside the package's internal `RenderPort`; they are not
+registered as one Workflow task per API endpoint.
 
 ```ts
-import { triggerDeploy, awaitDeploy, provisionPostgres } from "@render-lab/tasks-render";
+import {
+  triggerDeploy,
+  awaitDeploy,
+  provisionService,
+  deleteResource,
+  getDeployDiagnostics,
+} from "@render-lab/tasks-render";
 ```
 
 | Task | Input | Output |
@@ -28,6 +35,9 @@ import { triggerDeploy, awaitDeploy, provisionPostgres } from "@render-lab/tasks
 | `render.provisionPostgres` | `{ name, ownerId?, plan?, region?, version?, … }` | `PostgresDTO` |
 | `render.provisionKeyValue` | `{ name, ownerId?, plan?, region?, maxmemoryPolicy? }` | `KeyValueDTO` |
 | `render.createPrivateService` | `{ name, repo? \| image?, branch?, ownerId?, … }` | `{ serviceId, name, status, live, url }` |
+| `render.provisionService` | discriminated union for `web_service`, `private_service`, `background_worker`, or `static_site` | `{ service, created, deployId, status, live }` |
+| `render.deleteResource` | `{ kind: "service" \| "postgres" \| "keyValue" \| "disk", id }` | `{ kind, id, deleted, alreadyMissing }` |
+| `render.getDeployDiagnostics` | `{ serviceId, deployId, maxBytes?, maxLines? }` | `{ deploy, logs, failureReason, truncated, nextStartTime }` |
 
 ### Deploy, then durably wait — the headline pattern
 
@@ -43,11 +53,28 @@ await awaitDeploy({ serviceId, deployId }); // throws until live / failed
 
 ### Provision + wait ready — idempotent by name
 
-`provisionPostgres`, `provisionKeyValue`, and `createPrivateService` create a resource and
-then durably poll until it is ready. Because the durable poll re-runs the **whole** task,
-the create is made **idempotent by `name`** (find-or-create): a re-run finds the in-flight
-resource and keeps waiting rather than provisioning a duplicate. Use unique, stable names
-per environment (e.g. `orders-db-pr-42`).
+`provisionPostgres`, `provisionKeyValue`, `createPrivateService`, and `provisionService`
+create a resource and then durably poll until it is ready. Because the durable poll
+re-runs the **whole** task, the create is made **idempotent by `name`** (find-or-create):
+a re-run finds the in-flight resource and keeps waiting rather than provisioning a
+duplicate. Use unique, stable names per environment (e.g. `orders-db-pr-42`).
+
+`provisionService` is the general service entry point. Its discriminated union supports
+web services, private services, background workers, and static sites. Existing services are
+reused only when immutable fields such as type and runtime are compatible; incompatible
+matches fail rather than silently changing the resource.
+
+### Convergent deletion
+
+`deleteResource` deletes services, Render Postgres instances, Render Key Value instances,
+and disks by ID. Missing resources are treated as already deleted and returned with
+`alreadyMissing: true`, which makes cleanup workflows safe to retry.
+
+### Bounded deploy diagnostics
+
+`getDeployDiagnostics` fetches deploy metadata plus bounded build/runtime log context.
+The port owns log pagination, filtering, control-character cleanup, and byte/line limits,
+so the task returns a compact DTO with truncation metadata instead of unbounded logs.
 
 ## Install
 
@@ -73,11 +100,10 @@ client — no vendor SDK.
   than on the retry to re-fire the trigger.
 - `scaleService`, `suspendService`, `resumeService` set an **absolute** target, so retrying
   is safe.
-- `provision*` / `createPrivateService` are idempotent by `name` (see above), so their
+- `provision*`, `provisionService`, and `createPrivateService` are idempotent by `name` (see above), so their
   create-then-poll retry does not duplicate resources.
-
-## Not in scope (use the MCP / CLI / Dashboard)
-
-Listing/browsing services, editing env vars & config, managing custom domains, reading
-logs and metrics. Those have no durability payoff and are better served by the
-[Render MCP](https://render.com/docs/mcp-server), CLI, and Blueprints.
+- `deleteResource` is convergent, so retrying cleanup does not fail on a resource that is
+  already gone.
+- `getDeployDiagnostics` is read-only and bounded. Use the Dashboard, CLI, or
+  [Render MCP](https://render.com/docs/mcp-server) for exploratory browsing and unbounded
+  log analysis.

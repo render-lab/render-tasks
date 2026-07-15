@@ -35,12 +35,25 @@ export type ResourceStatus =
   | "recovery_failed"
   | "unknown";
 
+export type RenderServiceType =
+  | "web_service"
+  | "private_service"
+  | "background_worker"
+  | "static_site";
+
 /** Minimal Render service, mapped to a plain DTO. */
 export interface ServiceDTO {
   id: string;
   name: string;
   /** e.g. "web_service", "private_service", "background_worker", "cron_job". */
   type: string;
+  runtime?: string | null;
+  region?: string | null;
+  plan?: string | null;
+  repositoryUrl?: string | null;
+  branch?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
   /** True when the service is currently suspended. */
   suspended: boolean;
   /** Public (web) or internal (private) URL if the API exposed one, else null. */
@@ -54,6 +67,10 @@ export interface DeployDTO {
   serviceId: string;
   status: DeployStatus;
   commitId: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  finishedAt?: string | null;
+  failureReason?: string | null;
 }
 
 /** A Render Postgres instance, mapped to a plain DTO. */
@@ -72,6 +89,25 @@ export interface KeyValueDTO {
   status: ResourceStatus;
   plan: string | null;
   region: string | null;
+}
+
+export interface EnvironmentVariableInput {
+  key: string;
+  value: string;
+}
+
+export interface DiskInput {
+  name: string;
+  mountPath: string;
+  sizeGB: number;
+}
+
+export interface DiskDTO extends DiskInput {
+  id: string;
+  ownerId?: string;
+  serviceId: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // ── Task inputs / outputs ──────────────────────────────────────────────────
@@ -193,6 +229,97 @@ export interface CreatePrivateServiceResult {
 
 export interface GetServiceInput {
   serviceId: string;
+}
+
+interface BaseProvisionServiceInput {
+  name: string;
+  ownerId?: string;
+  region?: string;
+  plan?: string;
+  repo?: string;
+  branch?: string;
+  rootDir?: string;
+  buildCommand?: string;
+  preDeployCommand?: string;
+  autoDeploy?: boolean;
+  envVars?: EnvironmentVariableInput[];
+  disk?: DiskInput;
+}
+
+export type ProvisionServiceInput =
+  | (BaseProvisionServiceInput & {
+      type: "web_service";
+      runtime: string;
+      startCommand: string;
+      healthCheckPath?: string;
+    })
+  | (BaseProvisionServiceInput & {
+      type: "private_service";
+      runtime?: string;
+      startCommand?: string;
+      image?: string;
+    })
+  | (BaseProvisionServiceInput & {
+      type: "background_worker";
+      runtime: string;
+      startCommand: string;
+    })
+  | (Omit<BaseProvisionServiceInput, "disk"> & {
+      type: "static_site";
+      buildCommand: string;
+      publishPath: string;
+    });
+
+export interface ProvisionServiceResult {
+  service: ServiceDTO;
+  created: boolean;
+  deployId: string | null;
+  status: DeployStatus;
+  live: boolean;
+}
+
+export type DeleteResourceInput =
+  | { kind: "service"; id: string }
+  | { kind: "postgres"; id: string }
+  | { kind: "keyValue"; id: string }
+  | { kind: "disk"; id: string };
+
+export interface DeleteResourceResult {
+  kind: DeleteResourceInput["kind"];
+  id: string;
+  deleted: true;
+  alreadyMissing: boolean;
+}
+
+export interface LogLineDTO {
+  timestamp: string;
+  resourceId: string;
+  level: string;
+  type: string;
+  message: string;
+}
+
+export interface GetDeployDiagnosticsInput {
+  serviceId: string;
+  deployId: string;
+  maxBytes?: number;
+  maxLines?: number;
+}
+
+export interface DeployDiagnosticsResult {
+  deploy: {
+    id: string;
+    serviceId: string;
+    status: DeployStatus;
+    commitId: string | null;
+    createdAt: string;
+    updatedAt: string;
+    finishedAt: string | null;
+  };
+  logs: LogLineDTO[];
+  failureReason: string | null;
+  truncated: boolean;
+  nextStartTime: string | null;
 }
 
 // ── Status classification (pure — the poll gates share these) ────────────────

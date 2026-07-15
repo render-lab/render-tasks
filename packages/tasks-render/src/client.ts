@@ -1,12 +1,15 @@
-import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
+import { boundedText, createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type {
   CreatePrivateServiceInput,
   DeployDTO,
   DeployStatus,
+  DiskDTO,
   KeyValueDTO,
+  LogLineDTO,
   PostgresDTO,
   ProvisionKeyValueInput,
   ProvisionPostgresInput,
+  ProvisionServiceInput,
   ResourceStatus,
   ScaleServiceInput,
   ServiceDTO,
@@ -44,6 +47,19 @@ export interface RenderPort {
   ensurePrivateService(
     input: CreatePrivateServiceInput,
   ): Promise<{ service: ServiceDTO; deployId: string | null }>;
+  ensureService(
+    input: ProvisionServiceInput,
+  ): Promise<{ service: ServiceDTO; deployId: string | null; created: boolean }>;
+  deleteService(serviceId: string): Promise<{ alreadyMissing: boolean }>;
+  deletePostgres(postgresId: string): Promise<{ alreadyMissing: boolean }>;
+  deleteKeyValue(keyValueId: string): Promise<{ alreadyMissing: boolean }>;
+  deleteDisk(diskId: string): Promise<{ alreadyMissing: boolean }>;
+  listLogs(input: {
+    resourceIds: string[];
+    deployId?: string;
+    maxBytes: number;
+    maxLines: number;
+  }): Promise<{ lines: LogLineDTO[]; truncated: boolean; nextStartTime: string | null }>;
 }
 
 export interface RenderDeps {
@@ -58,6 +74,13 @@ function toServiceDTO(s: any): ServiceDTO {
     id: s?.id ?? "",
     name: s?.name ?? "",
     type: s?.type ?? "",
+    runtime: s?.serviceDetails?.env ?? s?.runtime ?? null,
+    region: s?.region ?? null,
+    plan: s?.serviceDetails?.plan ?? s?.plan ?? null,
+    repositoryUrl: s?.repo ?? s?.repositoryUrl ?? null,
+    branch: s?.branch ?? null,
+    createdAt: s?.createdAt ?? s?.created_at ?? "",
+    updatedAt: s?.updatedAt ?? s?.updated_at ?? "",
     suspended: s?.suspended === "suspended",
     url: s?.serviceDetails?.url ?? s?.serviceDetails?.internalAddress ?? null,
     dashboardUrl: s?.dashboardUrl ?? null,
@@ -71,6 +94,10 @@ function toDeployDTO(serviceId: string, d: any): DeployDTO {
     serviceId,
     status: (d?.status ?? "created") as DeployStatus,
     commitId: d?.commit?.id ?? null,
+    createdAt: d?.createdAt ?? d?.created_at ?? "",
+    updatedAt: d?.updatedAt ?? d?.updated_at ?? "",
+    finishedAt: d?.finishedAt ?? d?.finished_at ?? null,
+    failureReason: d?.failureReason ?? d?.failure_reason ?? null,
   };
 }
 
@@ -91,6 +118,33 @@ function toKeyValueDTO(k: any): KeyValueDTO {
     status: (k?.status ?? "unknown") as ResourceStatus,
     plan: k?.plan ?? null,
     region: k?.region ?? null,
+  };
+}
+
+function toDiskDTO(serviceId: string, d: any): DiskDTO {
+  return {
+    id: d?.id ?? "",
+    ownerId: d?.ownerId ?? d?.owner_id ?? undefined,
+    serviceId: d?.serviceId ?? d?.service_id ?? serviceId,
+    name: d?.name ?? "",
+    mountPath: d?.mountPath ?? d?.mount_path ?? "",
+    sizeGB: d?.sizeGB ?? d?.size_gb ?? 0,
+    createdAt: d?.createdAt ?? d?.created_at ?? "",
+    updatedAt: d?.updatedAt ?? d?.updated_at ?? "",
+  };
+}
+
+function cleanLogMessage(value: string): string {
+  return value.replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, "");
+}
+
+function toLogLine(raw: any): LogLineDTO {
+  return {
+    timestamp: raw?.timestamp ?? raw?.time ?? "",
+    resourceId: raw?.resourceId ?? raw?.resource_id ?? "",
+    level: raw?.level ?? "",
+    type: raw?.type ?? "",
+    message: cleanLogMessage(String(raw?.message ?? raw?.text ?? "")),
   };
 }
 
@@ -139,20 +193,77 @@ export function renderFetchPort(
     fetchImpl: opts.fetchImpl,
   });
 
+  const callDelete = async (path: string): Promise<{ alreadyMissing: boolean }> => {
+    try {
+      await call(path, { method: "DELETE" });
+      return { alreadyMissing: false };
+    } catch (err: unknown) {
+      if (String((err as Error).message).includes(" 404")) {
+        return { alreadyMissing: true };
+      }
+      throw err;
+    }
+  };
+
   /** GET the first `[{ <key>: {...} }]` list item matching an exact name. */
   const findByName = async (
     path: string,
     key: string,
     name: string,
+    ownerId?: string,
   ): Promise<any | undefined> => {
-    const list = await call(
-      `${path}?name=${encodeURIComponent(name)}&limit=20`,
-    );
+    const params = new URLSearchParams({ name, limit: "20" });
+    if (ownerId) params.set("ownerId", ownerId);
+    const list = await call(`${path}?${params.toString()}`);
     const items = Array.isArray(list) ? list : [];
     const match = items
       .map((entry: any) => entry?.[key] ?? entry)
       .find((r: any) => r?.name === name);
     return match;
+  };
+
+  const latestDeployId = async (serviceId: string): Promise<string | null> => {
+    const latest = await call(`/services/${serviceId}/deploys?limit=1`);
+    const deploy = Array.isArray(latest)
+      ? (latest[0]?.deploy ?? latest[0])
+      : undefined;
+    return deploy?.id ?? null;
+  };
+
+  const serviceDetailsFor = (input: ProvisionServiceInput): Record<string, unknown> => {
+    const serviceDetails: Record<string, unknown> = {};
+    if ("runtime" in input && input.runtime) serviceDetails.env = input.runtime;
+    if (input.plan) serviceDetails.plan = input.plan;
+    if ("startCommand" in input && input.startCommand) {
+      serviceDetails.startCommand = input.startCommand;
+    }
+    if (input.buildCommand) serviceDetails.buildCommand = input.buildCommand;
+    if (input.preDeployCommand) serviceDetails.preDeployCommand = input.preDeployCommand;
+    if (input.type === "web_service" && input.healthCheckPath) {
+      serviceDetails.healthCheckPath = input.healthCheckPath;
+    }
+    if (input.type === "static_site") {
+      serviceDetails.publishPath = input.publishPath;
+    }
+    if ("image" in input && input.image) {
+      serviceDetails.env = "image";
+      serviceDetails.image = { ownerId: owner(input.ownerId), imagePath: input.image };
+    }
+    if ("disk" in input && input.disk) {
+      serviceDetails.disk = input.disk;
+    }
+    return serviceDetails;
+  };
+
+  const assertServiceCompatible = (existing: ServiceDTO, input: ProvisionServiceInput): void => {
+    const problems: string[] = [];
+    if (existing.type !== input.type) problems.push(`type is ${existing.type}`);
+    if ("runtime" in input && input.runtime && existing.runtime && existing.runtime !== input.runtime) {
+      problems.push(`runtime is ${existing.runtime}`);
+    }
+    if (problems.length > 0) {
+      throw new Error(`Existing service ${input.name} is incompatible: ${problems.join(", ")}.`);
+    }
   };
 
   return {
@@ -203,7 +314,7 @@ export function renderFetchPort(
     },
 
     async ensurePostgres(input) {
-      const existing = await findByName("/postgres", "postgres", input.name);
+      const existing = await findByName("/postgres", "postgres", input.name, input.ownerId);
       if (existing) return toPostgresDTO(existing);
       const created = await call(`/postgres`, {
         method: "POST",
@@ -221,7 +332,7 @@ export function renderFetchPort(
     },
 
     async ensureKeyValue(input) {
-      const existing = await findByName("/key-value", "keyValue", input.name);
+      const existing = await findByName("/key-value", "keyValue", input.name, input.ownerId);
       if (existing) return toKeyValueDTO(existing);
       const created = await call(`/key-value`, {
         method: "POST",
@@ -237,7 +348,7 @@ export function renderFetchPort(
     },
 
     async ensurePrivateService(input) {
-      const existing = await findByName("/services", "service", input.name);
+      const existing = await findByName("/services", "service", input.name, input.ownerId);
       if (existing) {
         const latest = await call(
           `/services/${existing.id}/deploys?limit=1`,
@@ -272,6 +383,71 @@ export function renderFetchPort(
       return {
         service: toServiceDTO(service),
         deployId: created?.deployId ?? created?.deploy?.id ?? null,
+      };
+    },
+    async ensureService(input) {
+      const existing = await findByName("/services", "service", input.name, input.ownerId);
+      if (existing) {
+        const service = toServiceDTO(existing);
+        assertServiceCompatible(service, input);
+        return {
+          service,
+          deployId: await latestDeployId(service.id),
+          created: false,
+        };
+      }
+      const created = await call(`/services`, {
+        method: "POST",
+        body: {
+          type: input.type,
+          name: input.name,
+          ownerId: owner(input.ownerId),
+          repo: input.repo,
+          branch: input.branch,
+          rootDir: input.rootDir,
+          region: input.region,
+          autoDeploy: input.autoDeploy,
+          serviceDetails: serviceDetailsFor(input),
+          envVars: input.envVars,
+        },
+      });
+      const service = toServiceDTO(created?.service ?? created);
+      return {
+        service,
+        deployId: created?.deployId ?? created?.deploy?.id ?? null,
+        created: true,
+      };
+    },
+    async deleteService(serviceId) {
+      return callDelete(`/services/${serviceId}`);
+    },
+    async deletePostgres(postgresId) {
+      return callDelete(`/postgres/${postgresId}`);
+    },
+    async deleteKeyValue(keyValueId) {
+      return callDelete(`/key-value/${keyValueId}`);
+    },
+    async deleteDisk(diskId) {
+      return callDelete(`/disks/${diskId}`);
+    },
+    async listLogs(input) {
+      const params = new URLSearchParams();
+      for (const id of input.resourceIds) params.append("resourceId", id);
+      if (input.deployId) params.set("deployId", input.deployId);
+      params.set("limit", String(input.maxLines));
+      const raw = await call(`/logs?${params.toString()}`);
+      const entries = Array.isArray(raw) ? raw : (raw?.logs ?? raw?.results ?? []);
+      const text = boundedText(
+        entries.map((entry: any) => toLogLine(entry).message).join("\n"),
+        input.maxBytes,
+      );
+      const lines = entries
+        .slice(0, input.maxLines)
+        .map(toLogLine);
+      return {
+        lines: text.truncated ? lines.slice(0, Math.max(1, lines.length - 1)) : lines,
+        truncated: text.truncated || entries.length > input.maxLines,
+        nextStartTime: raw?.nextStartTime ?? raw?.next_start_time ?? null,
       };
     },
   };

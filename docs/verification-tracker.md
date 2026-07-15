@@ -286,6 +286,9 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.provisionPostgres` | ✅ | ⬜ | |
 | `render.provisionKeyValue` | ✅ | ⬜ | |
 | `render.createPrivateService` | ✅ | ⬜ | |
+| `render.provisionService` | ✅ | ⬜ | |
+| `render.deleteResource` | ✅ | ⬜ | |
+| `render.getDeployDiagnostics` | ✅ | ⬜ | |
 
 ---
 

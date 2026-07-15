@@ -8,6 +8,9 @@ import { resumeServiceImpl } from "../src/resumeService.js";
 import { provisionPostgresImpl } from "../src/provisionPostgres.js";
 import { provisionKeyValueImpl } from "../src/provisionKeyValue.js";
 import { createPrivateServiceImpl } from "../src/createPrivateService.js";
+import { provisionServiceImpl } from "../src/provisionService.js";
+import { deleteResourceImpl } from "../src/deleteResource.js";
+import { getDeployDiagnosticsImpl } from "../src/getDeployDiagnostics.js";
 import { classifyDeploy, classifyResource } from "../src/types.js";
 import type { RenderDeps, RenderPort } from "../src/client.js";
 
@@ -27,6 +30,12 @@ function fakeDeps(port: Partial<RenderPort>): RenderDeps {
       ensureKeyValue: port.ensureKeyValue ?? (notCalled("ensureKeyValue") as any),
       ensurePrivateService:
         port.ensurePrivateService ?? (notCalled("ensurePrivateService") as any),
+      ensureService: port.ensureService ?? (notCalled("ensureService") as any),
+      deleteService: port.deleteService ?? (notCalled("deleteService") as any),
+      deletePostgres: port.deletePostgres ?? (notCalled("deletePostgres") as any),
+      deleteKeyValue: port.deleteKeyValue ?? (notCalled("deleteKeyValue") as any),
+      deleteDisk: port.deleteDisk ?? (notCalled("deleteDisk") as any),
+      listLogs: port.listLogs ?? (notCalled("listLogs") as any),
     },
   };
 }
@@ -258,5 +267,158 @@ describe("createPrivateServiceImpl", () => {
         fakeDeps({ ensurePrivateService }),
       ),
     ).rejects.toThrow(/still deploying/);
+  });
+});
+
+describe("provisionServiceImpl", () => {
+  it("provisions a web service and waits for the initial deploy", async () => {
+    const service = {
+      id: "srv_web",
+      name: "api",
+      type: "web_service" as const,
+      runtime: "node",
+      suspended: false,
+      url: "https://api.onrender.com",
+      dashboardUrl: null,
+    };
+    const ensureService = vi.fn(async () => ({
+      service,
+      deployId: "dep_1",
+      created: true,
+    }));
+    const getDeploy = vi.fn(async () => ({
+      id: "dep_1",
+      serviceId: "srv_web",
+      status: "live" as const,
+      commitId: "abc",
+    }));
+
+    const res = await provisionServiceImpl(
+      {
+        type: "web_service",
+        name: "api",
+        runtime: "node",
+        repo: "https://github.com/acme/api",
+        branch: "main",
+        startCommand: "pnpm start",
+      },
+      fakeDeps({ ensureService, getDeploy }),
+    );
+
+    expect(ensureService).toHaveBeenCalledWith({
+      type: "web_service",
+      name: "api",
+      runtime: "node",
+      repo: "https://github.com/acme/api",
+      branch: "main",
+      startCommand: "pnpm start",
+    });
+    expect(res).toEqual({ service, created: true, deployId: "dep_1", status: "live", live: true });
+  });
+
+  it("rejects an incompatible existing service surfaced by the port", async () => {
+    const ensureService = vi.fn(async () => {
+      throw new Error("Existing service api is incompatible: type is static_site.");
+    });
+    await expect(
+      provisionServiceImpl(
+        {
+          type: "background_worker",
+          name: "api",
+          runtime: "node",
+          repo: "https://github.com/acme/api",
+          branch: "main",
+          startCommand: "pnpm worker",
+        },
+        fakeDeps({ ensureService }),
+      ),
+    ).rejects.toThrow(/incompatible/);
+  });
+});
+
+describe("deleteResourceImpl", () => {
+  it("dispatches service deletion and preserves convergent missing state", async () => {
+    const deleteService = vi.fn(async () => ({ alreadyMissing: true }));
+    const res = await deleteResourceImpl(
+      { kind: "service", id: "srv_1" },
+      fakeDeps({ deleteService }),
+    );
+    expect(deleteService).toHaveBeenCalledWith("srv_1");
+    expect(res).toEqual({ kind: "service", id: "srv_1", deleted: true, alreadyMissing: true });
+  });
+
+  it("dispatches datastore and disk deletions", async () => {
+    const deletePostgres = vi.fn(async () => ({ alreadyMissing: false }));
+    const deleteKeyValue = vi.fn(async () => ({ alreadyMissing: false }));
+    const deleteDisk = vi.fn(async () => ({ alreadyMissing: false }));
+    await deleteResourceImpl({ kind: "postgres", id: "pg_1" }, fakeDeps({ deletePostgres }));
+    await deleteResourceImpl({ kind: "keyValue", id: "kv_1" }, fakeDeps({ deleteKeyValue }));
+    await deleteResourceImpl({ kind: "disk", id: "disk_1" }, fakeDeps({ deleteDisk }));
+    expect(deletePostgres).toHaveBeenCalledWith("pg_1");
+    expect(deleteKeyValue).toHaveBeenCalledWith("kv_1");
+    expect(deleteDisk).toHaveBeenCalledWith("disk_1");
+  });
+});
+
+describe("getDeployDiagnosticsImpl", () => {
+  it("returns deploy status with bounded build and runtime logs", async () => {
+    const getDeploy = vi.fn(async () => ({
+      id: "dep_1",
+      serviceId: "srv_1",
+      status: "build_failed" as const,
+      commitId: "abc",
+      createdAt: "2026-07-01T00:00:00Z",
+      updatedAt: "2026-07-01T00:01:00Z",
+      finishedAt: "2026-07-01T00:02:00Z",
+      failureReason: "Build command failed",
+    }));
+    const listLogs = vi.fn(async () => ({
+      lines: [
+        {
+          timestamp: "2026-07-01T00:00:30Z",
+          resourceId: "srv_1",
+          level: "error",
+          type: "build",
+          message: "failed",
+        },
+      ],
+      truncated: false,
+      nextStartTime: null,
+    }));
+
+    const res = await getDeployDiagnosticsImpl(
+      { serviceId: "srv_1", deployId: "dep_1", maxBytes: 10_000, maxLines: 50 },
+      fakeDeps({ getDeploy, listLogs }),
+    );
+
+    expect(listLogs).toHaveBeenCalledWith({
+      resourceIds: ["srv_1"],
+      deployId: "dep_1",
+      maxBytes: 10_000,
+      maxLines: 50,
+    });
+    expect(res).toEqual({
+      deploy: {
+        id: "dep_1",
+        serviceId: "srv_1",
+        status: "build_failed",
+        commitId: "abc",
+        createdAt: "2026-07-01T00:00:00Z",
+        updatedAt: "2026-07-01T00:01:00Z",
+        finishedAt: "2026-07-01T00:02:00Z",
+      },
+      logs: [
+        {
+          timestamp: "2026-07-01T00:00:30Z",
+          resourceId: "srv_1",
+          level: "error",
+          type: "build",
+          message: "failed",
+        },
+      ],
+      failureReason: "Build command failed",
+      truncated: false,
+      nextStartTime: null,
+    });
   });
 });
