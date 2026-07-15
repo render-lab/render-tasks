@@ -17,7 +17,7 @@ until the third:
 
 ## Summary
 
-- **E2E verified: 5 / 86 tasks** — only the tasks exercised by `examples/issue-triage`.
+- **E2E verified: 9 / 86 tasks** — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
 - Unit (Tier 1): 86 / 86.
 - Live tests written but unrun: the `*.live.test.ts` in dunning, error-to-linear, approval-gate, durable-agent, incident-response, support-to-crm, meeting-prep, order-ops, **batch-pipeline, merge-train, design-review, edge-ops**.
 
@@ -46,7 +46,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | --- | --- | --- | --- |
 | `llm.classify` | ✅ | ✅ | issue-triage |
 | `llm.summarize` | ✅ | ✅ | issue-triage |
-| `llm.complete` | ✅ | ⬜ | |
+| `llm.complete` | ✅ | ✅ | deep-research |
 
 ### tasks-github
 | Task | Unit | E2E | Via |
@@ -72,7 +72,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
 | `notion.queryDatabase` | ✅ | ⬜ | (deep-research) |
-| `notion.upsertPage` | ✅ | ⬜ | (deep-research) |
+| `notion.upsertPage` | ✅ | ✅ | deep-research |
 | `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
 
@@ -123,8 +123,8 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 ### tasks-scrape
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
-| `scrape.fetch` | ✅ | ⬜ | (deep-research) |
-| `scrape.extract` | ✅ | ⬜ | (deep-research) |
+| `scrape.fetch` | ✅ | ✅ | deep-research |
+| `scrape.extract` | ✅ | ✅ | deep-research |
 
 ### tasks-linear
 | Task | Unit | E2E | Via |
@@ -284,7 +284,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | Example | Composes | Tier 1 test | E2E run |
 | --- | --- | --- | --- |
 | `issue-triage` | github + llm + slack | ✅ | ✅ **verified** |
-| `deep-research` | scrape + llm + notion | (n/a) | ⬜ |
+| `deep-research` | scrape + llm + notion | (n/a) | ✅ **verified** |
 | `dunning` | stripe + slack | ✅ | ⬜ |
 | `error-to-linear` | llm + linear + slack | ✅ | ⬜ |
 | `approval-gate` | slack (awaitReaction) | ✅ | ⬜ |

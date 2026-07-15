@@ -7,6 +7,7 @@ interface Props {
 }
 
 const { entry, category } = Astro.props;
+const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 const searchText = [
   entry.name,
   entry.description,
@@ -29,6 +30,11 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
       <a href={`/tasks/${entry.slug}/`}>{entry.name}</a>
     </h2>
     <p>{entry.description}</p>
+    <p class="package-npm">
+      <a href={npmUrl} target="_blank" rel="noopener noreferrer">
+        View on npm <span aria-hidden="true">↗</span>
+      </a>
+    </p>
   </div>
 
   <ul
@@ -97,6 +103,19 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
     font-size: var(--sl-text-sm);
     line-height: 1.55;
     margin: 0.5rem 0 0;
+  }
+
+  .package-npm {
+    font-size: var(--sl-text-xs);
+  }
+
+  .package-npm a {
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+
+  .package-npm a:hover {
+    text-decoration: underline;
   }
 
   .task-preview {
