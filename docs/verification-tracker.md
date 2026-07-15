@@ -72,9 +72,12 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
 | `notion.queryDatabase` | ✅ | ⬜ | (deep-research) |
+| `notion.queryDataSource` | ✅ | ⬜ | |
 | `notion.upsertPage` | ✅ | ✅ | deep-research |
 | `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
+| `notion.createComment` | ✅ | ⬜ | |
+| `notion.listComments` | ✅ | ⬜ | |
 
 ### tasks-sanity
 | Task | Unit | E2E | Via |

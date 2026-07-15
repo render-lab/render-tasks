@@ -3,13 +3,16 @@ import { appendBlockImpl } from "../src/appendBlock.js";
 import { archivePageImpl } from "../src/archivePage.js";
 import { createDatabaseImpl } from "../src/createDatabase.js";
 import { getPageImpl } from "../src/getPage.js";
+import { createCommentImpl } from "../src/createComment.js";
+import { listCommentsImpl } from "../src/listComments.js";
 import { listUsersImpl } from "../src/listUsers.js";
 import { pageToMarkdownImpl } from "../src/pageToMarkdown.js";
 import { queryDatabaseImpl } from "../src/queryDatabase.js";
+import { queryDataSourceImpl } from "../src/queryDataSource.js";
 import { searchImpl } from "../src/search.js";
 import { updatePropertiesImpl } from "../src/updateProperties.js";
 import { upsertPageImpl } from "../src/upsertPage.js";
-import type { NotionPort, RawPage } from "../src/client.js";
+import { simplifyComment, type NotionPort, type RawComment, type RawPage } from "../src/client.js";
 
 const rawPage: RawPage = {
   id: "page_1",
@@ -31,6 +34,23 @@ function fakePort(over: Partial<NotionPort> = {}): NotionPort {
     archivePage: vi.fn(async () => rawPage),
     createDatabase: vi.fn(async () => ({ id: "db_1", url: "https://notion.so/db_1" })),
     listUsers: vi.fn(async () => []),
+    queryDataSource: vi.fn(async () => ({
+      results: [],
+      hasMore: false,
+      nextCursor: null,
+    })),
+    createComment: vi.fn(async () => ({
+      id: "comment_1",
+      parent: { type: "page_id", page_id: "page_1" },
+      rich_text: [{ plain_text: "Hello" }],
+      created_time: "2026-07-01T00:00:00Z",
+      last_edited_time: "2026-07-01T00:00:00Z",
+    })),
+    listComments: vi.fn(async () => ({
+      results: [],
+      hasMore: false,
+      nextCursor: null,
+    })),
     ...over,
   };
 }
@@ -41,6 +61,53 @@ describe("queryDatabaseImpl", () => {
     const res = await queryDatabaseImpl({ databaseId: "db_1" }, { notion: fakePort({ queryDatabase }) });
     expect(queryDatabase).toHaveBeenCalledWith("db_1", undefined, undefined, 50);
     expect(res).toEqual([expect.objectContaining({ id: "page_1", title: "Hello" })]);
+  });
+});
+
+describe("queryDataSourceImpl", () => {
+  it("passes filters and sorts through, starts from a cursor, and simplifies pages", async () => {
+    const filter = { property: "Done", checkbox: { equals: false } };
+    const sorts = [{ property: "Name", direction: "ascending" }];
+    const queryDataSource = vi.fn(async () => ({
+      results: [rawPage],
+      hasMore: true,
+      nextCursor: "next_1",
+    }));
+
+    const res = await queryDataSourceImpl(
+      {
+        dataSourceId: "ds_1",
+        filter,
+        sorts,
+        pageSize: 25,
+        startCursor: "cursor_1",
+        limit: 25,
+      },
+      { notion: fakePort({ queryDataSource }) },
+    );
+
+    expect(queryDataSource).toHaveBeenCalledWith({
+      dataSourceId: "ds_1",
+      filter,
+      sorts,
+      pageSize: 25,
+      startCursor: "cursor_1",
+      limit: 25,
+    });
+    expect(res).toEqual({
+      pages: [expect.objectContaining({ id: "page_1", title: "Hello" })],
+      hasMore: true,
+      nextCursor: "next_1",
+    });
+  });
+
+  it("rejects invalid page sizes and limits", async () => {
+    await expect(
+      queryDataSourceImpl({ dataSourceId: "ds_1", pageSize: 101 }),
+    ).rejects.toThrow(/pageSize/);
+    await expect(
+      queryDataSourceImpl({ dataSourceId: "ds_1", limit: 0 }),
+    ).rejects.toThrow(/limit/);
   });
 });
 
@@ -204,6 +271,86 @@ describe("createDatabaseImpl", () => {
       schema,
     );
     expect(res).toEqual({ id: "db_9", url: "https://notion.so/db_9" });
+  });
+});
+
+describe("createCommentImpl", () => {
+  it("creates a page comment from plain text and flattens the result", async () => {
+    const createComment = vi.fn(async () => ({
+      id: "comment_1",
+      parent: { type: "page_id", page_id: "page_1" },
+      rich_text: [{ plain_text: "Hello" }],
+      created_time: "2026-07-01T00:00:00Z",
+      last_edited_time: "2026-07-01T00:00:00Z",
+    }));
+
+    const res = await createCommentImpl(
+      {
+        parent: { type: "page_id", pageId: "page_1" },
+        text: "Hello",
+      },
+      { notion: fakePort({ createComment }) },
+    );
+
+    expect(createComment).toHaveBeenCalledWith({
+      parent: { type: "page_id", pageId: "page_1" },
+      richText: [{ type: "text", text: { content: "Hello" } }],
+    });
+    expect(res).toEqual({
+      id: "comment_1",
+      parentType: "page_id",
+      parentId: "page_1",
+      text: "Hello",
+      createdTime: "2026-07-01T00:00:00Z",
+      lastEditedTime: "2026-07-01T00:00:00Z",
+    });
+  });
+
+  it("rejects ambiguous or empty comment content", async () => {
+    await expect(
+      createCommentImpl({
+        parent: { type: "block_id", blockId: "block_1" },
+        text: "Hello",
+        richText: [{ type: "text", text: { content: "Hello" } }],
+      }),
+    ).rejects.toThrow(/either text or richText/);
+    await expect(
+      createCommentImpl({ parent: { type: "block_id", blockId: "block_1" } }),
+    ).rejects.toThrow(/either text or richText/);
+  });
+});
+
+describe("listCommentsImpl", () => {
+  it("lists comments with cursor pagination metadata", async () => {
+    const rawComment: RawComment = {
+      id: "comment_1",
+      parent: { type: "block_id", block_id: "block_1" },
+      rich_text: [{ plain_text: "Hello" }],
+      created_time: "2026-07-01T00:00:00Z",
+      last_edited_time: "2026-07-01T00:00:00Z",
+    };
+    const listComments = vi.fn(async () => ({
+      results: [rawComment],
+      hasMore: true,
+      nextCursor: "next_1",
+    }));
+
+    const res = await listCommentsImpl(
+      { blockId: "block_1", pageSize: 10, startCursor: "cursor_1", limit: 10 },
+      { notion: fakePort({ listComments }) },
+    );
+
+    expect(listComments).toHaveBeenCalledWith({
+      blockId: "block_1",
+      pageSize: 10,
+      startCursor: "cursor_1",
+      limit: 10,
+    });
+    expect(res).toEqual({
+      comments: [simplifyComment(rawComment)],
+      hasMore: true,
+      nextCursor: "next_1",
+    });
   });
 });
 

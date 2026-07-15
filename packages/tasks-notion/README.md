@@ -7,6 +7,7 @@ Durable Notion tasks for [Render Workflows](https://render.com/docs/workflows).
 ```ts
 import {
   queryDatabase,
+  queryDataSource,
   upsertPage,
   appendBlock,
   pageToMarkdown,
@@ -16,12 +17,15 @@ import {
   createDatabase,
   archivePage,
   listUsers,
+  createComment,
+  listComments,
 } from "@render-lab/tasks-notion";
 ```
 
 | Task                      | Input                                                           | Output                   |
 | ------------------------- | -------------------------------------------------------------- | ------------------------ |
 | `notion.queryDatabase`    | `{ databaseId, filter?, sorts?, limit? }`                      | `PageDTO[]`              |
+| `notion.queryDataSource`  | `{ dataSourceId, filter?, sorts?, pageSize?, startCursor?, limit? }` | `{ pages, hasMore, nextCursor }` |
 | `notion.upsertPage`       | `{ databaseId, title, titleProperty?, properties?, markdown? }` | `PageDTO`               |
 | `notion.appendBlock`      | `{ pageId, markdown }`                                          | `{ pageId, appended }`   |
 | `notion.pageToMarkdown`   | `{ pageId }`                                                    | `{ markdown, blocks }`   |
@@ -31,10 +35,14 @@ import {
 | `notion.createDatabase`   | `{ parentPageId, title, properties }`                          | `{ id, url }`            |
 | `notion.archivePage`      | `{ pageId }`                                                    | `{ id, archived: true }` |
 | `notion.listUsers`        | `{ limit? }`                                                    | `UserDTO[]`              |
+| `notion.createComment`    | `{ parent, text? \| richText? }`                                | `CommentDTO`             |
+| `notion.listComments`     | `{ blockId, pageSize?, startCursor?, limit? }`                 | `{ comments, hasMore, nextCursor }` |
 
-`PageDTO` is a flattened page: `{ id, url, title, properties, createdTime, lastEditedTime }`, where `properties` maps each column name to a simplified value (`string | number | boolean | string[] | null`). `SearchResultDTO` is `{ id, title, url, object }` (`object` is `"page"` or `"database"`). `UserDTO` is `{ id, name, type }`.
+`PageDTO` is a flattened page: `{ id, url, title, properties, createdTime, lastEditedTime }`, where `properties` maps each column name to a simplified value (`string | number | boolean | string[] | null`). `SearchResultDTO` is `{ id, title, url, object }` (`object` is `"page"` or `"database"`). `UserDTO` is `{ id, name, type }`. `CommentDTO` is `{ id, parentType, parentId, text, createdTime, lastEditedTime }`.
 
-- **`queryDatabase`** returns pages newest-first per your `sorts`. `filter` and `sorts` are passed through to Notion unchanged, so you get the full query language.
+- **Notion API version.** The package uses Notion API `2025-09-03`, which introduces data sources as the target for database-style rows. New code should call `queryDataSource` with a data-source ID. `queryDatabase` remains for compatibility: it resolves the database's first data source and then queries that data source.
+- **`queryDataSource`** returns pages from one data source. `filter` and `sorts` are passed through to Notion unchanged, supports `startCursor`, and returns `hasMore`/`nextCursor` for caller-controlled pagination.
+- **`queryDatabase`** is the legacy database-ID wrapper. It is useful during migration, but it can only query the database's first data source.
 - **`upsertPage`** matches an existing row by `title` (`equals` on the title column, default `"Name"`) and updates it; otherwise it creates the page. `markdown` is written as the body **only on create**, so re-running is idempotent for row data and never duplicates the body. Use `appendBlock` to add content explicitly.
 - **`appendBlock`** / **`pageToMarkdown`** convert *minimal* markdown — `#`/`##`/`###` headings, `-`/`*` bullets, `1.` numbered items, paragraphs (plus `to_do`/`code`/`quote`/`divider` on read). No inline formatting or tables; it's a predictable line converter, not a full markdown engine.
 - **`getPage`** retrieves a single page by id and flattens it the same way `queryDatabase` flattens rows.
@@ -42,6 +50,8 @@ import {
 - **`updateProperties`** sets row fields (same JS-type mapping as `upsertPage`) without rewriting the page body.
 - **`createDatabase`** bootstraps a tracker under a parent page. `properties` is a raw Notion database schema (a map of column name to property schema) and must include exactly one `title` column.
 - **`archivePage`** moves a page to the trash. **`listUsers`** lists workspace users to resolve assignees.
+- **`createComment`** creates a page or block comment. Pass either `text` or `richText`, not both. Comment creation has no durable retries because the Notion Comments API does not provide a stable idempotency key for deduplication.
+- **`listComments`** lists comments for a page or block (`blockId`; Notion page IDs are block IDs too). It supports `startCursor`, `pageSize`, and `limit`.
 
 ## Install
 
@@ -82,6 +92,7 @@ import { upsertPageImpl, type NotionPort } from "@render-lab/tasks-notion";
 
 const notion: NotionPort = {
   queryDatabase: async () => [],   // no match -> create
+  queryDataSource: async () => ({ results: [], hasMore: false, nextCursor: null }),
   createPage: async () => ({ id: "page_1" }),
   updatePage: async () => ({ id: "page_1" }),
   appendChildren: async () => 0,
@@ -91,6 +102,8 @@ const notion: NotionPort = {
   archivePage: async () => ({ id: "page_1" }),
   createDatabase: async () => ({ id: "db_1", url: "" }),
   listUsers: async () => [],
+  createComment: async () => ({ id: "comment_1" }),
+  listComments: async () => ({ results: [], hasMore: false, nextCursor: null }),
 };
 await upsertPageImpl({ databaseId: "db", title: "Hi" }, { notion });
 ```

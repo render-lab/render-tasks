@@ -1,9 +1,14 @@
 import { Client } from "@notionhq/client";
 import { richTextToPlain } from "./markdown.js";
 import type {
+  CommentDTO,
+  CreateCommentInput,
   CreateDatabaseResult,
+  ListCommentsInput,
+  NotionRichTextInput,
   PageDTO,
   PropertyValue,
+  QueryDataSourceInput,
   SearchResultDTO,
   SimpleProperties,
   UserDTO,
@@ -48,6 +53,30 @@ export interface RawUser {
   type?: string;
 }
 
+export interface RawQueryPageResult {
+  results: RawPage[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
+export interface RawComment {
+  id: string;
+  parent?: {
+    type?: string;
+    page_id?: string;
+    block_id?: string;
+  };
+  rich_text?: NotionRichTextInput[];
+  created_time?: string;
+  last_edited_time?: string;
+}
+
+export interface RawListCommentsResult {
+  results: RawComment[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 /**
  * The slice of Notion the tasks need. Impls depend on this port so they can be
  * unit-tested with a fake; the default implementation wraps @notionhq/client.
@@ -76,6 +105,16 @@ export interface NotionPort {
     properties: Record<string, unknown>,
   ): Promise<RawDatabase>;
   listUsers(limit: number): Promise<RawUser[]>;
+  queryDataSource(input: Required<
+    Pick<QueryDataSourceInput, "dataSourceId" | "pageSize" | "limit">
+  > & Omit<QueryDataSourceInput, "pageSize" | "limit">): Promise<RawQueryPageResult>;
+  createComment(input: {
+    parent: CreateCommentInput["parent"];
+    richText: NotionRichTextInput[];
+  }): Promise<RawComment>;
+  listComments(input: Required<
+    Pick<ListCommentsInput, "blockId" | "pageSize" | "limit">
+  > & Omit<ListCommentsInput, "pageSize" | "limit">): Promise<RawListCommentsResult>;
 }
 
 export interface NotionDeps {
@@ -157,6 +196,22 @@ export function simplifyUser(raw: RawUser): UserDTO {
   return { id: raw.id, name: raw.name ?? "", type: raw.type ?? "" };
 }
 
+/** Flatten a raw Notion comment into our DTO. */
+export function simplifyComment(raw: RawComment): CommentDTO {
+  const parentType = raw.parent?.type === "block_id" ? "block_id" : "page_id";
+  return {
+    id: raw.id,
+    parentType,
+    parentId:
+      parentType === "block_id"
+        ? (raw.parent?.block_id ?? "")
+        : (raw.parent?.page_id ?? ""),
+    text: richTextToPlain(raw.rich_text ?? []),
+    createdTime: raw.created_time ?? "",
+    lastEditedTime: raw.last_edited_time ?? "",
+  };
+}
+
 /**
  * Convert one simple JS value to a Notion property value. Objects are assumed to
  * already be Notion property values and pass through untouched — the escape hatch
@@ -197,30 +252,58 @@ export function buildProperties(
  */
 export function notionPort(): NotionPort {
   let client: Client | undefined;
-  const get = () => (client ??= new Client({ auth: process.env.NOTION_TOKEN }));
+  const get = () =>
+    (client ??= new Client({
+      auth: process.env.NOTION_TOKEN,
+      notionVersion: "2025-09-03",
+    }));
+
+  const firstDataSourceId = async (databaseId: string): Promise<string> => {
+    const db = (await get().databases.retrieve({ database_id: databaseId } as never)) as {
+      data_sources?: Array<{ id?: string }>;
+    };
+    const id = db.data_sources?.[0]?.id;
+    if (!id) {
+      throw new Error(`Database "${databaseId}" has no data sources.`);
+    }
+    return id;
+  };
+
+  const queryDataSourcePage = async (input: {
+    dataSourceId: string;
+    filter?: unknown;
+    sorts?: unknown;
+    pageSize: number;
+    startCursor?: string;
+  }): Promise<{ results: RawPage[]; has_more?: boolean; next_cursor?: string | null }> =>
+    (await get().dataSources.query({
+      data_source_id: input.dataSourceId,
+      ...(input.filter ? { filter: input.filter } : {}),
+      ...(input.sorts ? { sorts: input.sorts } : {}),
+      page_size: input.pageSize,
+      ...(input.startCursor ? { start_cursor: input.startCursor } : {}),
+    } as never)) as {
+      results: RawPage[];
+      has_more?: boolean;
+      next_cursor?: string | null;
+    };
 
   return {
     async queryDatabase(databaseId, filter, sorts, limit) {
-      // Notion caps page_size at 100; accumulate across pages up to `limit`.
-      const out: RawPage[] = [];
-      let cursor: string | undefined;
-      while (out.length < limit) {
-        const res = (await get().databases.query({
-          database_id: databaseId,
-          ...(filter ? { filter } : {}),
-          ...(sorts ? { sorts } : {}),
-          page_size: Math.min(100, limit - out.length),
-          ...(cursor ? { start_cursor: cursor } : {}),
-        } as never)) as { results: RawPage[]; has_more?: boolean; next_cursor?: string | null };
-        out.push(...res.results);
-        if (!res.has_more || !res.next_cursor) break;
-        cursor = res.next_cursor;
-      }
-      return out.slice(0, limit);
+      const dataSourceId = await firstDataSourceId(databaseId);
+      const res = await this.queryDataSource({
+        dataSourceId,
+        filter,
+        sorts,
+        pageSize: 100,
+        limit,
+      });
+      return res.results;
     },
     async createPage(databaseId, properties, children) {
+      const dataSourceId = await firstDataSourceId(databaseId);
       return (await get().pages.create({
-        parent: { database_id: databaseId },
+        parent: { data_source_id: dataSourceId },
         properties,
         ...(children.length ? { children } : {}),
       } as never)) as RawPage;
@@ -286,7 +369,7 @@ export function notionPort(): NotionPort {
       return (await get().databases.create({
         parent: { type: "page_id", page_id: parentPageId },
         title,
-        properties,
+        initial_data_source: { properties },
       } as never)) as RawDatabase;
     },
     async listUsers(limit) {
@@ -302,6 +385,67 @@ export function notionPort(): NotionPort {
         cursor = res.next_cursor;
       }
       return out.slice(0, limit);
+    },
+    async queryDataSource(input) {
+      const out: RawPage[] = [];
+      let cursor = input.startCursor;
+      let hasMore = false;
+      let nextCursor: string | null = null;
+      while (out.length < input.limit) {
+        const pageSize = Math.min(input.pageSize, input.limit - out.length);
+        const res = await queryDataSourcePage({
+          ...input,
+          pageSize,
+          startCursor: cursor,
+        });
+        out.push(...res.results);
+        hasMore = Boolean(res.has_more);
+        nextCursor = res.next_cursor ?? null;
+        if (!res.has_more || !res.next_cursor) break;
+        cursor = res.next_cursor;
+      }
+      return {
+        results: out.slice(0, input.limit),
+        hasMore,
+        nextCursor,
+      };
+    },
+    async createComment(input) {
+      const parent =
+        input.parent.type === "page_id"
+          ? { page_id: input.parent.pageId }
+          : { block_id: input.parent.blockId };
+      return (await get().comments.create({
+        parent,
+        rich_text: input.richText,
+      } as never)) as RawComment;
+    },
+    async listComments(input) {
+      const out: RawComment[] = [];
+      let cursor = input.startCursor;
+      let hasMore = false;
+      let nextCursor: string | null = null;
+      while (out.length < input.limit) {
+        const res = (await get().comments.list({
+          block_id: input.blockId,
+          page_size: Math.min(input.pageSize, input.limit - out.length),
+          ...(cursor ? { start_cursor: cursor } : {}),
+        } as never)) as {
+          results: RawComment[];
+          has_more?: boolean;
+          next_cursor?: string | null;
+        };
+        out.push(...res.results);
+        hasMore = Boolean(res.has_more);
+        nextCursor = res.next_cursor ?? null;
+        if (!res.has_more || !res.next_cursor) break;
+        cursor = res.next_cursor;
+      }
+      return {
+        results: out.slice(0, input.limit),
+        hasMore,
+        nextCursor,
+      };
     },
   };
 }

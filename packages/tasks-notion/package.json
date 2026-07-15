@@ -1,7 +1,7 @@
 {
   "name": "@render-lab/tasks-notion",
-  "version": "0.1.1",
-  "description": "Durable Notion tasks for Render Workflows: notion.queryDatabase, notion.upsertPage, notion.appendBlock, notion.pageToMarkdown.",
+  "version": "0.2.0",
+  "description": "Durable Notion tasks for Render Workflows: data sources, pages, blocks, comments, users, and search.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,7 +11,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -21,7 +23,7 @@
     "@renderinc/sdk": "0.6.0"
   },
   "dependencies": {
-    "@notionhq/client": "^2.2.15"
+    "@notionhq/client": "^5.23.1"
   },
   "devDependencies": {
     "@renderinc/sdk": "0.6.0",

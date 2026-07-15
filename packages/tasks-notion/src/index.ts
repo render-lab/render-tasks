@@ -2,8 +2,9 @@
 //
 // Importing this module registers notion.queryDatabase, notion.upsertPage,
 // notion.appendBlock, notion.pageToMarkdown, notion.getPage, notion.search,
-// notion.updateProperties, notion.createDatabase, notion.archivePage, and
-// notion.listUsers with the Workflows TaskRegistry as a side effect.
+// notion.updateProperties, notion.createDatabase, notion.archivePage,
+// notion.listUsers, notion.queryDataSource, notion.createComment, and
+// notion.listComments with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
@@ -12,6 +13,7 @@ export {
   simplifySearchResult,
   simplifyDatabase,
   simplifyUser,
+  simplifyComment,
   buildProperty,
   buildProperties,
   notionPort,
@@ -24,6 +26,9 @@ export {
   type RawSearchResult,
   type RawDatabase,
   type RawUser,
+  type RawQueryPageResult,
+  type RawComment,
+  type RawListCommentsResult,
 } from "./client.js";
 export {
   markdownToBlocks,
@@ -31,8 +36,9 @@ export {
   richTextToPlain,
   type NotionBlock,
 } from "./markdown.js";
-export { NOTION_RETRY } from "./retry.js";
+export { NOTION_RETRY, NOTION_NO_RETRY } from "./retry.js";
 export { queryDatabase, queryDatabaseImpl } from "./queryDatabase.js";
+export { queryDataSource, queryDataSourceImpl } from "./queryDataSource.js";
 export { upsertPage, upsertPageImpl } from "./upsertPage.js";
 export { appendBlock, appendBlockImpl } from "./appendBlock.js";
 export { pageToMarkdown, pageToMarkdownImpl } from "./pageToMarkdown.js";
@@ -42,3 +48,5 @@ export { updateProperties, updatePropertiesImpl } from "./updateProperties.js";
 export { createDatabase, createDatabaseImpl } from "./createDatabase.js";
 export { archivePage, archivePageImpl } from "./archivePage.js";
 export { listUsers, listUsersImpl } from "./listUsers.js";
+export { createComment, createCommentImpl } from "./createComment.js";
+export { listComments, listCommentsImpl } from "./listComments.js";

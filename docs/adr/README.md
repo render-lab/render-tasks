@@ -32,6 +32,7 @@ Consequences. Each ADR states its current status.
 | [0020](0020-bounded-task-artifact-handoff.md) | Generic task artifacts use bounded base64 binary, bounded UTF-8 text with truncation metadata, and explicit collection limits |
 | [0021](0021-node-22-12-baseline.md) | Require Node.js 22.12 or later across development, builds, tests, workflow runtime, and the website |
 | [0022](0022-bounded-media-handoff.md) | A registration-free `@render-lab/media-contract` owns media sources, destinations, results, and the 1 MiB inline cap; URL and signed-PUT handoff is the default |
+| [0023](0023-notion-data-source-api.md) | Notion tasks use the 2025 data-source API |
 
 ## Adding an ADR
 

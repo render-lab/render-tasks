@@ -27,6 +27,26 @@ export interface QueryDatabaseInput {
   limit?: number;
 }
 
+export interface QueryDataSourceInput {
+  dataSourceId: string;
+  /** Raw Notion filter object, passed through unchanged. */
+  filter?: unknown;
+  /** Raw Notion sorts array, passed through unchanged. */
+  sorts?: unknown;
+  /** Page size for each Notion request. Default 100, max 100. */
+  pageSize?: number;
+  /** Cursor supplied by a previous query. */
+  startCursor?: string;
+  /** Max pages to return. Default 50. */
+  limit?: number;
+}
+
+export interface QueryDataSourceResult {
+  pages: PageDTO[];
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 /**
  * A simple property map. String -> rich_text, number -> number, boolean ->
  * checkbox, string[] -> multi_select. A plain object is passed through as an
@@ -142,4 +162,44 @@ export interface UserDTO {
   name: string;
   /** "person" or "bot". */
   type: string;
+}
+
+export interface NotionRichTextInput {
+  type: "text";
+  text: { content: string };
+  plain_text?: string;
+}
+
+export interface CreateCommentInput {
+  parent:
+    | { type: "page_id"; pageId: string }
+    | { type: "block_id"; blockId: string };
+  text?: string;
+  richText?: NotionRichTextInput[];
+}
+
+export interface CommentDTO {
+  id: string;
+  parentType: "page_id" | "block_id";
+  parentId: string;
+  text: string;
+  createdTime: string;
+  lastEditedTime: string;
+}
+
+export interface ListCommentsInput {
+  /** Page ids are also block ids in Notion's comments API. */
+  blockId: string;
+  /** Page size for each Notion request. Default 100, max 100. */
+  pageSize?: number;
+  /** Cursor supplied by a previous list call. */
+  startCursor?: string;
+  /** Max comments to return. Default 50. */
+  limit?: number;
+}
+
+export interface ListCommentsResult {
+  comments: CommentDTO[];
+  hasMore: boolean;
+  nextCursor: string | null;
 }

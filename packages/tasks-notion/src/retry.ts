@@ -9,3 +9,10 @@ export const NOTION_RETRY: Retry = {
   waitDurationMs: 1_000,
   backoffScaling: 2,
 };
+
+/** Non-idempotent writes without a stable deduplication key must not retry. */
+export const NOTION_NO_RETRY: Retry = {
+  maxRetries: 0,
+  waitDurationMs: 1_000,
+  backoffScaling: 1,
+};
