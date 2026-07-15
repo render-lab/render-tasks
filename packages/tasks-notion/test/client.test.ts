@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildProperties,
   buildProperty,
+  notionPort,
   simplifyPage,
   simplifyProperty,
 } from "../src/client.js";
@@ -99,5 +100,30 @@ describe("buildProperties", () => {
       Tags: { multi_select: [{ name: "x" }] },
       Status: { status: { name: "Open" } },
     });
+  });
+});
+
+describe("notionPort", () => {
+  it("disables Notion SDK retries so durable task retry is the only retry layer", async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchImpl = vi.fn(async () => ({
+      ok: false,
+      status: 500,
+      headers: new Headers(),
+      text: async () =>
+        JSON.stringify({
+          object: "error",
+          status: 500,
+          code: "internal_server_error",
+          message: "boom",
+        }),
+    })) as unknown as typeof fetch;
+    globalThis.fetch = fetchImpl;
+    try {
+      await expect(notionPort().retrievePage("page_1")).rejects.toThrow(/boom/);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

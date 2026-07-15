@@ -256,6 +256,7 @@ export function notionPort(): NotionPort {
     (client ??= new Client({
       auth: process.env.NOTION_TOKEN,
       notionVersion: "2025-09-03",
+      retry: false,
     }));
 
   const firstDataSourceId = async (databaseId: string): Promise<string> => {
