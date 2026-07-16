@@ -12,7 +12,7 @@ import { provisionServiceImpl } from "../src/provisionService.js";
 import { deleteResourceImpl } from "../src/deleteResource.js";
 import { getDeployDiagnosticsImpl } from "../src/getDeployDiagnostics.js";
 import { classifyDeploy, classifyResource } from "../src/types.js";
-import type { RenderDeps, RenderPort } from "../src/client.js";
+import { renderFetchPort, type RenderDeps, type RenderPort, type FetchLike } from "../src/client.js";
 
 /** Build fake deps from a partial port, defaulting unused methods to throwers. */
 function fakeDeps(port: Partial<RenderPort>): RenderDeps {
@@ -420,5 +420,61 @@ describe("getDeployDiagnosticsImpl", () => {
       truncated: false,
       nextStartTime: null,
     });
+  });
+});
+
+describe("renderFetchPort request bodies", () => {
+  function capturingFetch(created: unknown): { fetchImpl: FetchLike; posts: Array<{ url: string; body: any }> } {
+    const posts: Array<{ url: string; body: any }> = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const isPost = (init?.method ?? "GET") === "POST";
+      if (isPost) posts.push({ url, body: JSON.parse(init!.body as string) });
+      // GET (findByName) returns an empty list so the create path runs.
+      const raw = JSON.stringify(isPost ? created : []);
+      return { ok: true, status: 200, text: async () => raw, json: async () => JSON.parse(raw) };
+    };
+    return { fetchImpl, posts };
+  }
+
+  it("defaults the Postgres version the Render API requires", async () => {
+    const { fetchImpl, posts } = capturingFetch({
+      id: "dpg",
+      name: "db",
+      status: "available",
+      plan: null,
+      region: null,
+    });
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    await port.ensurePostgres({ name: "db" });
+
+    expect(posts[0]!.url).toContain("/postgres");
+    expect(posts[0]!.body.version).toBe("18");
+  });
+
+  it("sends autoDeploy as a yes/no string, not a boolean", async () => {
+    const { fetchImpl, posts } = capturingFetch({
+      service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "node",
+      startCommand: "npm start",
+      repo: "https://github.com/x/y",
+      branch: "main",
+      autoDeploy: false,
+    });
+
+    expect(posts[0]!.url).toContain("/services");
+    expect(posts[0]!.body.autoDeploy).toBe("no");
   });
 });

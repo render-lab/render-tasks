@@ -18,6 +18,9 @@ import type {
 
 export type { FetchLike };
 
+/** Default Postgres major version when a caller does not specify one. */
+const DEFAULT_POSTGRES_VERSION = "18";
+
 /**
  * The slice of the Render control-plane API the tasks need. Impls depend on this
  * port so they can be unit-tested with a fake; the default implementation is
@@ -323,7 +326,9 @@ export function renderFetchPort(
           ownerId: owner(input.ownerId),
           plan: input.plan,
           region: input.region,
-          version: input.version,
+          // The Render API requires a version; default to a current major when
+          // the caller does not specify one (else it 400s "version is required").
+          version: input.version ?? DEFAULT_POSTGRES_VERSION,
           databaseName: input.databaseName,
           databaseUser: input.databaseUser,
         },
@@ -406,7 +411,10 @@ export function renderFetchPort(
           branch: input.branch,
           rootDir: input.rootDir,
           region: input.region,
-          autoDeploy: input.autoDeploy,
+          // The Render API expects a "yes"/"no" string here, not a boolean;
+          // sending a boolean fails the POST with 400 "invalid JSON".
+          autoDeploy:
+            input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
         },
