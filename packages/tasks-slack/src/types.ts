@@ -37,6 +37,9 @@ export interface PostMessageResult {
   /** true if posted to Slack; false if it fell back to console (no webhook set). */
   delivered: boolean;
   channel?: string;
+  /** Message timestamp — present only when posted via the Web API (a bot token is
+   *  configured and a channel was given). Use it to drive slack.awaitReaction. */
+  ts?: string;
 }
 
 // --- Web API tasks (require SLACK_BOT_TOKEN) ---

@@ -18,6 +18,27 @@ describe("postMessageImpl", () => {
     expect(res).toEqual({ delivered: true, channel: "#triage" });
   });
 
+  it("routes to the Web API and returns ts when a channel + web port are present", async () => {
+    const post = vi.fn(async () => true);
+    const webPostMessage = vi.fn(async () => ({ channel: "C123", ts: "1700000000.000100" }));
+
+    const res = await postMessageImpl(
+      { text: "hello", channel: "C123" },
+      { slack: { post }, web: { postMessage: webPostMessage } as never },
+    );
+
+    expect(webPostMessage).toHaveBeenCalledWith({ channel: "C123", text: "hello", blocks: undefined });
+    expect(post).not.toHaveBeenCalled();
+    expect(res).toEqual({ delivered: true, channel: "C123", ts: "1700000000.000100" });
+  });
+
+  it("uses the webhook (no ts) when no web port is configured", async () => {
+    const post = vi.fn(async () => true);
+    const res = await postMessageImpl({ text: "hi", channel: "C1" }, { slack: { post } });
+    expect(post).toHaveBeenCalled();
+    expect(res.ts).toBeUndefined();
+  });
+
   it("delegates Slack-native blocks and attachments to the port", async () => {
     const post = vi.fn(async () => true);
 

@@ -39,6 +39,12 @@ export interface SlackReply {
  * require a bot token; impls depend on this port and tests fake it.
  */
 export interface SlackWebPort {
+  /** Post a channel-targeted message via chat.postMessage, returning its ts. */
+  postMessage(input: {
+    channel: string;
+    text: string;
+    blocks?: SlackBlock[];
+  }): Promise<ThreadRef>;
   postThreaded(input: {
     channel: string;
     text: string;
@@ -192,6 +198,14 @@ export function webApiPort(
   };
 
   return {
+    async postMessage(input) {
+      const data = await callJson("chat.postMessage", {
+        channel: input.channel,
+        text: input.text,
+        ...(input.blocks ? { blocks: input.blocks } : {}),
+      });
+      return { channel: data.channel, ts: data.ts };
+    },
     async postThreaded(input) {
       const data = await callJson("chat.postMessage", {
         channel: input.channel,
@@ -302,8 +316,13 @@ export function webApiPort(
   };
 }
 
-/** Default deps used by the wrapped tasks in production. */
+/** Default deps used by the wrapped tasks in production. `web` is a lazy getter so
+ *  the token is only required when the Web API is actually used, and postMessage
+ *  can detect whether a bot token is configured (present → route channel-targeted
+ *  posts through the Web API; absent → fall back to the webhook). */
 export const defaultDeps: SlackDeps = {
   slack: webhookPort(),
-  web: webApiPort(),
+  get web(): SlackWebPort | undefined {
+    return process.env.SLACK_BOT_TOKEN ? webApiPort() : undefined;
+  },
 };
