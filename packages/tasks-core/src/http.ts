@@ -102,7 +102,16 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
         ...(body !== undefined ? { body } : {}),
       });
       await throwIfNotOk(res, `${label} ${path}`);
-      return (init?.responseType ?? "json") === "text" ? res.text() : res.json();
+      if ((init?.responseType ?? "json") === "text") {
+        return res.text();
+      }
+      try {
+        return await res.json();
+      } catch {
+        // Empty body (e.g. a 204 from DELETE) — json() throws "Unexpected end of
+        // JSON input"; there is nothing to parse, so yield undefined.
+        return undefined;
+      }
     },
   };
 }

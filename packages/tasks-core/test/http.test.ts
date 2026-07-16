@@ -11,11 +11,14 @@ function fakeFetch(res: {
   const calls: Array<{ url: string; init?: any }> = [];
   const impl: FetchLike = async (url, init) => {
     calls.push({ url, init });
+    // A real Response derives its text and json from one body; keep them
+    // consistent so the empty-body path is exercised faithfully.
+    const raw = res.text ?? (res.body !== undefined ? JSON.stringify(res.body) : "");
     return {
       ok: res.ok,
       status: res.status,
-      text: async () => res.text ?? "",
-      json: async () => res.body ?? {},
+      text: async () => raw,
+      json: async () => JSON.parse(raw),
     };
   };
   return { impl, calls };
@@ -98,6 +101,15 @@ describe("createHttpClient", () => {
     const out = await client.call("/webhook", { method: "POST", responseType: "text" });
 
     expect(out).toBe("ok");
+  });
+
+  it("returns undefined for an empty body (e.g. a 204) instead of crashing json()", async () => {
+    const { impl } = fakeFetch({ ok: true, status: 204 });
+    const client = createHttpClient({ baseUrl: "https://x.test", fetchImpl: impl });
+
+    const out = await client.call("/things/7", { method: "DELETE" });
+
+    expect(out).toBeUndefined();
   });
 
   it("throws with vendor + path + status + body on a non-2xx response", async () => {
