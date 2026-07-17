@@ -1,10 +1,8 @@
 import { task } from "@renderinc/sdk/workflows";
-import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { PROVISION_RETRY } from "./retry.js";
 import {
   classifyDeploy,
-  type DeployStatus,
   type ProvisionServiceInput,
   type ProvisionServiceResult,
 } from "./types.js";
@@ -20,32 +18,41 @@ function assertSource(input: ProvisionServiceInput): void {
   }
 }
 
-/** Raw implementation of render.provisionService. */
+/**
+ * Raw implementation of render.provisionService — provision/reconcile a service
+ * and observe its deploy.
+ *
+ * Unlike the poll-by-throwing helper, only *in-progress* deploys throw (to drive
+ * the durable re-poll via PROVISION_RETRY). A **terminal deploy failure is a
+ * RETURN with `live: false`, not a throw** — SDK 0.6.0's retry is count-based and
+ * re-dispatches on any throw, so throwing on a doomed deploy would re-poll it for
+ * the full ~20-minute window. Returning lets callers that repair-on-failure
+ * (they branch on `live`) act promptly. Transient HTTP errors (429/5xx) from
+ * `ensureService`/`getDeploy` still throw and are retried — only the terminal
+ * deploy-status path changed from throw to `live: false`.
+ */
 export async function provisionServiceImpl(
   input: ProvisionServiceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<ProvisionServiceResult> {
   assertSource(input);
-  let service: ProvisionServiceResult["service"] | undefined;
-  let deployId: string | null = null;
-  let created = false;
-  let status: DeployStatus = "created";
-  await pollGate({
-    state: async () => {
-      const ensured = await deps.render.ensureService(input);
-      service = ensured.service;
-      deployId = ensured.deployId;
-      created = ensured.created;
-      if (!deployId) return "wait";
-      const deploy = await deps.render.getDeploy(ensured.service.id, deployId);
-      status = deploy.status;
-      return classifyDeploy(status);
-    },
-    onDone: async () => undefined,
-    waitMessage: `Service "${input.name}" still deploying (${status})`,
-    failMessage: `Service "${input.name}" deploy failed (${status})`,
-  });
-  return { service: service!, created, deployId, status, live: true };
+  const { service, deployId, created } = await deps.render.ensureService(input);
+
+  // No deploy to observe yet — throw so the durable retry re-runs and re-polls.
+  if (!deployId) {
+    throw new Error(`Service "${input.name}" still deploying (no deploy yet)`);
+  }
+
+  const { status } = await deps.render.getDeploy(service.id, deployId);
+  const gate = classifyDeploy(status);
+
+  // Still building/updating: throw so PROVISION_RETRY re-polls (~15s cadence).
+  if (gate === "wait") {
+    throw new Error(`Service "${input.name}" still deploying (${status})`);
+  }
+
+  // Terminal: "done" -> live, "fail" -> live:false (no throw; see the docblock).
+  return { service, created, deployId, status, live: gate === "done" };
 }
 
 /** Provision or reconcile a Render service and wait for its deploy. */

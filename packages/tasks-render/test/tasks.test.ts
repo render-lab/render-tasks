@@ -338,6 +338,90 @@ describe("provisionServiceImpl", () => {
       ),
     ).rejects.toThrow(/incompatible/);
   });
+
+  // Shared fixtures for the deploy-status branches below.
+  const webService = {
+    id: "srv_web",
+    name: "api",
+    type: "web_service" as const,
+    runtime: "node",
+    suspended: false,
+    url: "https://api.onrender.com",
+    dashboardUrl: null,
+  };
+  const webInput = {
+    type: "web_service" as const,
+    name: "api",
+    runtime: "node",
+    repo: "https://github.com/acme/api",
+    branch: "main",
+    startCommand: "pnpm start",
+  };
+
+  it("returns live:false on a terminal deploy failure instead of throwing", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
+    const getDeploy = vi.fn(async () => ({
+      id: "dep_1",
+      serviceId: "srv_web",
+      status: "build_failed" as const,
+      commitId: null,
+    }));
+
+    const res = await provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy }));
+
+    // A doomed deploy is a RETURN (live:false) so repair-on-failure callers act
+    // promptly, not a throw that re-polls for the full ~20-min window.
+    expect(res).toEqual({
+      service: webService,
+      created: true,
+      deployId: "dep_1",
+      status: "build_failed",
+      live: false,
+    });
+  });
+
+  it("throws (re-poll) while the deploy is still in progress", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
+    const getDeploy = vi.fn(async () => ({
+      id: "dep_1",
+      serviceId: "srv_web",
+      status: "build_in_progress" as const,
+      commitId: null,
+    }));
+    await expect(
+      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+    ).rejects.toThrow(/still deploying/);
+  });
+
+  it("throws (re-poll) on the initial 'created' deploy status", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
+    const getDeploy = vi.fn(async () => ({
+      id: "dep_1",
+      serviceId: "srv_web",
+      status: "created" as const,
+      commitId: null,
+    }));
+    await expect(
+      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+    ).rejects.toThrow(/still deploying/);
+  });
+
+  it("throws (re-poll) when the service has no deploy yet", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
+    await expect(
+      provisionServiceImpl(webInput, fakeDeps({ ensureService })),
+    ).rejects.toThrow(/still deploying/);
+  });
+
+  it("re-throws a transient error from getDeploy so the durable retry fires", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
+    const getDeploy = vi.fn(async () => {
+      throw new Error("Render API /services/srv_web/deploys/dep_1 failed: 429 rate limited");
+    });
+    await expect(
+      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+    ).rejects.toThrow(/429/);
+  });
 });
 
 describe("deleteResourceImpl", () => {
