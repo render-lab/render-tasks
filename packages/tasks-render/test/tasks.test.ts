@@ -590,6 +590,87 @@ describe("renderFetchPort request bodies", () => {
     expect(posts[0]!.body.autoDeploy).toBe("no");
   });
 
+  const dockerServiceResponse = {
+    service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
+  };
+
+  it("nests Docker build settings under serviceDetails.envSpecificDetails", async () => {
+    const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "docker",
+      startCommand: "",
+      repo: "https://github.com/x/y",
+      branch: "main",
+      dockerfilePath: "./apps/web/Dockerfile",
+      dockerContext: ".",
+      dockerCommand: "node server.js",
+    });
+
+    expect(posts[0]!.body.serviceDetails.env).toBe("docker");
+    expect(posts[0]!.body.serviceDetails.envSpecificDetails).toEqual({
+      dockerfilePath: "./apps/web/Dockerfile",
+      dockerContext: ".",
+      dockerCommand: "node server.js",
+    });
+    // Docker settings do not leak onto the flat native path.
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("dockerfilePath");
+  });
+
+  it("omits Docker envSpecificDetails for a native runtime", async () => {
+    const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "node",
+      startCommand: "npm start",
+      repo: "https://github.com/x/y",
+      branch: "main",
+    });
+
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("envSpecificDetails");
+  });
+
+  it("forwards dockerCommand only when set", async () => {
+    const withCmd = capturingFetch(dockerServiceResponse);
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: withCmd.fetchImpl })
+      .ensureService({
+        type: "web_service",
+        name: "web",
+        runtime: "docker",
+        startCommand: "",
+        repo: "https://github.com/x/y",
+        branch: "main",
+        dockerfilePath: "./Dockerfile",
+        dockerCommand: "./run",
+      });
+    expect(withCmd.posts[0]!.body.serviceDetails.envSpecificDetails.dockerCommand).toBe("./run");
+
+    const noCmd = capturingFetch(dockerServiceResponse);
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: noCmd.fetchImpl })
+      .ensureService({
+        type: "web_service",
+        name: "web",
+        runtime: "docker",
+        startCommand: "",
+        repo: "https://github.com/x/y",
+        branch: "main",
+        dockerfilePath: "./Dockerfile",
+      });
+    expect(noCmd.posts[0]!.body.serviceDetails.envSpecificDetails).not.toHaveProperty("dockerCommand");
+  });
+
   it("createProject reuses an existing project by name without a POST", async () => {
     const calls: Array<{ url: string; method: string }> = [];
     const fetchImpl: FetchLike = async (url, init) => {

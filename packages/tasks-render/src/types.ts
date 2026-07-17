@@ -258,20 +258,36 @@ interface BaseProvisionServiceInput {
   environmentId?: string;
 }
 
+/**
+ * Docker (`env: "docker"`) Git-build settings. Only meaningful when the
+ * service's `runtime` is `"docker"`; forwarded under
+ * `serviceDetails.envSpecificDetails` (the API's `dockerDetails` shape), NOT the
+ * flat `buildCommand`/`startCommand` path used for native runtimes. Static sites
+ * are not Docker-capable, so these are absent there.
+ */
+export interface DockerBuildInput {
+  /** Dockerfile path relative to the repo root, e.g. "./apps/web/Dockerfile". */
+  dockerfilePath?: string;
+  /** Docker build context directory, e.g. "." or "./apps/web". */
+  dockerContext?: string;
+  /** Run command for the Docker service (the `env: "docker"` analog of `startCommand`). */
+  dockerCommand?: string;
+}
+
 export type ProvisionServiceInput =
-  | (BaseProvisionServiceInput & {
+  | (BaseProvisionServiceInput & DockerBuildInput & {
       type: "web_service";
       runtime: string;
       startCommand: string;
       healthCheckPath?: string;
     })
-  | (BaseProvisionServiceInput & {
+  | (BaseProvisionServiceInput & DockerBuildInput & {
       type: "private_service";
       runtime?: string;
       startCommand?: string;
       image?: string;
     })
-  | (BaseProvisionServiceInput & {
+  | (BaseProvisionServiceInput & DockerBuildInput & {
       type: "background_worker";
       runtime: string;
       startCommand: string;

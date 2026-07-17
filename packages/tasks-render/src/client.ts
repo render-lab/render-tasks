@@ -289,6 +289,19 @@ export function renderFetchPort(
       serviceDetails.env = "image";
       serviceDetails.image = { ownerId: owner(input.ownerId), imagePath: input.image };
     }
+    // Docker (env: "docker") Git build: settings nest under
+    // serviceDetails.envSpecificDetails (the API's dockerDetails shape), not the
+    // flat buildCommand/startCommand path used for native runtimes. The `in`
+    // check narrows away static_site (which has no runtime / docker fields).
+    if ("runtime" in input && input.runtime === "docker") {
+      const dockerDetails: Record<string, unknown> = {};
+      if (input.dockerfilePath) dockerDetails.dockerfilePath = input.dockerfilePath;
+      if (input.dockerContext) dockerDetails.dockerContext = input.dockerContext;
+      if (input.dockerCommand) dockerDetails.dockerCommand = input.dockerCommand;
+      if (Object.keys(dockerDetails).length > 0) {
+        serviceDetails.envSpecificDetails = dockerDetails;
+      }
+    }
     if ("disk" in input && input.disk) {
       serviceDetails.disk = input.disk;
     }
