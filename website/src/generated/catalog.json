@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-15T13:16:54.060Z",
+  "generatedAt": "2026-07-17T08:02:47.038Z",
   "packages": [
     {
       "slug": "agent",
@@ -2996,7 +2996,7 @@
     {
       "slug": "render",
       "name": "@render-lab/tasks-render",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [
@@ -3740,7 +3740,7 @@
     {
       "slug": "slack",
       "name": "@render-lab/tasks-slack",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Send and update messages, manage threads and reactions, upload files, and await team responses.",
       "readmePath": "packages/tasks-slack/README.md",
       "tasks": [
@@ -3795,7 +3795,7 @@
         {
           "exportName": "postMessage",
           "registeredName": "slack.postMessage",
-          "summary": "Post to an incoming webhook (console fallback if unset).",
+          "summary": "Post via the Web API (bot token) when a channel is set, else an incoming webhook (console fallback if neither is configured).",
           "inputType": "PostMessageInput",
           "outputType": "PostMessageResult",
           "sourcePath": "packages/tasks-slack/src/postMessage.ts"

@@ -1,5 +1,5 @@
 import { task } from "@renderinc/sdk/workflows";
-import { fetchUrlImpl } from "./fetch.js";
+import { fetchUrlImpl } from "./fetchCore.js";
 import { parseSitemap } from "./html.js";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
 import { SCRAPE_RETRY } from "./retry.js";

@@ -2,7 +2,7 @@ import { task } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { CreateFeatureFlagInput, FeatureFlagDTO } from "./types.js";
-import { assertRollout } from "./updateFeatureFlag.js";
+import { assertRollout } from "./rollout.js";
 
 /**
  * Raw implementation of posthog.createFeatureFlag — create a feature flag.

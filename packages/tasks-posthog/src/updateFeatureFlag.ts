@@ -2,20 +2,11 @@ import { task } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_RETRY } from "./retry.js";
 import type { FeatureFlagDTO, UpdateFeatureFlagInput } from "./types.js";
+import { assertRollout } from "./rollout.js";
 
-/** Rollout percentage must sit within 0..100 when supplied. */
-export const MIN_ROLLOUT = 0;
-export const MAX_ROLLOUT = 100;
-
-/** Reject an out-of-range rollout percentage; a nullish value is a no-op. */
-export function assertRollout(rollout: number | null | undefined): void {
-  if (rollout === null || rollout === undefined) return;
-  if (!Number.isFinite(rollout) || rollout < MIN_ROLLOUT || rollout > MAX_ROLLOUT) {
-    throw new Error(
-      `rolloutPercentage must be between ${MIN_ROLLOUT} and ${MAX_ROLLOUT}, received ${rollout}.`,
-    );
-  }
-}
+// Rollout validation lives in the task-free ./rollout module so createFeatureFlag
+// can reuse it without registering this task. Re-exported for backward compat.
+export { assertRollout, MIN_ROLLOUT, MAX_ROLLOUT } from "./rollout.js";
 
 /**
  * Raw implementation of posthog.updateFeatureFlag — patch a feature flag with

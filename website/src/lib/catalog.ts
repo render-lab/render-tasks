@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { relative, resolve, sep } from "node:path";
 import fg from "fast-glob";
@@ -110,21 +111,74 @@ function exportBindings(sourceText: string, fileName: string): ExportBinding[] {
   return bindings;
 }
 
+/** Find a function declaration by name within a single source file. */
+function findFunctionDeclaration(
+  source: ts.SourceFile,
+  name: string,
+): ts.FunctionDeclaration | undefined {
+  return source.statements.find(
+    (statement): statement is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(statement) && statement.name?.text === name,
+  );
+}
+
+/**
+ * Resolve the sibling module a name is imported from, if any. A task file may
+ * keep its `*Impl` in a task-free helper module (so sibling tasks can reuse it
+ * without triggering this task's registration) and import it back in.
+ */
+function importedFrom(source: ts.SourceFile, name: string): string | undefined {
+  for (const statement of source.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !statement.importClause?.namedBindings ||
+      !ts.isNamedImports(statement.importClause.namedBindings) ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    ) {
+      continue;
+    }
+    const match = statement.importClause.namedBindings.elements.some(
+      (element) => element.name.text === name,
+    );
+    if (!match) continue;
+    const modulePath = statement.moduleSpecifier.text;
+    if (!modulePath.startsWith(".")) return undefined;
+    const sourceModulePath = modulePath.endsWith(".js")
+      ? `${modulePath.slice(0, -3)}.ts`
+      : `${modulePath}.ts`;
+    return resolve(source.fileName, "..", sourceModulePath);
+  }
+  return undefined;
+}
+
 function implementationType(
   source: ts.SourceFile,
   implementationName: string,
 ): { inputType: string; outputType: string } {
-  const declaration = source.statements.find(
-    (statement): statement is ts.FunctionDeclaration =>
-      ts.isFunctionDeclaration(statement) && statement.name?.text === implementationName,
-  );
+  let declaration = findFunctionDeclaration(source, implementationName);
+  let declaringSource = source;
+
+  // The impl may live in an imported task-free helper module rather than the
+  // task file itself; follow the import one hop to find the declaration.
+  if (!declaration) {
+    const importPath = importedFrom(source, implementationName);
+    if (importPath) {
+      const helperSource = parseSource(readFileSync(importPath, "utf8"), importPath);
+      const helperDeclaration = findFunctionDeclaration(helperSource, implementationName);
+      if (helperDeclaration) {
+        declaration = helperDeclaration;
+        declaringSource = helperSource;
+      }
+    }
+  }
+
   if (!declaration) {
     throw new CatalogValidationError(
       `${source.fileName} does not declare implementation ${implementationName}`,
     );
   }
   return {
-    inputType: declaration.parameters[0]?.type?.getText(source) ?? "unknown",
+    inputType: declaration.parameters[0]?.type?.getText(declaringSource) ?? "unknown",
     outputType: textOfType(declaration.type),
   };
 }
