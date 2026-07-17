@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-07-17T08:02:47.038Z",
+  "generatedAt": "2026-07-17T10:27:39.479Z",
   "packages": [
     {
       "slug": "agent",
       "name": "@render-lab/tasks-agent",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Build observable ReAct agents with planning, tool calls, memory, and reflection.",
       "readmePath": "packages/tasks-agent/README.md",
       "tasks": [
@@ -77,7 +77,7 @@
     {
       "slug": "braintrust",
       "name": "@render-lab/tasks-braintrust",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Manage evaluation datasets, run experiments, compare results, collect reviews, and gate releases.",
       "readmePath": "packages/tasks-braintrust/README.md",
       "tasks": [
@@ -182,7 +182,7 @@
     {
       "slug": "browserbase",
       "name": "@render-lab/tasks-browserbase",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Run managed browser sessions, execute browser actions, and collect session recordings and results.",
       "readmePath": "packages/tasks-browserbase/README.md",
       "tasks": [
@@ -287,7 +287,7 @@
     {
       "slug": "cloudflare",
       "name": "@render-lab/tasks-cloudflare",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Purge cached content, manage DNS, deploy Workers, and record edge release state.",
       "readmePath": "packages/tasks-cloudflare/README.md",
       "tasks": [
@@ -352,7 +352,7 @@
     {
       "slug": "cloudinary",
       "name": "@render-lab/tasks-cloudinary",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Upload, transform, inspect, and delete media assets in automated content pipelines.",
       "readmePath": "packages/tasks-cloudinary/README.md",
       "tasks": [
@@ -457,7 +457,7 @@
     {
       "slug": "contentful",
       "name": "@render-lab/tasks-contentful",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read and publish entries, update structured content, and manage assets in Contentful spaces.",
       "readmePath": "packages/tasks-contentful/README.md",
       "tasks": [
@@ -554,7 +554,7 @@
     {
       "slug": "datadog",
       "name": "@render-lab/tasks-datadog",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Manage monitors, incidents, downtime windows, and operational events from workflows.",
       "readmePath": "packages/tasks-datadog/README.md",
       "tasks": [
@@ -659,7 +659,7 @@
     {
       "slug": "discord",
       "name": "@render-lab/tasks-discord",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Send messages, create threads, and pause workflows for button-driven responses in Discord.",
       "readmePath": "packages/tasks-discord/README.md",
       "tasks": [
@@ -732,7 +732,7 @@
     {
       "slug": "e2b",
       "name": "@render-lab/tasks-e2b",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Create isolated code sandboxes, run commands, manage files, and collect execution results.",
       "readmePath": "packages/tasks-e2b/README.md",
       "tasks": [
@@ -837,7 +837,7 @@
     {
       "slug": "elevenlabs",
       "name": "@render-lab/tasks-elevenlabs",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Generate speech and audio, manage voices, and wait for long-running media jobs.",
       "readmePath": "packages/tasks-elevenlabs/README.md",
       "tasks": [
@@ -942,7 +942,7 @@
     {
       "slug": "exa",
       "name": "@render-lab/tasks-exa",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Search the web, answer research questions, and run asynchronous research agents and websets.",
       "readmePath": "packages/tasks-exa/README.md",
       "tasks": [
@@ -1047,7 +1047,7 @@
     {
       "slug": "figma",
       "name": "@render-lab/tasks-figma",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Inspect design files, export frames, and read or respond to design review comments.",
       "readmePath": "packages/tasks-figma/README.md",
       "tasks": [
@@ -1120,7 +1120,7 @@
     {
       "slug": "firecrawl",
       "name": "@render-lab/tasks-firecrawl",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Crawl, scrape, search, map, and extract structured information from websites.",
       "readmePath": "packages/tasks-firecrawl/README.md",
       "tasks": [
@@ -1225,7 +1225,7 @@
     {
       "slug": "gcal",
       "name": "@render-lab/tasks-gcal",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Create calendar events, find suitable meeting times, respond to invitations, and list schedules.",
       "readmePath": "packages/tasks-gcal/README.md",
       "tasks": [
@@ -1306,7 +1306,7 @@
     {
       "slug": "gdrive",
       "name": "@render-lab/tasks-gdrive",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Upload, find, download, and export files stored in Google Drive.",
       "readmePath": "packages/tasks-gdrive/README.md",
       "tasks": [
@@ -1395,7 +1395,7 @@
     {
       "slug": "github",
       "name": "@render-lab/tasks-github",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Automate issues, pull requests, reviews, repository files, labels, merges, and Actions workflows.",
       "readmePath": "packages/tasks-github/README.md",
       "tasks": [
@@ -1572,7 +1572,7 @@
     {
       "slug": "gitlab",
       "name": "@render-lab/tasks-gitlab",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Automate merge requests, issues, comments, repository files, and merge readiness in GitLab.",
       "readmePath": "packages/tasks-gitlab/README.md",
       "tasks": [
@@ -1661,7 +1661,7 @@
     {
       "slug": "gmail",
       "name": "@render-lab/tasks-gmail",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Search mail, create drafts, apply labels, send messages, and build email-driven workflows.",
       "readmePath": "packages/tasks-gmail/README.md",
       "tasks": [
@@ -1766,7 +1766,7 @@
     {
       "slug": "http",
       "name": "@render-lab/tasks-http",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Call JSON APIs, poll asynchronous endpoints, and verify signed webhook payloads.",
       "readmePath": "packages/tasks-http/README.md",
       "tasks": [
@@ -1823,7 +1823,7 @@
     {
       "slug": "hubspot",
       "name": "@render-lab/tasks-hubspot",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Sync contacts, record customer activity, and create or update sales deals.",
       "readmePath": "packages/tasks-hubspot/README.md",
       "tasks": [
@@ -1912,7 +1912,7 @@
     {
       "slug": "intercom",
       "name": "@render-lab/tasks-intercom",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read support conversations, reply to customers, tag users, and create support tickets.",
       "readmePath": "packages/tasks-intercom/README.md",
       "tasks": [
@@ -2001,7 +2001,7 @@
     {
       "slug": "jira",
       "name": "@render-lab/tasks-jira",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Create and transition issues, add comments, and search Jira projects with JQL.",
       "readmePath": "packages/tasks-jira/README.md",
       "tasks": [
@@ -2090,7 +2090,7 @@
     {
       "slug": "langsmith",
       "name": "@render-lab/tasks-langsmith",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Manage datasets, run and compare experiments, collect reviews, and gate evaluated releases.",
       "readmePath": "packages/tasks-langsmith/README.md",
       "tasks": [
@@ -2195,7 +2195,7 @@
     {
       "slug": "launchdarkly",
       "name": "@render-lab/tasks-launchdarkly",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read and change feature flags, request approvals, and schedule controlled rollouts.",
       "readmePath": "packages/tasks-launchdarkly/README.md",
       "tasks": [
@@ -2300,7 +2300,7 @@
     {
       "slug": "linear",
       "name": "@render-lab/tasks-linear",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Create and move issues, add comments, inspect cycles, and connect pull requests to work.",
       "readmePath": "packages/tasks-linear/README.md",
       "tasks": [
@@ -2405,7 +2405,7 @@
     {
       "slug": "llm",
       "name": "@render-lab/tasks-llm",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Classify, summarize, generate, extract, translate, moderate, and rank text across model providers.",
       "readmePath": "packages/tasks-llm/README.md",
       "tasks": [
@@ -2478,7 +2478,7 @@
     {
       "slug": "notion",
       "name": "@render-lab/tasks-notion",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Query databases, create or update pages, append content, and convert pages to Markdown.",
       "readmePath": "packages/tasks-notion/README.md",
       "tasks": [
@@ -2591,7 +2591,7 @@
     {
       "slug": "pagerduty",
       "name": "@render-lab/tasks-pagerduty",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Trigger, acknowledge, resolve, and annotate incidents in automated response workflows.",
       "readmePath": "packages/tasks-pagerduty/README.md",
       "tasks": [
@@ -2672,7 +2672,7 @@
     {
       "slug": "pinecone",
       "name": "@render-lab/tasks-pinecone",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Upsert, search, fetch, and delete vectors, and manage large asynchronous data imports.",
       "readmePath": "packages/tasks-pinecone/README.md",
       "tasks": [
@@ -2777,7 +2777,7 @@
     {
       "slug": "posthog",
       "name": "@render-lab/tasks-posthog",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Capture events, evaluate feature flags, query analytics, export data, and add annotations.",
       "readmePath": "packages/tasks-posthog/README.md",
       "tasks": [
@@ -2882,7 +2882,7 @@
     {
       "slug": "render-kv",
       "name": "@render-lab/tasks-render-kv",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Store shared workflow state, counters, expirations, and distributed locks on Render Key Value.",
       "readmePath": "packages/tasks-render-kv/README.md",
       "tasks": [
@@ -2947,7 +2947,7 @@
     {
       "slug": "render-postgres",
       "name": "@render-lab/tasks-render-postgres",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Query and update Render Postgres, run transactions, perform upserts, and apply migrations.",
       "readmePath": "packages/tasks-render-postgres/README.md",
       "tasks": [
@@ -2996,7 +2996,7 @@
     {
       "slug": "render",
       "name": "@render-lab/tasks-render",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [
@@ -3015,6 +3015,22 @@
           "inputType": "CreatePrivateServiceInput",
           "outputType": "CreatePrivateServiceResult",
           "sourcePath": "packages/tasks-render/src/createPrivateService.ts"
+        },
+        {
+          "exportName": "createProject",
+          "registeredName": "render.createProject",
+          "summary": "Find-or-create a Render project with a single environment.",
+          "inputType": "CreateProjectInput",
+          "outputType": "CreateProjectResult",
+          "sourcePath": "packages/tasks-render/src/createProject.ts"
+        },
+        {
+          "exportName": "deleteProject",
+          "registeredName": "render.deleteProject",
+          "summary": "Delete a Render project, treating a missing project as already deleted.",
+          "inputType": "DeleteProjectInput",
+          "outputType": "DeleteProjectResult",
+          "sourcePath": "packages/tasks-render/src/deleteProject.ts"
         },
         {
           "exportName": "deleteResource",
@@ -3101,7 +3117,7 @@
     {
       "slug": "replicate",
       "name": "@render-lab/tasks-replicate",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Run model predictions and training jobs, manage files, and wait for generated outputs.",
       "readmePath": "packages/tasks-replicate/README.md",
       "tasks": [
@@ -3206,7 +3222,7 @@
     {
       "slug": "resend",
       "name": "@render-lab/tasks-resend",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Send transactional email, render templates, and pause workflows until a reply arrives.",
       "readmePath": "packages/tasks-resend/README.md",
       "tasks": [
@@ -3295,7 +3311,7 @@
     {
       "slug": "salesforce",
       "name": "@render-lab/tasks-salesforce",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Durable Salesforce REST and Bulk API 2.0 tasks for Render Workflows.",
       "readmePath": "packages/tasks-salesforce/README.md",
       "tasks": [
@@ -3400,7 +3416,7 @@
     {
       "slug": "sanity",
       "name": "@render-lab/tasks-sanity",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Query and mutate documents, publish structured content, and upload media assets to Sanity.",
       "readmePath": "packages/tasks-sanity/README.md",
       "tasks": [
@@ -3489,7 +3505,7 @@
     {
       "slug": "scrape",
       "name": "@render-lab/tasks-scrape",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Fetch web pages and extract readable or structured content for downstream workflow steps.",
       "readmePath": "packages/tasks-scrape/README.md",
       "tasks": [
@@ -3554,7 +3570,7 @@
     {
       "slug": "sentry",
       "name": "@render-lab/tasks-sentry",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Find new errors, inspect issue details, assign ownership, and resolve incidents in Sentry.",
       "readmePath": "packages/tasks-sentry/README.md",
       "tasks": [
@@ -3635,7 +3651,7 @@
     {
       "slug": "shopify",
       "name": "@render-lab/tasks-shopify",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read orders, fulfill purchases, and keep product inventory synchronized.",
       "readmePath": "packages/tasks-shopify/README.md",
       "tasks": [
@@ -3740,7 +3756,7 @@
     {
       "slug": "slack",
       "name": "@render-lab/tasks-slack",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Send and update messages, manage threads and reactions, upload files, and await team responses.",
       "readmePath": "packages/tasks-slack/README.md",
       "tasks": [
@@ -3829,7 +3845,7 @@
     {
       "slug": "snowflake",
       "name": "@render-lab/tasks-snowflake",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Durable Snowflake SQL API tasks for Render Workflows.",
       "readmePath": "packages/tasks-snowflake/README.md",
       "tasks": [
@@ -3910,7 +3926,7 @@
     {
       "slug": "strapi",
       "name": "@render-lab/tasks-strapi",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Read, create, update, and delete content entries, and upload media to Strapi.",
       "readmePath": "packages/tasks-strapi/README.md",
       "tasks": [
@@ -3983,7 +3999,7 @@
     {
       "slug": "stripe",
       "name": "@render-lab/tasks-stripe",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Inspect failed invoices, retry payments, run recovery steps, and issue refunds.",
       "readmePath": "packages/tasks-stripe/README.md",
       "tasks": [
@@ -4088,7 +4104,7 @@
     {
       "slug": "twilio",
       "name": "@render-lab/tasks-twilio",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Durable Twilio Messaging, Conversations, Verify, and webhook tasks for Render Workflows.",
       "readmePath": "packages/tasks-twilio/README.md",
       "tasks": [
@@ -4177,7 +4193,7 @@
     {
       "slug": "workos",
       "name": "@render-lab/tasks-workos",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Manage organizations, invitations, directory users, and enterprise identity events.",
       "readmePath": "packages/tasks-workos/README.md",
       "tasks": [
@@ -4282,7 +4298,7 @@
     {
       "slug": "zendesk",
       "name": "@render-lab/tasks-zendesk",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Durable Zendesk ticket, bulk job, incremental export, and webhook tasks for Render Workflows.",
       "readmePath": "packages/tasks-zendesk/README.md",
       "tasks": [

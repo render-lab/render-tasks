@@ -1,12 +1,14 @@
 import { boundedText, createHttpClient, type FetchLike } from "@render-lab/tasks-core";
 import type {
   CreatePrivateServiceInput,
+  CreateProjectInput,
   DeployDTO,
   DeployStatus,
   DiskDTO,
   KeyValueDTO,
   LogLineDTO,
   PostgresDTO,
+  ProjectDTO,
   ProvisionKeyValueInput,
   ProvisionPostgresInput,
   ProvisionServiceInput,
@@ -53,10 +55,19 @@ export interface RenderPort {
   ensureService(
     input: ProvisionServiceInput,
   ): Promise<{ service: ServiceDTO; deployId: string | null; created: boolean }>;
+  /**
+   * Find-or-create a project by exact name (scoped to the owner), returning it
+   * plus the id of its single environment. Idempotent so a retried deploy reuses
+   * the same project rather than duplicating it.
+   */
+  ensureProject(
+    input: CreateProjectInput,
+  ): Promise<{ project: ProjectDTO; environmentId: string }>;
   deleteService(serviceId: string): Promise<{ alreadyMissing: boolean }>;
   deletePostgres(postgresId: string): Promise<{ alreadyMissing: boolean }>;
   deleteKeyValue(keyValueId: string): Promise<{ alreadyMissing: boolean }>;
   deleteDisk(diskId: string): Promise<{ alreadyMissing: boolean }>;
+  deleteProject(projectId: string): Promise<{ alreadyMissing: boolean }>;
   listLogs(input: {
     resourceIds: string[];
     deployId?: string;
@@ -122,6 +133,32 @@ function toKeyValueDTO(k: any): KeyValueDTO {
     plan: k?.plan ?? null,
     region: k?.region ?? null,
   };
+}
+
+function toProjectDTO(p: any): ProjectDTO {
+  return {
+    id: p?.id ?? "",
+    name: p?.name ?? "",
+  };
+}
+
+/**
+ * Extract the id of a project's single environment. The Render API returns
+ * environments as `environmentIds: string[]`; we also accept an `environments`
+ * array of objects/strings defensively. Throws if none is present — a project
+ * with no environment can't hold resources.
+ */
+function firstEnvironmentId(project: any): string {
+  const envs = project?.environments;
+  const id =
+    project?.environmentIds?.[0] ??
+    (typeof envs?.[0] === "string" ? envs[0] : envs?.[0]?.id);
+  if (!id) {
+    throw new Error(
+      `Render project "${project?.name ?? project?.id ?? "?"}" has no environment to place resources in.`,
+    );
+  }
+  return id;
 }
 
 function toDiskDTO(serviceId: string, d: any): DiskDTO {
@@ -331,6 +368,9 @@ export function renderFetchPort(
           version: input.version ?? DEFAULT_POSTGRES_VERSION,
           databaseName: input.databaseName,
           databaseUser: input.databaseUser,
+          // Only placed in a project environment when the caller sets it;
+          // JSON.stringify drops the key when undefined (like plan/region).
+          environmentId: input.environmentId,
         },
       });
       return toPostgresDTO(created);
@@ -347,6 +387,7 @@ export function renderFetchPort(
           plan: input.plan,
           region: input.region,
           maxmemoryPolicy: input.maxmemoryPolicy,
+          environmentId: input.environmentId,
         },
       });
       return toKeyValueDTO(created);
@@ -417,6 +458,7 @@ export function renderFetchPort(
             input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
+          environmentId: input.environmentId,
         },
       });
       const service = toServiceDTO(created?.service ?? created);
@@ -425,6 +467,25 @@ export function renderFetchPort(
         deployId: created?.deployId ?? created?.deploy?.id ?? null,
         created: true,
       };
+    },
+    async ensureProject(input) {
+      const ownerId = owner(input.ownerId);
+      const environmentName = input.environmentName ?? "production";
+      const existing = await findByName("/projects", "project", input.name, ownerId);
+      if (existing) {
+        return { project: toProjectDTO(existing), environmentId: firstEnvironmentId(existing) };
+      }
+      // The POST creates the project AND its environment(s) atomically; the
+      // response carries the new environment id (see firstEnvironmentId).
+      const created = await call(`/projects`, {
+        method: "POST",
+        body: {
+          name: input.name,
+          ownerId,
+          environments: [{ name: environmentName }],
+        },
+      });
+      return { project: toProjectDTO(created), environmentId: firstEnvironmentId(created) };
     },
     async deleteService(serviceId) {
       return callDelete(`/services/${serviceId}`);
@@ -437,6 +498,9 @@ export function renderFetchPort(
     },
     async deleteDisk(diskId) {
       return callDelete(`/disks/${diskId}`);
+    },
+    async deleteProject(projectId) {
+      return callDelete(`/projects/${projectId}`);
     },
     async listLogs(input) {
       const params = new URLSearchParams();

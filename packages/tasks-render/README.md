@@ -36,6 +36,8 @@ import {
 | `render.provisionKeyValue` | `{ name, ownerId?, plan?, region?, maxmemoryPolicy? }` | `KeyValueDTO` |
 | `render.createPrivateService` | `{ name, repo? \| image?, branch?, ownerId?, … }` | `{ serviceId, name, status, live, url }` |
 | `render.provisionService` | discriminated union for `web_service`, `private_service`, `background_worker`, or `static_site` | `{ service, created, deployId, status, live }` |
+| `render.createProject` | `{ name, ownerId?, environmentName? }` | `{ project: { id, name }, environmentId }` |
+| `render.deleteProject` | `{ projectId }` | `{ projectId, deleted, alreadyMissing }` |
 | `render.deleteResource` | `{ kind: "service" \| "postgres" \| "keyValue" \| "disk", id }` | `{ kind, id, deleted, alreadyMissing }` |
 | `render.getDeployDiagnostics` | `{ serviceId, deployId, maxBytes?, maxLines? }` | `{ deploy, logs, failureReason, truncated, nextStartTime }` |
 
@@ -63,6 +65,29 @@ duplicate. Use unique, stable names per environment (e.g. `orders-db-pr-42`).
 web services, private services, background workers, and static sites. Existing services are
 reused only when immutable fields such as type and runtime are compatible; incompatible
 matches fail rather than silently changing the resource.
+
+### Group resources under a project + environment
+
+`createProject` is **find-or-create by name**: it lists the owner's projects, reuses a match,
+and otherwise creates the project with a single environment (`environmentName`, default
+`"production"`). Because a retried or resumed deploy re-runs the task, matching by name keeps
+it from duplicating the project. It returns the project plus that environment's id, which you
+thread into every provision so the resources land inside the environment rather than floating
+in the workspace:
+
+```ts
+const { project, environmentId } = await createProject({ name: "acme-pr-42" });
+await provisionService({ type: "web_service", name: "api-pr-42", environmentId, /* … */ });
+await provisionPostgres({ name: "orders-db-pr-42", environmentId });
+```
+
+`environmentId` is optional on `provisionService`, `provisionPostgres`, and `provisionKeyValue`;
+omit it to create a floating workspace resource as before.
+
+`deleteProject` deletes an empty project and treats a missing one as `alreadyMissing: true`.
+It does **not** cascade — the Render API rejects the delete while any environment still holds
+resources — so delete the contained services and datastores (via `deleteResource`) first, then
+the project last.
 
 ### Convergent deletion
 

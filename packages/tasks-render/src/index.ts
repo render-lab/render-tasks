@@ -3,8 +3,9 @@
 // Importing this module registers render.getService, render.triggerDeploy,
 // render.awaitDeploy, render.scaleService, render.suspendService,
 // render.resumeService, render.provisionPostgres, render.provisionKeyValue,
-// render.createPrivateService, render.provisionService, render.deleteResource,
-// and render.getDeployDiagnostics with the Workflows TaskRegistry as a side effect.
+// render.createPrivateService, render.provisionService, render.createProject,
+// render.deleteProject, render.deleteResource, and render.getDeployDiagnostics
+// with the Workflows TaskRegistry as a side effect.
 //
 // Scope is the durable orchestration verbs only — NOT an API mirror. Read-only
 // browsing and config CRUD stay with the Dashboard, CLI, Blueprints, and the
@@ -33,6 +34,8 @@ export { provisionPostgres, provisionPostgresImpl } from "./provisionPostgres.js
 export { provisionKeyValue, provisionKeyValueImpl } from "./provisionKeyValue.js";
 export { createPrivateService, createPrivateServiceImpl } from "./createPrivateService.js";
 export { provisionService, provisionServiceImpl } from "./provisionService.js";
+export { createProject, createProjectImpl } from "./createProject.js";
+export { deleteProject, deleteProjectImpl } from "./deleteProject.js";
 export { deleteResource, deleteResourceImpl } from "./deleteResource.js";
 export {
   getDeployDiagnostics,

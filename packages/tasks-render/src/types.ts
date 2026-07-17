@@ -91,6 +91,12 @@ export interface KeyValueDTO {
   region: string | null;
 }
 
+/** A Render project, mapped to a plain DTO. */
+export interface ProjectDTO {
+  id: string;
+  name: string;
+}
+
 export interface EnvironmentVariableInput {
   key: string;
   value: string;
@@ -185,6 +191,8 @@ export interface ProvisionPostgresInput {
   version?: string;
   databaseName?: string;
   databaseUser?: string;
+  /** Project environment to place the instance in (see `render.createProject`). */
+  environmentId?: string;
 }
 
 /** POST /v1/key-value, then poll until `available`. Idempotent by `name`. */
@@ -196,6 +204,8 @@ export interface ProvisionKeyValueInput {
   region?: string;
   /** Eviction policy, e.g. "allkeys-lru", "noeviction". */
   maxmemoryPolicy?: string;
+  /** Project environment to place the instance in (see `render.createProject`). */
+  environmentId?: string;
 }
 
 /**
@@ -244,6 +254,8 @@ interface BaseProvisionServiceInput {
   autoDeploy?: boolean;
   envVars?: EnvironmentVariableInput[];
   disk?: DiskInput;
+  /** Project environment to place the service in (see `render.createProject`). */
+  environmentId?: string;
 }
 
 export type ProvisionServiceInput =
@@ -287,6 +299,41 @@ export type DeleteResourceInput =
 export interface DeleteResourceResult {
   kind: DeleteResourceInput["kind"];
   id: string;
+  deleted: true;
+  alreadyMissing: boolean;
+}
+
+/**
+ * POST /v1/projects — find-or-create a project by exact `name` so a retried or
+ * resumed deploy reuses the same project rather than duplicating it. The project
+ * is created with a single environment (`environmentName`, default
+ * "production"); resources are placed in it via the returned `environmentId`.
+ */
+export interface CreateProjectInput {
+  name: string;
+  /** Owner (team/user) id; defaults to RENDER_OWNER_ID. */
+  ownerId?: string;
+  /** Name of the single environment to create/reuse. Defaults to "production". */
+  environmentName?: string;
+}
+
+export interface CreateProjectResult {
+  project: ProjectDTO;
+  /** Id of the project's (single) environment — pass as `environmentId` to provision*. */
+  environmentId: string;
+}
+
+/**
+ * DELETE /v1/projects/{projectId}. Convergent — a missing project returns
+ * `alreadyMissing: true`. Does NOT cascade: the caller must delete the contained
+ * resources first (the API 409s while any environment is non-empty).
+ */
+export interface DeleteProjectInput {
+  projectId: string;
+}
+
+export interface DeleteProjectResult {
+  projectId: string;
   deleted: true;
   alreadyMissing: boolean;
 }

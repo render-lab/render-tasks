@@ -9,6 +9,8 @@ import { provisionPostgresImpl } from "../src/provisionPostgres.js";
 import { provisionKeyValueImpl } from "../src/provisionKeyValue.js";
 import { createPrivateServiceImpl } from "../src/createPrivateService.js";
 import { provisionServiceImpl } from "../src/provisionService.js";
+import { createProjectImpl } from "../src/createProject.js";
+import { deleteProjectImpl } from "../src/deleteProject.js";
 import { deleteResourceImpl } from "../src/deleteResource.js";
 import { getDeployDiagnosticsImpl } from "../src/getDeployDiagnostics.js";
 import { classifyDeploy, classifyResource } from "../src/types.js";
@@ -31,10 +33,12 @@ function fakeDeps(port: Partial<RenderPort>): RenderDeps {
       ensurePrivateService:
         port.ensurePrivateService ?? (notCalled("ensurePrivateService") as any),
       ensureService: port.ensureService ?? (notCalled("ensureService") as any),
+      ensureProject: port.ensureProject ?? (notCalled("ensureProject") as any),
       deleteService: port.deleteService ?? (notCalled("deleteService") as any),
       deletePostgres: port.deletePostgres ?? (notCalled("deletePostgres") as any),
       deleteKeyValue: port.deleteKeyValue ?? (notCalled("deleteKeyValue") as any),
       deleteDisk: port.deleteDisk ?? (notCalled("deleteDisk") as any),
+      deleteProject: port.deleteProject ?? (notCalled("deleteProject") as any),
       listLogs: port.listLogs ?? (notCalled("listLogs") as any),
     },
   };
@@ -360,6 +364,30 @@ describe("deleteResourceImpl", () => {
   });
 });
 
+describe("createProjectImpl", () => {
+  it("returns the project and its environment id from the port", async () => {
+    const ensureProject = vi.fn(async () => ({
+      project: { id: "prj_1", name: "acme-pr-42" },
+      environmentId: "evm_1",
+    }));
+    const res = await createProjectImpl(
+      { name: "acme-pr-42", ownerId: "tea-1" },
+      fakeDeps({ ensureProject }),
+    );
+    expect(ensureProject).toHaveBeenCalledWith({ name: "acme-pr-42", ownerId: "tea-1" });
+    expect(res).toEqual({ project: { id: "prj_1", name: "acme-pr-42" }, environmentId: "evm_1" });
+  });
+});
+
+describe("deleteProjectImpl", () => {
+  it("dispatches project deletion and preserves convergent missing state", async () => {
+    const deleteProject = vi.fn(async () => ({ alreadyMissing: true }));
+    const res = await deleteProjectImpl({ projectId: "prj_1" }, fakeDeps({ deleteProject }));
+    expect(deleteProject).toHaveBeenCalledWith("prj_1");
+    expect(res).toEqual({ projectId: "prj_1", deleted: true, alreadyMissing: true });
+  });
+});
+
 describe("getDeployDiagnosticsImpl", () => {
   it("returns deploy status with bounded build and runtime logs", async () => {
     const getDeploy = vi.fn(async () => ({
@@ -476,5 +504,124 @@ describe("renderFetchPort request bodies", () => {
 
     expect(posts[0]!.url).toContain("/services");
     expect(posts[0]!.body.autoDeploy).toBe("no");
+  });
+
+  it("createProject reuses an existing project by name without a POST", async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = init?.method ?? "GET";
+      calls.push({ url, method });
+      // GET /projects?name=... returns a matching project with one environment.
+      const raw = JSON.stringify([
+        { project: { id: "prj_1", name: "acme", environmentIds: ["evm_9"] }, cursor: "c" },
+      ]);
+      return { ok: true, status: 200, text: async () => raw, json: async () => JSON.parse(raw) };
+    };
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    const res = await port.ensureProject({ name: "acme" });
+
+    expect(res).toEqual({ project: { id: "prj_1", name: "acme" }, environmentId: "evm_9" });
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+    expect(calls[0]!.url).toContain("/projects?");
+    expect(calls[0]!.url).toContain("name=acme");
+  });
+
+  it("createProject POSTs environments:[{name}] and returns the new environment id", async () => {
+    const posts: Array<{ url: string; body: any }> = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      if ((init?.method ?? "GET") === "POST") {
+        posts.push({ url, body: JSON.parse(init!.body as string) });
+        const raw = JSON.stringify({ id: "prj_new", name: "acme", environmentIds: ["evm_new"] });
+        return { ok: true, status: 201, text: async () => raw, json: async () => JSON.parse(raw) };
+      }
+      // GET returns an empty list -> no match -> create path.
+      return { ok: true, status: 200, text: async () => "[]", json: async () => [] };
+    };
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+    });
+
+    const res = await port.ensureProject({ name: "acme" });
+
+    expect(posts[0]!.url).toContain("/projects");
+    expect(posts[0]!.body).toEqual({
+      name: "acme",
+      ownerId: "tea-1",
+      environments: [{ name: "production" }],
+    });
+    expect(res).toEqual({ project: { id: "prj_new", name: "acme" }, environmentId: "evm_new" });
+  });
+
+  it("deleteProject DELETEs the project path and treats 404 as alreadyMissing", async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      calls.push({ url, method: init?.method ?? "GET" });
+      return { ok: false, status: 404, text: async () => "not found", json: async () => ({}) };
+    };
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k" }, fetchImpl });
+
+    const res = await port.deleteProject("prj_1");
+
+    expect(calls[0]!.method).toBe("DELETE");
+    expect(calls[0]!.url).toContain("/projects/prj_1");
+    expect(res).toEqual({ alreadyMissing: true });
+  });
+
+  it("includes environmentId in provision create bodies when set", async () => {
+    const pg = capturingFetch({ id: "dpg", name: "db", status: "available", plan: null, region: null });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: pg.fetchImpl })
+      .ensurePostgres({ name: "db", environmentId: "evm_1" });
+    expect(pg.posts[0]!.body.environmentId).toBe("evm_1");
+
+    const kv = capturingFetch({ id: "dkv", name: "cache", status: "available", plan: null, region: null });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: kv.fetchImpl })
+      .ensureKeyValue({ name: "cache", environmentId: "evm_1" });
+    expect(kv.posts[0]!.body.environmentId).toBe("evm_1");
+
+    const svc = capturingFetch({
+      service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: svc.fetchImpl })
+      .ensureService({
+        type: "web_service",
+        name: "web",
+        runtime: "node",
+        startCommand: "npm start",
+        repo: "https://github.com/x/y",
+        branch: "main",
+        environmentId: "evm_1",
+      });
+    expect(svc.posts[0]!.body.environmentId).toBe("evm_1");
+  });
+
+  it("omits environmentId from provision create bodies when not set", async () => {
+    const pg = capturingFetch({ id: "dpg", name: "db", status: "available", plan: null, region: null });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: pg.fetchImpl })
+      .ensurePostgres({ name: "db" });
+    expect(pg.posts[0]!.body).not.toHaveProperty("environmentId");
+
+    const kv = capturingFetch({ id: "dkv", name: "cache", status: "available", plan: null, region: null });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: kv.fetchImpl })
+      .ensureKeyValue({ name: "cache" });
+    expect(kv.posts[0]!.body).not.toHaveProperty("environmentId");
+
+    const svc = capturingFetch({
+      service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: svc.fetchImpl })
+      .ensureService({
+        type: "web_service",
+        name: "web",
+        runtime: "node",
+        startCommand: "npm start",
+        repo: "https://github.com/x/y",
+        branch: "main",
+      });
+    expect(svc.posts[0]!.body).not.toHaveProperty("environmentId");
   });
 });
