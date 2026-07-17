@@ -14,7 +14,10 @@ export async function getDeployDiagnosticsImpl(
   const deploy = await deps.render.getDeploy(input.serviceId, input.deployId);
   const logs = await deps.render.listLogs({
     resourceIds: [input.serviceId],
-    deployId: input.deployId,
+    ownerId: input.ownerId,
+    // GET /v1/logs has no deploy filter, so scope by recency: start at the
+    // deploy's creation time instead of pulling the whole service history.
+    startTime: deploy.createdAt || undefined,
     maxBytes: input.maxBytes ?? 128_000,
     maxLines: input.maxLines ?? 200,
   });

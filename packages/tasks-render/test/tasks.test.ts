@@ -499,13 +499,16 @@ describe("getDeployDiagnosticsImpl", () => {
     }));
 
     const res = await getDeployDiagnosticsImpl(
-      { serviceId: "srv_1", deployId: "dep_1", maxBytes: 10_000, maxLines: 50 },
+      { serviceId: "srv_1", deployId: "dep_1", ownerId: "tea-owner", maxBytes: 10_000, maxLines: 50 },
       fakeDeps({ getDeploy, listLogs }),
     );
 
+    // Forwards ownerId and scopes by the deploy's createdAt; no deployId (the
+    // /logs endpoint has no deploy filter).
     expect(listLogs).toHaveBeenCalledWith({
       resourceIds: ["srv_1"],
-      deployId: "dep_1",
+      ownerId: "tea-owner",
+      startTime: "2026-07-01T00:00:00Z",
       maxBytes: 10_000,
       maxLines: 50,
     });
@@ -593,6 +596,32 @@ describe("renderFetchPort request bodies", () => {
   const dockerServiceResponse = {
     service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
   };
+
+  it("listLogs builds a valid /logs query (resource + ownerId, no resourceId/deployId)", async () => {
+    let calledUrl = "";
+    const fetchImpl: FetchLike = async (url) => {
+      calledUrl = url;
+      return { ok: true, status: 200, text: async () => "[]", json: async () => [] };
+    };
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k" }, fetchImpl });
+
+    await port.listLogs({
+      resourceIds: ["srv_1"],
+      ownerId: "tea-1",
+      startTime: "2026-07-01T00:00:00Z",
+      maxBytes: 1000,
+      maxLines: 50,
+    });
+
+    expect(calledUrl).toContain("/logs?");
+    expect(calledUrl).toContain("resource=srv_1");
+    expect(calledUrl).toContain("ownerId=tea-1");
+    expect(calledUrl).toContain("startTime=");
+    expect(calledUrl).toContain("limit=50");
+    // The old invalid params must be gone (they 400 the endpoint).
+    expect(calledUrl).not.toContain("resourceId");
+    expect(calledUrl).not.toContain("deployId");
+  });
 
   it("nests Docker build settings under serviceDetails.envSpecificDetails", async () => {
     const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);

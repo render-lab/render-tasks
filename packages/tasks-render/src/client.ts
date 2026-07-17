@@ -70,7 +70,10 @@ export interface RenderPort {
   deleteProject(projectId: string): Promise<{ alreadyMissing: boolean }>;
   listLogs(input: {
     resourceIds: string[];
-    deployId?: string;
+    /** Workspace (owner) id — required by GET /v1/logs. */
+    ownerId: string;
+    /** Lower-bound timestamp (ISO 8601); scopes results by recency. */
+    startTime?: string;
     maxBytes: number;
     maxLines: number;
   }): Promise<{ lines: LogLineDTO[]; truncated: boolean; nextStartTime: string | null }>;
@@ -516,9 +519,12 @@ export function renderFetchPort(
       return callDelete(`/projects/${projectId}`);
     },
     async listLogs(input) {
+      // GET /v1/logs requires ownerId + a repeated `resource` param (NOT
+      // "resourceId"), and has no deploy filter — sending either 400s the query.
       const params = new URLSearchParams();
-      for (const id of input.resourceIds) params.append("resourceId", id);
-      if (input.deployId) params.set("deployId", input.deployId);
+      params.set("ownerId", input.ownerId);
+      for (const id of input.resourceIds) params.append("resource", id);
+      if (input.startTime) params.set("startTime", input.startTime);
       params.set("limit", String(input.maxLines));
       const raw = await call(`/logs?${params.toString()}`);
       const entries = Array.isArray(raw) ? raw : (raw?.logs ?? raw?.results ?? []);

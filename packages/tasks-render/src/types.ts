@@ -365,6 +365,8 @@ export interface LogLineDTO {
 export interface GetDeployDiagnosticsInput {
   serviceId: string;
   deployId: string;
+  /** Workspace (owner) id — required by GET /v1/logs. */
+  ownerId: string;
   maxBytes?: number;
   maxLines?: number;
 }
