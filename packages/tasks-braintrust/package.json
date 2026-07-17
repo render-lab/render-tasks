@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-braintrust",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Durable Braintrust dataset, evaluation, experiment, and review tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",

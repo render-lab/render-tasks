@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-jira",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Durable Jira tasks for Render Workflows: jira.createIssue/transition/comment/jql (Jira Cloud REST v3).",
   "type": "module",
   "main": "./dist/index.js",

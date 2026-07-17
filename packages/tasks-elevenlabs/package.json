@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-elevenlabs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Durable ElevenLabs voice and audio tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",

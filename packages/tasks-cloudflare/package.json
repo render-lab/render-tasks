@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-cloudflare",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Durable Cloudflare tasks for Render Workflows: cloudflare.purgeCache/dnsUpsert/deployWorker.",
   "type": "module",
   "main": "./dist/index.js",

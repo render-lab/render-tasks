@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-posthog",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Durable PostHog ingestion, feature flag, query, export, and annotation tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
