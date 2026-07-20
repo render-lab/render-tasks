@@ -3,7 +3,7 @@ import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { ProvisionServiceInput, ServiceDTO } from "./types.js";
 
-/** Result of the Phase-1 find-or-create — the service plus the deploy to await. */
+/** Result of the Phase-1 find-or-create/reconcile — the service plus the deploy to await. */
 export interface EnsureServiceResult {
   service: ServiceDTO;
   /** Id of the deploy to observe (the create's initial deploy, or the latest on find). */
@@ -14,7 +14,8 @@ export interface EnsureServiceResult {
 
 /**
  * Raw implementation of render.ensureService — **Phase 1** of provisioning: the
- * find-or-create-by-name that lists/creates `/services`. Split out so
+ * find-or-create-or-reconcile by-name that lists/creates/PATCHes `/services`
+ * (the port reconciles a found service whose settings drifted). Split out so
  * `render.provisionService` can run it exactly *once* as a durable subtask: the
  * SDK replays a completed subtask from its checkpoint cache when the parent
  * re-dispatches, so the durable deploy re-poll (Phase 2) never re-lists

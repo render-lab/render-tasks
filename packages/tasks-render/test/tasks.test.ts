@@ -940,3 +940,86 @@ describe("renderFetchPort request bodies", () => {
     expect(svc.posts[0]!.body).not.toHaveProperty("environmentId");
   });
 });
+
+describe("renderFetchPort ensureService reconcile (find-or-UPDATE existing)", () => {
+  // A fetch that FINDS an existing service (rather than the empty-list create
+  // path) and records every write, so we can assert the reconcile PATCH + deploy.
+  function reconcileFetch(existing: unknown): {
+    fetchImpl: FetchLike;
+    calls: Array<{ method: string; url: string; body: any }>;
+  } {
+    const calls: Array<{ method: string; url: string; body: any }> = [];
+    const json = (v: unknown) => ({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify(v),
+      json: async () => v,
+    });
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = init?.method ?? "GET";
+      const body = init?.body ? JSON.parse(init.body as string) : undefined;
+      calls.push({ method, url, body });
+      if (method === "GET" && url.includes("/services?")) return json([{ service: existing }]);
+      if (method === "GET" && /\/deploys\?limit=1/.test(url)) return json([{ deploy: { id: "dep_latest" } }]);
+      if (method === "POST" && url.endsWith("/deploys")) return json({ id: "dep_new", status: "created" });
+      return json({});
+    };
+    return { fetchImpl, calls };
+  }
+
+  const dockerInput = {
+    type: "web_service",
+    name: "web",
+    runtime: "docker",
+    startCommand: "",
+    repo: "https://github.com/x/y",
+    branch: "main",
+    dockerfilePath: "./Dockerfile",
+    dockerCommand: "NEW",
+  } as const;
+
+  it("PATCHes the changed command, replaces env vars, and redeploys — returning the NEW deploy id", async () => {
+    const stale = {
+      id: "srv",
+      name: "web",
+      type: "web_service",
+      serviceDetails: { env: "docker", envSpecificDetails: { dockerfilePath: "./Dockerfile", dockerCommand: "OLD" } },
+    };
+    const { fetchImpl, calls } = reconcileFetch(stale);
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    const res = await port.ensureService({ ...dockerInput, envVars: [{ key: "A", value: "1" }] });
+
+    const patch = calls.find((c) => c.method === "PATCH");
+    expect(patch, "a stale existing service must be PATCHed with the repaired command").toBeDefined();
+    expect(patch!.url).toContain("/services/srv");
+    expect(patch!.body.serviceDetails.envSpecificDetails.dockerCommand).toBe("NEW");
+
+    const put = calls.find((c) => c.method === "PUT");
+    expect(put?.url).toContain("/services/srv/env-vars");
+
+    // PATCH does not auto-deploy, so a fresh deploy must be triggered and returned.
+    const deploy = calls.find((c) => c.method === "POST" && c.url.endsWith("/deploys"));
+    expect(deploy, "the update must trigger a fresh deploy").toBeDefined();
+    expect(res.created).toBe(false);
+    expect(res.deployId).toBe("dep_new");
+  });
+
+  it("does not PATCH or redeploy an existing service that already matches", async () => {
+    const matching = {
+      id: "srv",
+      name: "web",
+      type: "web_service",
+      serviceDetails: { env: "docker", envSpecificDetails: { dockerfilePath: "./Dockerfile", dockerCommand: "NEW" } },
+    };
+    const { fetchImpl, calls } = reconcileFetch(matching);
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    const res = await port.ensureService(dockerInput);
+
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/deploys"))).toBe(false);
+    expect(res.created).toBe(false);
+    expect(res.deployId).toBe("dep_latest");
+  });
+});
