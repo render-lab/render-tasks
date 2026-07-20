@@ -122,6 +122,214 @@ describe("createHttpClient", () => {
 
     await expect(client.call("/p")).rejects.toThrow("Example API /p failed: 500 boom");
   });
+
+  it("makes a single attempt when no retry policy is configured (existing behavior)", async () => {
+    const { impl, calls } = fakeFetch({ ok: false, status: 429, text: "rate limit exceeded" });
+    const client = createHttpClient({ baseUrl: "https://x.test", fetchImpl: impl });
+
+    await expect(client.call("/p")).rejects.toThrow(/429/);
+    expect(calls.length).toBe(1);
+  });
+});
+
+/**
+ * A fake FetchLike returning a scripted sequence of responses, recording each
+ * call. Each entry may carry `headers` (e.g. a Retry-After) so the backoff path
+ * can be exercised without a real Response.
+ */
+function sequenceFetch(
+  responses: Array<{ ok: boolean; status: number; body?: unknown; text?: string; headers?: Record<string, string> }>,
+) {
+  const calls: Array<{ url: string; init?: any }> = [];
+  let i = 0;
+  const impl: FetchLike = async (url, init) => {
+    calls.push({ url, init });
+    const res = responses[Math.min(i, responses.length - 1)]!;
+    i += 1;
+    const raw = res.text ?? (res.body !== undefined ? JSON.stringify(res.body) : "");
+    const headers = res.headers ?? {};
+    return {
+      ok: res.ok,
+      status: res.status,
+      text: async () => raw,
+      json: async () => JSON.parse(raw),
+      headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+    };
+  };
+  return { impl, calls };
+}
+
+describe("createHttpClient — bounded 429/5xx backoff (opt-in retry)", () => {
+  it("retries a 429 and honors an integer Retry-After header (seconds)", async () => {
+    const { impl, calls } = sequenceFetch([
+      { ok: false, status: 429, text: "rate limit exceeded", headers: { "retry-after": "2" } },
+      { ok: true, status: 200, body: { id: 1 } },
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 3,
+        baseDelayMs: 500,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+        random: () => 1,
+      },
+    });
+
+    const out = await client.call("/services");
+
+    expect(out).toEqual({ id: 1 });
+    expect(calls.length).toBe(2); // one 429 + one success
+    expect(slept).toEqual([2000]); // Retry-After: 2 seconds, honored verbatim
+  });
+
+  it("uses exponential backoff with jitter when no Retry-After header is present", async () => {
+    const { impl, calls } = sequenceFetch([
+      { ok: false, status: 429, text: "rate limit exceeded" },
+      { ok: false, status: 429, text: "rate limit exceeded" },
+      { ok: true, status: 200, body: {} },
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 5,
+        baseDelayMs: 100,
+        // random() === 1 -> full jitter equals the exponential ceiling, so the
+        // sequence is deterministic: base*2^0, base*2^1.
+        random: () => 1,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await client.call("/services");
+
+    expect(calls.length).toBe(3);
+    expect(slept).toEqual([100, 200]);
+  });
+
+  it("applies jitter as a fraction of the exponential ceiling", async () => {
+    const { impl } = sequenceFetch([
+      { ok: false, status: 503, text: "unavailable" },
+      { ok: true, status: 200, body: {} },
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 3,
+        baseDelayMs: 1000,
+        random: () => 0.25, // quarter of the ceiling
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await client.call("/p");
+
+    expect(slept).toEqual([250]); // 0.25 * (1000 * 2^0)
+  });
+
+  it("caps the exponential ceiling at maxDelayMs", async () => {
+    const { impl } = sequenceFetch([
+      { ok: false, status: 429, text: "x" },
+      { ok: false, status: 429, text: "x" },
+      { ok: false, status: 429, text: "x" },
+      { ok: true, status: 200, body: {} },
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 5,
+        baseDelayMs: 1000,
+        maxDelayMs: 2000,
+        random: () => 1,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await client.call("/p");
+
+    // ceilings would be 1000, 2000, 4000 -> capped to 1000, 2000, 2000.
+    expect(slept).toEqual([1000, 2000, 2000]);
+  });
+
+  it("bounds repeated 429s to maxRetries + 1 attempts, then throws", async () => {
+    const { impl, calls } = sequenceFetch([{ ok: false, status: 429, text: "rate limit exceeded" }]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      label: "Render API",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 4,
+        baseDelayMs: 10,
+        random: () => 1,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await expect(client.call("/services")).rejects.toThrow(/429/);
+    expect(calls.length).toBe(5); // initial + 4 retries — amplification is bounded
+    expect(slept.length).toBe(4); // slept before each retry, not after the final failure
+  });
+
+  it("does not retry a non-retryable 4xx (e.g. 400)", async () => {
+    const { impl, calls } = sequenceFetch([{ ok: false, status: 400, text: "bad request" }]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 4,
+        baseDelayMs: 10,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await expect(client.call("/p")).rejects.toThrow(/400/);
+    expect(calls.length).toBe(1);
+    expect(slept.length).toBe(0);
+  });
+
+  it("ignores an unparseable Retry-After and falls back to exponential backoff", async () => {
+    const { impl } = sequenceFetch([
+      { ok: false, status: 429, text: "x", headers: { "retry-after": "soon" } },
+      { ok: true, status: 200, body: {} },
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 3,
+        baseDelayMs: 300,
+        random: () => 1,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+      },
+    });
+
+    await client.call("/p");
+    expect(slept).toEqual([300]);
+  });
 });
 
 describe("throwIfNotOk", () => {

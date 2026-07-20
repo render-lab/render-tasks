@@ -9,6 +9,7 @@ import { provisionPostgresImpl } from "../src/provisionPostgres.js";
 import { provisionKeyValueImpl } from "../src/provisionKeyValue.js";
 import { createPrivateServiceImpl } from "../src/createPrivateService.js";
 import { provisionServiceImpl } from "../src/provisionService.js";
+import { ensureServiceImpl, type EnsureServiceResult } from "../src/ensureService.js";
 import { createProjectImpl } from "../src/createProject.js";
 import { deleteProjectImpl } from "../src/deleteProject.js";
 import { deleteResourceImpl } from "../src/deleteResource.js";
@@ -274,22 +275,58 @@ describe("createPrivateServiceImpl", () => {
   });
 });
 
+// Shared fixtures for the provisionService branches below.
+const webService = {
+  id: "srv_web",
+  name: "api",
+  type: "web_service" as const,
+  runtime: "node",
+  suspended: false,
+  url: "https://api.onrender.com",
+  dashboardUrl: null,
+};
+const webInput = {
+  type: "web_service" as const,
+  name: "api",
+  runtime: "node",
+  repo: "https://github.com/acme/api",
+  branch: "main",
+  startCommand: "pnpm start",
+};
+
+/**
+ * Provision deps: the Phase-1 find-or-create is injected as the `ensureService`
+ * collaborator (in production the wrapped `render.ensureService` subtask), and
+ * Phase 2 reads the deploy through the port's `getDeploy`. `render.ensureService`
+ * on the port is left as its default thrower, so any *direct* re-list by the impl
+ * fails the test — the whole point of the phase split.
+ */
+function provisionDeps(opts: {
+  ensureService?: () => Promise<EnsureServiceResult>;
+  getDeploy?: RenderPort["getDeploy"];
+}) {
+  return {
+    ...fakeDeps({ getDeploy: opts.getDeploy }),
+    ensureService:
+      opts.ensureService ??
+      (async () => {
+        throw new Error("unexpected call to ensureService collaborator");
+      }),
+  };
+}
+
+describe("ensureServiceImpl (render.ensureService subtask)", () => {
+  it("delegates the find-or-create to the port and returns {service, deployId, created}", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: false }));
+    const res = await ensureServiceImpl(webInput, fakeDeps({ ensureService }));
+    expect(ensureService).toHaveBeenCalledWith(webInput);
+    expect(res).toEqual({ service: webService, deployId: "dep_1", created: false });
+  });
+});
+
 describe("provisionServiceImpl", () => {
-  it("provisions a web service and waits for the initial deploy", async () => {
-    const service = {
-      id: "srv_web",
-      name: "api",
-      type: "web_service" as const,
-      runtime: "node",
-      suspended: false,
-      url: "https://api.onrender.com",
-      dashboardUrl: null,
-    };
-    const ensureService = vi.fn(async () => ({
-      service,
-      deployId: "dep_1",
-      created: true,
-    }));
+  it("provisions a web service via the Phase-1 subtask and waits for the initial deploy", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
     const getDeploy = vi.fn(async () => ({
       id: "dep_1",
       serviceId: "srv_web",
@@ -297,30 +334,55 @@ describe("provisionServiceImpl", () => {
       commitId: "abc",
     }));
 
-    const res = await provisionServiceImpl(
-      {
-        type: "web_service",
-        name: "api",
-        runtime: "node",
-        repo: "https://github.com/acme/api",
-        branch: "main",
-        startCommand: "pnpm start",
-      },
-      fakeDeps({ ensureService, getDeploy }),
-    );
+    const res = await provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy }));
 
-    expect(ensureService).toHaveBeenCalledWith({
-      type: "web_service",
-      name: "api",
-      runtime: "node",
-      repo: "https://github.com/acme/api",
-      branch: "main",
-      startCommand: "pnpm start",
-    });
-    expect(res).toEqual({ service, created: true, deployId: "dep_1", status: "live", live: true });
+    // Phase 1 goes through the ensureService collaborator (the subtask), not a
+    // direct port list.
+    expect(ensureService).toHaveBeenCalledWith(webInput);
+    // Phase 2 reads the deploy by id (service id + deploy id) — no /services list.
+    expect(getDeploy).toHaveBeenCalledWith("srv_web", "dep_1");
+    expect(res).toEqual({ service: webService, created: true, deployId: "dep_1", status: "live", live: true });
   });
 
-  it("rejects an incompatible existing service surfaced by the port", async () => {
+  it("does not re-list /services on re-poll — Phase 1 runs once, Phase 2 polls the deploy by id", async () => {
+    // A memoizing Phase-1 collaborator standing in for the durable subtask: the
+    // underlying find-or-create (which lists /services) runs at most once across
+    // re-dispatches; later polls replay the cached ids from the checkpoint cache.
+    let underlyingListCount = 0;
+    let memo: EnsureServiceResult | undefined;
+    const ensureService = vi.fn(async () => {
+      if (!memo) {
+        underlyingListCount += 1;
+        memo = { service: webService, deployId: "dep_1", created: true };
+      }
+      return memo;
+    });
+    const statuses = ["build_in_progress", "live"] as const;
+    let i = 0;
+    const getDeploy = vi.fn(async (serviceId: string, deployId: string) => ({
+      id: deployId,
+      serviceId,
+      status: statuses[i++]!,
+      commitId: null,
+    }));
+
+    const deps = provisionDeps({ ensureService, getDeploy });
+
+    // Poll 1 (durable dispatch): deploy still building -> throw to re-poll.
+    await expect(provisionServiceImpl(webInput, deps)).rejects.toThrow(/still deploying/);
+    // Poll 2 (durable re-dispatch): deploy live -> return.
+    const res = await provisionServiceImpl(webInput, deps);
+
+    expect(res.live).toBe(true);
+    // The storm fix: /services is listed exactly once for the whole provision…
+    expect(underlyingListCount).toBe(1);
+    // …while the deploy endpoint is polled once per re-dispatch (by id only).
+    expect(getDeploy).toHaveBeenCalledTimes(2);
+    expect(getDeploy).toHaveBeenNthCalledWith(1, "srv_web", "dep_1");
+    expect(getDeploy).toHaveBeenNthCalledWith(2, "srv_web", "dep_1");
+  });
+
+  it("rejects an incompatible existing service surfaced by the subtask", async () => {
     const ensureService = vi.fn(async () => {
       throw new Error("Existing service api is incompatible: type is static_site.");
     });
@@ -334,29 +396,10 @@ describe("provisionServiceImpl", () => {
           branch: "main",
           startCommand: "pnpm worker",
         },
-        fakeDeps({ ensureService }),
+        provisionDeps({ ensureService }),
       ),
     ).rejects.toThrow(/incompatible/);
   });
-
-  // Shared fixtures for the deploy-status branches below.
-  const webService = {
-    id: "srv_web",
-    name: "api",
-    type: "web_service" as const,
-    runtime: "node",
-    suspended: false,
-    url: "https://api.onrender.com",
-    dashboardUrl: null,
-  };
-  const webInput = {
-    type: "web_service" as const,
-    name: "api",
-    runtime: "node",
-    repo: "https://github.com/acme/api",
-    branch: "main",
-    startCommand: "pnpm start",
-  };
 
   it("returns live:false on a terminal deploy failure instead of throwing", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: true }));
@@ -367,7 +410,7 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
 
-    const res = await provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy }));
+    const res = await provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy }));
 
     // A doomed deploy is a RETURN (live:false) so repair-on-failure callers act
     // promptly, not a throw that re-polls for the full ~20-min window.
@@ -389,7 +432,7 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
     await expect(
-      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/still deploying/);
   });
 
@@ -402,14 +445,14 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
     await expect(
-      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/still deploying/);
   });
 
   it("throws (re-poll) when the service has no deploy yet", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
     await expect(
-      provisionServiceImpl(webInput, fakeDeps({ ensureService })),
+      provisionServiceImpl(webInput, provisionDeps({ ensureService })),
     ).rejects.toThrow(/still deploying/);
   });
 
@@ -419,7 +462,7 @@ describe("provisionServiceImpl", () => {
       throw new Error("Render API /services/srv_web/deploys/dep_1 failed: 429 rate limited");
     });
     await expect(
-      provisionServiceImpl(webInput, fakeDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/429/);
   });
 });
@@ -698,6 +741,84 @@ describe("renderFetchPort request bodies", () => {
         dockerfilePath: "./Dockerfile",
       });
     expect(noCmd.posts[0]!.body.serviceDetails.envSpecificDetails).not.toHaveProperty("dockerCommand");
+  });
+
+  it("backs off and retries a 429 on the /services find-or-create, honoring Retry-After", async () => {
+    // The rate-limit storm: the workspace bucket 429s the initial list. The
+    // shared client absorbs it in-process (honoring Retry-After) rather than
+    // letting a doomed request re-fire on the durable 15s re-dispatch.
+    const statuses = [429, 200];
+    let i = 0;
+    const calls: string[] = [];
+    const slept: number[] = [];
+    const fetchImpl: FetchLike = async (url) => {
+      calls.push(url);
+      const status = statuses[Math.min(i, statuses.length - 1)]!;
+      i += 1;
+      if (status === 429) {
+        return {
+          ok: false,
+          status: 429,
+          text: async () => '{"error":"rate limit exceeded"}',
+          json: async () => ({ error: "rate limit exceeded" }),
+          headers: { get: (n: string) => (n.toLowerCase() === "retry-after" ? "1" : null) },
+        };
+      }
+      // GET /services?name=... -> empty list so the create path would run; but
+      // this test only asserts the find (list) call retried past the 429.
+      return { ok: true, status: 200, text: async () => "[]", json: async () => [] };
+    };
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
+      fetchImpl,
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+      random: () => 1,
+    });
+
+    // ensureService starts by listing /services; the 429 must be retried, not thrown.
+    await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "node",
+      startCommand: "npm start",
+      repo: "https://github.com/x/y",
+      branch: "main",
+    });
+
+    // Two attempts at the list endpoint (429 then 200), one honored Retry-After sleep.
+    const listCalls = calls.filter((u) => u.includes("/services?"));
+    expect(listCalls.length).toBe(2);
+    expect(slept).toEqual([1000]);
+  });
+
+  it("bounds a sustained 429 to a small number of in-process attempts, then throws", async () => {
+    const calls: string[] = [];
+    const slept: number[] = [];
+    const fetchImpl: FetchLike = async (url) => {
+      calls.push(url);
+      return {
+        ok: false,
+        status: 429,
+        text: async () => "rate limit exceeded",
+        json: async () => ({}),
+        headers: { get: () => null },
+      };
+    };
+    const port = renderFetchPort({
+      env: { RENDER_API_KEY: "k" },
+      fetchImpl,
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+      random: () => 1,
+    });
+
+    await expect(port.getService("srv_1")).rejects.toThrow(/429/);
+    // Amplification is bounded: one call per attempt, capped — not an open loop.
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.length).toBeLessThanOrEqual(5);
   });
 
   it("createProject reuses an existing project by name without a POST", async () => {

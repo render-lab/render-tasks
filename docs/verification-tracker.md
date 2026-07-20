@@ -286,6 +286,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.provisionPostgres` | ✅ | ⬜ | |
 | `render.provisionKeyValue` | ✅ | ⬜ | |
 | `render.createPrivateService` | ✅ | ⬜ | |
+| `render.ensureService` | ✅ | ⬜ | provisioning Phase-1 subtask (ADR-0025) |
 | `render.provisionService` | ✅ | ⬜ | |
 | `render.deleteResource` | ✅ | ⬜ | |
 | `render.getDeployDiagnostics` | ✅ | ⬜ | |

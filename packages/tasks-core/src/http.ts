@@ -1,3 +1,5 @@
+import { isRetryable } from "./retryable.js";
+
 /**
  * Minimal `fetch` shape the task packages depend on (JSON responses only).
  *
@@ -17,6 +19,12 @@ export type FetchLike = (
   status: number;
   text(): Promise<string>;
   json(): Promise<any>;
+  /**
+   * Response headers, if the fetch implementation exposes them. Optional so the
+   * many fakes in tests need not provide it; the real `fetch` Response always
+   * does. Read here to honor a `Retry-After` on a rate-limited response.
+   */
+  headers?: { get(name: string): string | null };
 }>;
 
 /**
@@ -51,6 +59,32 @@ export interface CallInit {
   responseType?: "json" | "text";
 }
 
+/**
+ * Bounded in-process backoff for transient responses (429 / 5xx, per
+ * {@link isRetryable}). This is an **opt-in, bounded** exception to ADR-0005's
+ * "durable task retry is the single source of truth": a rate-limited control
+ * plane (e.g. the Render API) rate-limits a *whole workspace*, so a durable
+ * re-dispatch that re-fires the same doomed request every 15s sustains the limit
+ * rather than clearing it. Absorbing a short burst in-process — honoring the
+ * server's `Retry-After`, else exponential backoff with jitter, capped at a
+ * small number of attempts — lets the window recover before the durable retry
+ * layer ever sees the failure. It is bounded (`maxRetries`) so it can never
+ * become an unbounded hidden loop; the durable policy still owns the long tail.
+ * Left unset, the client makes exactly one attempt (the prior behavior).
+ */
+export interface HttpRetryOptions {
+  /** Max in-process retries after the first attempt (total attempts = maxRetries + 1). */
+  maxRetries: number;
+  /** Base delay for exponential backoff; the ceiling is `baseDelayMs * 2^attempt`. */
+  baseDelayMs: number;
+  /** Upper bound on the exponential ceiling before jitter. Defaults to 30s. */
+  maxDelayMs?: number;
+  /** Injectable sleep for tests; defaults to a real `setTimeout` delay. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Injectable jitter source in [0, 1); defaults to `Math.random`. */
+  random?: () => number;
+}
+
 export interface HttpClientOptions {
   /** Base URL (or a lazy builder, e.g. to read an env-configured host at call time). */
   baseUrl: string | (() => string);
@@ -63,6 +97,11 @@ export interface HttpClientOptions {
   label?: string;
   /** Injectable fetch for tests; defaults to the global `fetch`. */
   fetchImpl?: FetchLike;
+  /**
+   * Opt-in bounded backoff for transient (429/5xx) responses. Omit for the
+   * default single-attempt behavior. See {@link HttpRetryOptions}.
+   */
+  retry?: HttpRetryOptions;
 }
 
 export interface HttpClient {
@@ -78,11 +117,51 @@ export interface HttpClient {
  * the body, and the `!res.ok` throw. Callers layer their port methods (paths +
  * DTO mapping) on top; per-vendor retry policy stays in each package (ADR-0005).
  */
+/** Default sleep: a real timer. */
+const realSleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+const DEFAULT_MAX_DELAY_MS = 30_000;
+
+/**
+ * Parse a `Retry-After` header value to milliseconds. The header is either a
+ * non-negative integer count of seconds or an HTTP-date. Returns `null` when the
+ * value is absent or unparseable, so the caller falls back to computed backoff.
+ */
+function parseRetryAfterMs(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) {
+    return Number(trimmed) * 1000;
+  }
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isNaN(dateMs)) {
+    // Clamp to zero — a past date means "retry now", never a negative delay.
+    return Math.max(0, dateMs - Date.now());
+  }
+  return null;
+}
+
 export function createHttpClient(opts: HttpClientOptions): HttpClient {
   const doFetch = opts.fetchImpl ?? (fetch as unknown as FetchLike);
   const resolveBase =
     typeof opts.baseUrl === "function" ? opts.baseUrl : () => opts.baseUrl as string;
   const label = opts.label ?? "HTTP";
+  const retry = opts.retry;
+  const sleep = retry?.sleep ?? realSleep;
+  const random = retry?.random ?? Math.random;
+  const maxDelayMs = retry?.maxDelayMs ?? DEFAULT_MAX_DELAY_MS;
+
+  /**
+   * Delay before the next retry: the server's `Retry-After` if present, else
+   * full-jitter exponential backoff (`random() * min(maxDelay, base*2^attempt)`).
+   */
+  const backoffMs = (attempt: number, res: { headers?: { get(name: string): string | null } }): number => {
+    const retryAfter = parseRetryAfterMs(res.headers?.get?.("retry-after"));
+    if (retryAfter !== null) return retryAfter;
+    const ceiling = Math.min(maxDelayMs, retry!.baseDelayMs * 2 ** attempt);
+    return random() * ceiling;
+  };
 
   return {
     async call(path, init) {
@@ -92,7 +171,8 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
           : init?.body !== undefined
             ? JSON.stringify(init.body)
             : undefined;
-      const res = await doFetch(`${resolveBase()}${path}`, {
+      const url = `${resolveBase()}${path}`;
+      const request = {
         method: init?.method ?? "GET",
         headers: {
           "content-type": "application/json",
@@ -100,7 +180,17 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
           ...(init?.headers ?? {}),
         },
         ...(body !== undefined ? { body } : {}),
-      });
+      };
+
+      const maxRetries = retry?.maxRetries ?? 0;
+      let res = await doFetch(url, request);
+      // Absorb a short burst of transient (429/5xx) responses in-process before
+      // handing the failure to the durable retry layer (see HttpRetryOptions).
+      for (let attempt = 0; attempt < maxRetries && !res.ok && isRetryable(res.status); attempt++) {
+        await sleep(backoffMs(attempt, res));
+        res = await doFetch(url, request);
+      }
+
       await throwIfNotOk(res, `${label} ${path}`);
       if ((init?.responseType ?? "json") === "text") {
         return res.text();

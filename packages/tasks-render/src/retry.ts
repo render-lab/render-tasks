@@ -1,5 +1,5 @@
 import type { Retry } from "@renderinc/sdk/workflows";
-import { awaitRetry } from "@render-lab/tasks-core";
+import { awaitRetry, type HttpRetryOptions } from "@render-lab/tasks-core";
 
 /**
  * Retry policy for the Render API — covers transient 5xx, rate limits, and
@@ -16,6 +16,28 @@ export const RENDER_RETRY: Retry = {
   maxRetries: 3,
   waitDurationMs: 1_000,
   backoffScaling: 2,
+};
+
+/**
+ * Bounded in-process backoff for the shared Render HTTP client — a rate-limit
+ * (429) or transient 5xx is absorbed here, honoring `Retry-After` (else
+ * exponential backoff with jitter over ~0.5s, 1s, 2s, 4s), before the durable
+ * task retry ever re-dispatches.
+ *
+ * Why this exists alongside the durable {@link RENDER_RETRY} (a bounded
+ * exception to ADR-0005, recorded in ADR-0025): the Render control plane
+ * rate-limits a whole *workspace*. When a provision poll re-dispatches every 15s
+ * and re-fires a `/services` request that 429s, the retries *sustain* the limit
+ * — it never recovers within a run (the production storm this fixes). Clearing
+ * the burst in-process lets the window recover; capping at `maxRetries` keeps it
+ * from becoming an unbounded hidden loop, so the durable policy still owns the
+ * long tail. Applied client-wide, so `ensureService`, `getDeploy`,
+ * `triggerDeploy`, etc. all benefit. Vendor retries stay off (ADR-0005).
+ */
+export const RENDER_HTTP_BACKOFF: HttpRetryOptions = {
+  maxRetries: 4,
+  baseDelayMs: 500,
+  maxDelayMs: 8_000,
 };
 
 /**

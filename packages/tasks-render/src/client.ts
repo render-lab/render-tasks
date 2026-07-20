@@ -1,4 +1,5 @@
 import { boundedText, createHttpClient, type FetchLike } from "@render-lab/tasks-core";
+import { RENDER_HTTP_BACKOFF } from "./retry.js";
 import type {
   CreatePrivateServiceInput,
   CreateProjectInput,
@@ -203,7 +204,14 @@ function toLogLine(raw: any): LogLineDTO {
  * return the object directly (services wrap it as `{ service, deployId }`).
  */
 export function renderFetchPort(
-  opts: { fetchImpl?: FetchLike; env?: NodeJS.ProcessEnv } = {},
+  opts: {
+    fetchImpl?: FetchLike;
+    env?: NodeJS.ProcessEnv;
+    /** Injectable sleep for the in-process 429/5xx backoff (tests). */
+    sleep?: (ms: number) => Promise<void>;
+    /** Injectable jitter source for the backoff (tests). */
+    random?: () => number;
+  } = {},
 ): RenderPort {
   const env = opts.env ?? process.env;
 
@@ -234,6 +242,9 @@ export function renderFetchPort(
     auth: () => ({ authorization: `Bearer ${apiKey()}` }),
     label: "Render API",
     fetchImpl: opts.fetchImpl,
+    // Absorb a rate-limit burst in-process (see RENDER_HTTP_BACKOFF) so a poll's
+    // re-dispatch doesn't sustain the workspace 429 limit.
+    retry: { ...RENDER_HTTP_BACKOFF, sleep: opts.sleep, random: opts.random },
   });
 
   const callDelete = async (path: string): Promise<{ alreadyMissing: boolean }> => {

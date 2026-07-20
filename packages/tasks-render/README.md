@@ -35,6 +35,7 @@ import {
 | `render.provisionPostgres` | `{ name, ownerId?, plan?, region?, version?, … }` | `PostgresDTO` |
 | `render.provisionKeyValue` | `{ name, ownerId?, plan?, region?, maxmemoryPolicy? }` | `KeyValueDTO` |
 | `render.createPrivateService` | `{ name, repo? \| image?, branch?, ownerId?, … }` | `{ serviceId, name, status, live, url }` |
+| `render.ensureService` | discriminated union (same as `provisionService`) | `{ service, deployId, created }` |
 | `render.provisionService` | discriminated union for `web_service`, `private_service`, `background_worker`, or `static_site` | `{ service, created, deployId, status, live }` |
 | `render.createProject` | `{ name, ownerId?, environmentName? }` | `{ project: { id, name }, environmentId }` |
 | `render.deleteProject` | `{ projectId }` | `{ projectId, deleted, alreadyMissing }` |
@@ -65,6 +66,15 @@ duplicate. Use unique, stable names per environment (e.g. `orders-db-pr-42`).
 web services, private services, background workers, and static sites. Existing services are
 reused only when immutable fields such as type and runtime are compatible; incompatible
 matches fail rather than silently changing the resource.
+
+It runs in two phases so the durable re-poll stays cheap (ADR-0025): **Phase 1** is
+`render.ensureService`, the find-or-create that lists/creates `/services`, dispatched as a
+durable **subtask** so it runs once and replays from the checkpoint cache on re-poll;
+**Phase 2** polls the deploy **by id** (`/services/{id}/deploys/{id}`) and never re-lists
+`/services`. Re-listing on every 15s poll is what sustained a production 429 storm. The
+shared Render HTTP client also absorbs a 429/5xx burst in-process first — honoring
+`Retry-After`, else exponential backoff with jitter, bounded — so a rate-limited workspace
+window can recover instead of being pinned by fixed-cadence re-dispatches.
 
 ### Group resources under a project + environment
 

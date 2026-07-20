@@ -12,6 +12,7 @@ export {
   type CallInit,
   type HttpClient,
   type HttpClientOptions,
+  type HttpRetryOptions,
 } from "./http.js";
 export { isRetryable } from "./retryable.js";
 export { pollUntil, pollGate, awaitRetry, type GateState } from "./poll.js";

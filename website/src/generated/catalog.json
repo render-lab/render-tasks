@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-17T10:27:39.479Z",
+  "generatedAt": "2026-07-20T13:40:00.891Z",
   "packages": [
     {
       "slug": "agent",
@@ -2996,7 +2996,7 @@
     {
       "slug": "render",
       "name": "@render-lab/tasks-render",
-      "version": "0.2.2",
+      "version": "0.2.7",
       "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [
@@ -3039,6 +3039,14 @@
           "inputType": "DeleteResourceInput",
           "outputType": "DeleteResourceResult",
           "sourcePath": "packages/tasks-render/src/deleteResource.ts"
+        },
+        {
+          "exportName": "ensureService",
+          "registeredName": "render.ensureService",
+          "summary": "Find-or-create a Render service by name (the provisioning Phase-1 subtask).",
+          "inputType": "ProvisionServiceInput",
+          "outputType": "EnsureServiceResult",
+          "sourcePath": "packages/tasks-render/src/ensureService.ts"
         },
         {
           "exportName": "getDeployDiagnostics",
