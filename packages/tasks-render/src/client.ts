@@ -316,7 +316,17 @@ export function renderFetchPort(
     const serviceDetails: Record<string, unknown> = {};
     if ("runtime" in input && input.runtime) serviceDetails.env = input.runtime;
     if (input.plan) serviceDetails.plan = input.plan;
-    if ("startCommand" in input && input.startCommand) {
+    // A flat serviceDetails.startCommand only applies to NATIVE (git) runtimes.
+    // Docker and image services carry their run command under
+    // envSpecificDetails.dockerCommand (below); Render silently DROPS a flat
+    // startCommand for them. Emitting it anyway is not just dead weight — it can
+    // never round-trip (the live service reports no startCommand), so
+    // ensureService's reconcile sees perpetual drift and redeploys on every poll
+    // (the 50+ redeploy loop). Callers that copy dockerCommand into startCommand
+    // for docker services (a common shim) are handled safely here.
+    const usesDockerCommand =
+      ("runtime" in input && input.runtime === "docker") || ("image" in input && Boolean(input.image));
+    if ("startCommand" in input && input.startCommand && !usesDockerCommand) {
       serviceDetails.startCommand = input.startCommand;
     }
     if (input.buildCommand) serviceDetails.buildCommand = input.buildCommand;

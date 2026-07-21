@@ -1022,4 +1022,47 @@ describe("renderFetchPort ensureService reconcile (find-or-UPDATE existing)", ()
     expect(res.created).toBe(false);
     expect(res.deployId).toBe("dep_latest");
   });
+
+  // Regression: a Docker service stores its run command under
+  // envSpecificDetails.dockerCommand and Render drops a flat serviceDetails.
+  // startCommand entirely. Callers (the factory) still pass startCommand for a
+  // docker service (dockerCommand copied into it). If serviceDetailsFor emits
+  // that phantom startCommand, it can NEVER match the live service (which has
+  // none) — so reconcile PATCHes + redeploys on every poll. This is the 50+
+  // redeploy loop observed in production. An in-sync docker service must be a
+  // no-op even when startCommand is passed.
+  it("does not loop on a docker service that has no live startCommand (phantom-field safe)", async () => {
+    const inSync = {
+      id: "srv",
+      name: "web",
+      type: "web_service",
+      serviceDetails: {
+        env: "docker",
+        plan: "starter",
+        // Real Render docker services expose NO flat startCommand.
+        envSpecificDetails: { dockerfilePath: "./Dockerfile", dockerContext: ".", dockerCommand: "/app/start.sh" },
+      },
+    };
+    const { fetchImpl, calls } = reconcileFetch(inSync);
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    const res = await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "docker",
+      // The factory copies dockerCommand into startCommand for docker services.
+      startCommand: "/app/start.sh",
+      repo: "https://github.com/x/y",
+      branch: "main",
+      plan: "starter",
+      dockerfilePath: "./Dockerfile",
+      dockerContext: ".",
+      dockerCommand: "/app/start.sh",
+    });
+
+    expect(calls.some((c) => c.method === "PATCH"), "an in-sync docker service must not be PATCHed").toBe(false);
+    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/deploys")), "must not redeploy").toBe(false);
+    expect(res.created).toBe(false);
+    expect(res.deployId).toBe("dep_latest");
+  });
 });
