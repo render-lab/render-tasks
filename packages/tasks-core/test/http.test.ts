@@ -186,6 +186,34 @@ describe("createHttpClient — bounded 429/5xx backoff (opt-in retry)", () => {
     expect(slept).toEqual([2000]); // Retry-After: 2 seconds, honored verbatim
   });
 
+  it("fails fast when Retry-After exceeds maxDelayMs instead of sleeping it (e.g. hourly create limit)", async () => {
+    // Render's 20-creates/hour limit returns Retry-After ~827s. Absorbing it in
+    // process would block the whole task silently for minutes. The client must
+    // stop retrying and let the 429 propagate to the durable layer.
+    const { impl, calls } = sequenceFetch([
+      { ok: false, status: 429, text: '{"error":"rate limit exceeded"}', headers: { "retry-after": "827" } },
+      { ok: true, status: 200, body: { id: 1 } }, // must NOT be reached
+    ]);
+    const slept: number[] = [];
+    const client = createHttpClient({
+      baseUrl: "https://x.test",
+      fetchImpl: impl,
+      retry: {
+        maxRetries: 4,
+        baseDelayMs: 500,
+        maxDelayMs: 8000,
+        sleep: async (ms) => {
+          slept.push(ms);
+        },
+        random: () => 1,
+      },
+    });
+
+    await expect(client.call("/services")).rejects.toThrow(/429/);
+    expect(calls.length).toBe(1); // failed fast — no retry
+    expect(slept).toEqual([]); // never slept the long Retry-After
+  });
+
   it("uses exponential backoff with jitter when no Retry-After header is present", async () => {
     const { impl, calls } = sequenceFetch([
       { ok: false, status: 429, text: "rate limit exceeded" },

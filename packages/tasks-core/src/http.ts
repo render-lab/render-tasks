@@ -187,7 +187,15 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
       // Absorb a short burst of transient (429/5xx) responses in-process before
       // handing the failure to the durable retry layer (see HttpRetryOptions).
       for (let attempt = 0; attempt < maxRetries && !res.ok && isRetryable(res.status); attempt++) {
-        await sleep(backoffMs(attempt, res));
+        const delay = backoffMs(attempt, res);
+        // A Retry-After longer than the in-process budget (maxDelayMs) means the
+        // window won't recover soon — e.g. Render's 20-creates/hour limit returns
+        // Retry-After ~827s. Sleeping it here would block the whole task silently
+        // for minutes. Stop absorbing and let the failure propagate so the durable
+        // layer can re-dispatch later without holding the process. (Exponential
+        // backoff is always <= maxDelayMs, so only a long Retry-After trips this.)
+        if (delay > maxDelayMs) break;
+        await sleep(delay);
         res = await doFetch(url, request);
       }
 
