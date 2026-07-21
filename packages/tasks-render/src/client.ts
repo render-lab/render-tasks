@@ -312,12 +312,21 @@ export function renderFetchPort(
     return deploy?.id ?? null;
   };
 
-  // Render's POST /v1/services takes the container image as a TOP-LEVEL `image`
-  // object (sibling to serviceDetails), shape `{ ownerId, imagePath }`. Returns a
-  // spreadable `{ image }` when an image is set, else `{}`. Applies to every
-  // image-backed service kind (web/private/worker).
-  const topLevelImage = (image: string | undefined, ownerId?: string): Record<string, unknown> =>
-    image ? { image: { ownerId: owner(ownerId), imagePath: image } } : {};
+  // The service source: a git `repo` (+branch) OR a prebuilt container `image` —
+  // they are MUTUALLY EXCLUSIVE. Render 400s "one of repo or image must be
+  // specified" if both are sent (and callers like the factory always pass a
+  // repo). The image goes in a TOP-LEVEL `image` object ({ ownerId, imagePath }),
+  // NOT nested in serviceDetails. Returns exactly one source as a spreadable
+  // fragment. Applies to every image-backed kind (web/private/worker).
+  const sourceFields = (
+    image: string | undefined,
+    repo: string | undefined,
+    branch: string | undefined,
+    ownerId?: string,
+  ): Record<string, unknown> =>
+    image
+      ? { image: { ownerId: owner(ownerId), imagePath: image } }
+      : { repo, branch };
 
   const serviceDetailsFor = (input: ProvisionServiceInput): Record<string, unknown> => {
     const serviceDetails: Record<string, unknown> = {};
@@ -494,10 +503,8 @@ export function renderFetchPort(
           type: "private_service",
           name: input.name,
           ownerId: owner(input.ownerId),
-          repo: input.repo,
-          branch: input.branch,
+          ...sourceFields(input.image, input.repo, input.branch, input.ownerId),
           region: input.region,
-          ...topLevelImage(input.image, input.ownerId),
           serviceDetails,
           envVars: input.envVars,
         },
@@ -557,15 +564,13 @@ export function renderFetchPort(
           type: input.type,
           name: input.name,
           ownerId: owner(input.ownerId),
-          repo: input.repo,
-          branch: input.branch,
+          ...sourceFields("image" in input ? input.image : undefined, input.repo, input.branch, input.ownerId),
           rootDir: input.rootDir,
           region: input.region,
           // The Render API expects a "yes"/"no" string here, not a boolean;
           // sending a boolean fails the POST with 400 "invalid JSON".
           autoDeploy:
             input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
-          ...topLevelImage("image" in input ? input.image : undefined, input.ownerId),
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
           environmentId: input.environmentId,

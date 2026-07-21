@@ -818,6 +818,36 @@ describe("renderFetchPort request bodies", () => {
     expect(posts[0]!.body.serviceDetails).not.toHaveProperty("image");
   });
 
+  it("omits repo/branch for image services (mutually exclusive) and keeps them for git services", async () => {
+    // Image service: even when the caller passes repo/branch (the factory always
+    // does), they must be dropped — Render 400s "one of repo or image must be
+    // specified" if both a repo and an image are sent.
+    const img = capturingFetch({
+      service: { id: "srv", name: "mongo", type: "private_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: img.fetchImpl })
+      .ensureService({
+        type: "private_service", name: "mongo", runtime: "image", startCommand: "",
+        image: "mongo:8.0.20", repo: "https://github.com/x/y", branch: "main", plan: "starter",
+      });
+    expect(img.posts[0]!.body.image).toEqual({ ownerId: "tea-1", imagePath: "mongo:8.0.20" });
+    expect(img.posts[0]!.body).not.toHaveProperty("repo");
+    expect(img.posts[0]!.body).not.toHaveProperty("branch");
+
+    // Git service: repo/branch present, no image object.
+    const git = capturingFetch({
+      service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    await renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl: git.fetchImpl })
+      .ensureService({
+        type: "web_service", name: "web", runtime: "node", startCommand: "npm start",
+        repo: "https://github.com/x/y", branch: "main",
+      });
+    expect(git.posts[0]!.body.repo).toBe("https://github.com/x/y");
+    expect(git.posts[0]!.body.branch).toBe("main");
+    expect(git.posts[0]!.body).not.toHaveProperty("image");
+  });
+
   it("backs off and retries a 429 on the /services find-or-create, honoring Retry-After", async () => {
     // The rate-limit storm: the workspace bucket 429s the initial list. The
     // shared client absorbs it in-process (honoring Retry-After) rather than

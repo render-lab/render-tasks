@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-render",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Durable Render control-plane tasks for Render Workflows: deploys, provisioning, convergent deletion, diagnostics, and scaling.",
   "type": "module",
   "main": "./dist/index.js",
