@@ -743,6 +743,42 @@ describe("renderFetchPort request bodies", () => {
     expect(noCmd.posts[0]!.body.serviceDetails.envSpecificDetails).not.toHaveProperty("dockerCommand");
   });
 
+  it("provisions an image-backed web service (env=image + image forwarded)", async () => {
+    const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    await port.ensureService({
+      type: "web_service",
+      name: "web",
+      runtime: "image",
+      startCommand: "",
+      repo: "https://github.com/x/y",
+      branch: "main",
+      image: "mongo:8.0.20",
+    });
+
+    expect(posts[0]!.body.serviceDetails.env).toBe("image");
+    expect(posts[0]!.body.serviceDetails.image).toEqual({ ownerId: "tea-1", imagePath: "mongo:8.0.20" });
+  });
+
+  it("provisions an image-backed background worker (env=image + image forwarded)", async () => {
+    const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    await port.ensureService({
+      type: "background_worker",
+      name: "worker",
+      runtime: "image",
+      startCommand: "",
+      repo: "https://github.com/x/y",
+      branch: "main",
+      image: "getmeili/meilisearch:v1.35.1",
+    });
+
+    expect(posts[0]!.body.serviceDetails.env).toBe("image");
+    expect(posts[0]!.body.serviceDetails.image).toEqual({ ownerId: "tea-1", imagePath: "getmeili/meilisearch:v1.35.1" });
+  });
+
   it("backs off and retries a 429 on the /services find-or-create, honoring Retry-After", async () => {
     // The rate-limit storm: the workspace bucket 429s the initial list. The
     // shared client absorbs it in-process (honoring Retry-After) rather than
