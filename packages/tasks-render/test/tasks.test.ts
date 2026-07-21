@@ -758,7 +758,10 @@ describe("renderFetchPort request bodies", () => {
     });
 
     expect(posts[0]!.body.serviceDetails.env).toBe("image");
-    expect(posts[0]!.body.serviceDetails.image).toEqual({ ownerId: "tea-1", imagePath: "mongo:8.0.20" });
+    // image must be a TOP-LEVEL field (sibling to serviceDetails), NOT nested in
+    // serviceDetails — else Render 400s "image is required when using the image runtime".
+    expect(posts[0]!.body.image).toEqual({ ownerId: "tea-1", imagePath: "mongo:8.0.20" });
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("image");
   });
 
   it("provisions an image-backed background worker (env=image + image forwarded)", async () => {
@@ -776,7 +779,43 @@ describe("renderFetchPort request bodies", () => {
     });
 
     expect(posts[0]!.body.serviceDetails.env).toBe("image");
-    expect(posts[0]!.body.serviceDetails.image).toEqual({ ownerId: "tea-1", imagePath: "getmeili/meilisearch:v1.35.1" });
+    expect(posts[0]!.body.image).toEqual({ ownerId: "tea-1", imagePath: "getmeili/meilisearch:v1.35.1" });
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("image");
+  });
+
+  it("provisions an image-backed private service with a TOP-LEVEL image (mongodb case)", async () => {
+    const { fetchImpl, posts } = capturingFetch({
+      service: { id: "srv", name: "mongo", type: "private_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    await port.ensureService({
+      type: "private_service",
+      name: "mongo",
+      runtime: "image",
+      startCommand: "",
+      image: "mongo:8.0.20",
+      plan: "starter",
+    });
+
+    // The regression that wedged LibreChat: image was nested in serviceDetails,
+    // so Render 400'd "image is required". It must be top-level.
+    expect(posts[0]!.body.image).toEqual({ ownerId: "tea-1", imagePath: "mongo:8.0.20" });
+    expect(posts[0]!.body.serviceDetails.env).toBe("image");
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("image");
+  });
+
+  it("ensurePrivateService sends a TOP-LEVEL image too", async () => {
+    const { fetchImpl, posts } = capturingFetch({
+      service: { id: "srv", name: "cache", type: "private_service", suspended: false, url: null, dashboardUrl: null },
+    });
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+
+    await port.ensurePrivateService({ name: "cache", image: "redis:7" });
+
+    expect(posts[0]!.body.image).toEqual({ ownerId: "tea-1", imagePath: "redis:7" });
+    expect(posts[0]!.body.serviceDetails.env).toBe("image");
+    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("image");
   });
 
   it("backs off and retries a 429 on the /services find-or-create, honoring Retry-After", async () => {

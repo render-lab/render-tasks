@@ -312,6 +312,13 @@ export function renderFetchPort(
     return deploy?.id ?? null;
   };
 
+  // Render's POST /v1/services takes the container image as a TOP-LEVEL `image`
+  // object (sibling to serviceDetails), shape `{ ownerId, imagePath }`. Returns a
+  // spreadable `{ image }` when an image is set, else `{}`. Applies to every
+  // image-backed service kind (web/private/worker).
+  const topLevelImage = (image: string | undefined, ownerId?: string): Record<string, unknown> =>
+    image ? { image: { ownerId: owner(ownerId), imagePath: image } } : {};
+
   const serviceDetailsFor = (input: ProvisionServiceInput): Record<string, unknown> => {
     const serviceDetails: Record<string, unknown> = {};
     if ("runtime" in input && input.runtime) serviceDetails.env = input.runtime;
@@ -337,9 +344,12 @@ export function renderFetchPort(
     if (input.type === "static_site") {
       serviceDetails.publishPath = input.publishPath;
     }
+    // For an image-backed service, `env: "image"` is the runtime signal here, but
+    // the image object itself is sent as a TOP-LEVEL `image` field on the request
+    // body (see `topLevelImage`), NOT nested in serviceDetails — Render 400s
+    // "image is required when using the image runtime" if it is nested or absent.
     if ("image" in input && input.image) {
       serviceDetails.env = "image";
-      serviceDetails.image = { ownerId: owner(input.ownerId), imagePath: input.image };
     }
     // Docker (env: "docker") Git build: settings nest under
     // serviceDetails.envSpecificDetails (the API's dockerDetails shape), not the
@@ -473,9 +483,10 @@ export function renderFetchPort(
         };
       }
       const serviceDetails: Record<string, unknown> = { plan: input.plan };
+      // `env: "image"` is the runtime signal; the image object is sent top-level
+      // (see `topLevelImage`), never nested in serviceDetails.
       if (input.image) {
         serviceDetails.env = "image";
-        serviceDetails.image = { ownerId: owner(input.ownerId), imagePath: input.image };
       }
       const created = await call(`/services`, {
         method: "POST",
@@ -486,6 +497,7 @@ export function renderFetchPort(
           repo: input.repo,
           branch: input.branch,
           region: input.region,
+          ...topLevelImage(input.image, input.ownerId),
           serviceDetails,
           envVars: input.envVars,
         },
@@ -553,6 +565,7 @@ export function renderFetchPort(
           // sending a boolean fails the POST with 400 "invalid JSON".
           autoDeploy:
             input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
+          ...topLevelImage("image" in input ? input.image : undefined, input.ownerId),
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
           environmentId: input.environmentId,
