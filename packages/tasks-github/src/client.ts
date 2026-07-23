@@ -156,6 +156,12 @@ export interface GitHubPort {
     branch: string,
     sha: string,
   ): Promise<{ created: boolean }>;
+  deleteRef(owner: string, repo: string, branch: string): Promise<{ alreadyMissing: boolean }>;
+  listPRs(
+    owner: string,
+    repo: string,
+    input: { head?: string; base?: string; state?: "open" | "closed" | "all"; limit?: number },
+  ): Promise<PullRequestDTO[]>;
   createBlob(
     owner: string,
     repo: string,
@@ -719,6 +725,38 @@ export function octokitPort(): GitHubPort {
         }
         throw err;
       }
+    },
+    async deleteRef(owner, repo, branch) {
+      // Convergent like deleteRepository: a ref that's already gone is success
+      // for a caller that just needs the branch removed.
+      try {
+        await get().git.deleteRef({ owner, repo, ref: `heads/${branch}` });
+        return { alreadyMissing: false };
+      } catch (err: unknown) {
+        const e = err as { status?: number; message?: string };
+        if (e?.status === 404 || (e?.status === 422 && /does not exist/i.test(e.message ?? ""))) {
+          return { alreadyMissing: true };
+        }
+        throw err;
+      }
+    },
+    async listPRs(owner, repo, input) {
+      const { data } = await get().pulls.list({
+        owner,
+        repo,
+        state: input.state ?? "open",
+        ...(input.head ? { head: `${owner}:${input.head}` } : {}),
+        ...(input.base ? { base: input.base } : {}),
+        per_page: input.limit ?? 30,
+      });
+      return data.map((raw) => ({
+        number: raw.number,
+        url: raw.html_url,
+        state: raw.state,
+        merged: raw.merged_at != null,
+        head: raw.head.ref,
+        base: raw.base.ref,
+      }));
     },
     async createBlob(owner, repo, input) {
       const { data } = await get().git.createBlob({

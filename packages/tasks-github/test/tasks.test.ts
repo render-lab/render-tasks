@@ -20,6 +20,8 @@ import { deleteRepositoryImpl } from "../src/deleteRepository.js";
 import { listOrganizationRepositoriesImpl } from "../src/listOrganizationRepositories.js";
 import { getBranchImpl } from "../src/getBranch.js";
 import { createBranchImpl } from "../src/createBranch.js";
+import { deleteBranchImpl } from "../src/deleteBranch.js";
+import { listPRsImpl } from "../src/listPRs.js";
 import { commitFilesImpl } from "../src/commitFiles.js";
 import type { GitHubPort } from "../src/client.js";
 import type { BranchDTO, IssueDTO, RepositoryDTO } from "../src/types.js";
@@ -115,6 +117,8 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
     })),
     getRef: vi.fn(async () => ({ sha: "head", treeSha: "tree" })),
     createRef: vi.fn(async () => ({ created: true })),
+    deleteRef: vi.fn(async () => ({ alreadyMissing: false })),
+    listPRs: vi.fn(async () => []),
     createBlob: vi.fn(async () => ({ sha: "blob" })),
     createTree: vi.fn(async () => ({ sha: "tree2" })),
     createCommit: vi.fn(async () => ({ sha: "commit" })),
@@ -602,6 +606,43 @@ describe("createBranchImpl", () => {
 
     expect(getRef).toHaveBeenLastCalledWith("o", "r", "topic");
     expect(res).toEqual({ branch: "topic", sha: "existing-head", created: false });
+  });
+});
+
+describe("deleteBranchImpl", () => {
+  it("deletes the ref and reports convergent no-ops", async () => {
+    const deleteRef = vi.fn(async () => ({ alreadyMissing: false }));
+    const res = await deleteBranchImpl(
+      { owner: "o", repo: "r", branch: "topic" },
+      { github: stubPort({ deleteRef }) },
+    );
+    expect(deleteRef).toHaveBeenCalledWith("o", "r", "topic");
+    expect(res).toEqual({ branch: "topic", deleted: true, alreadyMissing: false });
+
+    const gone = await deleteBranchImpl(
+      { owner: "o", repo: "r", branch: "topic" },
+      { github: stubPort({ deleteRef: vi.fn(async () => ({ alreadyMissing: true })) }) },
+    );
+    expect(gone.alreadyMissing).toBe(true);
+  });
+});
+
+describe("listPRsImpl", () => {
+  it("parses the repo and forwards the filters", async () => {
+    const listPRs = vi.fn(async () => [
+      { number: 7, url: "u", state: "open", merged: false, head: "topic", base: "main" },
+    ]);
+    const res = await listPRsImpl(
+      { repo: "o/r", head: "topic", state: "open" },
+      { github: stubPort({ listPRs }) },
+    );
+    expect(listPRs).toHaveBeenCalledWith("o", "r", {
+      head: "topic",
+      base: undefined,
+      state: "open",
+      limit: undefined,
+    });
+    expect(res[0]!.number).toBe(7);
   });
 });
 

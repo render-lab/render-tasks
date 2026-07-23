@@ -5,7 +5,8 @@
 // createIssue, getIssue, commentOnIssue, updateIssue, getPR, getFileContents,
 // commitFile, getRepository, ensureOrganizationRepository, updateRepository,
 // deleteRepository, listOrganizationRepositories, getBranch, createBranch,
-// and commitFiles) with the Workflows TaskRegistry as a side effect.
+// deleteBranch, listPRs, and commitFiles) with the Workflows TaskRegistry as
+// a side effect.
 
 export * from "./types.js";
 export {
@@ -51,4 +52,6 @@ export {
 } from "./listOrganizationRepositories.js";
 export { getBranch, getBranchImpl } from "./getBranch.js";
 export { createBranch, createBranchImpl } from "./createBranch.js";
+export { deleteBranch, deleteBranchImpl } from "./deleteBranch.js";
+export { listPRs, listPRsImpl } from "./listPRs.js";
 export { commitFiles, commitFilesImpl } from "./commitFiles.js";
