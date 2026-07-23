@@ -311,12 +311,14 @@ const LANGUAGE_ALIASES: Record<string, string> = {
 };
 
 /**
- * Map a markdown fence tag to a Notion code-block language. Common aliases
+ * Map a markdown fence info string to a Notion code-block language. Per
+ * CommonMark, only the FIRST word of the info string is the language — the
+ * rest is arbitrary metadata (```javascript runnable). Common aliases
  * (`ts`, `py`, `sh`, ...) resolve to their Notion names; unknown or absent
  * tags fall back to `"plain text"` so the API never rejects the block.
  */
 export function mapCodeLanguage(tag: string | undefined): string {
-  const t = (tag ?? "").trim().toLowerCase();
+  const t = ((tag ?? "").trim().split(/\s+/)[0] ?? "").toLowerCase();
   if (!t) return "plain text";
   const mapped = LANGUAGE_ALIASES[t] ?? t;
   return NOTION_LANGUAGES.has(mapped) ? mapped : "plain text";
