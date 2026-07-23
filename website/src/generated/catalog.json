@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T06:51:52.778Z",
+  "generatedAt": "2026-07-23T07:28:00.406Z",
   "packages": [
     {
       "slug": "agent",
@@ -1395,7 +1395,7 @@
     {
       "slug": "github",
       "name": "@render-lab/tasks-github",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "description": "Automate issues, pull requests, reviews, repository files, labels, merges, and Actions workflows.",
       "readmePath": "packages/tasks-github/README.md",
       "tasks": [
@@ -2308,7 +2308,7 @@
     {
       "slug": "linear",
       "name": "@render-lab/tasks-linear",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "description": "Create and move issues, add comments, inspect cycles, and connect pull requests to work.",
       "readmePath": "packages/tasks-linear/README.md",
       "tasks": [
@@ -2413,7 +2413,7 @@
     {
       "slug": "llm",
       "name": "@render-lab/tasks-llm",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "description": "Classify, summarize, generate, extract, translate, moderate, and rank text across model providers.",
       "readmePath": "packages/tasks-llm/README.md",
       "tasks": [
