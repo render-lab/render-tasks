@@ -53,6 +53,21 @@ describe("extractImpl", () => {
     ).rejects.toThrow(/did not return parseable JSON/);
   });
 
+  it("passes maxTokens through to chat (default 1024)", async () => {
+    let seen: number | undefined;
+    const capture = async (req: ChatRequest): Promise<ChatResult> => {
+      seen = req.maxTokens;
+      return { text: "{}", model: "m", provider: "anthropic" };
+    };
+    await extractImpl({ text: "x", schema: { a: "string" } }, { chat: capture });
+    expect(seen).toBe(1024);
+    await extractImpl(
+      { text: "x", schema: { a: "string" }, maxTokens: 8000 },
+      { chat: capture },
+    );
+    expect(seen).toBe(8000);
+  });
+
   it("passes the model override through to chat", async () => {
     const spy = vi.fn(
       async (_req: ChatRequest): Promise<ChatResult> => ({

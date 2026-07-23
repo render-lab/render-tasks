@@ -80,6 +80,8 @@ export interface ExtractInput {
   schema: Record<string, unknown>;
   /** Optional steering, e.g. "leave a field null if it isn't present". */
   instructions?: string;
+  /** Response token budget. Default 1024; raise it for large extractions. */
+  maxTokens?: number;
   model?: string;
 }
 

@@ -32,7 +32,7 @@ export async function extractImpl(
     model,
     system,
     messages: [{ role: "user", content: prompt }],
-    maxTokens: 1024,
+    maxTokens: input.maxTokens ?? 1024,
   });
 
   const data = extractJson<Record<string, unknown>>(res.text);

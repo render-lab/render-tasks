@@ -15,7 +15,7 @@ Nine namespaced tasks:
 | `llm.classify`  | `{ text, labels: {name, description?}[], maxLabels? }` | `{ labels: string[], reasoning?, model }`           |
 | `llm.summarize` | `{ text, instructions?, maxWords? }`                   | `{ summary, model }`                                |
 | `llm.complete`  | `{ prompt, system?, maxTokens? }`                      | `{ text, model }`                                   |
-| `llm.extract`   | `{ text, schema, instructions? }`                      | `{ data, model }`                                   |
+| `llm.extract`   | `{ text, schema, instructions?, maxTokens? }`          | `{ data, model }`                                   |
 | `llm.chat`      | `{ messages: {role, content}[], system?, maxTokens? }` | `{ text, model }`                                   |
 | `llm.rerank`    | `{ query, documents: string[], topN? }`                | `{ ranked: {index, score}[], model }`               |
 | `llm.moderate`  | `{ text, categories? }`                                | `{ flagged, categories: string[], reasoning?, model }` |
