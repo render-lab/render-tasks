@@ -49,6 +49,9 @@ Building a new task pack? Follow [Build a Task Pack](docs/build-a-task-pack.md) 
 package structure, implementation steps, webhook adapters, testing, and the pre-PR
 checklist.
 
+Maintainers can follow [Publishing Packages](docs/publishing-packages.md) to
+release updates through npm Trusted Publishing or bootstrap a new package.
+
 ## Quickstart
 
 ```bash

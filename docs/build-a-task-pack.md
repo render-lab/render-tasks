@@ -7,8 +7,9 @@ Before you begin, read the [package contract](../AGENTS.md#the-package-contract-
 This guide puts those rules in implementation order. The contract and
 [architecture decisions](adr/README.md) remain the source of truth.
 
-This guide covers packs contributed inside this repository. It does not define
-independent package distribution or release automation.
+This guide covers packs contributed inside this repository. When a pack is ready
+for release, follow [Publishing Packages](publishing-packages.md) to bootstrap its
+npm package and configure Trusted Publishing.
 
 ## Choose the pack shape
 
@@ -250,3 +251,5 @@ Before opening a PR, also:
 - update `docs/verification-tracker.md` only after a real vendor call succeeds
 - run a local Render Workflows task-registration check when practical, such as
   `render workflows tasks list --local`
+- add the package to `.github/workflows/publish.yml` before its initial npm
+  publication
