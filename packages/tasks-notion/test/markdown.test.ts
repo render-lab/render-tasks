@@ -391,3 +391,13 @@ describe("round trip on a technical article", () => {
     expect(rendered).toContain("---\nThe end.");
   });
 });
+
+describe("mapCodeLanguage info strings", () => {
+  it("uses only the first word of the fence info string", async () => {
+    const { mapCodeLanguage } = await import("../src/markdown.js");
+    expect(mapCodeLanguage("javascript runnable")).toBe("javascript");
+    expect(mapCodeLanguage("yaml runnable")).toBe("yaml");
+    expect(mapCodeLanguage("ts pseudocode extra")).toBe("typescript");
+    expect(mapCodeLanguage("madeup runnable")).toBe("plain text");
+  });
+});
