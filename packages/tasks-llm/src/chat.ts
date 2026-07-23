@@ -16,11 +16,21 @@ export interface ChatRequest {
   maxTokens?: number;
 }
 
+/**
+ * Why the model stopped, normalized across providers. "length" means the
+ * output was cut off by maxTokens — callers doing full-document rewrites
+ * should treat that text as truncated, not complete. Models with thinking
+ * enabled (Sonnet 5 adaptive, Fable 5) spend thinking tokens from the same
+ * maxTokens budget, so "length" can occur well below the visible text size.
+ */
+export type StopReason = "end" | "length" | "refusal";
+
 export interface ChatResult {
   text: string;
   /** Resolved model id sent to the provider (prefix stripped for direct calls). */
   model: string;
   provider: ChatProvider;
+  stopReason?: StopReason;
   usage?: { inputTokens?: number; outputTokens?: number };
 }
 
@@ -77,6 +87,18 @@ export function resolveProvider(
   );
 }
 
+export function normalizeAnthropicStop(reason: string | null): StopReason {
+  if (reason === "max_tokens") return "length";
+  if (reason === "refusal") return "refusal";
+  return "end";
+}
+
+export function normalizeOpenAiStop(reason: string | null | undefined): StopReason {
+  if (reason === "length") return "length";
+  if (reason === "content_filter") return "refusal";
+  return "end";
+}
+
 /**
  * Provider-agnostic chat over the official vendor SDKs.
  *
@@ -106,6 +128,7 @@ export const chat: ChatFn = async (req) => {
       text,
       model,
       provider,
+      stopReason: normalizeAnthropicStop(resp.stop_reason),
       usage: {
         inputTokens: resp.usage.input_tokens,
         outputTokens: resp.usage.output_tokens,
@@ -138,6 +161,7 @@ export const chat: ChatFn = async (req) => {
     text: resp.choices[0]?.message?.content ?? "",
     model,
     provider,
+    stopReason: normalizeOpenAiStop(resp.choices[0]?.finish_reason),
     usage: {
       inputTokens: resp.usage?.prompt_tokens,
       outputTokens: resp.usage?.completion_tokens,

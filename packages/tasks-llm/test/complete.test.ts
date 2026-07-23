@@ -20,3 +20,34 @@ describe("completeImpl", () => {
     expect(captured?.messages[0]?.content).toBe("hi");
   });
 });
+
+describe("stopReason passthrough", () => {
+  it("surfaces a length stop so callers can detect truncated rewrites", async () => {
+    const res = await completeImpl(
+      { prompt: "rewrite the whole article" },
+      {
+        chat: async (): Promise<ChatResult> => ({
+          text: "cut off mid-sen",
+          model: "test/model",
+          provider: "anthropic",
+          stopReason: "length",
+        }),
+      },
+    );
+    expect(res.stopReason).toBe("length");
+  });
+
+  it("is undefined when the adapter does not report one", async () => {
+    const res = await completeImpl(
+      { prompt: "hi" },
+      {
+        chat: async (): Promise<ChatResult> => ({
+          text: "hello",
+          model: "test/model",
+          provider: "openai",
+        }),
+      },
+    );
+    expect(res.stopReason).toBeUndefined();
+  });
+});

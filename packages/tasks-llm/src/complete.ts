@@ -15,7 +15,7 @@ export async function completeImpl(
     messages: [{ role: "user", content: input.prompt }],
     maxTokens: input.maxTokens ?? 1024,
   });
-  return { text: res.text, model: res.model };
+  return { text: res.text, model: res.model, stopReason: res.stopReason };
 }
 
 /** Retry-tuned free-form completion. */
