@@ -19,7 +19,7 @@ export async function chatTurnImpl(
     messages: input.messages,
     maxTokens: input.maxTokens ?? 1024,
   });
-  return { text: res.text, model: res.model };
+  return { text: res.text, model: res.model, stopReason: res.stopReason };
 }
 
 /** Retry-tuned multi-turn conversation. */

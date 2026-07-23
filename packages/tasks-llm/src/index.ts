@@ -10,8 +10,11 @@ export * from "./types.js";
 export {
   chat,
   resolveProvider,
+  normalizeAnthropicStop,
+  normalizeOpenAiStop,
   defaultDeps,
   DEFAULT_MODEL,
+  type StopReason,
   type ChatFn,
   type ChatMessage,
   type ChatRequest,

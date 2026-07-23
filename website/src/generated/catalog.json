@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T08:34:48.698Z",
+  "generatedAt": "2026-07-23T13:49:32.045Z",
   "packages": [
     {
       "slug": "agent",
@@ -1395,7 +1395,7 @@
     {
       "slug": "github",
       "name": "@render-lab/tasks-github",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "description": "Automate issues, pull requests, reviews, repository files, labels, merges, and Actions workflows.",
       "readmePath": "packages/tasks-github/README.md",
       "tasks": [
@@ -1446,6 +1446,14 @@
           "inputType": "CreateIssueInput",
           "outputType": "IssueDTO",
           "sourcePath": "packages/tasks-github/src/createIssue.ts"
+        },
+        {
+          "exportName": "deleteBranch",
+          "registeredName": "github.deleteBranch",
+          "summary": "Delete a branch (convergent; an already-missing branch is success).",
+          "inputType": "DeleteBranchInput",
+          "outputType": "DeleteBranchResult",
+          "sourcePath": "packages/tasks-github/src/deleteBranch.ts"
         },
         {
           "exportName": "deleteRepository",
@@ -1526,6 +1534,14 @@
           "inputType": "ListOrganizationRepositoriesInput",
           "outputType": "ListOrganizationRepositoriesResult",
           "sourcePath": "packages/tasks-github/src/listOrganizationRepositories.ts"
+        },
+        {
+          "exportName": "listPRs",
+          "registeredName": "github.listPRs",
+          "summary": "List pull requests, filterable by head branch, base branch, and state.",
+          "inputType": "ListPRsInput",
+          "outputType": "PullRequestDTO[]",
+          "sourcePath": "packages/tasks-github/src/listPRs.ts"
         },
         {
           "exportName": "mergeWhenGreen",
@@ -2413,7 +2429,7 @@
     {
       "slug": "llm",
       "name": "@render-lab/tasks-llm",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "description": "Classify, summarize, generate, extract, translate, moderate, and rank text across model providers.",
       "readmePath": "packages/tasks-llm/README.md",
       "tasks": [
@@ -2494,7 +2510,7 @@
     {
       "slug": "notion",
       "name": "@render-lab/tasks-notion",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Query databases, create or update pages, append content, and convert pages to Markdown.",
       "readmePath": "packages/tasks-notion/README.md",
       "tasks": [
@@ -2963,7 +2979,7 @@
     {
       "slug": "render-postgres",
       "name": "@render-lab/tasks-render-postgres",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "description": "Query and update Render Postgres, run transactions, perform upserts, and apply migrations.",
       "readmePath": "packages/tasks-render-postgres/README.md",
       "tasks": [

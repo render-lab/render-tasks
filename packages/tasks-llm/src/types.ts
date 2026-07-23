@@ -54,6 +54,8 @@ export interface CompleteInput {
 export interface CompleteResult {
   text: string;
   model: string;
+  /** "length" = output cut off by maxTokens; treat the text as truncated. */
+  stopReason?: "end" | "length" | "refusal";
 }
 
 export interface EmbedInput {
@@ -103,6 +105,8 @@ export interface ChatTurnInput {
 export interface ChatTurnResult {
   text: string;
   model: string;
+  /** "length" = output cut off by maxTokens; treat the text as truncated. */
+  stopReason?: "end" | "length" | "refusal";
 }
 
 export interface RerankInput {
