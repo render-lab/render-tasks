@@ -26,6 +26,7 @@ import {
   deleteRepository,
   listOrganizationRepositories,
   getBranch,
+  createBranch,
   commitFiles,
 } from "@render-lab/tasks-github";
 ```
@@ -35,7 +36,7 @@ import {
 | `github.listNewIssues`                | `{ repo, sinceISO?, limit? }`                      | `IssueDTO[]`        |
 | `github.applyLabels`                  | `{ repo, issueNumber, labels }`                    | `{ issueNumber, labels }` |
 | `github.openPR`                       | `{ repo, title, head, base, body?, draft? }`       | `PullRequestDTO`    |
-| `github.reviewPR`                     | `{ repo, number, event, body? }`                   | `ReviewResult`      |
+| `github.reviewPR`                     | `{ repo, number, event, body?, comments? }`        | `ReviewResult`      |
 | `github.mergeWhenGreen`               | `{ repo, number, method? }`                        | `MergeResult`       |
 | `github.dispatchWorkflow`             | `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
 | `github.searchCode`                   | `{ query, limit? }`                                | `CodeHitDTO[]`      |
@@ -52,9 +53,14 @@ import {
 | `github.deleteRepository`             | `{ owner, repo }`                                  | `{ owner, repo, deleted, alreadyMissing }` |
 | `github.listOrganizationRepositories` | `{ org, type?, sort?, direction?, pageSize?, startPage?, limit?, namePrefix? }` | `{ repositories, nextPage }` |
 | `github.getBranch`                    | `{ owner, repo, branch }`                          | `{ branch }`        |
+| `github.createBranch`                 | `{ owner, repo, branch, from? }`                   | `{ branch, sha, created }` |
 | `github.commitFiles`                  | `{ owner, repo, branch, message, files, expectedHeadSha? }` | `{ commitSha, treeSha, branch, fileCount }` |
 
 `repo` is `"owner/name"`. `listNewIssues` returns open issues, newest first, with pull requests filtered out. `applyLabels` is a **pure writer** — dry-run behavior belongs in the caller, not this task, so it never silently no-ops on other consumers.
+
+`reviewPR` accepts optional inline `comments: [{ path, position?, line?, side?, body }]`. `position` is a location in the PR's unified diff, not a file line number — for a file the PR adds from scratch, diff position ≈ line index + 1. Prefer `line`/`side` where possible.
+
+`createBranch` is **find-or-create** (convergent): it resolves the base head (`from`, defaulting to the repository's default branch) and creates the ref; if the branch already exists it returns the existing head with `created: false` instead of throwing, so retries and re-runs never fail on their own earlier success.
 
 `mergeWhenGreen` is a **durable wait**: SDK 0.6.0 has no native await primitive, so it polls PR check state via throw-to-retry — it throws (`checks pending`) while checks run, which the baked-in `GITHUB_RETRY` re-runs until they resolve. Green → it merges; failing → it throws `checks failing` so a human is alerted instead of the PR silently merging.
 

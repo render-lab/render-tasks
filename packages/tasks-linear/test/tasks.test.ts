@@ -72,6 +72,20 @@ describe("createIssueImpl", () => {
     expect(createIssue).toHaveBeenCalledWith({ teamId: "team_1", title: "Boom" });
     expect(res).toEqual(ref);
   });
+
+  it("passes projectId and stateId through to the port", async () => {
+    const createIssue = vi.fn(async () => ref);
+    await createIssueImpl(
+      { teamId: "team_1", title: "Boom", projectId: "proj_1", stateId: "state_1" },
+      { linear: port({ createIssue }) },
+    );
+    expect(createIssue).toHaveBeenCalledWith({
+      teamId: "team_1",
+      title: "Boom",
+      projectId: "proj_1",
+      stateId: "state_1",
+    });
+  });
 });
 
 describe("moveIssueImpl", () => {

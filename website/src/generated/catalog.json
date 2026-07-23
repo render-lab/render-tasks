@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-20T13:40:00.891Z",
+  "generatedAt": "2026-07-23T06:51:52.778Z",
   "packages": [
     {
       "slug": "agent",
@@ -1432,6 +1432,14 @@
           "sourcePath": "packages/tasks-github/src/commitFiles.ts"
         },
         {
+          "exportName": "createBranch",
+          "registeredName": "github.createBranch",
+          "summary": "Create a branch off a base branch (find-or-create; existing branches are reused).",
+          "inputType": "CreateBranchInput",
+          "outputType": "CreateBranchResult",
+          "sourcePath": "packages/tasks-github/src/createBranch.ts"
+        },
+        {
           "exportName": "createIssue",
           "registeredName": "github.createIssue",
           "summary": "Open a new issue and return it as an IssueDTO.",
@@ -1538,7 +1546,7 @@
         {
           "exportName": "reviewPR",
           "registeredName": "github.reviewPR",
-          "summary": "Submit an approve/request-changes/comment review.",
+          "summary": "Submit an approve/request-changes/comment review, optionally with inline comments.",
           "inputType": "ReviewPRInput",
           "outputType": "ReviewResult",
           "sourcePath": "packages/tasks-github/src/reviewPR.ts"
@@ -2434,6 +2442,14 @@
           "sourcePath": "packages/tasks-llm/src/complete.ts"
         },
         {
+          "exportName": "embed",
+          "registeredName": "llm.embed",
+          "summary": "Retry-tuned batch embeddings (one vector per input text, in input order).",
+          "inputType": "EmbedInput",
+          "outputType": "EmbedResult",
+          "sourcePath": "packages/tasks-llm/src/embed.ts"
+        },
+        {
           "exportName": "extract",
           "registeredName": "llm.extract",
           "summary": "Retry-tuned structured extraction.",
@@ -2996,7 +3012,7 @@
     {
       "slug": "render",
       "name": "@render-lab/tasks-render",
-      "version": "0.2.7",
+      "version": "0.2.12",
       "description": "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
       "readmePath": "packages/tasks-render/README.md",
       "tasks": [

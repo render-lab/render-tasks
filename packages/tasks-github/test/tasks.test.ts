@@ -19,6 +19,7 @@ import { updateRepositoryImpl } from "../src/updateRepository.js";
 import { deleteRepositoryImpl } from "../src/deleteRepository.js";
 import { listOrganizationRepositoriesImpl } from "../src/listOrganizationRepositories.js";
 import { getBranchImpl } from "../src/getBranch.js";
+import { createBranchImpl } from "../src/createBranch.js";
 import { commitFilesImpl } from "../src/commitFiles.js";
 import type { GitHubPort } from "../src/client.js";
 import type { BranchDTO, IssueDTO, RepositoryDTO } from "../src/types.js";
@@ -113,6 +114,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
       protected: false,
     })),
     getRef: vi.fn(async () => ({ sha: "head", treeSha: "tree" })),
+    createRef: vi.fn(async () => ({ created: true })),
     createBlob: vi.fn(async () => ({ sha: "blob" })),
     createTree: vi.fn(async () => ({ sha: "tree2" })),
     createCommit: vi.fn(async () => ({ sha: "commit" })),
@@ -195,8 +197,20 @@ describe("reviewPRImpl", () => {
       { github },
     );
 
-    expect(reviewPR).toHaveBeenCalledWith("o", "r", 7, "APPROVE", "lgtm");
+    expect(reviewPR).toHaveBeenCalledWith("o", "r", 7, "APPROVE", "lgtm", undefined);
     expect(res).toEqual({ number: 7, reviewId: 99, event: "APPROVE" });
+  });
+
+  it("forwards inline comments to the port", async () => {
+    const reviewPR = vi.fn(async () => ({ number: 7, reviewId: 99, event: "COMMENT" }));
+    const comments = [{ path: "content/a.md", position: 3, body: "check this claim" }];
+
+    await reviewPRImpl(
+      { repo: "o/r", number: 7, event: "COMMENT", body: "summary", comments },
+      { github: stubPort({ reviewPR }) },
+    );
+
+    expect(reviewPR).toHaveBeenCalledWith("o", "r", 7, "COMMENT", "summary", comments);
   });
 });
 
@@ -543,6 +557,51 @@ describe("getBranchImpl", () => {
     );
     expect(getBranch).toHaveBeenCalledWith("o", "r", "main");
     expect(res).toEqual({ branch });
+  });
+});
+
+describe("createBranchImpl", () => {
+  it("creates the branch off the given base head", async () => {
+    const getRef = vi.fn(async () => ({ sha: "base-head", treeSha: "t" }));
+    const createRef = vi.fn(async () => ({ created: true }));
+    const github = stubPort({ getRef, createRef });
+
+    const res = await createBranchImpl(
+      { owner: "o", repo: "r", branch: "topic", from: "main" },
+      { github },
+    );
+
+    expect(getRef).toHaveBeenCalledWith("o", "r", "main");
+    expect(createRef).toHaveBeenCalledWith("o", "r", "topic", "base-head");
+    expect(res).toEqual({ branch: "topic", sha: "base-head", created: true });
+  });
+
+  it("defaults the base to the repository default branch", async () => {
+    const getRepository = vi.fn(async () => repository); // defaultBranch: "main"
+    const getRef = vi.fn(async () => ({ sha: "base-head", treeSha: "t" }));
+    const github = stubPort({ getRepository, getRef });
+
+    await createBranchImpl({ owner: "o", repo: "r", branch: "topic" }, { github });
+
+    expect(getRepository).toHaveBeenCalledWith("o", "r");
+    expect(getRef).toHaveBeenCalledWith("o", "r", "main");
+  });
+
+  it("converges on an existing branch, returning its current head", async () => {
+    const getRef = vi
+      .fn()
+      .mockResolvedValueOnce({ sha: "base-head", treeSha: "t" })
+      .mockResolvedValueOnce({ sha: "existing-head", treeSha: "t2" });
+    const createRef = vi.fn(async () => ({ created: false }));
+    const github = stubPort({ getRef, createRef });
+
+    const res = await createBranchImpl(
+      { owner: "o", repo: "r", branch: "topic", from: "main" },
+      { github },
+    );
+
+    expect(getRef).toHaveBeenLastCalledWith("o", "r", "topic");
+    expect(res).toEqual({ branch: "topic", sha: "existing-head", created: false });
   });
 });
 

@@ -4,8 +4,8 @@
 // applyLabels, openPR, reviewPR, mergeWhenGreen, dispatchWorkflow, searchCode,
 // createIssue, getIssue, commentOnIssue, updateIssue, getPR, getFileContents,
 // commitFile, getRepository, ensureOrganizationRepository, updateRepository,
-// deleteRepository, listOrganizationRepositories, getBranch, and commitFiles)
-// with the Workflows TaskRegistry as a side effect.
+// deleteRepository, listOrganizationRepositories, getBranch, createBranch,
+// and commitFiles) with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
@@ -50,4 +50,5 @@ export {
   listOrganizationRepositoriesImpl,
 } from "./listOrganizationRepositories.js";
 export { getBranch, getBranchImpl } from "./getBranch.js";
+export { createBranch, createBranchImpl } from "./createBranch.js";
 export { commitFiles, commitFilesImpl } from "./commitFiles.js";

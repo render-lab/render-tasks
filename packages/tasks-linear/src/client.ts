@@ -100,6 +100,8 @@ export function linearSdkPort(): LinearPort {
           : {}),
         ...(input.labelIds !== undefined ? { labelIds: input.labelIds } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
+        ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
+        ...(input.stateId !== undefined ? { stateId: input.stateId } : {}),
       });
       const issue = await payload.issue;
       if (!issue) throw new Error("Linear createIssue returned no issue");

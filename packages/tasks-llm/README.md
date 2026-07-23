@@ -5,10 +5,10 @@
 Durable, provider-agnostic LLM tasks for [Render Workflows](https://render.com/docs/workflows). Import the tasks, call them from your own workflow, get retries and dashboard lineage for free.
 
 ```ts
-import { classify, summarize, complete, extract } from "@render-lab/tasks-llm";
+import { classify, summarize, complete, extract, embed } from "@render-lab/tasks-llm";
 ```
 
-Eight namespaced tasks:
+Nine namespaced tasks:
 
 | Task            | Input                                                  | Output                                              |
 | --------------- | ------------------------------------------------------ | --------------------------------------------------- |
@@ -20,8 +20,11 @@ Eight namespaced tasks:
 | `llm.rerank`    | `{ query, documents: string[], topN? }`                | `{ ranked: {index, score}[], model }`               |
 | `llm.moderate`  | `{ text, categories? }`                                | `{ flagged, categories: string[], reasoning?, model }` |
 | `llm.translate` | `{ text, targetLang, sourceLang? }`                    | `{ text, targetLang, model }`                       |
+| `llm.embed`     | `{ texts: string[], model? }`                          | `{ embeddings: number[][], model }`                 |
 
 The wrapped task for `llm.chat` is exported as **`chatTurn`** (the name `chat` is the provider-agnostic adapter). `llm.extract` and `llm.rerank` ask the model for JSON and parse it with `extractJson`; `extract` throws if nothing parses.
+
+`llm.embed` batches texts into one provider call and returns one vector per text, in input order. It defaults to `openai/text-embedding-3-small` (`LLM_EMBED_MODEL` to override) rather than `LLM_MODEL`, because embeddings models are a separate family. Anthropic has no embeddings endpoint, so `anthropic/*` models throw — use an `openai/*` model or an `LLM_BASE_URL` gateway.
 
 Every task also takes an optional `model` field (see below) and returns the resolved model id.
 
@@ -42,6 +45,7 @@ pnpm add @render-lab/tasks-llm @renderinc/sdk
 | `LLM_BASE_URL`      | optional                        | Route **all** calls through an OpenAI-compatible gateway (OpenRouter, LiteLLM proxy, self-hosted). |
 | `LLM_API_KEY`       | optional                        | Key for the gateway when `LLM_BASE_URL` is set (falls back to `OPENAI_API_KEY`). |
 | `LLM_MODEL`         | optional                        | Default model when a call doesn't pass one. Defaults to `anthropic/claude-opus-4-8`. |
+| `LLM_EMBED_MODEL`   | optional                        | Default embeddings model for `llm.embed`. Defaults to `openai/text-embedding-3-small`. |
 
 ## Provider-agnostic by design
 

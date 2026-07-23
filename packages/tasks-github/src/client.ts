@@ -15,6 +15,7 @@ import type {
   BranchDTO,
   RepositoryDTO,
   RepositoryVisibility,
+  ReviewCommentInput,
   ReviewResult,
   UpdateRepositoryInput,
   EnsureOrganizationRepositoryInput,
@@ -57,6 +58,7 @@ export interface GitHubPort {
     number: number,
     event: "APPROVE" | "REQUEST_CHANGES" | "COMMENT",
     body: string | undefined,
+    comments: ReviewCommentInput[] | undefined,
   ): Promise<ReviewResult>;
   getPRChecksState(
     owner: string,
@@ -148,6 +150,12 @@ export interface GitHubPort {
     repo: string,
     branch: string,
   ): Promise<{ sha: string; treeSha: string }>;
+  createRef(
+    owner: string,
+    repo: string,
+    branch: string,
+    sha: string,
+  ): Promise<{ created: boolean }>;
   createBlob(
     owner: string,
     repo: string,
@@ -428,13 +436,14 @@ export function octokitPort(): GitHubPort {
         base: data.base.ref,
       };
     },
-    async reviewPR(owner, repo, number, event, body) {
+    async reviewPR(owner, repo, number, event, body, comments) {
       const { data } = await get().pulls.createReview({
         owner,
         repo,
         pull_number: number,
         event,
         ...(body != null ? { body } : {}),
+        ...(comments != null && comments.length > 0 ? { comments } : {}),
       });
       return { number, reviewId: data.id, event };
     },
@@ -691,6 +700,25 @@ export function octokitPort(): GitHubPort {
       const object = data.object as { sha: string; type: string };
       const commit = await get().git.getCommit({ owner, repo, commit_sha: object.sha });
       return { sha: object.sha, treeSha: commit.data.tree.sha };
+    },
+    async createRef(owner, repo, branch, sha) {
+      // Convergent: a 422 "Reference already exists" is success for a caller
+      // that just needs the branch to exist (ADR-0018).
+      try {
+        await get().git.createRef({
+          owner,
+          repo,
+          ref: `refs/heads/${branch}`,
+          sha,
+        });
+        return { created: true };
+      } catch (err: unknown) {
+        const e = err as { status?: number; message?: string };
+        if (e?.status === 422 && /already exists/i.test(e.message ?? "")) {
+          return { created: false };
+        }
+        throw err;
+      }
     },
     async createBlob(owner, repo, input) {
       const { data } = await get().git.createBlob({

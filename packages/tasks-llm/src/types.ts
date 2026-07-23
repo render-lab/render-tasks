@@ -56,6 +56,19 @@ export interface CompleteResult {
   model: string;
 }
 
+export interface EmbedInput {
+  /** Texts to embed in one batch. */
+  texts: string[];
+  /** Provider-prefixed embeddings model, e.g. "openai/text-embedding-3-small". */
+  model?: string;
+}
+
+export interface EmbedResult {
+  /** One vector per input text, in input order. */
+  embeddings: number[][];
+  model: string;
+}
+
 export interface ExtractInput {
   /** Free text to pull structured fields out of. */
   text: string;

@@ -63,12 +63,28 @@ export interface PullRequestDTO {
   base: string;
 }
 
+/**
+ * An inline review comment. `position` is a position in the PR's unified diff,
+ * not a file line number (for a file added by the PR, position ≈ line index + 1);
+ * `line`/`side` address the file directly and take precedence when GitHub
+ * supports them for the diff.
+ */
+export interface ReviewCommentInput {
+  path: string;
+  position?: number;
+  line?: number;
+  side?: "LEFT" | "RIGHT";
+  body: string;
+}
+
 export interface ReviewPRInput {
   /** "owner/name". */
   repo: string;
   number: number;
   event: "APPROVE" | "REQUEST_CHANGES" | "COMMENT";
   body?: string;
+  /** Inline comments to attach to the review. */
+  comments?: ReviewCommentInput[];
 }
 
 export interface ReviewResult {
@@ -335,6 +351,23 @@ export interface BranchDTO {
 
 export interface GetBranchResult {
   branch: BranchDTO;
+}
+
+export interface CreateBranchInput {
+  owner: string;
+  repo: string;
+  /** Name of the branch to create. */
+  branch: string;
+  /** Base branch to fork from. Defaults to the repository's default branch. */
+  from?: string;
+}
+
+export interface CreateBranchResult {
+  branch: string;
+  /** Head SHA of the branch (the base head on create; the existing head when it already existed). */
+  sha: string;
+  /** False when the branch already existed (convergent no-op). */
+  created: boolean;
 }
 
 export interface CommitFilesFileInput {

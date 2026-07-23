@@ -18,6 +18,10 @@ export interface CreateIssueInput {
   assigneeId?: string;
   labelIds?: string[];
   priority?: 0 | 1 | 2 | 3 | 4;
+  /** Project to create the issue in. */
+  projectId?: string;
+  /** Workflow state to create the issue in (defaults to the team's default state). */
+  stateId?: string;
 }
 
 export interface MoveIssueInput {

@@ -9,10 +9,17 @@ export async function reviewPRImpl(
   deps: GitHubDeps = defaultDeps,
 ): Promise<ReviewResult> {
   const { owner, repo } = parseRepo(input.repo);
-  return deps.github.reviewPR(owner, repo, input.number, input.event, input.body);
+  return deps.github.reviewPR(
+    owner,
+    repo,
+    input.number,
+    input.event,
+    input.body,
+    input.comments,
+  );
 }
 
-/** Submit an approve/request-changes/comment review. */
+/** Submit an approve/request-changes/comment review, optionally with inline comments. */
 export const reviewPR = task(
   { name: "github.reviewPR", retry: GITHUB_RETRY },
   reviewPRImpl,

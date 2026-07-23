@@ -23,7 +23,7 @@ import {
 
 | Task                     | Input                                                          | Output          |
 | ------------------------ | ------------------------------------------------------------- | --------------- |
-| `linear.createIssue`     | `{ teamId, title, description?, assigneeId?, labelIds?, priority? }` | `IssueRef`      |
+| `linear.createIssue`     | `{ teamId, title, description?, assigneeId?, labelIds?, priority?, projectId?, stateId? }` | `IssueRef`      |
 | `linear.moveIssue`       | `{ issueId, stateId }`                                         | `IssueRef`      |
 | `linear.commentOnIssue`  | `{ issueId, body }`                                            | `CommentResult` |
 | `linear.listCycleIssues` | `{ teamId, cycleId?, limit? }`                                 | `IssueRef[]`    |

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-github",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Durable GitHub tasks for Render Workflows: issues, pull requests, workflow dispatch, repository lifecycle, and bounded commits.",
   "type": "module",
   "main": "./dist/index.js",
