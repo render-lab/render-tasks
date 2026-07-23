@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-23T07:28:00.406Z",
+  "generatedAt": "2026-07-23T08:34:48.698Z",
   "packages": [
     {
       "slug": "agent",
@@ -2494,14 +2494,14 @@
     {
       "slug": "notion",
       "name": "@render-lab/tasks-notion",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "description": "Query databases, create or update pages, append content, and convert pages to Markdown.",
       "readmePath": "packages/tasks-notion/README.md",
       "tasks": [
         {
           "exportName": "appendBlock",
           "registeredName": "notion.appendBlock",
-          "summary": "Append minimal-markdown content to a page.",
+          "summary": "Append markdown content to a page as Notion blocks.",
           "inputType": "AppendBlockInput",
           "outputType": "AppendBlockResult",
           "sourcePath": "packages/tasks-notion/src/appendBlock.ts"
@@ -2557,7 +2557,7 @@
         {
           "exportName": "pageToMarkdown",
           "registeredName": "notion.pageToMarkdown",
-          "summary": "Read a page's top-level blocks as minimal markdown.",
+          "summary": "Read a page's top-level blocks as markdown.",
           "inputType": "PageToMarkdownInput",
           "outputType": "PageToMarkdownResult",
           "sourcePath": "packages/tasks-notion/src/pageToMarkdown.ts"

@@ -1,6 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { buildProperties, defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
-import { markdownToBlocks } from "./markdown.js";
+import { chunkBlocks, markdownToBlocks } from "./markdown.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { PageDTO, UpsertPageInput } from "./types.js";
 
@@ -31,8 +31,14 @@ export async function upsertPageImpl(
     return simplifyPage(updated);
   }
 
+  // Notion caps children at 100 per request: create the page with the first
+  // chunk, then append the rest sequentially.
   const children = input.markdown ? markdownToBlocks(input.markdown) : [];
-  const created = await deps.notion.createPage(input.databaseId, properties, children);
+  const [firstChunk = [], ...restChunks] = chunkBlocks(children);
+  const created = await deps.notion.createPage(input.databaseId, properties, firstChunk);
+  for (const chunk of restChunks) {
+    await deps.notion.appendChildren(created.id, chunk);
+  }
   return simplifyPage(created);
 }
 

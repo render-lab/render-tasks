@@ -160,6 +160,21 @@ describe("upsertPageImpl", () => {
     });
   });
 
+  it("chunks a long markdown body: first 100 blocks on create, the rest appended", async () => {
+    const createPage = vi.fn(async () => rawPage);
+    const appendChildren = vi.fn(async (_pageId: string, children: unknown[]) => children.length);
+    const notion = fakePort({ queryDatabase: vi.fn(async () => []), createPage, appendChildren });
+
+    const markdown = Array.from({ length: 150 }, (_, i) => `line ${i}`).join("\n");
+    await upsertPageImpl({ databaseId: "db_1", title: "Long", markdown }, { notion });
+
+    expect((createPage.mock.calls[0]![2] as unknown[]).length).toBe(100);
+    expect(appendChildren).toHaveBeenCalledTimes(1);
+    const [pageId, rest] = appendChildren.mock.calls[0]!;
+    expect(pageId).toBe("page_1");
+    expect((rest as unknown[]).length).toBe(50);
+  });
+
   it("honors a custom titleProperty", async () => {
     const notion = fakePort();
     await upsertPageImpl({ databaseId: "db_1", title: "T", titleProperty: "Task" }, { notion });
@@ -186,6 +201,21 @@ describe("appendBlockImpl", () => {
       "bulleted_list_item",
     ]);
     expect(res).toEqual({ pageId: "page_1", appended: 2 });
+  });
+
+  it("chunks appends at Notion's 100-block request limit", async () => {
+    const appendChildren = vi.fn(async (_pageId: string, children: unknown[]) => children.length);
+    const notion = fakePort({ appendChildren });
+
+    const markdown = Array.from({ length: 250 }, (_, i) => `line ${i}`).join("\n");
+    const res = await appendBlockImpl({ pageId: "page_1", markdown }, { notion });
+
+    expect(appendChildren).toHaveBeenCalledTimes(3);
+    expect(appendChildren.mock.calls.map((c) => (c[1] as unknown[]).length)).toEqual([
+      100, 100, 50,
+    ]);
+    expect(appendChildren.mock.calls.every((c) => c[0] === "page_1")).toBe(true);
+    expect(res).toEqual({ pageId: "page_1", appended: 250 });
   });
 });
 
