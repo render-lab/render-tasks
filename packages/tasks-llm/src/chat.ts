@@ -124,9 +124,14 @@ export const chat: ChatFn = async (req) => {
   if (req.system) messages.push({ role: "system", content: req.system });
   for (const m of req.messages) messages.push({ role: m.role, content: m.content });
 
+  // Direct OpenAI: newer models (gpt-5 family, o-series) reject the legacy
+  // `max_tokens` and require `max_completion_tokens`, which older chat models
+  // also accept. Gateways (LLM_BASE_URL) still get `max_tokens` — that is the
+  // parameter OpenAI-compatible proxies universally understand, and they
+  // normalize it per upstream model themselves.
   const resp = await client.chat.completions.create({
     model,
-    max_tokens: maxTokens,
+    ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
     messages,
   });
   return {
