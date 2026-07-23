@@ -362,6 +362,32 @@ export interface CreateBranchInput {
   from?: string;
 }
 
+export interface DeleteBranchInput {
+  owner: string;
+  repo: string;
+  branch: string;
+}
+
+export interface DeleteBranchResult {
+  branch: string;
+  deleted: boolean;
+  /** True when the branch was already gone (convergent no-op). */
+  alreadyMissing: boolean;
+}
+
+export interface ListPRsInput {
+  /** "owner/name". */
+  repo: string;
+  /** Filter by head branch name (scoped to the repo owner). */
+  head?: string;
+  /** Filter by base branch name. */
+  base?: string;
+  /** Default "open". */
+  state?: "open" | "closed" | "all";
+  /** Default 30. */
+  limit?: number;
+}
+
 export interface CreateBranchResult {
   branch: string;
   /** Head SHA of the branch (the base head on create; the existing head when it already existed). */
