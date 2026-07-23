@@ -62,13 +62,13 @@ export interface UpsertPageInput {
   titleProperty?: string;
   /** Additional properties to set (best-effort JS-type -> Notion mapping). */
   properties?: SimpleProperties;
-  /** Minimal-markdown body. Written only when the page is CREATED, not on update. */
+  /** Markdown body. Written only when the page is CREATED, not on update. */
   markdown?: string;
 }
 
 export interface AppendBlockInput {
   pageId: string;
-  /** Minimal-markdown, appended as blocks to the page. */
+  /** Markdown, converted to Notion blocks and appended to the page. */
   markdown: string;
 }
 
@@ -83,7 +83,7 @@ export interface PageToMarkdownInput {
 }
 
 export interface PageToMarkdownResult {
-  /** Top-level blocks rendered to minimal markdown. */
+  /** Top-level blocks rendered to markdown. */
   markdown: string;
   /** Number of top-level blocks read. */
   blocks: number;

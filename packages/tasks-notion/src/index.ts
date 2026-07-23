@@ -33,8 +33,15 @@ export {
 export {
   markdownToBlocks,
   blocksToMarkdown,
+  inlineToRichText,
+  richTextToMarkdown,
   richTextToPlain,
+  mapCodeLanguage,
+  chunkBlocks,
+  MAX_BLOCKS_PER_REQUEST,
+  MAX_RICH_TEXT_LENGTH,
   type NotionBlock,
+  type NotionRichText,
 } from "./markdown.js";
 export { NOTION_RETRY, NOTION_NO_RETRY } from "./retry.js";
 export { queryDatabase, queryDatabaseImpl } from "./queryDatabase.js";
