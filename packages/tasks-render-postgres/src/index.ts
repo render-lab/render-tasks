@@ -5,7 +5,7 @@
 // TaskRegistry as a side effect.
 
 export * from "./types.js";
-export { pgPort, defaultDeps, type PostgresPort, type PostgresDeps } from "./client.js";
+export { pgPort, sslOptions, defaultDeps, type PostgresPort, type PostgresDeps } from "./client.js";
 export { PG_RETRY } from "./retry.js";
 export { query, queryImpl } from "./query.js";
 export { execute, executeImpl } from "./execute.js";

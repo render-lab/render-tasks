@@ -137,3 +137,14 @@ describe("migrateImpl", () => {
     expect(batch).not.toHaveBeenCalled();
   });
 });
+
+describe("sslOptions", () => {
+  it("maps DATABASE_SSL to pg ssl config", async () => {
+    const { sslOptions } = await import("../src/client.js");
+    expect(sslOptions(undefined)).toEqual({});
+    expect(sslOptions("false")).toEqual({});
+    expect(sslOptions("true")).toEqual({ ssl: true });
+    expect(sslOptions("require")).toEqual({ ssl: true });
+    expect(sslOptions("no-verify")).toEqual({ ssl: { rejectUnauthorized: false } });
+  });
+});

@@ -44,6 +44,7 @@ inside the default port.
 | Variable       | Required | Purpose |
 | -------------- | -------- | ------- |
 | `DATABASE_URL` | yes (at first use) | Postgres connection string. Render injects it for a linked Postgres, reachable over the private network. Read lazily on the first query. |
+| `DATABASE_SSL` | no | TLS for EXTERNAL connection strings (e.g. a Postgres in another workspace): `true`/`require` = TLS with certificate verification, `no-verify` = TLS without chain verification. Unset for the private-network URL. Alternatively pass `?ssl=true` or `?sslmode=no-verify` in the URL itself. |
 
 ## Durability notes
 

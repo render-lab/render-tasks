@@ -25,6 +25,23 @@ export interface PostgresDeps {
  * over the private network. Vendor-side retries do not apply; a thrown error
  * lets the durable task retry fire (ADR-0005).
  */
+/**
+ * Map DATABASE_SSL to a `pg` ssl config. The private-network URL Render
+ * injects needs no TLS (the default), but an EXTERNAL connection string —
+ * e.g. reaching a Postgres in another workspace — requires it:
+ * - "true" | "require" -> TLS with certificate verification
+ * - "no-verify"        -> TLS without chain verification
+ * - unset / anything else -> no TLS
+ * Exported for tests.
+ */
+export function sslOptions(
+  value: string | undefined,
+): { ssl?: boolean | { rejectUnauthorized: false } } {
+  if (value === "true" || value === "require") return { ssl: true };
+  if (value === "no-verify") return { ssl: { rejectUnauthorized: false } };
+  return {};
+}
+
 export function pgPort(opts: { env?: NodeJS.ProcessEnv; pool?: Pool } = {}): PostgresPort {
   const env = opts.env ?? process.env;
   let pool: Pool | undefined = opts.pool;
@@ -39,7 +56,7 @@ export function pgPort(opts: { env?: NodeJS.ProcessEnv; pool?: Pool } = {}): Pos
             "for a linked Postgres instance, reachable over the private network.",
         );
       }
-      pool = new Pool({ connectionString });
+      pool = new Pool({ connectionString, ...sslOptions(env.DATABASE_SSL) });
     }
     return pool;
   };
