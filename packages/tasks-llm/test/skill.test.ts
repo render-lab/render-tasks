@@ -72,6 +72,52 @@ describe("loadSkillImpl sources", () => {
     await expect(loadSkillImpl({ source: "ftp://nope" }, fakeDeps())).rejects.toThrow(/unsupported skill source/);
   });
 
+  it("bare name: resolves against the default search dirs in order", async () => {
+    const deps = fakeDeps({
+      readTextFile: async (path: string) => {
+        if (path === ".claude/skills/demo/SKILL.md") return SKILL_MD;
+        throw new Error("ENOENT");
+      },
+    });
+    const skill = await loadSkillImpl({ source: "demo" }, deps);
+    expect(skill.text).toBe(SKILL_MD);
+  });
+
+  it("bare name: SKILLS_PATH overrides the search dirs", async () => {
+    const tried: string[] = [];
+    const deps = fakeDeps({
+      readTextFile: async (path: string) => {
+        tried.push(path);
+        if (path.startsWith("vendor/skills")) return SKILL_MD;
+        throw new Error("ENOENT");
+      },
+    });
+    process.env.SKILLS_PATH = "vendor/skills";
+    try {
+      await loadSkillImpl({ source: "demo" }, deps);
+    } finally {
+      delete process.env.SKILLS_PATH;
+    }
+    expect(tried).toEqual(["vendor/skills/demo/SKILL.md"]);
+  });
+
+  it("bare name: a miss lists every path it tried", async () => {
+    const deps = fakeDeps({
+      readTextFile: async () => {
+        throw new Error("ENOENT");
+      },
+    });
+    await expect(loadSkillImpl({ source: "ghost" }, deps)).rejects.toThrow(
+      /\.agents\/skills\/ghost\/SKILL\.md.*\.claude\/skills\/ghost\/SKILL\.md.*skills\/ghost\/SKILL\.md/,
+    );
+  });
+
+  it("bare name: rejects path traversal", async () => {
+    for (const bad of ["../evil", "a/b", "a\\b", ""]) {
+      await expect(loadSkillImpl({ source: bad }, fakeDeps())).rejects.toThrow(/bad skill name|unsupported|empty/);
+    }
+  });
+
   it("rejects an empty skill", async () => {
     const deps = fakeDeps({ readTextFile: async () => "   " });
     await expect(loadSkillImpl({ source: "file:empty.md" }, deps)).rejects.toThrow(/empty/);

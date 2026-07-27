@@ -116,6 +116,9 @@ export interface LoadSkillInput {
    *   "github:owner/repo@<sha>[#path/to/SKILL.md]" (path defaults to SKILL.md)
    *   "https://..." (any URL serving the SKILL.md text)
    *   "file:<path>" (vendored in the workflow service repo; cwd-relative)
+   *   "<bare-name>" (installed by `npx skills add`; resolved as
+   *   <dir>/<name>/SKILL.md across SKILLS_PATH or .agents/skills →
+   *   .claude/skills → skills/)
    */
   source: string;
   /** Cap on loaded characters (default 32k) so a runaway skill can't blow the prompt budget. */
