@@ -29,4 +29,27 @@ describe("chatTurnImpl", () => {
     expect(captured?.messages).toHaveLength(3);
     expect(captured?.messages[2]?.content).toBe("how are you?");
   });
+
+  it("injects skills before the caller system prompt", async () => {
+    let captured: ChatRequest | undefined;
+    await chatTurnImpl(
+      {
+        messages: [{ role: "user", content: "hi" }],
+        system: "caller rules",
+        skills: ["file:skills/demo/SKILL.md"],
+      },
+      {
+        chat: async (req: ChatRequest): Promise<ChatResult> => {
+          captured = req;
+          return { text: "ok", model: "test/model", provider: "anthropic" };
+        },
+        skills: {
+          fetchText: async () => "unused",
+          readTextFile: async () => "---\nname: demo\n---\nskill body",
+        },
+      },
+    );
+    expect(captured?.system).toContain("# Skill: demo");
+    expect(captured?.system?.endsWith("caller rules")).toBe(true);
+  });
 });

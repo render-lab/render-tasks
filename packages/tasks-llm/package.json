@@ -1,7 +1,7 @@
 {
   "name": "@render-lab/tasks-llm",
-  "version": "0.2.2",
-  "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete.",
+  "version": "0.3.0",
+  "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete, llm.loadSkill.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,9 @@
       "import": "./dist/*.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

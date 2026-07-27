@@ -1,10 +1,11 @@
 // @render-lab/tasks-llm — durable, provider-agnostic LLM tasks.
 //
 // Importing this module registers llm.classify, llm.summarize, llm.complete,
-// llm.embed, llm.extract, llm.chat, llm.rerank, llm.moderate, and llm.translate
-// with the Workflows TaskRegistry as a side effect (each `task(...)` call runs at
-// load). Each task also exports its raw `*Impl` so callers can wrap it, reuse the
-// impl under a different name/retry policy, or unit-test it with an injected chat.
+// llm.embed, llm.extract, llm.chat, llm.rerank, llm.moderate, llm.translate,
+// and llm.loadSkill with the Workflows TaskRegistry as a side effect (each
+// `task(...)` call runs at load). Each task also exports its raw `*Impl` so
+// callers can wrap it, reuse the impl under a different name/retry policy, or
+// unit-test it with an injected chat.
 
 export * from "./types.js";
 export {
@@ -32,6 +33,15 @@ export {
   type EmbedDeps,
 } from "./embedding.js";
 export { LLM_RETRY } from "./retry.js";
+export {
+  loadSkillImpl,
+  skillPromptSection,
+  composeSystemWithSkills,
+  clearSkillCache,
+  defaultSkillDeps,
+  type SkillDeps,
+} from "./skillCore.js";
+export { loadSkill } from "./skill.js";
 export { extractJson } from "./json.js";
 export { classify, classifyImpl } from "./classify.js";
 export { summarize, summarizeImpl } from "./summarize.js";

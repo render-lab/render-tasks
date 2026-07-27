@@ -19,4 +19,12 @@ describe("subpath registration isolation", () => {
     await import("../src/complete.js");
     expect(TaskRegistry.getInstance().getAllTaskNames()).toEqual(["llm.complete"]);
   });
+
+  it("importing the skill module registers only llm.loadSkill", async () => {
+    // complete.js (above) imports skillCore.js, which must register nothing —
+    // llm.loadSkill only appears when skill.js itself is imported.
+    TaskRegistry.getInstance().clear();
+    await import("../src/skill.js");
+    expect(TaskRegistry.getInstance().getAllTaskNames()).toEqual(["llm.loadSkill"]);
+  });
 });
