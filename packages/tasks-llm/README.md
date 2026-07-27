@@ -72,7 +72,8 @@ await complete({
   prompt: "Edit this draft:\n\n" + draft,
   system: "House rules that win on conflict.",   // appended AFTER the skill text
   skills: [
-    "file:skills/no-ai-slop/SKILL.md",                       // vendored in your service repo (cwd-relative)
+    "no-ai-slop",                                            // installed via `npx skills add` (see below)
+    "file:skills/tone/SKILL.md",                             // vendored in your service repo (cwd-relative)
     "github:petergyang/no-ai-slop@a80787f49925cb343f626b39", // pinned to a commit sha
     "https://example.com/skills/tone/SKILL.md",              // any URL serving the text
   ],
@@ -82,6 +83,15 @@ await complete({
 const skill = await loadSkill({ source: "github:anthropics/skills@<sha>#writing/humanize/SKILL.md" });
 await extract({ text, schema, instructions: skill.text.slice(0, 2000) });
 ```
+
+The bare-name form plugs into the [skills CLI](https://skills.sh) ecosystem — install once, commit, reference by name:
+
+```bash
+npx skills add petergyang/no-ai-slop --copy -y   # lands in .agents/skills/no-ai-slop/ (and per-agent dirs)
+git add .agents .claude && git commit            # the commit IS the pin; `npx skills update` + review to bump
+```
+
+At runtime a bare name resolves `<dir>/<name>/SKILL.md` across `SKILLS_PATH` (path-delimiter separated) or the defaults `.agents/skills` → `.claude/skills` → `skills/`. The pack never shells out to the CLI and never touches the network for installed skills — it just reads the directory convention. Prefer `--copy` over symlinks so deploy tarballs don't need link support.
 
 Semantics and limits:
 

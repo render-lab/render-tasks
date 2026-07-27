@@ -3,6 +3,12 @@
 - **Status:** Accepted
 - **Date:** 2026-07-27
 - **Deciders:** Render Tasks maintainers
+- **Amended:** 2026-07-27 — added the bare-name source form: a skill installed in
+  the consumer repo by the skills CLI (`npx skills add owner/repo`, skills.sh) is
+  referenced by name and resolved as `<dir>/<name>/SKILL.md` across `SKILLS_PATH`
+  or `.agents/skills` → `.claude/skills` → `skills/`. Install-time tooling belongs
+  to the CLI; the pack only reads the directory convention (no shell-out, no
+  network), and the consumer's git commit remains the pin.
 
 ## Context
 
