@@ -1,5 +1,8 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+// skillCore registers no task, so this import keeps the subpath-isolation
+// invariant: importing complete.js still registers only llm.complete.
+import { composeSystemWithSkills } from "./skillCore.js";
 import { LLM_RETRY } from "./retry.js";
 import type { CompleteInput, CompleteResult } from "./types.js";
 
@@ -11,7 +14,7 @@ export async function completeImpl(
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const res = await deps.chat({
     model,
-    system: input.system,
+    system: await composeSystemWithSkills(input.skills, input.system, deps.skills),
     messages: [{ role: "user", content: input.prompt }],
     maxTokens: input.maxTokens ?? 1024,
   });

@@ -62,6 +62,35 @@ await classify({ text, labels, model: "anthropic/claude-3.5-sonnet" }); // via O
 
 Agnosticism lives in the task signature, not the caller — the impl can swap providers without breaking the task names your other workflows depend on.
 
+## Skills (Agent Skills as prompt context)
+
+An [Agent Skill](https://code.claude.com/docs/en/skills) is a `SKILL.md` instruction file; harnesses like Claude Code "run" one by loading its text into the model's context. This pack does that mechanical part for durable workflows — pull **any skill you point it at**, pinned, cached per process, injected verbatim:
+
+```ts
+// Inline on the free-form tasks:
+await complete({
+  prompt: "Edit this draft:\n\n" + draft,
+  system: "House rules that win on conflict.",   // appended AFTER the skill text
+  skills: [
+    "file:skills/no-ai-slop/SKILL.md",                       // vendored in your service repo (cwd-relative)
+    "github:petergyang/no-ai-slop@a80787f49925cb343f626b39", // pinned to a commit sha
+    "https://example.com/skills/tone/SKILL.md",              // any URL serving the text
+  ],
+});
+
+// Or standalone, to compose with anything else:
+const skill = await loadSkill({ source: "github:anthropics/skills@<sha>#writing/humanize/SKILL.md" });
+await extract({ text, schema, instructions: skill.text.slice(0, 2000) });
+```
+
+Semantics and limits:
+
+- **Order**: skills are injected in list order, **before** the caller's `system` — your `system` comes last and wins on conflict.
+- **Pin your sources.** `github:` requires an explicit `@ref`; use a full commit sha, not a branch — a skill is part of your prompt, treat it like a dependency. Prefer `file:` (vendored) to keep third-party repos out of the runtime prompt path entirely.
+- **Caps**: text is capped at 32k chars (`maxChars` to change) so a runaway skill can't blow the prompt budget.
+- **Cached** per process by source; pinned sources make the cache trivially correct.
+- **Instruction injection only** (ADR-0026): no skill script execution, no `references/` browsing — that needs a sandboxed agent loop (Claude Agent SDK), not a durable task.
+
 ## Durability & retries
 
 Each task ships a retry policy tuned for provider rate limits (`maxRetries: 5`, `waitDurationMs: 2000`, `backoffScaling: 2` → ~2s, 4s, 8s, 16s, 32s). The vendor SDK's own client-side retries are **disabled** so the durable Workflows retry is the single source of truth: a 429 throws, the run fails, and Render re-runs it with the backoff above — every attempt a visible run in the dashboard.

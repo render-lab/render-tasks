@@ -37,9 +37,15 @@ export interface ChatResult {
 /** A pluggable chat function. Task impls depend on this; tests inject a fake. */
 export type ChatFn = (req: ChatRequest) => Promise<ChatResult>;
 
+// Type-only: erased at compile time, so importing chat.js still evaluates no
+// skill code and subpath isolation holds.
+import type { SkillDeps } from "./skillCore.js";
+
 /** Injectable dependencies shared by every llm.* impl. */
 export interface LlmDeps {
   chat: ChatFn;
+  /** IO for resolving `skills` sources (complete/chatTurn); defaults to real fetch/fs. */
+  skills?: SkillDeps;
 }
 
 /** Default model when a task doesn't specify one. Overridable via LLM_MODEL. */

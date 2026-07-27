@@ -51,3 +51,39 @@ describe("stopReason passthrough", () => {
     expect(res.stopReason).toBeUndefined();
   });
 });
+
+describe("skills option", () => {
+  it("injects loaded skill text before the caller system prompt", async () => {
+    let captured: ChatRequest | undefined;
+    await completeImpl(
+      { prompt: "edit this", system: "caller rules", skills: ["file:skills/no-ai-slop/SKILL.md"] },
+      {
+        chat: async (req: ChatRequest): Promise<ChatResult> => {
+          captured = req;
+          return { text: "ok", model: "test/model", provider: "anthropic" };
+        },
+        skills: {
+          fetchText: async () => "unused",
+          readTextFile: async () => "---\nname: demo\n---\nskill body",
+        },
+      },
+    );
+    expect(captured?.system).toContain("# Skill: demo");
+    expect(captured?.system?.indexOf("skill body")).toBeLessThan(captured!.system!.indexOf("caller rules"));
+    expect(captured?.system?.endsWith("caller rules")).toBe(true);
+  });
+
+  it("leaves the system prompt untouched when skills is absent", async () => {
+    let captured: ChatRequest | undefined;
+    await completeImpl(
+      { prompt: "hi", system: "just me" },
+      {
+        chat: async (req: ChatRequest): Promise<ChatResult> => {
+          captured = req;
+          return { text: "ok", model: "test/model", provider: "anthropic" };
+        },
+      },
+    );
+    expect(captured?.system).toBe("just me");
+  });
+});

@@ -47,6 +47,12 @@ export interface SummarizeResult {
 export interface CompleteInput {
   prompt: string;
   system?: string;
+  /**
+   * Agent Skill sources (see LoadSkillInput.source) whose SKILL.md text is
+   * injected verbatim BEFORE `system`, in list order. `system` comes after and
+   * wins on conflict.
+   */
+  skills?: string[];
   maxTokens?: number;
   model?: string;
 }
@@ -98,8 +104,33 @@ export interface ChatTurnInput {
   messages: { role: "user" | "assistant"; content: string }[];
   /** Optional system prompt applied to the whole conversation. */
   system?: string;
+  /** Agent Skill sources injected before `system` — see CompleteInput.skills. */
+  skills?: string[];
   maxTokens?: number;
   model?: string;
+}
+
+export interface LoadSkillInput {
+  /**
+   * Where the skill lives — always pin it:
+   *   "github:owner/repo@<sha>[#path/to/SKILL.md]" (path defaults to SKILL.md)
+   *   "https://..." (any URL serving the SKILL.md text)
+   *   "file:<path>" (vendored in the workflow service repo; cwd-relative)
+   */
+  source: string;
+  /** Cap on loaded characters (default 32k) so a runaway skill can't blow the prompt budget. */
+  maxChars?: number;
+}
+
+export interface Skill {
+  /** From the SKILL.md frontmatter; "" when absent. */
+  name: string;
+  /** From the SKILL.md frontmatter; "" when absent. */
+  description: string;
+  /** The verbatim SKILL.md text (frontmatter included), capped at maxChars. */
+  text: string;
+  /** The source string it was loaded from. */
+  source: string;
 }
 
 export interface ChatTurnResult {
