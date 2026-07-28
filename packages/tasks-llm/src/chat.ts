@@ -120,12 +120,20 @@ export const chat: ChatFn = async (req) => {
 
   if (provider === "anthropic") {
     const client = new Anthropic({ maxRetries: 0 });
-    const resp = await client.messages.create({
-      model,
-      max_tokens: maxTokens,
-      ...(req.system ? { system: req.system } : {}),
-      messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
-    });
+    // Stream + finalMessage instead of a blocking create: the Anthropic SDK
+    // rejects non-streaming requests whose max_tokens could push generation past
+    // the ~10-minute ceiling ("streaming is required for operations that may
+    // take longer than 10 minutes"), so large-budget calls (e.g. a full-document
+    // rewrite, or a double-budget truncation retry) would fail outright.
+    // finalMessage() returns the same assembled Message.
+    const resp = await client.messages
+      .stream({
+        model,
+        max_tokens: maxTokens,
+        ...(req.system ? { system: req.system } : {}),
+        messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
+      })
+      .finalMessage();
     const text = resp.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
@@ -158,11 +166,16 @@ export const chat: ChatFn = async (req) => {
   // also accept. Gateways (LLM_BASE_URL) still get `max_tokens` — that is the
   // parameter OpenAI-compatible proxies universally understand, and they
   // normalize it per upstream model themselves.
-  const resp = await client.chat.completions.create({
-    model,
-    ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
-    messages,
-  });
+  // Stream + finalChatCompletion for the same reason as the Anthropic branch:
+  // large-output non-streaming requests risk client/gateway HTTP timeouts. The
+  // helper assembles the same ChatCompletion (content, finish_reason, usage).
+  const resp = await client.chat.completions
+    .stream({
+      model,
+      ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
+      messages,
+    })
+    .finalChatCompletion();
   return {
     text: resp.choices[0]?.message?.content ?? "",
     model,
