@@ -46,7 +46,30 @@ export function getPricing(
       'LLM_PRICING must be a JSON object keyed by provider-prefixed model id, e.g. {"anthropic/claude-opus-4-8":{"inputUsdPerMTok":5,"outputUsdPerMTok":25}}',
     );
   }
-  return { ...DEFAULT_PRICING, ...(parsed as Record<string, ModelPricing>) };
+  const overrides = parsed as Record<string, unknown>;
+  for (const [key, value] of Object.entries(overrides)) {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error(
+        `LLM_PRICING entry "${key}" must be an object with a numeric inputUsdPerMTok ` +
+          `(and optional numeric outputUsdPerMTok)`,
+      );
+    }
+    const entry = value as Record<string, unknown>;
+    if (typeof entry.inputUsdPerMTok !== "number" || !Number.isFinite(entry.inputUsdPerMTok)) {
+      throw new Error(
+        `LLM_PRICING entry "${key}" has an invalid inputUsdPerMTok: must be a finite number`,
+      );
+    }
+    if (
+      entry.outputUsdPerMTok !== undefined &&
+      (typeof entry.outputUsdPerMTok !== "number" || !Number.isFinite(entry.outputUsdPerMTok))
+    ) {
+      throw new Error(
+        `LLM_PRICING entry "${key}" has an invalid outputUsdPerMTok: must be a finite number`,
+      );
+    }
+  }
+  return { ...DEFAULT_PRICING, ...(overrides as Record<string, ModelPricing>) };
 }
 
 /**

@@ -65,6 +65,7 @@ export {
   ledgerTtlSeconds,
   resetSharedLedgerPort,
   resolveLedgerPort,
+  validateCostConfig,
   type CostLedgerPort,
   type CostRecord,
 } from "./costLedger.js";

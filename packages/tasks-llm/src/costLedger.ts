@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { estimateCostUsd } from "./pricing.js";
+import { estimateCostUsd, getPricing } from "./pricing.js";
 import type { LlmUsage } from "./types.js";
 
 /**
@@ -40,6 +40,24 @@ export function ledgerTtlSeconds(env: NodeJS.ProcessEnv = process.env): number {
     );
   }
   return Math.floor(n);
+}
+
+/**
+ * Validate cost-tracking config — the pricing table shape and the ledger TTL — so
+ * malformed `LLM_PRICING` or `LLM_COST_LEDGER_TTL_SECONDS` throws HERE, pre-spend,
+ * rather than after the provider call has already been made. `resolveLedgerPort`
+ * calls this whenever a ledger is requested (see below).
+ *
+ * Note: `LLM_PRICING` also affects usage pricing when NO ledger is used at all
+ * (`finishUsage` still calls `estimateCostUsd`), and that path never reaches this
+ * function — an impl only calls `resolveLedgerPort`, which returns early when
+ * `ledger` is unset. For that no-ledger case, `finishUsage` degrades instead of
+ * throwing (warns once, reports `estimatedCostUsd: undefined`) so a config problem
+ * never surfaces as a post-spend throw. See `finishUsage`.
+ */
+export function validateCostConfig(env: NodeJS.ProcessEnv = process.env): void {
+  getPricing(env);
+  ledgerTtlSeconds(env);
 }
 
 let sharedPort: CostLedgerPort | undefined;
@@ -89,8 +107,10 @@ export function defaultCostLedgerPort(
 
 /**
  * Resolve the port an impl should use, BEFORE its provider call: misconfiguration
- * (ledger requested, no port, no REDIS_URL) must fail pre-spend, not after money
- * was spent. Returns undefined when no ledger was requested.
+ * (ledger requested, no port, no REDIS_URL, malformed `LLM_PRICING`, bad
+ * `LLM_COST_LEDGER_TTL_SECONDS`) must fail pre-spend, not after money was spent.
+ * Returns undefined when no ledger was requested — and in that case no config is
+ * validated here at all (see `validateCostConfig` for why that's still safe).
  */
 export function resolveLedgerPort(
   ledger: string | undefined,
@@ -98,13 +118,30 @@ export function resolveLedgerPort(
   env: NodeJS.ProcessEnv = process.env,
 ): CostLedgerPort | undefined {
   if (!ledger) return undefined;
+  validateCostConfig(env);
   return port ?? defaultCostLedgerPort(env);
 }
 
 /**
  * Price a provider usage into LlmUsage and, when a ledger is active, append one
- * CostRecord — best-effort: a failed append warns and never throws, because
- * failing the task would trigger a durable retry that re-bills the provider call.
+ * CostRecord. Called AFTER the provider call, so nothing here may throw:
+ *
+ * - Pricing (`estimateCostUsd` → `getPricing`) is called after the provider spend
+ *   already happened, so an unexpected pricing error is caught and degrades to
+ *   `estimatedCostUsd: undefined` (one `console.warn`) instead of throwing. For
+ *   ledger-carrying calls this is defense in depth — malformed `LLM_PRICING`
+ *   should already have thrown pre-spend via `resolveLedgerPort` /
+ *   `validateCostConfig`. For calls with **no ledger at all**, this is the ONLY
+ *   place `LLM_PRICING` is ever validated, since impls skip `resolveLedgerPort`'s
+ *   validation entirely when no ledger is requested — so a bad `LLM_PRICING` here
+ *   degrades rather than failing an already-spent call.
+ * - The ledger append itself is best-effort: a failed `listPush` warns and never
+ *   throws, because failing the task would trigger a durable retry that re-bills
+ *   the provider call to fix an observability write. This is the ONLY
+ *   warn-and-continue path for ledger writes — the TTL is evaluated once, outside
+ *   this try/catch, because by the time a ledger is present here
+ *   `resolveLedgerPort` has already validated it pre-spend and it cannot throw for
+ *   real ledger-carrying calls.
  */
 export async function finishUsage(opts: {
   task: string;
@@ -115,11 +152,25 @@ export async function finishUsage(opts: {
   env?: NodeJS.ProcessEnv;
 }): Promise<LlmUsage | undefined> {
   const env = opts.env ?? process.env;
+
+  let estimatedCostUsd: number | undefined;
+  if (opts.usage) {
+    try {
+      estimatedCostUsd = estimateCostUsd(opts.model, opts.usage, env);
+    } catch (err) {
+      console.warn(
+        `llm cost ledger: pricing lookup failed for ${opts.task} (${opts.model}), ` +
+          `continuing without a cost estimate: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      estimatedCostUsd = undefined;
+    }
+  }
+
   const usage: LlmUsage | undefined = opts.usage
     ? {
         inputTokens: opts.usage.inputTokens,
         outputTokens: opts.usage.outputTokens,
-        estimatedCostUsd: estimateCostUsd(opts.model, opts.usage, env),
+        estimatedCostUsd,
       }
     : undefined;
 
@@ -129,15 +180,12 @@ export async function finishUsage(opts: {
       model: opts.model,
       inputTokens: opts.usage?.inputTokens,
       outputTokens: opts.usage?.outputTokens,
-      estimatedCostUsd: usage?.estimatedCostUsd,
+      estimatedCostUsd,
       at: new Date().toISOString(),
     };
+    const ttlSeconds = ledgerTtlSeconds(env);
     try {
-      await opts.port.listPush(
-        ledgerKey(opts.ledger),
-        [JSON.stringify(record)],
-        ledgerTtlSeconds(env),
-      );
+      await opts.port.listPush(ledgerKey(opts.ledger), [JSON.stringify(record)], ttlSeconds);
     } catch (err) {
       console.warn(
         `llm cost ledger: failed to append record for ${opts.task}: ` +

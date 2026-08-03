@@ -6,6 +6,7 @@ import {
   ledgerTtlSeconds,
   resetSharedLedgerPort,
   resolveLedgerPort,
+  validateCostConfig,
   type CostLedgerPort,
 } from "../src/costLedger.js";
 
@@ -39,6 +40,20 @@ describe("ledgerTtlSeconds", () => {
   });
 });
 
+describe("validateCostConfig", () => {
+  it("passes silently on valid (empty) config", () => {
+    expect(() => validateCostConfig({})).not.toThrow();
+  });
+  it("throws on malformed LLM_PRICING", () => {
+    expect(() => validateCostConfig({ LLM_PRICING: "{nope" })).toThrow(/LLM_PRICING/);
+  });
+  it("throws on a bad LLM_COST_LEDGER_TTL_SECONDS", () => {
+    expect(() =>
+      validateCostConfig({ LLM_COST_LEDGER_TTL_SECONDS: "soon" }),
+    ).toThrow();
+  });
+});
+
 describe("resolveLedgerPort", () => {
   it("returns undefined when no ledger is requested — no config needed", () => {
     expect(resolveLedgerPort(undefined, undefined, {})).toBeUndefined();
@@ -50,6 +65,18 @@ describe("resolveLedgerPort", () => {
   it("fails loudly when a ledger is requested but REDIS_URL is unset", () => {
     resetSharedLedgerPort();
     expect(() => resolveLedgerPort("L1", undefined, {})).toThrow(/REDIS_URL/);
+  });
+  it("fails loudly PRE-SPEND when a ledger is requested and LLM_PRICING is malformed", () => {
+    const port = memPort();
+    expect(() =>
+      resolveLedgerPort("L1", port, { LLM_PRICING: "{nope" }),
+    ).toThrow(/LLM_PRICING/);
+  });
+  it("fails loudly PRE-SPEND when a ledger is requested and the TTL override is bad", () => {
+    const port = memPort();
+    expect(() =>
+      resolveLedgerPort("L1", port, { LLM_COST_LEDGER_TTL_SECONDS: "soon" }),
+    ).toThrow();
   });
 });
 
@@ -141,6 +168,42 @@ describe("finishUsage", () => {
     });
     expect(usage?.inputTokens).toBe(5);
     expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it("degrades (warns, does not throw) when LLM_PRICING is malformed and NO ledger is set", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const usage = await finishUsage({
+      task: "llm.classify",
+      model: "anthropic/claude-opus-4-8",
+      usage: { inputTokens: 5, outputTokens: 1 },
+      env: { LLM_PRICING: "{nope" },
+    });
+    expect(usage).toEqual({
+      inputTokens: 5,
+      outputTokens: 1,
+      estimatedCostUsd: undefined,
+    });
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it("degrades (warns, does not throw) when LLM_PRICING is malformed even WITH a ledger present", async () => {
+    // Regression guard: pricing evaluation in finishUsage must never throw
+    // post-spend, regardless of whether a ledger append also happens.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const port = memPort();
+    const usage = await finishUsage({
+      task: "llm.classify",
+      model: "anthropic/claude-opus-4-8",
+      usage: { inputTokens: 5 },
+      ledger: "L1",
+      port,
+      env: { LLM_PRICING: "{nope" },
+    });
+    expect(usage?.estimatedCostUsd).toBeUndefined();
+    expect(port.pushed).toHaveLength(1);
+    expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
 

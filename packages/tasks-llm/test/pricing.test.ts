@@ -48,4 +48,30 @@ describe("getPricing / LLM_PRICING override", () => {
   it("throws when LLM_PRICING is not an object", () => {
     expect(() => getPricing({ LLM_PRICING: "[1,2]" })).toThrow(/LLM_PRICING/);
   });
+  it("throws naming the offending key when an entry is missing inputUsdPerMTok", () => {
+    expect(() =>
+      getPricing({ LLM_PRICING: JSON.stringify({ "my/model": {} }) }),
+    ).toThrow(/my\/model/);
+  });
+  it("throws naming the offending key when inputUsdPerMTok is non-numeric", () => {
+    expect(() =>
+      getPricing({
+        LLM_PRICING: JSON.stringify({ "my/model": { inputUsdPerMTok: "nope" } }),
+      }),
+    ).toThrow(/my\/model/);
+  });
+  it("throws naming the offending key when outputUsdPerMTok is non-numeric", () => {
+    expect(() =>
+      getPricing({
+        LLM_PRICING: JSON.stringify({
+          "my/model": { inputUsdPerMTok: 1, outputUsdPerMTok: "nope" },
+        }),
+      }),
+    ).toThrow(/my\/model/);
+  });
+  it("never yields a NaN estimatedCostUsd (would serialize to null, violating the DTO contract)", () => {
+    expect(() =>
+      getPricing({ LLM_PRICING: JSON.stringify({ "my/model": {} }) }),
+    ).toThrow();
+  });
 });
