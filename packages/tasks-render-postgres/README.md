@@ -99,7 +99,9 @@ CREATE TABLE "t" (
   the cosine metric) with an optional `metadata @> filter` containment filter and an
   optional `maxDistance` cutoff, `limit` capped at 1000. **The `embedding` column itself is
   never returned** — it's the large, rarely-wanted one; use `postgres.query` when you need
-  it back.
+  it back. If provided, `filter` must serialize to something other than `{}` — an empty or
+  all-undefined filter (`{}`, `{ k: undefined }`) throws instead of silently matching every
+  row; omit `filter` entirely to search unfiltered.
 - **`deleteVectors`** takes **exactly one** of `ids` (non-empty array) or `filter`
   (metadata containment filter). Both, neither, or a filter that serializes to `{}` all
   throw — an empty filter would match, and delete, every row, so "delete all" is

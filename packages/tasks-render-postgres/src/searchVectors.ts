@@ -8,6 +8,11 @@ import type { SearchVectorsInput, SearchVectorsResult, VectorSearchRow } from ".
  * Raw implementation of postgres.searchVectors — cosine nearest-neighbor search
  * over the canonical schema. The embedding column itself is intentionally not
  * returned (large, rarely wanted); use postgres.query when you need it.
+ *
+ * `filter` is serialized once and validated: an empty or all-undefined filter
+ * (`{}`, `{ k: undefined }`) would serialize to `'{}'`, and `metadata @> '{}'`
+ * matches every row — that's refused rather than silently returning unfiltered
+ * results labeled as filtered. Omit `filter` entirely to search unfiltered.
  */
 export async function searchVectorsImpl(
   input: SearchVectorsInput,
@@ -16,6 +21,18 @@ export async function searchVectorsImpl(
   const table = quoteIdent(input.table);
   const literal = vectorLiteral(input.embedding);
   const limit = Math.min(Math.max(Math.floor(input.limit ?? 10), 1), 1000);
+
+  let serializedFilter: string | null = null;
+  if (input.filter !== undefined) {
+    const serialized = JSON.stringify(input.filter);
+    if (serialized === undefined || serialized === "{}" || serialized === "null") {
+      throw new Error(
+        "searchVectors: `filter` must contain at least one defined value " +
+          "(an empty filter would match every row — omit `filter` to search unfiltered)",
+      );
+    }
+    serializedFilter = serialized;
+  }
 
   const sql =
     "SELECT id, content, metadata, 1 - (embedding <=> $1::vector) AS similarity " +
@@ -27,7 +44,7 @@ export async function searchVectorsImpl(
 
   const { rows } = await deps.db.query(sql, [
     literal,
-    input.filter ?? null,
+    serializedFilter,
     input.maxDistance ?? null,
     limit,
   ]);

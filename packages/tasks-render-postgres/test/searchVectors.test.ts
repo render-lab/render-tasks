@@ -37,7 +37,7 @@ describe("searchVectorsImpl", () => {
       fakeDeps({ query }),
     );
     const [, params] = query.mock.calls[0]!;
-    expect(params).toEqual(["[1]", { lang: "fr" }, 0.3, 1000]);
+    expect(params).toEqual(["[1]", '{"lang":"fr"}', 0.3, 1000]);
   });
 
   it("rejects a malformed embedding before querying", async () => {
@@ -47,4 +47,15 @@ describe("searchVectorsImpl", () => {
     ).rejects.toThrow(/embedding/);
     expect(query).not.toHaveBeenCalled();
   });
+
+  it.each([[{}], [{ lang: undefined }]])(
+    "rejects an empty/all-undefined filter %j without querying",
+    async (filter) => {
+      const query = vi.fn();
+      await expect(
+        searchVectorsImpl({ table: "docs", embedding: [1], filter }, fakeDeps({ query })),
+      ).rejects.toThrow(/filter/);
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 });
