@@ -1,6 +1,20 @@
 // JSON-serializable DTOs for the llm.* tasks. Never expose vendor SDK objects
 // across a task boundary — arguments and return values must round-trip as JSON.
 
+/**
+ * Token usage and estimated cost for one llm.* call. Optional everywhere:
+ * gateways may not return usage, and cost is undefined for models missing
+ * from the pricing table (see pricing.ts) — never guessed.
+ */
+export interface LlmUsage {
+  /** Prompt tokens billed by the provider. */
+  inputTokens?: number;
+  /** Completion tokens billed by the provider (absent for embeddings). */
+  outputTokens?: number;
+  /** Estimated USD from the pricing table (LLM_PRICING overridable). Estimates, not invoices. */
+  estimatedCostUsd?: number;
+}
+
 /** A single label the classifier may choose from. */
 export interface LabelOption {
   /** Label name as it should appear in the result (e.g. "bug", "needs-triage"). */
