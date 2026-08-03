@@ -35,6 +35,8 @@ Consequences. Each ADR states its current status.
 | [0023](0023-notion-data-source-api.md) | Notion tasks use the 2025 data-source API |
 | [0024](0024-render-orchestration-verbs-not-api-mirror.md) | Render control-plane tasks expose orchestration verbs, not API mirrors |
 | [0025](0025-bounded-429-backoff-and-two-phase-provision.md) | Bounded in-process 429 backoff in the shared HTTP client + two-phase `provisionService` (`render.ensureService` subtask runs once, deploy re-poll by id) — fixes the Render 429 storm; bounded exception to ADR-0005 |
+| [0026](0026-llm-skills-instruction-injection.md) | LLM skills are pinned instruction injection (verbatim SKILL.md text into the prompt), not a full sandboxed harness |
+| [0027](0027-run-scoped-llm-cost-ledger.md) | Run-scoped LLM cost ledger over Render KV: correlation travels as a `ledger` string in task inputs, leaf tasks append best-effort, composing packs forward the id |
 
 ## Adding an ADR
 

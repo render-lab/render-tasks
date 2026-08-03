@@ -2,10 +2,12 @@
 //
 // Importing this module registers llm.classify, llm.summarize, llm.complete,
 // llm.embed, llm.extract, llm.chat, llm.rerank, llm.moderate, llm.translate,
-// and llm.loadSkill with the Workflows TaskRegistry as a side effect (each
-// `task(...)` call runs at load). Each task also exports its raw `*Impl` so
-// callers can wrap it, reuse the impl under a different name/retry policy, or
-// unit-test it with an injected chat.
+// llm.loadSkill, llm.openCostLedger, and llm.costReport with the Workflows
+// TaskRegistry as a side effect (each `task(...)` call runs at load). Each
+// task also exports its raw `*Impl` so callers can wrap it, reuse the impl
+// under a different name/retry policy, or unit-test it with an injected chat.
+// `withLedger` is a pure helper (no task() call) that curries a ledger id into
+// the llm.* task inputs above.
 
 export * from "./types.js";
 export {
@@ -52,3 +54,24 @@ export { chatTurn, chatTurnImpl } from "./chatTurn.js";
 export { rerank, rerankImpl } from "./rerank.js";
 export { moderate, moderateImpl, DEFAULT_MODERATION_CATEGORIES } from "./moderate.js";
 export { translate, translateImpl } from "./translate.js";
+export { openCostLedger, openCostLedgerImpl } from "./openCostLedger.js";
+export { costReport, costReportImpl, type CostReportDeps } from "./costReport.js";
+export { withLedger } from "./withLedger.js";
+export {
+  DEFAULT_LEDGER_TTL_SECONDS,
+  defaultCostLedgerPort,
+  finishUsage,
+  ledgerKey,
+  ledgerTtlSeconds,
+  resetSharedLedgerPort,
+  resolveLedgerPort,
+  validateCostConfig,
+  type CostLedgerPort,
+  type CostRecord,
+} from "./costLedger.js";
+export {
+  DEFAULT_PRICING,
+  estimateCostUsd,
+  getPricing,
+  type ModelPricing,
+} from "./pricing.js";

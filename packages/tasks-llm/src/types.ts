@@ -1,6 +1,20 @@
 // JSON-serializable DTOs for the llm.* tasks. Never expose vendor SDK objects
 // across a task boundary — arguments and return values must round-trip as JSON.
 
+/**
+ * Token usage and estimated cost for one llm.* call. Optional everywhere:
+ * gateways may not return usage, and cost is undefined for models missing
+ * from the pricing table (see pricing.ts) — never guessed.
+ */
+export interface LlmUsage {
+  /** Prompt tokens billed by the provider. */
+  inputTokens?: number;
+  /** Completion tokens billed by the provider (absent for embeddings). */
+  outputTokens?: number;
+  /** Estimated USD from the pricing table (LLM_PRICING overridable). Estimates, not invoices. */
+  estimatedCostUsd?: number;
+}
+
 /** A single label the classifier may choose from. */
 export interface LabelOption {
   /** Label name as it should appear in the result (e.g. "bug", "needs-triage"). */
@@ -18,6 +32,8 @@ export interface ClassifyInput {
   maxLabels?: number;
   /** Provider-prefixed model id override, e.g. "anthropic/claude-opus-4-8". */
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ClassifyResult {
@@ -27,6 +43,8 @@ export interface ClassifyResult {
   reasoning?: string;
   /** The resolved model id that produced this result. */
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface SummarizeInput {
@@ -37,11 +55,15 @@ export interface SummarizeInput {
   /** Soft target length in words. Default 120. */
   maxWords?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface SummarizeResult {
   summary: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface CompleteInput {
@@ -55,6 +77,8 @@ export interface CompleteInput {
   skills?: string[];
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface CompleteResult {
@@ -62,6 +86,8 @@ export interface CompleteResult {
   model: string;
   /** "length" = output cut off by maxTokens; treat the text as truncated. */
   stopReason?: "end" | "length" | "refusal";
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface EmbedInput {
@@ -69,12 +95,16 @@ export interface EmbedInput {
   texts: string[];
   /** Provider-prefixed embeddings model, e.g. "openai/text-embedding-3-small". */
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface EmbedResult {
   /** One vector per input text, in input order. */
   embeddings: number[][];
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ExtractInput {
@@ -91,12 +121,16 @@ export interface ExtractInput {
   /** Response token budget. Default 1024; raise it for large extractions. */
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ExtractResult<T = Record<string, unknown>> {
   /** The parsed JSON object the model returned, matching the requested schema. */
   data: T;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ChatTurnInput {
@@ -108,6 +142,8 @@ export interface ChatTurnInput {
   skills?: string[];
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface LoadSkillInput {
@@ -141,6 +177,8 @@ export interface ChatTurnResult {
   model: string;
   /** "length" = output cut off by maxTokens; treat the text as truncated. */
   stopReason?: "end" | "length" | "refusal";
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface RerankInput {
@@ -151,6 +189,8 @@ export interface RerankInput {
   /** Return at most this many results. Default: all documents. */
   topN?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 /** A single ranked document, referenced by its index into the input array. */
@@ -165,6 +205,8 @@ export interface RerankResult {
   /** Documents ordered most- to least-relevant. */
   ranked: RankedDocument[];
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ModerateInput {
@@ -173,6 +215,8 @@ export interface ModerateInput {
   /** Policy categories to check for. Defaults to a small built-in set. */
   categories?: string[];
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ModerateResult {
@@ -183,6 +227,8 @@ export interface ModerateResult {
   /** Short rationale, when the model provides one. */
   reasoning?: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface TranslateInput {
@@ -193,6 +239,8 @@ export interface TranslateInput {
   /** Source language hint. Omit to let the model auto-detect. */
   sourceLang?: string;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface TranslateResult {
@@ -201,4 +249,39 @@ export interface TranslateResult {
   /** The target language echoed back. */
   targetLang: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
+}
+
+/** Handle returned by llm.openCostLedger. */
+export interface CostLedger {
+  ledgerId: string;
+}
+
+export interface CostReportInput {
+  /** The ledger id records were appended under. */
+  ledger: string;
+  /** Delete the ledger after reading (default false — the TTL cleans up otherwise). */
+  close?: boolean;
+}
+
+/** Aggregated cost line: all calls of one task with one model. */
+export interface CostReportLine {
+  task: string;
+  model: string;
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Sum of the priced records; undefined when none priced. */
+  estimatedCostUsd?: number;
+}
+
+export interface CostReportResult {
+  lines: CostReportLine[];
+  totals: {
+    calls: number;
+    inputTokens: number;
+    outputTokens: number;
+    estimatedCostUsd?: number;
+  };
 }

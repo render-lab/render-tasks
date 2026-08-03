@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { LLM_RETRY } from "./retry.js";
 import type { SummarizeInput, SummarizeResult } from "./types.js";
 
@@ -9,6 +10,7 @@ export async function summarizeImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<SummarizeResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const maxWords = input.maxWords ?? 120;
 
   const system =
@@ -27,7 +29,14 @@ export async function summarizeImpl(
     maxTokens: Math.max(256, Math.ceil(maxWords * 4)),
   });
 
-  return { summary: res.text.trim(), model: res.model };
+  const usage = await finishUsage({
+    task: "llm.summarize",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { summary: res.text.trim(), model: res.model, usage };
 }
 
 /** Retry-tuned summarization. */

@@ -40,12 +40,16 @@ export type ChatFn = (req: ChatRequest) => Promise<ChatResult>;
 // Type-only: erased at compile time, so importing chat.js still evaluates no
 // skill code and subpath isolation holds.
 import type { SkillDeps } from "./skillCore.js";
+// Type-only: costLedger.ts does not import chat.ts, so no cycle.
+import type { CostLedgerPort } from "./costLedger.js";
 
 /** Injectable dependencies shared by every llm.* impl. */
 export interface LlmDeps {
   chat: ChatFn;
   /** IO for resolving `skills` sources (complete/chatTurn); defaults to real fetch/fs. */
   skills?: SkillDeps;
+  /** Cost-ledger port; when an input carries `ledger` and this is unset, a default is wired lazily from REDIS_URL. */
+  costLedger?: CostLedgerPort;
 }
 
 /** Default model when a task doesn't specify one. Overridable via LLM_MODEL. */

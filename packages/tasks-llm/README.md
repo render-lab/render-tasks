@@ -48,6 +48,9 @@ pnpm add @render-lab/tasks-llm @renderinc/sdk
 | `LLM_API_KEY`       | optional                        | Key for the gateway when `LLM_BASE_URL` is set (falls back to `OPENAI_API_KEY`). |
 | `LLM_MODEL`         | optional                        | Default model when a call doesn't pass one. Defaults to `anthropic/claude-opus-4-8`. |
 | `LLM_EMBED_MODEL`   | optional                        | Default embeddings model for `llm.embed`. Defaults to `openai/text-embedding-3-small`. |
+| `REDIS_URL`         | only when a `ledger` is used     | Connection string for the run-scoped cost ledger (see [Cost tracking](#cost-tracking)). Same contract as [`@render-lab/tasks-render-kv`](../tasks-render-kv/README.md). Read lazily on the first ledger write; never required if you don't pass `ledger`. |
+| `LLM_PRICING`       | optional                        | JSON object of `{ "provider/model": { inputUsdPerMTok, outputUsdPerMTok? } }`, merged over (and overriding) the bundled pricing table. Malformed JSON throws at first use. |
+| `LLM_COST_LEDGER_TTL_SECONDS` | optional              | TTL backstop for a cost ledger key, refreshed on every append. Defaults to `172800` (48h) so a crashed run's ledger cleans itself up. |
 
 ## Provider-agnostic by design
 
@@ -100,6 +103,60 @@ Semantics and limits:
 - **Caps**: text is capped at 32k chars (`maxChars` to change) so a runaway skill can't blow the prompt budget.
 - **Cached** per process by source; pinned sources make the cache trivially correct.
 - **Instruction injection only** (ADR-0026): no skill script execution, no `references/` browsing — that needs a sandboxed agent loop (Claude Agent SDK), not a durable task.
+
+## Cost tracking
+
+Every `llm.*` task takes an optional `ledger?: string`. Absent, zero cost-tracking code
+runs — nothing is constructed, nothing is written. Set it, and after the provider call
+the task appends one usage record to a run-scoped ledger in Render Key Value, so a
+deeply composed run (`agent.loop`: N steps × llm calls) still gets a complete
+breakdown — the only obligation on a task that composes `llm.*` calls is to **forward
+the ledger id**, never to fold usage itself. `@render-lab/tasks-agent`'s `loop` /
+`step` / `plan` / `reflect` / `route` / `compressHistory` do exactly this (see its
+README's "cost tracking" note).
+
+```ts
+const ledger = await llm.openCostLedger();
+const $llm = llm.withLedger(ledger);
+
+const labels = await $llm.classify({ text, labels: LABELS });
+const run = await agent.loop({ goal, ledger: ledger.ledgerId });
+
+const cost = await $llm.costReport({ close: true });
+// cost.lines  → [{ task: "llm.classify", model, calls, inputTokens, outputTokens, estimatedCostUsd }, ...]
+// cost.totals → { calls, inputTokens, outputTokens, estimatedCostUsd }
+```
+
+- **`llm.openCostLedger()` → `{ ledgerId }`** mints a replay-stable id (it's a task, so
+  the SDK's checkpoint cache memoizes it — a workflow replay reuses the same id
+  instead of minting a new one). You can also skip it and pass any string you already
+  own (an issue id, a cron timestamp) as `ledger` — uniqueness is then yours to
+  guarantee.
+- **`llm.withLedger(ledgerOrId)`** is a pure helper (not a task): it returns the same
+  registered `llm.*` tasks with `ledger` curried into every input. No re-registration,
+  no new task names.
+- **`llm.costReport({ ledger, close? })` → `{ lines, totals }`** reads the ledger and
+  aggregates per `(task, model)`. `close: true` deletes the key after reading;
+  otherwise the TTL backstop cleans it up, so you can pull a report mid-run without
+  destroying the ledger.
+
+**Semantics — read before you wire this into anything cost-sensitive:**
+
+- **Estimates, not invoices.** `estimatedCostUsd` comes from a bundled pricing table
+  keyed by provider-prefixed model id, overridable via `LLM_PRICING`. A model not in
+  the table reports `inputTokens`/`outputTokens` with `estimatedCostUsd: undefined` —
+  never guessed.
+- **Appends are best-effort.** A KV write failure logs a warning and does not fail the
+  task — failing would trigger a durable retry that re-runs the provider call,
+  spending real money again to fix an observability write. A KV outage can drop lines
+  from the breakdown; it can never re-bill or break a workflow.
+- **Retries are visible.** Each attempt that reaches the provider appends its own
+  record, so a task that fails and is retried shows up as multiple lines reflecting
+  actual spend — something usage carried only on the result DTO structurally can't see.
+- **The composition rule: accept `ledger`, forward `ledger`.** Any pack composing
+  `llm.*` calls should add `ledger?: string` to its own inputs and pass it straight
+  through, unfolded. A pack that forgets shows up as visibly missing lines in the
+  breakdown (detectable), not a silently low total.
 
 ## Durability & retries
 

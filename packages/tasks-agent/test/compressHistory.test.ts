@@ -32,4 +32,10 @@ describe("compressHistoryImpl", () => {
     expect(res).toEqual({ summary: "" });
     expect(complete).not.toHaveBeenCalled();
   });
+
+  it("forwards the ledger id into the llm call", async () => {
+    const complete = vi.fn(async () => ({ text: "summary", model: "m" }));
+    await compressHistoryImpl({ history, ledger: "L1" }, { complete } as any);
+    expect(complete.mock.calls[0]![0].ledger).toBe("L1");
+  });
 });

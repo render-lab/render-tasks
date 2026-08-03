@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
 import { LLM_RETRY } from "./retry.js";
 import type { ModerateInput, ModerateResult } from "./types.js";
@@ -24,6 +25,7 @@ export async function moderateImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<ModerateResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const categories =
     input.categories && input.categories.length > 0
       ? input.categories
@@ -60,11 +62,19 @@ export async function moderateImpl(
   const reasoning =
     typeof parsed?.reasoning === "string" ? parsed.reasoning : undefined;
 
+  const usage = await finishUsage({
+    task: "llm.moderate",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
   return {
     flagged: matched.length > 0,
     categories: matched,
     reasoning,
     model: res.model,
+    usage,
   };
 }
 

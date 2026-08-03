@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { classifyImpl } from "../src/classify.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
+import type { CostLedgerPort } from "../src/costLedger.js";
 import type { LabelOption } from "../src/types.js";
 
 const labels: LabelOption[] = [
@@ -16,6 +17,28 @@ const reply =
     model: "test/model",
     provider: "anthropic",
   });
+
+const replyWithUsage =
+  (text: string) =>
+  async (_req: ChatRequest): Promise<ChatResult> => ({
+    text,
+    model: "test/model",
+    provider: "anthropic",
+    usage: { inputTokens: 100, outputTokens: 20 },
+  });
+
+function memLedger() {
+  const pushed: Array<[string, string[]]> = [];
+  const port: CostLedgerPort = {
+    listPush: async (key, values) => {
+      pushed.push([key, values]);
+      return pushed.length;
+    },
+    listRange: async () => [],
+    del: async () => 0,
+  };
+  return { port, pushed };
+}
 
 describe("classifyImpl", () => {
   it("returns labels parsed from a clean JSON response", async () => {
@@ -80,5 +103,30 @@ describe("classifyImpl", () => {
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({ model: "openai/gpt-4o" }),
     );
+  });
+
+  it("returns usage from the provider", async () => {
+    const res = await classifyImpl(
+      { text: "t", labels, model: "anthropic/claude-opus-4-8" },
+      { chat: replyWithUsage('{"labels":["bug"]}') },
+    );
+    expect(res.usage).toEqual({
+      inputTokens: 100,
+      outputTokens: 20,
+      estimatedCostUsd: (100 * 5 + 20 * 25) / 1_000_000,
+    });
+  });
+
+  it("appends a ledger record when input.ledger is set", async () => {
+    const { port, pushed } = memLedger();
+    await classifyImpl(
+      { text: "t", labels, model: "anthropic/claude-opus-4-8", ledger: "L1" },
+      { chat: replyWithUsage('{"labels":["bug"]}'), costLedger: port },
+    );
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.classify");
+    expect(rec.model).toBe("anthropic/claude-opus-4-8");
   });
 });

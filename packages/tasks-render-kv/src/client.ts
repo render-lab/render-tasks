@@ -17,6 +17,10 @@ export interface KvPort {
   setNx(key: string, value: string, ttlSeconds: number): Promise<boolean>;
   /** Delete `key` only if its value equals `value` (compare-and-delete). */
   delIfEquals(key: string, value: string): Promise<boolean>;
+  /** RPUSH values (≥1) onto a list; refresh TTL when given. Resolves the new length. */
+  listPush(key: string, values: string[], ttlSeconds?: number): Promise<number>;
+  /** LRANGE — whole list by default (start 0, stop -1). */
+  listRange(key: string, start?: number, stop?: number): Promise<string[]>;
 }
 
 export interface KvDeps {
@@ -83,6 +87,18 @@ export function redisPort(opts: { env?: NodeJS.ProcessEnv; client?: Redis } = {}
     async delIfEquals(key, value) {
       const res = (await getClient().eval(UNLOCK_LUA, 1, key, value)) as number;
       return res === 1;
+    },
+    async listPush(key, values, ttlSeconds) {
+      if (values.length === 0) {
+        throw new Error("kv.listPush requires at least one value");
+      }
+      const client = getClient();
+      const length = await client.rpush(key, ...values);
+      if (ttlSeconds !== undefined) await client.expire(key, ttlSeconds);
+      return length;
+    },
+    async listRange(key, start = 0, stop = -1) {
+      return getClient().lrange(key, start, stop);
     },
   };
 }

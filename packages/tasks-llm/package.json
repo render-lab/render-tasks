@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
+    "ioredis": "^5.4.0",
     "openai": "^6.45.0"
   },
   "devDependencies": {

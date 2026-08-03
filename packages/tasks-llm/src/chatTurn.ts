@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 // skillCore registers no task — subpath isolation holds (see complete.ts).
 import { composeSystemWithSkills } from "./skillCore.js";
 import { LLM_RETRY } from "./retry.js";
@@ -15,13 +16,21 @@ export async function chatTurnImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<ChatTurnResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const res = await deps.chat({
     model,
     system: await composeSystemWithSkills(input.skills, input.system, deps.skills),
     messages: input.messages,
     maxTokens: input.maxTokens ?? 1024,
   });
-  return { text: res.text, model: res.model, stopReason: res.stopReason };
+  const usage = await finishUsage({
+    task: "llm.chat",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { text: res.text, model: res.model, stopReason: res.stopReason, usage };
 }
 
 /** Retry-tuned multi-turn conversation. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { moderateImpl } from "../src/moderate.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
+import type { CostLedgerPort } from "../src/costLedger.js";
 
 const reply =
   (text: string) =>
@@ -9,6 +10,28 @@ const reply =
     model: "test/model",
     provider: "anthropic",
   });
+
+const replyWithUsage =
+  (text: string) =>
+  async (_req: ChatRequest): Promise<ChatResult> => ({
+    text,
+    model: "test/model",
+    provider: "anthropic",
+    usage: { inputTokens: 100, outputTokens: 20 },
+  });
+
+function memLedger() {
+  const pushed: Array<[string, string[]]> = [];
+  const port: CostLedgerPort = {
+    listPush: async (key, values) => {
+      pushed.push([key, values]);
+      return pushed.length;
+    },
+    listRange: async () => [],
+    del: async () => 0,
+  };
+  return { port, pushed };
+}
 
 describe("moderateImpl", () => {
   it("flags text when the model returns a matching category", async () => {
@@ -52,5 +75,30 @@ describe("moderateImpl", () => {
     );
     expect(seen).toContain("phishing");
     expect(seen).toContain("malware");
+  });
+
+  it("returns usage from the provider", async () => {
+    const res = await moderateImpl(
+      { text: "t", model: "anthropic/claude-opus-4-8" },
+      { chat: replyWithUsage('{"categories":[]}') },
+    );
+    expect(res.usage).toEqual({
+      inputTokens: 100,
+      outputTokens: 20,
+      estimatedCostUsd: (100 * 5 + 20 * 25) / 1_000_000,
+    });
+  });
+
+  it("appends a ledger record when input.ledger is set", async () => {
+    const { port, pushed } = memLedger();
+    await moderateImpl(
+      { text: "t", model: "anthropic/claude-opus-4-8", ledger: "L1" },
+      { chat: replyWithUsage('{"categories":[]}'), costLedger: port },
+    );
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.moderate");
+    expect(rec.model).toBe("anthropic/claude-opus-4-8");
   });
 });

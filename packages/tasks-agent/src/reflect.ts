@@ -29,7 +29,7 @@ export async function reflectImpl(
 ): Promise<ReflectResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildReflectPrompt(input);
-  const res = await deps.complete({ prompt, system, model });
+  const res = await deps.complete({ prompt, system, model, ledger: input.ledger });
 
   const parsed = extractJson<{ done?: unknown; critique?: unknown }>(res.text);
   return {

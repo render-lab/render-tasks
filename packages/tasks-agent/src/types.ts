@@ -39,6 +39,8 @@ export interface PlanInput {
   goal: string;
   context?: string;
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface PlanResult {
@@ -52,6 +54,8 @@ export interface StepInput {
   tools: AgentTool[];
   system?: string;
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface StepResult extends AgentAction {
@@ -62,6 +66,8 @@ export interface ReflectInput {
   goal: string;
   history: AgentStepRecord[];
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface ReflectResult {
@@ -77,6 +83,8 @@ export interface LoopInput {
   maxSteps?: number;
   system?: string;
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface LoopResult {
@@ -103,6 +111,8 @@ export interface CompressHistoryInput {
   /** Soft cap on the summary length. Defaults to 150. */
   maxWords?: number;
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface CompressHistoryResult {
@@ -120,6 +130,8 @@ export interface RouteInput {
   goal: string;
   routes: AgentRoute[];
   model?: string;
+  /** Cost-ledger id, forwarded to every underlying llm call (see llm.costReport). */
+  ledger?: string;
 }
 
 export interface RouteResult {
