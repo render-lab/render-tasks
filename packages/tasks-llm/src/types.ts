@@ -77,6 +77,8 @@ export interface CompleteInput {
   skills?: string[];
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface CompleteResult {
@@ -84,6 +86,8 @@ export interface CompleteResult {
   model: string;
   /** "length" = output cut off by maxTokens; treat the text as truncated. */
   stopReason?: "end" | "length" | "refusal";
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface EmbedInput {
@@ -113,12 +117,16 @@ export interface ExtractInput {
   /** Response token budget. Default 1024; raise it for large extractions. */
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ExtractResult<T = Record<string, unknown>> {
   /** The parsed JSON object the model returned, matching the requested schema. */
   data: T;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ChatTurnInput {
@@ -130,6 +138,8 @@ export interface ChatTurnInput {
   skills?: string[];
   maxTokens?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface LoadSkillInput {
@@ -163,6 +173,8 @@ export interface ChatTurnResult {
   model: string;
   /** "length" = output cut off by maxTokens; treat the text as truncated. */
   stopReason?: "end" | "length" | "refusal";
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface RerankInput {
@@ -173,6 +185,8 @@ export interface RerankInput {
   /** Return at most this many results. Default: all documents. */
   topN?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 /** A single ranked document, referenced by its index into the input array. */
@@ -187,6 +201,8 @@ export interface RerankResult {
   /** Documents ordered most- to least-relevant. */
   ranked: RankedDocument[];
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ModerateInput {
