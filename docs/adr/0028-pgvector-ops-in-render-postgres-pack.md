@@ -30,10 +30,14 @@ module like `retry.ts`).
   it belongs with the pack that already owns the Render Postgres connection
   (`PostgresPort`, `PG_RETRY`), per [ADR-0015](0015-render-first-party-primitive-packs.md)'s
   first-party-primitive territory. No new package, no client changes.
-- **Naming mirrors `tasks-pinecone`** (`upsertVectors`, `searchVectors`,
-  `deleteVectors`) so one mental model covers every vector store a workflow might
-  use. Setup is `setupVectorStore` — pgvector needs DDL where Pinecone has
-  `provisionIndex`.
+- **Naming mirrors `tasks-pinecone` where the surface matches.** `upsertVectors` and
+  `deleteVectors` are exact mirrors of `pinecone.upsertVectors` /
+  `pinecone.deleteVectors`. Search is `searchVectors`, not Pinecone's bare
+  `search` — the `postgres` namespace already carries general-purpose query tasks
+  (`postgres.query`), so the `Vectors` suffix keeps the vector surface
+  self-describing there. The shared goal stands regardless: one portable mental
+  model across vector stores. Setup is `setupVectorStore` — pgvector needs DDL
+  where Pinecone has `provisionIndex`.
 - **Schema is opinionated and canonical**: `id text PK, content text, metadata
   jsonb, embedding vector(N), created_at timestamptz, updated_at timestamptz`. Only
   the table name is configurable; column-name configurability is out of scope for
@@ -68,10 +72,11 @@ module like `retry.ts`).
 - `tasks-render-postgres` stays the one pack a workflow needs for both relational
   and vector access to its Render Postgres instance — no second connection, no
   second credential to wire.
-- The naming symmetry with `tasks-pinecone` means a workflow can swap its vector
-  store without relearning the shape of `upsertVectors`/`searchVectors`/
-  `deleteVectors`, even though the two packs live in different placement
-  categories (first-party primitive vs. vendor pack).
+- The naming overlap with `tasks-pinecone` means a workflow swapping vector
+  stores carries over `upsertVectors`/`deleteVectors` unchanged; only the search
+  call's name differs (`searchVectors` here vs. `pinecone.search`) — a smaller,
+  known gap rather than a full mental-model swap, even though the two packs live
+  in different placement categories (first-party primitive vs. vendor pack).
 - Column-name configurability and non-cosine metrics are deferred; if real demand
   shows up, they are additive changes to this pack, not a reason to split it.
 - A future contributor building `tasks-rag` composes on top of these four tasks
