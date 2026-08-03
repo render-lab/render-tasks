@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { LLM_RETRY } from "./retry.js";
 import type { TranslateInput, TranslateResult } from "./types.js";
 
@@ -12,6 +13,7 @@ export async function translateImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<TranslateResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
 
   const system =
     "You are a professional translator. Translate the text faithfully, preserving " +
@@ -30,7 +32,14 @@ export async function translateImpl(
     maxTokens: Math.max(512, input.text.length),
   });
 
-  return { text: res.text.trim(), targetLang: input.targetLang, model: res.model };
+  const usage = await finishUsage({
+    task: "llm.translate",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { text: res.text.trim(), targetLang: input.targetLang, model: res.model, usage };
 }
 
 /** Retry-tuned translation. */

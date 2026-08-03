@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
 import { LLM_RETRY } from "./retry.js";
 import type { ClassifyInput, ClassifyResult } from "./types.js";
@@ -13,6 +14,7 @@ export async function classifyImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<ClassifyResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const maxLabels = input.maxLabels ?? 3;
   const allowed = new Set(input.labels.map((l) => l.name));
 
@@ -51,7 +53,14 @@ export async function classifyImpl(
   const reasoning =
     typeof parsed?.reasoning === "string" ? parsed.reasoning : undefined;
 
-  return { labels, reasoning, model: res.model };
+  const usage = await finishUsage({
+    task: "llm.classify",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { labels, reasoning, model: res.model, usage };
 }
 
 /** Retry-tuned classification. */
