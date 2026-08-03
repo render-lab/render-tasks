@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { resolveProvider } from "./chat.js";
+import type { CostLedgerPort } from "./costLedger.js";
 
 export interface EmbedRequest {
   /** Provider-prefixed model id, e.g. "openai/text-embedding-3-small". */
@@ -21,6 +22,8 @@ export type EmbedFn = (req: EmbedRequest) => Promise<EmbedFnResult>;
 /** Injectable dependencies for llm.embed. Separate from LlmDeps: embeddings are not chat-shaped. */
 export interface EmbedDeps {
   embed: EmbedFn;
+  /** Cost-ledger port; when an input carries `ledger` and this is unset, a default is wired lazily from REDIS_URL. */
+  costLedger?: CostLedgerPort;
 }
 
 /** Default embeddings model when a task doesn't specify one. Overridable via LLM_EMBED_MODEL. */

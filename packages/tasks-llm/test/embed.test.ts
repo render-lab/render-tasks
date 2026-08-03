@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { embedImpl } from "../src/embed.js";
 import { embedTexts, type EmbedRequest, type EmbedFnResult } from "../src/embedding.js";
+import type { CostLedgerPort } from "../src/costLedger.js";
+
+const fakeEmbedWithUsage = async (_req: EmbedRequest): Promise<EmbedFnResult> => ({
+  embeddings: [[0.1]],
+  model: "text-embedding-3-small",
+  usage: { inputTokens: 7 },
+});
+
+function memLedger() {
+  const pushed: Array<[string, string[]]> = [];
+  const port: CostLedgerPort = {
+    listPush: async (key, values) => {
+      pushed.push([key, values]);
+      return pushed.length;
+    },
+    listRange: async () => [],
+    del: async () => 0,
+  };
+  return { port, pushed };
+}
 
 describe("embedImpl", () => {
   it("passes texts and the default model through and returns the vectors", async () => {
@@ -47,6 +67,23 @@ describe("embedImpl", () => {
     );
     expect(res.embeddings).toEqual([]);
     expect(called).toBe(false);
+  });
+
+  it("returns usage and appends a ledger record when input.ledger is set", async () => {
+    const { port, pushed } = memLedger();
+    const res = await embedImpl(
+      { texts: ["a"], model: "openai/text-embedding-3-small", ledger: "L1" },
+      { embed: fakeEmbedWithUsage, costLedger: port },
+    );
+    expect(res.usage).toEqual({
+      inputTokens: 7,
+      outputTokens: undefined,
+      estimatedCostUsd: (7 * 0.02) / 1_000_000,
+    });
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.embed");
   });
 });
 

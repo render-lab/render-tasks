@@ -95,12 +95,16 @@ export interface EmbedInput {
   texts: string[];
   /** Provider-prefixed embeddings model, e.g. "openai/text-embedding-3-small". */
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface EmbedResult {
   /** One vector per input text, in input order. */
   embeddings: number[][];
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface ExtractInput {
