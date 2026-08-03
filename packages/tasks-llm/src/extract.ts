@@ -37,13 +37,9 @@ export async function extractImpl(
     maxTokens: input.maxTokens ?? 1024,
   });
 
-  const data = extractJson<Record<string, unknown>>(res.text);
-  if (data === null || typeof data !== "object") {
-    throw new Error(
-      `llm.extract: model did not return parseable JSON. Response: ${res.text.slice(0, 200)}`,
-    );
-  }
-
+  // Append the ledger record before validating the reply: every attempt that
+  // reaches the provider spends tokens, including one whose reply fails to
+  // parse, so the ledger must record it before we throw on a bad parse.
   const usage = await finishUsage({
     task: "llm.extract",
     model,
@@ -51,6 +47,14 @@ export async function extractImpl(
     ledger: input.ledger,
     port: ledgerPort,
   });
+
+  const data = extractJson<Record<string, unknown>>(res.text);
+  if (data === null || typeof data !== "object") {
+    throw new Error(
+      `llm.extract: model did not return parseable JSON. Response: ${res.text.slice(0, 200)}`,
+    );
+  }
+
   return { data, model: res.model, usage };
 }
 

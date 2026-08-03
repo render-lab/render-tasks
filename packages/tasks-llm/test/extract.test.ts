@@ -120,6 +120,25 @@ describe("extractImpl", () => {
     });
   });
 
+  it("appends the ledger record BEFORE throwing on a parse failure", async () => {
+    const { port, pushed } = memLedger();
+    await expect(
+      extractImpl(
+        {
+          text: "x",
+          schema: { a: "string" },
+          model: "anthropic/claude-opus-4-8",
+          ledger: "L1",
+        },
+        { chat: reply("I could not extract anything."), costLedger: port },
+      ),
+    ).rejects.toThrow(/did not return parseable JSON/);
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.extract");
+  });
+
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await extractImpl(
