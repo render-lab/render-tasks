@@ -94,3 +94,26 @@ export interface UpsertVectorsResult {
   table: string;
   upserted: number;
 }
+
+export interface SearchVectorsInput {
+  table: string;
+  embedding: number[];
+  /** Max rows, default 10, cap 1000. */
+  limit?: number;
+  /** Only rows with cosine distance <= maxDistance (similarity >= 1 - maxDistance). */
+  maxDistance?: number;
+  /** jsonb containment filter: metadata @> filter. */
+  filter?: Record<string, unknown>;
+}
+
+export interface VectorSearchRow {
+  id: string;
+  content: string | null;
+  metadata: Record<string, unknown> | null;
+  /** Cosine similarity, 1 - distance, higher is better. */
+  similarity: number;
+}
+
+export interface SearchVectorsResult {
+  rows: VectorSearchRow[];
+}
