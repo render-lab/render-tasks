@@ -58,3 +58,75 @@ export interface MigrateResult {
   /** Names of the migrations applied on this run (empty when everything was already applied). */
   applied: string[];
 }
+
+export interface SetupVectorStoreInput {
+  /** Table to create (only configurable identifier; canonical columns otherwise). */
+  table: string;
+  /** Embedding dimensions, e.g. 1536. Integer 1..16000. */
+  dimensions: number;
+  /** ANN index: "hnsw" (default) | "ivfflat" | "none". Cosine ops only in v1. */
+  index?: "hnsw" | "ivfflat" | "none";
+}
+
+export interface SetupVectorStoreResult {
+  table: string;
+  /** True on success — extension created or already present. */
+  extensionReady: boolean;
+  /** False when the table already existed. */
+  tableCreated: boolean;
+  /** False when it already existed or index: "none". */
+  indexCreated: boolean;
+}
+
+export interface VectorRowInput {
+  id: string;
+  content?: string | null;
+  metadata?: Record<string, unknown> | null;
+  embedding: number[];
+}
+
+export interface UpsertVectorsInput {
+  table: string;
+  rows: VectorRowInput[];
+}
+
+export interface UpsertVectorsResult {
+  table: string;
+  upserted: number;
+}
+
+export interface SearchVectorsInput {
+  table: string;
+  embedding: number[];
+  /** Max rows, default 10, cap 1000. */
+  limit?: number;
+  /** Only rows with cosine distance <= maxDistance (similarity >= 1 - maxDistance). */
+  maxDistance?: number;
+  /** jsonb containment filter: metadata @> filter. */
+  filter?: Record<string, unknown>;
+}
+
+export interface VectorSearchRow {
+  id: string;
+  content: string | null;
+  metadata: Record<string, unknown> | null;
+  /** Cosine similarity, 1 - distance, higher is better. */
+  similarity: number;
+}
+
+export interface SearchVectorsResult {
+  rows: VectorSearchRow[];
+}
+
+export interface DeleteVectorsInput {
+  table: string;
+  /** Provide exactly one of ids | filter. */
+  ids?: string[];
+  /** jsonb containment filter: metadata @> filter. Must be non-empty. */
+  filter?: Record<string, unknown>;
+}
+
+export interface DeleteVectorsResult {
+  table: string;
+  deleted: number;
+}

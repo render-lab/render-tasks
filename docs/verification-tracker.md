@@ -291,6 +291,14 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.deleteResource` | ✅ | ⬜ | |
 | `render.getDeployDiagnostics` | ✅ | ⬜ | |
 
+### tasks-render-postgres *(first-party data plane — ADR-0015; pgvector ops per ADR-0028)*
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `postgres.setupVectorStore` | ✅ | ⬜ | |
+| `postgres.upsertVectors` | ✅ | ⬜ | |
+| `postgres.searchVectors` | ✅ | ⬜ | |
+| `postgres.deleteVectors` | ✅ | ⬜ | |
+
 ---
 
 ## Example workflows
