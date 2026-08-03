@@ -252,3 +252,36 @@ export interface TranslateResult {
   /** Token usage and estimated cost for this call, when the provider reported it. */
   usage?: LlmUsage;
 }
+
+/** Handle returned by llm.openCostLedger. */
+export interface CostLedger {
+  ledgerId: string;
+}
+
+export interface CostReportInput {
+  /** The ledger id records were appended under. */
+  ledger: string;
+  /** Delete the ledger after reading (default false — the TTL cleans up otherwise). */
+  close?: boolean;
+}
+
+/** Aggregated cost line: all calls of one task with one model. */
+export interface CostReportLine {
+  task: string;
+  model: string;
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Sum of the priced records; undefined when none priced. */
+  estimatedCostUsd?: number;
+}
+
+export interface CostReportResult {
+  lines: CostReportLine[];
+  totals: {
+    calls: number;
+    inputTokens: number;
+    outputTokens: number;
+    estimatedCostUsd?: number;
+  };
+}
