@@ -143,7 +143,7 @@ export interface DeleteVectorsResult { table: string; deleted: number; }
 - Create: `packages/tasks-render-postgres/src/setupVectorStore.ts`, `upsertVectors.ts`, `searchVectors.ts`, `deleteVectors.ts` — one task per file, each exporting `xImpl(input, deps = defaultDeps)` + the wrapped `task({name, retry: PG_RETRY})` per ADR-0004/0005.
 - Modify: `packages/tasks-render-postgres/src/index.ts` — re-export all four (registration) + `quoteIdent`.
 - Modify: `packages/tasks-render-postgres/README.md` — document the four tasks, the canonical schema, the cosine-only v1 scope, and the `CREATE EXTENSION` privilege note. Env contract unchanged (`DATABASE_URL`, `DATABASE_SSL`).
-- Create: `docs/adr/0027-pgvector-ops-in-render-postgres-pack.md` — placement decision (rejected: separate `tasks-pgvector` pack — pgvector is a Postgres extension, not a vendor; a generic `tasks-vector` capability — people choose their vector store like a database, vendor/first-party packs each own their surface per ADR-0013) + naming symmetry with `tasks-pinecone` + fingerprint exclusion. Add row to `docs/adr/README.md` index.
+- Create: `docs/adr/0028-pgvector-ops-in-render-postgres-pack.md` — placement decision (rejected: separate `tasks-pgvector` pack — pgvector is a Postgres extension, not a vendor; a generic `tasks-vector` capability — people choose their vector store like a database, vendor/first-party packs each own their surface per ADR-0013) + naming symmetry with `tasks-pinecone` + fingerprint exclusion. Add row to `docs/adr/README.md` index.
 - Modify: `docs/verification-tracker.md` — add rows for the four tasks (E2E unticked until proven live).
 - Website catalog regenerates from source (`pnpm website:build`); no manual edits.
 
