@@ -117,3 +117,16 @@ export interface VectorSearchRow {
 export interface SearchVectorsResult {
   rows: VectorSearchRow[];
 }
+
+export interface DeleteVectorsInput {
+  table: string;
+  /** Provide exactly one of ids | filter. */
+  ids?: string[];
+  /** jsonb containment filter: metadata @> filter. Must be non-empty. */
+  filter?: Record<string, unknown>;
+}
+
+export interface DeleteVectorsResult {
+  table: string;
+  deleted: number;
+}
