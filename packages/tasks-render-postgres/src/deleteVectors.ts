@@ -23,16 +23,25 @@ export async function deleteVectorsImpl(
   if (hasIds && input.ids!.length === 0) {
     throw new Error("deleteVectors: `ids` must be non-empty");
   }
-  if (hasFilter && Object.keys(input.filter!).length === 0) {
-    throw new Error(
-      "deleteVectors: `filter` must be non-empty (an empty filter would delete every row)",
-    );
+  if (hasIds) {
+    const { rowCount } = await deps.db.query(`DELETE FROM ${table} WHERE id = ANY($1)`, [
+      input.ids,
+    ]);
+    return { table: input.table, deleted: rowCount };
   }
 
-  const { rowCount } = hasIds
-    ? await deps.db.query(`DELETE FROM ${table} WHERE id = ANY($1)`, [input.ids])
-    : await deps.db.query(`DELETE FROM ${table} WHERE metadata @> $1::jsonb`, [input.filter]);
-
+  // hasFilter is true (validated above: exactly one of ids/filter is provided)
+  const serialized = JSON.stringify(input.filter!);
+  if (serialized === undefined || serialized === "{}" || serialized === "null") {
+    throw new Error(
+      "deleteVectors: `filter` must contain at least one defined value " +
+        "(an empty filter would delete every row)",
+    );
+  }
+  const { rowCount } = await deps.db.query(
+    `DELETE FROM ${table} WHERE metadata @> $1::jsonb`,
+    [serialized],
+  );
   return { table: input.table, deleted: rowCount };
 }
 

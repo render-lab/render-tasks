@@ -35,7 +35,7 @@ describe("deleteVectorsImpl", () => {
     );
     const [sql, params] = query.mock.calls[0]!;
     expect(sql).toContain('DELETE FROM "docs" WHERE metadata @> $1::jsonb');
-    expect(params).toEqual([{ source: "old" }]);
+    expect(params).toEqual(['{"source":"old"}']);
     expect(res.deleted).toBe(7);
   });
 
@@ -44,11 +44,12 @@ describe("deleteVectorsImpl", () => {
     [{ table: "t", ids: ["a"], filter: { k: 1 } }],
     [{ table: "t", ids: [] }],
     [{ table: "t", filter: {} }],
+    [{ table: "t", filter: { source: undefined } }],
   ])("throws on invalid selector %j without querying", async (input) => {
     const query = vi.fn();
     await expect(
       deleteVectorsImpl(input as never, fakeDeps({ query })),
-    ).rejects.toThrow(/exactly one|non-empty/i);
+    ).rejects.toThrow(/exactly one|non-empty|defined value/i);
     expect(query).not.toHaveBeenCalled();
   });
 });
