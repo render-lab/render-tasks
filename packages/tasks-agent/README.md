@@ -87,6 +87,17 @@ const result = await loop({ goal: "research X and summarize", toolNames: ["fetch
 
 Pass `toolNames` to restrict the loop to a subset of the registry; omit it to expose every registered tool.
 
+## Cost tracking (ledger forwarding)
+
+`loop`, `step`, `plan`, `reflect`, `route`, and `compressHistory` all accept an
+optional `ledger?: string` and forward it, unfolded, into every `llm.*` call they
+make underneath — `agent.loop` in particular forwards it into every `step`,
+`reflect`, and `compressHistory` subtask. This pack does no aggregation of its own;
+it exists as the reference implementation of `tasks-llm`'s composition rule
+("accept `ledger`, forward `ledger`"). See
+[`@render-lab/tasks-llm`'s cost-tracking section](../tasks-llm/README.md#cost-tracking)
+for `llm.openCostLedger`, `llm.withLedger`, and `llm.costReport`.
+
 ## Environment contract
 
 This package defines **no env vars of its own**. It inherits the LLM contract from [`@render-lab/tasks-llm`](../tasks-llm/README.md):
