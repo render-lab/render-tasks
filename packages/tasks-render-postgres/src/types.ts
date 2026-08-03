@@ -77,3 +77,20 @@ export interface SetupVectorStoreResult {
   /** False when it already existed or index: "none". */
   indexCreated: boolean;
 }
+
+export interface VectorRowInput {
+  id: string;
+  content?: string | null;
+  metadata?: Record<string, unknown> | null;
+  embedding: number[];
+}
+
+export interface UpsertVectorsInput {
+  table: string;
+  rows: VectorRowInput[];
+}
+
+export interface UpsertVectorsResult {
+  table: string;
+  upserted: number;
+}
