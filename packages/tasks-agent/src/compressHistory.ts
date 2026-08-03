@@ -35,7 +35,7 @@ export async function compressHistoryImpl(
 
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildCompressPrompt(input);
-  const res = await deps.complete({ prompt, system, model });
+  const res = await deps.complete({ prompt, system, model, ledger: input.ledger });
 
   return { summary: res.text.trim() };
 }

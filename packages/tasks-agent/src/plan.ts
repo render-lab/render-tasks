@@ -29,7 +29,7 @@ export async function planImpl(
 ): Promise<PlanResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildPlanPrompt(input);
-  const res = await deps.complete({ prompt, system, model });
+  const res = await deps.complete({ prompt, system, model, ledger: input.ledger });
 
   const parsed = extractJson<{ steps?: unknown }>(res.text);
   const steps = Array.isArray(parsed?.steps)

@@ -35,7 +35,7 @@ export async function stepImpl(
 ): Promise<StepResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildStepPrompt(input);
-  const res = await deps.complete({ prompt, system, model });
+  const res = await deps.complete({ prompt, system, model, ledger: input.ledger });
 
   const action = extractJson<AgentAction>(res.text);
   if (!action || (action.type !== "tool" && action.type !== "final")) {

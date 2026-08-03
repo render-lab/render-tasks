@@ -55,4 +55,16 @@ describe("stepImpl", () => {
       stepImpl({ goal: "x", history: [], tools }, { complete } as any),
     ).rejects.toThrow(/could not parse/);
   });
+
+  it("forwards the ledger id into the llm call", async () => {
+    const complete = vi.fn(async () => ({
+      text: '{"type":"final","answer":"ok"}',
+      model: "m",
+    }));
+    await stepImpl(
+      { goal: "g", history: [], tools: [], ledger: "L1" },
+      { complete } as any,
+    );
+    expect(complete.mock.calls[0]![0].ledger).toBe("L1");
+  });
 });

@@ -86,4 +86,13 @@ describe("loopImpl", () => {
     expect(res.steps[0]).toMatchObject({ tool: "a", observation: "a-ran" });
     expect(bRun).not.toHaveBeenCalled();
   });
+
+  it("forwards the ledger id into every step call", async () => {
+    const step = vi
+      .fn()
+      .mockResolvedValueOnce({ type: "final", answer: "done", model: "m" });
+    const tools = {};
+    await loopImpl({ goal: "g", ledger: "L1" }, { step, tools } as any);
+    expect(step.mock.calls[0]![0].ledger).toBe("L1");
+  });
 });

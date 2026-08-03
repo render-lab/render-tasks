@@ -45,4 +45,13 @@ describe("routeImpl", () => {
     ).rejects.toThrow(/no routes/);
     expect(complete).not.toHaveBeenCalled();
   });
+
+  it("forwards the ledger id into the llm call", async () => {
+    const complete = vi.fn(async () => ({
+      text: '{"route":"support"}',
+      model: "m",
+    }));
+    await routeImpl({ goal: "g", routes, ledger: "L1" }, { complete } as any);
+    expect(complete.mock.calls[0]![0].ledger).toBe("L1");
+  });
 });

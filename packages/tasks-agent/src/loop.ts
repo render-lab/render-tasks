@@ -46,6 +46,7 @@ export async function loopImpl(
       tools: specs,
       system: input.system,
       model: input.model,
+      ledger: input.ledger,
     });
 
     if (action.type === "final") {

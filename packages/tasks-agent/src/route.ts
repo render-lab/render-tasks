@@ -35,7 +35,7 @@ export async function routeImpl(
 
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildRoutePrompt(input);
-  const res = await deps.complete({ prompt, system, model });
+  const res = await deps.complete({ prompt, system, model, ledger: input.ledger });
 
   const parsed = extractJson<{ route?: unknown; reasoning?: unknown }>(res.text);
   const chosen = typeof parsed?.route === "string" ? parsed.route : "";
