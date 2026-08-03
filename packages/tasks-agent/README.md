@@ -90,11 +90,14 @@ Pass `toolNames` to restrict the loop to a subset of the registry; omit it to ex
 ## Cost tracking (ledger forwarding)
 
 `loop`, `step`, `plan`, `reflect`, `route`, and `compressHistory` all accept an
-optional `ledger?: string` and forward it, unfolded, into every `llm.*` call they
-make underneath — `agent.loop` in particular forwards it into every `step`,
-`reflect`, and `compressHistory` subtask. This pack does no aggregation of its own;
-it exists as the reference implementation of `tasks-llm`'s composition rule
-("accept `ledger`, forward `ledger`"). See
+optional `ledger?: string` and forward it, unfolded, into their own underlying
+`llm.*` call. `agent.loop` forwards it into each `agent.step` decision it drives;
+`reflect` and `compressHistory` are standalone tasks a workflow author calls (and
+forwards `ledger` into) directly — `loop` does not call them itself, and neither
+does it forward `ledger` into the tools it dispatches (those are workflow-author-
+defined and forward it only if their own inputs do). This pack does no aggregation
+of its own; it exists as the reference implementation of `tasks-llm`'s composition
+rule ("accept `ledger`, forward `ledger`"). See
 [`@render-lab/tasks-llm`'s cost-tracking section](../tasks-llm/README.md#cost-tracking)
 for `llm.openCostLedger`, `llm.withLedger`, and `llm.costReport`.
 
