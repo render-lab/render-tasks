@@ -32,6 +32,8 @@ export interface ClassifyInput {
   maxLabels?: number;
   /** Provider-prefixed model id override, e.g. "anthropic/claude-opus-4-8". */
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ClassifyResult {
@@ -41,6 +43,8 @@ export interface ClassifyResult {
   reasoning?: string;
   /** The resolved model id that produced this result. */
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface SummarizeInput {
@@ -51,11 +55,15 @@ export interface SummarizeInput {
   /** Soft target length in words. Default 120. */
   maxWords?: number;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface SummarizeResult {
   summary: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface CompleteInput {
@@ -187,6 +195,8 @@ export interface ModerateInput {
   /** Policy categories to check for. Defaults to a small built-in set. */
   categories?: string[];
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface ModerateResult {
@@ -197,6 +207,8 @@ export interface ModerateResult {
   /** Short rationale, when the model provides one. */
   reasoning?: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
 
 export interface TranslateInput {
@@ -207,6 +219,8 @@ export interface TranslateInput {
   /** Source language hint. Omit to let the model auto-detect. */
   sourceLang?: string;
   model?: string;
+  /** Cost-ledger id: when set, this call appends a usage record (see costReport). */
+  ledger?: string;
 }
 
 export interface TranslateResult {
@@ -215,4 +229,6 @@ export interface TranslateResult {
   /** The target language echoed back. */
   targetLang: string;
   model: string;
+  /** Token usage and estimated cost for this call, when the provider reported it. */
+  usage?: LlmUsage;
 }
