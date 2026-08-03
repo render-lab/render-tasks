@@ -58,3 +58,22 @@ export interface MigrateResult {
   /** Names of the migrations applied on this run (empty when everything was already applied). */
   applied: string[];
 }
+
+export interface SetupVectorStoreInput {
+  /** Table to create (only configurable identifier; canonical columns otherwise). */
+  table: string;
+  /** Embedding dimensions, e.g. 1536. Integer 1..16000. */
+  dimensions: number;
+  /** ANN index: "hnsw" (default) | "ivfflat" | "none". Cosine ops only in v1. */
+  index?: "hnsw" | "ivfflat" | "none";
+}
+
+export interface SetupVectorStoreResult {
+  table: string;
+  /** True on success — extension created or already present. */
+  extensionReady: boolean;
+  /** False when the table already existed. */
+  tableCreated: boolean;
+  /** False when it already existed or index: "none". */
+  indexCreated: boolean;
+}
