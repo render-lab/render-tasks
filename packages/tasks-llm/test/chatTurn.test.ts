@@ -81,7 +81,7 @@ describe("chatTurnImpl", () => {
     expect(pushed).toHaveLength(1);
     expect(pushed[0]![0]).toBe("llm:cost:L1");
     const rec = JSON.parse(pushed[0]![1][0]!);
-    expect(rec.task).toBe("llm.chatTurn");
+    expect(rec.task).toBe("llm.chat");
     expect(rec.model).toBe("anthropic/claude-opus-4-8");
   });
 

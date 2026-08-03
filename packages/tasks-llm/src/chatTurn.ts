@@ -24,7 +24,7 @@ export async function chatTurnImpl(
     maxTokens: input.maxTokens ?? 1024,
   });
   const usage = await finishUsage({
-    task: "llm.chatTurn",
+    task: "llm.chat",
     model,
     usage: res.usage,
     ledger: input.ledger,
