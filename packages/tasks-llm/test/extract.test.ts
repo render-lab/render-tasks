@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { extractImpl } from "../src/extract.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
+import type { CostLedgerPort } from "../src/costLedger.js";
 
 const reply =
   (text: string) =>
@@ -9,6 +10,28 @@ const reply =
     model: "test/model",
     provider: "anthropic",
   });
+
+const replyWithUsage =
+  (text: string) =>
+  async (_req: ChatRequest): Promise<ChatResult> => ({
+    text,
+    model: "test/model",
+    provider: "anthropic",
+    usage: { inputTokens: 100, outputTokens: 20 },
+  });
+
+function memLedger() {
+  const pushed: Array<[string, string[]]> = [];
+  const port: CostLedgerPort = {
+    listPush: async (key, values) => {
+      pushed.push([key, values]);
+      return pushed.length;
+    },
+    listRange: async () => [],
+    del: async () => 0,
+  };
+  return { port, pushed };
+}
 
 describe("extractImpl", () => {
   it("parses the JSON object the model returns", async () => {
@@ -83,5 +106,35 @@ describe("extractImpl", () => {
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({ model: "openai/gpt-4o" }),
     );
+  });
+
+  it("returns usage from the provider", async () => {
+    const res = await extractImpl(
+      { text: "t", schema: { a: "string" }, model: "anthropic/claude-opus-4-8" },
+      { chat: replyWithUsage('{"a":"x"}') },
+    );
+    expect(res.usage).toEqual({
+      inputTokens: 100,
+      outputTokens: 20,
+      estimatedCostUsd: (100 * 5 + 20 * 25) / 1_000_000,
+    });
+  });
+
+  it("appends a ledger record when input.ledger is set", async () => {
+    const { port, pushed } = memLedger();
+    await extractImpl(
+      {
+        text: "t",
+        schema: { a: "string" },
+        model: "anthropic/claude-opus-4-8",
+        ledger: "L1",
+      },
+      { chat: replyWithUsage('{"a":"x"}'), costLedger: port },
+    );
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.extract");
+    expect(rec.model).toBe("anthropic/claude-opus-4-8");
   });
 });

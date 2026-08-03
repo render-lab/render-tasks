@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
 import { LLM_RETRY } from "./retry.js";
 import type { RankedDocument, RerankInput, RerankResult } from "./types.js";
@@ -15,6 +16,7 @@ export async function rerankImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<RerankResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const n = input.documents.length;
   const topN = input.topN ?? n;
 
@@ -58,7 +60,14 @@ export async function rerankImpl(
     ranked.push({ index, score: s });
   }
 
-  return { ranked: ranked.slice(0, topN), model: res.model };
+  const usage = await finishUsage({
+    task: "llm.rerank",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { ranked: ranked.slice(0, topN), model: res.model, usage };
 }
 
 /** Retry-tuned relevance reranking. */

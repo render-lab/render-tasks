@@ -1,5 +1,6 @@
 import { task } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
+import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
 import { LLM_RETRY } from "./retry.js";
 import type { ExtractInput, ExtractResult } from "./types.js";
@@ -14,6 +15,7 @@ export async function extractImpl(
   deps: LlmDeps = defaultDeps,
 ): Promise<ExtractResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
+  const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
 
   const shape = JSON.stringify(input.schema, null, 2);
 
@@ -42,7 +44,14 @@ export async function extractImpl(
     );
   }
 
-  return { data, model: res.model };
+  const usage = await finishUsage({
+    task: "llm.extract",
+    model,
+    usage: res.usage,
+    ledger: input.ledger,
+    port: ledgerPort,
+  });
+  return { data, model: res.model, usage };
 }
 
 /** Retry-tuned structured extraction. */

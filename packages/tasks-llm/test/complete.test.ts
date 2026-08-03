@@ -1,6 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { completeImpl } from "../src/complete.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
+import type { CostLedgerPort } from "../src/costLedger.js";
+
+const replyWithUsage =
+  (text: string) =>
+  async (_req: ChatRequest): Promise<ChatResult> => ({
+    text,
+    model: "test/model",
+    provider: "anthropic",
+    usage: { inputTokens: 100, outputTokens: 20 },
+  });
+
+function memLedger() {
+  const pushed: Array<[string, string[]]> = [];
+  const port: CostLedgerPort = {
+    listPush: async (key, values) => {
+      pushed.push([key, values]);
+      return pushed.length;
+    },
+    listRange: async () => [],
+    del: async () => 0,
+  };
+  return { port, pushed };
+}
 
 describe("completeImpl", () => {
   it("passes prompt, system, and maxTokens through and returns the text", async () => {
@@ -18,6 +41,31 @@ describe("completeImpl", () => {
     expect(captured?.system).toBe("be terse");
     expect(captured?.maxTokens).toBe(42);
     expect(captured?.messages[0]?.content).toBe("hi");
+  });
+
+  it("returns usage from the provider", async () => {
+    const res = await completeImpl(
+      { prompt: "hi", model: "anthropic/claude-opus-4-8" },
+      { chat: replyWithUsage("hello") },
+    );
+    expect(res.usage).toEqual({
+      inputTokens: 100,
+      outputTokens: 20,
+      estimatedCostUsd: (100 * 5 + 20 * 25) / 1_000_000,
+    });
+  });
+
+  it("appends a ledger record when input.ledger is set", async () => {
+    const { port, pushed } = memLedger();
+    await completeImpl(
+      { prompt: "hi", model: "anthropic/claude-opus-4-8", ledger: "L1" },
+      { chat: replyWithUsage("hello"), costLedger: port },
+    );
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]![0]).toBe("llm:cost:L1");
+    const rec = JSON.parse(pushed[0]![1][0]!);
+    expect(rec.task).toBe("llm.complete");
+    expect(rec.model).toBe("anthropic/claude-opus-4-8");
   });
 });
 
