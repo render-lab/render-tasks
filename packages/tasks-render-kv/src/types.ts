@@ -59,3 +59,28 @@ export interface UnlockResult {
   /** True when this token held the lock and released it; false otherwise. */
   released: boolean;
 }
+
+export interface ListPushInput {
+  key: string;
+  /** Values to append (RPUSH); must be non-empty. */
+  values: string[];
+  /** Refresh the key's TTL after the push. */
+  ttlSeconds?: number;
+}
+
+export interface ListPushResult {
+  /** List length after the push. */
+  length: number;
+}
+
+export interface ListRangeInput {
+  key: string;
+  /** Zero-based start index. Default 0. */
+  start?: number;
+  /** Inclusive stop index; -1 = end of list. Default -1. */
+  stop?: number;
+}
+
+export interface ListRangeResult {
+  values: string[];
+}

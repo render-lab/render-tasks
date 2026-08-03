@@ -12,15 +12,17 @@ instance, rather than being one driver behind a generic capability.
 import { lock, unlock, incr } from "@render-lab/tasks-render-kv";
 ```
 
-| Task         | Input                              | Output                |
-| ------------ | ---------------------------------- | --------------------- |
-| `kv.get`     | `{ key }`                          | `{ value \| null }`   |
-| `kv.set`     | `{ key, value, ttlSeconds? }`      | `{ ok }`              |
-| `kv.incr`    | `{ key, by? }`                     | `{ value }`           |
-| `kv.expire`  | `{ key, ttlSeconds }`              | `{ applied }`         |
-| `kv.delete`  | `{ keys }`                         | `{ deleted }`         |
-| `kv.lock`    | `{ key, token, ttlSeconds }`       | `{ acquired }`        |
-| `kv.unlock`  | `{ key, token }`                   | `{ released }`        |
+| Task           | Input                              | Output                |
+| -------------- | ---------------------------------- | --------------------- |
+| `kv.get`       | `{ key }`                          | `{ value \| null }`   |
+| `kv.set`       | `{ key, value, ttlSeconds? }`      | `{ ok }`              |
+| `kv.incr`      | `{ key, by? }`                     | `{ value }`           |
+| `kv.expire`    | `{ key, ttlSeconds }`              | `{ applied }`         |
+| `kv.delete`    | `{ keys }`                         | `{ deleted }`         |
+| `kv.lock`      | `{ key, token, ttlSeconds }`       | `{ acquired }`        |
+| `kv.unlock`    | `{ key, token }`                   | `{ released }`        |
+| `kv.listPush`  | `{ key, values, ttlSeconds? }`     | `{ length }`          |
+| `kv.listRange` | `{ key, start?, stop? }`           | `{ values }`          |
 
 ### Distributed lock — the headline workflow primitive
 

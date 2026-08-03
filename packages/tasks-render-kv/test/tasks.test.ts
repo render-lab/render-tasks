@@ -5,6 +5,8 @@ import { incrImpl } from "../src/incr.js";
 import { expireImpl } from "../src/expire.js";
 import { deleteKeysImpl } from "../src/delete.js";
 import { lockImpl, unlockImpl } from "../src/lock.js";
+import { listPushImpl } from "../src/listPush.js";
+import { listRangeImpl } from "../src/listRange.js";
 import type { KvDeps, KvPort } from "../src/client.js";
 
 /** Build fake deps from a partial port, defaulting unused methods to throwers. */
@@ -21,6 +23,8 @@ function fakeDeps(port: Partial<KvPort>): KvDeps {
       del: port.del ?? (notCalled("del") as any),
       setNx: port.setNx ?? (notCalled("setNx") as any),
       delIfEquals: port.delIfEquals ?? (notCalled("delIfEquals") as any),
+      listPush: port.listPush ?? (notCalled("listPush") as any),
+      listRange: port.listRange ?? (notCalled("listRange") as any),
     },
   };
 }
@@ -105,5 +109,36 @@ describe("lockImpl / unlockImpl", () => {
     const res = await unlockImpl({ key: "job:1", token: "t1" }, fakeDeps({ delIfEquals }));
     expect(delIfEquals).toHaveBeenCalledWith("job:1", "t1");
     expect(res).toEqual({ released: true });
+  });
+});
+
+describe("listPushImpl", () => {
+  it("forwards key/values/ttl and returns the new length", async () => {
+    const listPush = vi.fn(async () => 3);
+    const res = await listPushImpl(
+      { key: "k", values: ["a", "b"], ttlSeconds: 60 },
+      fakeDeps({ listPush }),
+    );
+    expect(listPush).toHaveBeenCalledWith("k", ["a", "b"], 60);
+    expect(res).toEqual({ length: 3 });
+  });
+  it("omits ttl when not given", async () => {
+    const listPush = vi.fn(async () => 1);
+    await listPushImpl({ key: "k", values: ["a"] }, fakeDeps({ listPush }));
+    expect(listPush).toHaveBeenCalledWith("k", ["a"], undefined);
+  });
+});
+
+describe("listRangeImpl", () => {
+  it("defaults to the whole list", async () => {
+    const listRange = vi.fn(async () => ["a", "b"]);
+    const res = await listRangeImpl({ key: "k" }, fakeDeps({ listRange }));
+    expect(listRange).toHaveBeenCalledWith("k", undefined, undefined);
+    expect(res).toEqual({ values: ["a", "b"] });
+  });
+  it("passes explicit bounds", async () => {
+    const listRange = vi.fn(async () => ["b"]);
+    await listRangeImpl({ key: "k", start: 1, stop: 1 }, fakeDeps({ listRange }));
+    expect(listRange).toHaveBeenCalledWith("k", 1, 1);
   });
 });
