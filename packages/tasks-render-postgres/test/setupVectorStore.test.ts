@@ -78,4 +78,15 @@ describe("setupVectorStoreImpl", () => {
     expect(m[1]!.length).toBeLessThanOrEqual(63);
     expect(m[1]!.endsWith("_embedding_idx")).toBe(true);
   });
+
+  it("rejects invalid index values before any query", async () => {
+    const query = vi.fn();
+    await expect(
+      setupVectorStoreImpl(
+        { table: "t", dimensions: 3, index: 'foo"; DROP TABLE x;--' as never },
+        fakeDeps({ query }),
+      ),
+    ).rejects.toThrow(/index/);
+    expect(query).not.toHaveBeenCalled();
+  });
 });

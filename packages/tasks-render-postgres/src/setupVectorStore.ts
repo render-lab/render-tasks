@@ -25,6 +25,11 @@ export async function setupVectorStoreImpl(
     );
   }
   const index = input.index ?? "hnsw";
+  if (index !== "hnsw" && index !== "ivfflat" && index !== "none") {
+    throw new Error(
+      `index must be "hnsw", "ivfflat", or "none", got "${String(index)}"`,
+    );
+  }
   // Derived from the validated table name; re-check only the 63-char cap
   // (truncate the table part, never the suffix).
   const indexName = quoteIdent(
