@@ -95,13 +95,13 @@ estimateCostUsd(
   usage: { inputTokens?: number; outputTokens?: number },
 ): number | undefined;
 
-sumUsage(
-  ...results: Array<{ usage?: LlmUsage } | LlmUsage | null | undefined>
-): LlmUsage;
+type UsageSource = { usage?: LlmUsage } | LlmUsage | null | undefined;
+sumUsage(...results: Array<UsageSource | UsageSource[]>): LlmUsage;
 ```
 
-- `sumUsage` accepts task results directly (anything with an optional `usage` field) or
-  bare `LlmUsage` objects; skips `null` / `undefined` / missing usage; sums token
+- `sumUsage` accepts task results directly (anything with an optional `usage` field),
+  bare `LlmUsage` objects, or arrays of either (so fan-out results from `Promise.all`
+  sum without spreading); skips `null` / `undefined` / missing usage; sums token
   counts; sums the `estimatedCostUsd` values that are defined. The summed cost is
   `undefined` only when **no** input carried a cost.
 - Exported from `index.ts` alongside the tasks. They call no `task()` and cross no task
@@ -113,6 +113,29 @@ Example end-of-workflow usage:
 const total = sumUsage(labels, summary, slackDraft);
 // { inputTokens: 8412, outputTokens: 1930, estimatedCostUsd: 0.09 }
 ```
+
+### How usage flows — the accuracy contract
+
+Usage never flows through an ambient channel; it rides return values. The sum is
+accurate exactly over the set of results the caller holds. Three patterns cover the
+non-direct-chain cases:
+
+- **Fan-out:** the workflow holds every result after `Promise.all`; `sumUsage` accepts
+  arrays, so `sumUsage(fanOutResults, finalSummary)` just works.
+- **Nested composition (convention):** a task that composes LLM subtasks aggregates
+  their usage into its own result's `usage` field — one line with the helper
+  (`usage: sumUsage(labels, summary)`). Accuracy at any level then depends only on the
+  level below following the convention. The example workflows (issue-triage,
+  deep-research) should demonstrate this.
+- **Long workflows / transformed results:** accumulate as you go with a `LlmUsage[]`
+  local to the workflow function and push after each task call. This is durable-safe —
+  on resume the workflow function replays with memoized task results, so its local
+  state is reconstructed deterministically (unlike module state inside tasks).
+
+**Known limitation (document in README):** the estimate covers the work that produced
+the returned results. Provider calls made by attempts that later failed (e.g. a
+response that failed JSON parsing, then a durable retry succeeded) are billed by the
+provider but never surface in any result. Estimates are not a billing reconciliation.
 
 ### 5. Docs, env contract, ADR
 
