@@ -257,6 +257,12 @@ export interface RepositoryDTO {
   createdAt: string;
   updatedAt: string;
   pushedAt: string | null;
+  stars: number;
+  forks: number;
+  isFork: boolean;
+  language: string | null;
+  topics: string[];
+  openIssues: number;
 }
 
 export interface GetRepositoryInput {
@@ -432,4 +438,28 @@ export interface CodeHitDTO {
   path: string;
   /** html_url of the file. */
   url: string;
+}
+
+export interface SearchRepositoriesInput {
+  query: string;
+  /** Max repositories to return. Default 30. */
+  limit?: number;
+}
+
+export interface ListTreeInput {
+  /** "owner/name". */
+  repo: string;
+  /** Git ref (branch, tag, or SHA). Defaults to the repo's default branch. */
+  ref?: string;
+  /** Recurse into subdirectories. Default true. */
+  recursive?: boolean;
+}
+
+/** Every blob path in a repo tree, plus whether GitHub truncated the result. */
+export interface ListTreeResult {
+  /** Blob (file) paths in the tree. */
+  paths: string[];
+  /** True if GitHub's tree API truncated the result (repo has too many entries
+   * for a single response); callers should not treat `paths` as complete. */
+  truncated: boolean;
 }

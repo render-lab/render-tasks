@@ -53,6 +53,12 @@ const repository: RepositoryDTO = {
   createdAt: "2026-07-01T00:00:00Z",
   updatedAt: "2026-07-01T00:00:00Z",
   pushedAt: null,
+  stars: 0,
+  forks: 0,
+  isFork: false,
+  language: null,
+  topics: [],
+  openIssues: 0,
 };
 
 /** Full GitHubPort with vi.fn stubs; override only the methods a test needs. */
@@ -77,6 +83,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
       dispatched: true,
     })),
     searchCode: vi.fn(async () => []),
+    searchRepositories: vi.fn(async () => []),
     createIssue: vi.fn(async () => issue),
     getIssue: vi.fn(async () => issue),
     commentOnIssue: vi.fn(async () => ({ id: 0, url: "" })),
@@ -123,6 +130,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
     createTree: vi.fn(async () => ({ sha: "tree2" })),
     createCommit: vi.fn(async () => ({ sha: "commit" })),
     updateRef: vi.fn(async () => {}),
+    listTree: vi.fn(async () => ({ paths: [], truncated: false })),
     ...overrides,
   };
 }
