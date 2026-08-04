@@ -182,6 +182,12 @@ export interface GitHubPort {
     input: { message: string; treeSha: string; parentSha: string },
   ): Promise<{ sha: string }>;
   updateRef(owner: string, repo: string, branch: string, sha: string): Promise<void>;
+  listTree(
+    owner: string,
+    repo: string,
+    ref: string | undefined,
+    recursive: boolean,
+  ): Promise<{ paths: string[]; truncated: boolean }>;
 }
 
 export interface GitHubDeps {
@@ -841,6 +847,21 @@ export function octokitPort(): GitHubPort {
         ref: `heads/${branch}`,
         sha,
       });
+    },
+    async listTree(owner, repo, ref, recursive) {
+      const treeRef = ref ?? (await get().repos.get({ owner, repo })).data.default_branch;
+      const { data } = await get().git.getTree({
+        owner,
+        repo,
+        tree_sha: treeRef,
+        ...(recursive ? { recursive: "1" } : {}),
+      });
+      return {
+        paths: data.tree
+          .filter((e) => e.type === "blob" && e.path)
+          .map((e) => e.path as string),
+        truncated: data.truncated ?? false,
+      };
     },
   };
 }

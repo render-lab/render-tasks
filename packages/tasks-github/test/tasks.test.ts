@@ -130,6 +130,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
     createTree: vi.fn(async () => ({ sha: "tree2" })),
     createCommit: vi.fn(async () => ({ sha: "commit" })),
     updateRef: vi.fn(async () => {}),
+    listTree: vi.fn(async () => ({ paths: [], truncated: false })),
     ...overrides,
   };
 }
