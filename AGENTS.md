@@ -16,31 +16,44 @@ It is a POC — TypeScript only, single-service (see [ADR-0008](docs/adr/0008-po
 
 ## Repo map
 
+50 packages under `packages/`, grouped by the repo's own taxonomy
+([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)). The
+[task-surface roadmap](docs/task-surface-roadmap.md) is the living catalog — the per-package
+task lists live there and on the generated website, not here.
+
 ```
 render-tasks/
   packages/
-    tasks-core/     # shared mechanism: HTTP client, poll helpers, isRetryable (no tasks)
-    tasks-llm/      # llm.classify, llm.summarize, llm.complete  (provider-agnostic)
-    tasks-github/   # github.listNewIssues, github.applyLabels
-    tasks-slack/    # slack.postMessage
-    tasks-notion/   # notion.queryDatabase, upsertPage, appendBlock, pageToMarkdown
-    tasks-scrape/   # scrape.fetch, scrape.extract
-    triggers/       # trigger layer: HTTP/webhook dispatch server + cron helper
-  examples/
-    issue-triage/   # triage demo: github + llm + slack
-    deep-research/  # research demo: scrape + llm + notion (reuses tasks-llm)
-  website/          # Astro + Starlight project site and generated task reference
-  docs/adr/         # architecture decision records — the "why"
+    # Mechanism & contracts — no tasks, imported by the packs (see note below)
+    tasks-core/        # shared HTTP client, poll-by-throwing helpers, isRetryable
+    media-contract/    # @render-lab/media-contract — MediaSource/Destination/Result shapes
+    triggers/          # HTTP/webhook dispatch server + cron helper
+
+    # Capability packs — swappable drivers behind one surface (closed list, ADR-0013)
+    tasks-llm/  tasks-scrape/  tasks-http/  tasks-agent/
+
+    # First-party Render packs (ADR-0015)
+    tasks-render-postgres/  tasks-render-kv/  tasks-render/
+
+    # Vendor (brand) packs — one pack per product (~40), e.g.
+    tasks-github/  tasks-slack/  tasks-notion/  tasks-stripe/  tasks-hubspot/
+    tasks-salesforce/  tasks-linear/  tasks-twilio/  tasks-shopify/  …
+  examples/            # ~20 end-to-end workflow demos composing the packs,
+                       # e.g. issue-triage, deep-research, incident-response, dunning
+  website/             # Astro + Starlight project site and generated task reference
+  docs/adr/            # architecture decision records — the "why"
 ```
 
 Each package is a pnpm workspace with the same shape: `src/` (one task per file),
-`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`triggers` and
-`tasks-core` are the exceptions** — client/utility packages that don't define tasks, so
-the task-package rules below don't apply to them. `triggers` dispatches to workflows via
-the Render SDK ([ADR-0009](docs/adr/0009-trigger-layer.md)); `tasks-core` is shared
-mechanism (HTTP client, poll-by-throwing helpers, `isRetryable`) that task packages import
-as a regular dep — it never calls `task()` and holds no vendor deps, retry tuning, or DTO
-mapping ([ADR-0014](docs/adr/0014-shared-task-core-mechanism-library.md)).
+`test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`tasks-core`,
+`media-contract`, and `triggers` are the exceptions** — registration-free client/contract/
+utility packages that don't define tasks, so the task-package rules below don't apply to
+them. `triggers` dispatches to workflows via the Render SDK
+([ADR-0009](docs/adr/0009-trigger-layer.md)); `tasks-core` is shared mechanism (HTTP client,
+poll-by-throwing helpers, `isRetryable`) that task packages import as a regular dep — it
+never calls `task()` and holds no vendor deps, retry tuning, or DTO mapping
+([ADR-0014](docs/adr/0014-shared-task-core-mechanism-library.md)); `media-contract` carries
+the shared media handoff shapes ([ADR-0022](docs/adr/0022-bounded-media-handoff.md)).
 
 ## Commands
 

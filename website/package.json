@@ -10,7 +10,7 @@
     "dev": "pnpm generate && astro dev",
     "generate": "tsx scripts/generate-catalog.ts",
     "build": "pnpm generate && astro build",
-    "typecheck": "astro check",
+    "typecheck": "pnpm generate && astro check",
     "test": "vitest run --passWithNoTests --exclude test/site.spec.ts",
     "test:links": "pnpm build && tsx scripts/check-internal-links.ts",
     "test:e2e": "playwright test"
