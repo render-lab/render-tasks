@@ -13,6 +13,7 @@ import {
   mergeWhenGreen,
   dispatchWorkflow,
   searchCode,
+  searchRepositories,
   createIssue,
   getIssue,
   commentOnIssue,
@@ -42,6 +43,7 @@ import {
 | `github.mergeWhenGreen`               | `{ repo, number, method? }`                        | `MergeResult`       |
 | `github.dispatchWorkflow`             | `{ repo, workflowId, ref, inputs? }`               | `DispatchResult`    |
 | `github.searchCode`                   | `{ query, limit? }`                                | `CodeHitDTO[]`      |
+| `github.searchRepositories`           | `{ query, limit? }`                                | `RepositoryDTO[]`   |
 | `github.createIssue`                  | `{ repo, title, body?, labels?, assignees? }`      | `IssueDTO`          |
 | `github.getIssue`                     | `{ repo, number }`                                 | `IssueDTO`          |
 | `github.commentOnIssue`               | `{ repo, number, body }`                           | `{ id, url }`       |
@@ -70,7 +72,9 @@ import {
 
 `getFileContents` decodes GitHub's base64 blob to UTF-8. `commitFile` is a **read-modify-write**: pass a `sha` to update a known blob, or omit it and the task looks up the current file's SHA first (creating the file if it doesn't exist) so an update never 409s on a stale/absent SHA.
 
-`RepositoryDTO` is a stable repository shape: `{ id, nodeId, owner, name, fullName, htmlUrl, cloneUrl, sshUrl, defaultBranch, visibility, isTemplate, archived, disabled, createdAt, updatedAt, pushedAt }`. Organization-scoped repository tasks take `org` separately instead of `repo: "owner/name"`.
+`RepositoryDTO` is a stable repository shape: `{ id, nodeId, owner, name, fullName, htmlUrl, cloneUrl, sshUrl, defaultBranch, visibility, isTemplate, archived, disabled, createdAt, updatedAt, pushedAt, stars, forks, isFork, language, topics, openIssues }`. Organization-scoped repository tasks take `org` separately instead of `repo: "owner/name"`.
+
+`searchRepositories` searches GitHub repositories (e.g. `topic:render`, `org:render-lab`) and returns them sorted by stars, mapped through `RepositoryDTO`.
 
 `ensureOrganizationRepository` finds the exact `org/name` repository before creating it. Existing repositories are reused only when safety-relevant settings match: `visibility` and `isTemplate` are compatibility checks today. A retry after a create timeout re-finds the repository by exact name to avoid duplicate creation.
 
@@ -119,7 +123,7 @@ If you use the webhook adapter in a trigger web service, also install `@render-l
 
 | Variable       | Required                              | Purpose                                                             |
 | -------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| `GITHUB_TOKEN` | for writes and higher read rate limits | GitHub token, read lazily at first API call. Reads (`listNewIssues`, `searchCode` on public repos) work unauthenticated (rate-limited); the write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
+| `GITHUB_TOKEN` | for writes, search, and higher read rate limits | GitHub token, read lazily at first API call. Most reads (`listNewIssues`, `getRepository`, etc. on public repos) work unauthenticated (rate-limited). `searchCode` and `searchRepositories` are the exception — GitHub's search endpoints always require authentication, even for public repos, and fail with a clear error if `GITHUB_TOKEN` is missing. The write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
 | `GITHUB_WEBHOOK_SECRET` | for the GitHub webhook adapter | HMAC secret used by `@render-lab/tasks-github/webhooks` to verify `X-Hub-Signature-256` before dispatch. This belongs on the trigger web service, not the Workflow service. |
 
 ## Extending & testing

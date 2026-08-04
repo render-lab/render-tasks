@@ -2,11 +2,11 @@
 //
 // Importing this module registers the github.* tasks (listNewIssues,
 // applyLabels, openPR, reviewPR, mergeWhenGreen, dispatchWorkflow, searchCode,
-// createIssue, getIssue, commentOnIssue, updateIssue, getPR, getFileContents,
-// commitFile, getRepository, ensureOrganizationRepository, updateRepository,
-// deleteRepository, listOrganizationRepositories, getBranch, createBranch,
-// deleteBranch, listPRs, and commitFiles) with the Workflows TaskRegistry as
-// a side effect.
+// searchRepositories, createIssue, getIssue, commentOnIssue, updateIssue,
+// getPR, getFileContents, commitFile, getRepository,
+// ensureOrganizationRepository, updateRepository, deleteRepository,
+// listOrganizationRepositories, getBranch, createBranch, deleteBranch,
+// listPRs, and commitFiles) with the Workflows TaskRegistry as a side effect.
 
 export * from "./types.js";
 export {
@@ -32,6 +32,7 @@ export { reviewPR, reviewPRImpl } from "./reviewPR.js";
 export { mergeWhenGreen, mergeWhenGreenImpl } from "./mergeWhenGreen.js";
 export { dispatchWorkflow, dispatchWorkflowImpl } from "./dispatchWorkflow.js";
 export { searchCode, searchCodeImpl } from "./searchCode.js";
+export { searchRepositories, searchRepositoriesImpl } from "./searchRepositories.js";
 export { createIssue, createIssueImpl } from "./createIssue.js";
 export { getIssue, getIssueImpl } from "./getIssue.js";
 export { commentOnIssue, commentOnIssueImpl } from "./commentOnIssue.js";

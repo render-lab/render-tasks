@@ -79,6 +79,7 @@ export interface GitHubPort {
     inputs: Record<string, string> | undefined,
   ): Promise<DispatchResult>;
   searchCode(query: string, limit: number): Promise<CodeHitDTO[]>;
+  searchRepositories(query: string, limit: number): Promise<RepositoryDTO[]>;
   createIssue(
     owner: string,
     repo: string,
@@ -280,7 +281,7 @@ export interface RawRepository {
   node_id?: string;
   name: string;
   full_name: string;
-  owner?: { login?: string };
+  owner?: { login?: string } | null;
   html_url: string;
   clone_url?: string;
   ssh_url?: string;
@@ -293,6 +294,12 @@ export interface RawRepository {
   created_at?: string | null;
   updated_at?: string | null;
   pushed_at?: string | null;
+  stargazers_count?: number;
+  forks_count?: number;
+  fork?: boolean;
+  language?: string | null;
+  topics?: string[];
+  open_issues_count?: number;
 }
 
 export function toRepositoryDTO(raw: RawRepository): RepositoryDTO {
@@ -315,6 +322,12 @@ export function toRepositoryDTO(raw: RawRepository): RepositoryDTO {
     createdAt: raw.created_at ?? "",
     updatedAt: raw.updated_at ?? "",
     pushedAt: raw.pushed_at ?? null,
+    stars: raw.stargazers_count ?? 0,
+    forks: raw.forks_count ?? 0,
+    isFork: raw.fork ?? false,
+    language: raw.language ?? null,
+    topics: raw.topics ?? [],
+    openIssues: raw.open_issues_count ?? 0,
   };
 }
 
@@ -391,9 +404,22 @@ export function combineChecksState(
 }
 
 /**
+ * GitHub's search endpoints (code and repository search) always require
+ * authentication, unlike most read endpoints. Recognize the resulting 401 so
+ * callers get a clear, actionable error instead of Octokit's generic
+ * "Requires authentication".
+ */
+function isUnauthenticatedSearchError(err: unknown): boolean {
+  const e = err as { status?: number; message?: string };
+  return e?.status === 401 || /requires authentication/i.test(e?.message ?? "");
+}
+
+/**
  * Default GitHub port backed by Octokit. The client is constructed lazily on
  * first use, so importing the package never requires a GITHUB_TOKEN (reads on
- * public repos work unauthenticated, subject to rate limits).
+ * public repos work unauthenticated, subject to rate limits). Search is the
+ * exception: `search.code` and `search.repos` require a token even for public
+ * repos, so those two methods rethrow a clearer error on 401.
  */
 export function octokitPort(): GitHubPort {
   let client: Octokit | undefined;
@@ -500,12 +526,34 @@ export function octokitPort(): GitHubPort {
       return { workflowId, ref, dispatched: true };
     },
     async searchCode(query, limit) {
-      const { data } = await get().search.code({ q: query, per_page: limit });
-      return data.items.slice(0, limit).map((item) => ({
-        repo: item.repository.full_name,
-        path: item.path,
-        url: item.html_url,
-      }));
+      try {
+        const { data } = await get().search.code({ q: query, per_page: limit });
+        return data.items.slice(0, limit).map((item) => ({
+          repo: item.repository.full_name,
+          path: item.path,
+          url: item.html_url,
+        }));
+      } catch (err: unknown) {
+        if (isUnauthenticatedSearchError(err)) {
+          throw new Error(
+            "GitHub search requires GITHUB_TOKEN (code and repository search are authenticated endpoints)",
+          );
+        }
+        throw err;
+      }
+    },
+    async searchRepositories(query, limit) {
+      try {
+        const { data } = await get().search.repos({ q: query, per_page: limit, sort: "stars" });
+        return data.items.slice(0, limit).map(toRepositoryDTO);
+      } catch (err: unknown) {
+        if (isUnauthenticatedSearchError(err)) {
+          throw new Error(
+            "GitHub search requires GITHUB_TOKEN (code and repository search are authenticated endpoints)",
+          );
+        }
+        throw err;
+      }
     },
     async createIssue(owner, repo, input) {
       const { data } = await get().issues.create({

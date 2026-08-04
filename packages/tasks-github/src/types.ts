@@ -257,6 +257,12 @@ export interface RepositoryDTO {
   createdAt: string;
   updatedAt: string;
   pushedAt: string | null;
+  stars: number;
+  forks: number;
+  isFork: boolean;
+  language: string | null;
+  topics: string[];
+  openIssues: number;
 }
 
 export interface GetRepositoryInput {
@@ -432,4 +438,10 @@ export interface CodeHitDTO {
   path: string;
   /** html_url of the file. */
   url: string;
+}
+
+export interface SearchRepositoriesInput {
+  query: string;
+  /** Max repositories to return. Default 30. */
+  limit?: number;
 }
