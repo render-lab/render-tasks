@@ -68,9 +68,12 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
     addLabels: vi.fn(async () => {}),
     openPR: vi.fn(async () => ({
       number: 0,
+      title: "",
       url: "",
       state: "open",
       merged: false,
+      mergedAt: null,
+      author: null,
       head: "",
       base: "",
     })),
@@ -90,6 +93,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
     updateIssue: vi.fn(async () => issue),
     getPR: vi.fn(async () => ({
       number: 0,
+      title: "",
       url: "",
       state: "open",
       merged: false,
@@ -97,6 +101,12 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
       draft: false,
       head: "",
       base: "",
+      author: null,
+      mergedAt: null,
+      mergedBy: null,
+      additions: 0,
+      deletions: 0,
+      comments: 0,
     })),
     getFileContents: vi.fn(async () => ({
       path: "",
@@ -174,9 +184,12 @@ describe("openPRImpl", () => {
   it("parses the repo and delegates to the port, returning the DTO", async () => {
     const dto = {
       number: 12,
+      title: "Add thing",
       url: "https://github.com/o/r/pull/12",
       state: "open",
       merged: false,
+      mergedAt: null,
+      author: "octocat",
       head: "feature",
       base: "main",
     };
@@ -365,6 +378,7 @@ describe("getPRImpl", () => {
   it("delegates the PR number and returns the detail DTO", async () => {
     const dto = {
       number: 12,
+      title: "Add feature",
       url: "https://github.com/o/r/pull/12",
       state: "open",
       merged: false,
@@ -372,6 +386,12 @@ describe("getPRImpl", () => {
       draft: false,
       head: "feature",
       base: "main",
+      author: "octocat",
+      mergedAt: null,
+      mergedBy: null,
+      additions: 10,
+      deletions: 2,
+      comments: 1,
     };
     const getPR = vi.fn(async () => dto);
     const github = stubPort({ getPR });
@@ -638,7 +658,17 @@ describe("deleteBranchImpl", () => {
 describe("listPRsImpl", () => {
   it("parses the repo and forwards the filters", async () => {
     const listPRs = vi.fn(async () => [
-      { number: 7, url: "u", state: "open", merged: false, head: "topic", base: "main" },
+      {
+        number: 7,
+        title: "Topic",
+        url: "u",
+        state: "open",
+        merged: false,
+        mergedAt: null,
+        author: "octocat",
+        head: "topic",
+        base: "main",
+      },
     ]);
     const res = await listPRsImpl(
       { repo: "o/r", head: "topic", state: "open" },

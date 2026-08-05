@@ -73,16 +73,19 @@ describe("toPullRequestDetailDTO", () => {
     expect(
       toPullRequestDetailDTO({
         number: 12,
+        title: "Add feature",
         html_url: "https://github.com/o/r/pull/12",
         state: "open",
         merged: false,
         mergeable: true,
         draft: true,
+        user: { login: "octocat" },
         head: { ref: "feature" },
         base: { ref: "main" },
       }),
     ).toEqual({
       number: 12,
+      title: "Add feature",
       url: "https://github.com/o/r/pull/12",
       state: "open",
       merged: false,
@@ -90,6 +93,37 @@ describe("toPullRequestDetailDTO", () => {
       draft: true,
       head: "feature",
       base: "main",
+      author: "octocat",
+      mergedAt: null,
+      mergedBy: null,
+      additions: 0,
+      deletions: 0,
+      comments: 0,
+    });
+  });
+
+  it("surfaces merge analytics for a merged PR", () => {
+    const dto = toPullRequestDetailDTO({
+      number: 7,
+      title: "Ship it",
+      html_url: "u",
+      state: "closed",
+      merged: true,
+      merged_at: "2026-08-01T12:00:00Z",
+      merged_by: { login: "merger" },
+      additions: 42,
+      deletions: 9,
+      comments: 3,
+      head: { ref: "h" },
+      base: { ref: "b" },
+    });
+    expect(dto).toMatchObject({
+      merged: true,
+      mergedAt: "2026-08-01T12:00:00Z",
+      mergedBy: "merger",
+      additions: 42,
+      deletions: 9,
+      comments: 3,
     });
   });
 
