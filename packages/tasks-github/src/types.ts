@@ -53,10 +53,16 @@ export interface OpenPRInput {
 /** A GitHub pull request, flattened to the fields a workflow needs. */
 export interface PullRequestDTO {
   number: number;
+  /** PR title. */
+  title: string;
   /** html_url of the PR. */
   url: string;
   state: string;
   merged: boolean;
+  /** ISO 8601 merge timestamp, or null if the PR is not merged. */
+  mergedAt: string | null;
+  /** Login of the PR author, or null. */
+  author: string | null;
   /** Head branch ref. */
   head: string;
   /** Base branch ref. */
@@ -177,9 +183,12 @@ export interface GetPRInput {
   number: number;
 }
 
-/** A pull request, flattened to the review-relevant fields a workflow needs. */
+/** A pull request, flattened to the review- and analytics-relevant fields a
+ * workflow needs. */
 export interface PullRequestDetailDTO {
   number: number;
+  /** PR title. */
+  title: string;
   /** html_url of the PR. */
   url: string;
   state: string;
@@ -191,6 +200,18 @@ export interface PullRequestDetailDTO {
   head: string;
   /** Base branch ref. */
   base: string;
+  /** Login of the PR author, or null. */
+  author: string | null;
+  /** ISO 8601 merge timestamp, or null if the PR is not merged. */
+  mergedAt: string | null;
+  /** Login of the user who merged the PR, or null if not merged. */
+  mergedBy: string | null;
+  /** Lines added by the PR. */
+  additions: number;
+  /** Lines deleted by the PR. */
+  deletions: number;
+  /** Number of issue comments on the PR. */
+  comments: number;
 }
 
 export interface GetFileContentsInput {

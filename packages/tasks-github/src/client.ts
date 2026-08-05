@@ -236,21 +236,29 @@ export function toIssueDTO(raw: RawIssue): IssueDTO {
 
 export interface RawPullRequest {
   number: number;
+  title?: string;
   html_url: string;
   state: string;
   merged?: boolean;
+  merged_at?: string | null;
+  merged_by?: { login: string } | null;
   mergeable?: boolean | null;
   draft?: boolean;
+  additions?: number;
+  deletions?: number;
+  comments?: number;
+  user?: { login: string } | null;
   head: { ref: string };
   base: { ref: string };
 }
 
-/** Flatten an Octokit pull request into our review-relevant DTO. */
+/** Flatten an Octokit pull request into our review- and analytics-relevant DTO. */
 export function toPullRequestDetailDTO(
   raw: RawPullRequest,
 ): PullRequestDetailDTO {
   return {
     number: raw.number,
+    title: raw.title ?? "",
     url: raw.html_url,
     state: raw.state,
     merged: raw.merged ?? false,
@@ -258,6 +266,12 @@ export function toPullRequestDetailDTO(
     draft: raw.draft ?? false,
     head: raw.head.ref,
     base: raw.base.ref,
+    author: raw.user?.login ?? null,
+    mergedAt: raw.merged_at ?? null,
+    mergedBy: raw.merged_by?.login ?? null,
+    additions: raw.additions ?? 0,
+    deletions: raw.deletions ?? 0,
+    comments: raw.comments ?? 0,
   };
 }
 
@@ -467,9 +481,12 @@ export function octokitPort(): GitHubPort {
       });
       return {
         number: data.number,
+        title: data.title,
         url: data.html_url,
         state: data.state,
         merged: data.merged ?? false,
+        mergedAt: data.merged_at ?? null,
+        author: data.user?.login ?? null,
         head: data.head.ref,
         base: data.base.ref,
       };
@@ -805,9 +822,12 @@ export function octokitPort(): GitHubPort {
       });
       return data.map((raw) => ({
         number: raw.number,
+        title: raw.title,
         url: raw.html_url,
         state: raw.state,
         merged: raw.merged_at != null,
+        mergedAt: raw.merged_at ?? null,
+        author: raw.user?.login ?? null,
         head: raw.head.ref,
         base: raw.base.ref,
       }));
