@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import type { CancelStatementInput, CancelStatementResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { CancelStatementInput, CancelStatementResult } from "./types.js";
  * cancel never errors.
  */
 export async function cancelStatementImpl(
+  ctx: TaskContext,
   input: CancelStatementInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<CancelStatementResult> {

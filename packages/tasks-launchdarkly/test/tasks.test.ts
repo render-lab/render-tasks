@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createFlagImpl } from "../src/createFlag.js";
 import { getFlagImpl } from "../src/getFlag.js";
@@ -83,6 +84,7 @@ describe("flag tasks", () => {
     const deps = fakeDeps({ createFlag });
     await expect(
       createFlagImpl(
+        fakeCtx(),
         { projectKey: "default", flagKey: "release-x", name: "Release X", variations: [] },
         deps,
       ),
@@ -95,7 +97,7 @@ describe("flag tasks", () => {
       name: "Release X",
       variations: [{ value: true }, { value: false }],
     };
-    await expect(createFlagImpl(input, deps)).resolves.toEqual(flag);
+    await expect(createFlagImpl(fakeCtx(), input, deps)).resolves.toEqual(flag);
     expect(createFlag).toHaveBeenCalledTimes(1);
     expect(createFlag).toHaveBeenCalledWith(input);
   });
@@ -104,7 +106,7 @@ describe("flag tasks", () => {
     const getFlag = vi.fn(async () => flag);
     const deps = fakeDeps({ getFlag });
     const input = { projectKey: "default", flagKey: "release-x" };
-    await expect(getFlagImpl(input, deps)).resolves.toEqual(flag);
+    await expect(getFlagImpl(fakeCtx(), input, deps)).resolves.toEqual(flag);
     expect(getFlag).toHaveBeenCalledWith(input);
   });
 
@@ -120,7 +122,7 @@ describe("flag tasks", () => {
       environmentKey: "production",
       enabled: true,
     };
-    const result = await setFlagEnabledImpl(input, deps);
+    const result = await setFlagEnabledImpl(fakeCtx(), input, deps);
     expect(result.environments.production?.on).toBe(true);
     expect(setFlagEnabled).toHaveBeenCalledWith(input);
   });
@@ -130,6 +132,7 @@ describe("flag tasks", () => {
     const deps = fakeDeps({ setFlagRollout });
     await expect(
       setFlagRolloutImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -141,6 +144,7 @@ describe("flag tasks", () => {
     ).rejects.toThrow(/total exactly 100000/);
     await expect(
       setFlagRolloutImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -161,7 +165,7 @@ describe("flag tasks", () => {
         { variationId: "v-false", weight: 70_000 },
       ],
     };
-    await expect(setFlagRolloutImpl(input, deps)).resolves.toEqual(flag);
+    await expect(setFlagRolloutImpl(fakeCtx(), input, deps)).resolves.toEqual(flag);
     expect(setFlagRollout).toHaveBeenCalledWith(input);
   });
 
@@ -170,6 +174,7 @@ describe("flag tasks", () => {
     const deps = fakeDeps({ addFlagTarget });
     await expect(
       addFlagTargetImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -190,7 +195,7 @@ describe("flag tasks", () => {
       values: ["user-1"],
       contextKind: "user",
     };
-    await addFlagTargetImpl(input, deps);
+    await addFlagTargetImpl(fakeCtx(), input, deps);
     expect(addFlagTarget).toHaveBeenCalledWith(input);
   });
 
@@ -199,6 +204,7 @@ describe("flag tasks", () => {
     const deps = fakeDeps({ removeFlagTarget });
     await expect(
       removeFlagTargetImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -219,7 +225,7 @@ describe("flag tasks", () => {
       values: ["user-1"],
       contextKind: "user",
     };
-    await removeFlagTargetImpl(input, deps);
+    await removeFlagTargetImpl(fakeCtx(), input, deps);
     expect(removeFlagTarget).toHaveBeenCalledWith(input);
   });
 });
@@ -230,6 +236,7 @@ describe("approval tasks", () => {
     const deps = fakeDeps({ createApprovalRequest });
     await expect(
       createApprovalRequestImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -249,7 +256,7 @@ describe("approval tasks", () => {
       description: "Turn on release X",
       instructions: [{ kind: "turnFlagOn" as const }],
     };
-    await expect(createApprovalRequestImpl(input, deps)).resolves.toEqual(approval);
+    await expect(createApprovalRequestImpl(fakeCtx(), input, deps)).resolves.toEqual(approval);
     expect(createApprovalRequest).toHaveBeenCalledTimes(1);
     expect(createApprovalRequest).toHaveBeenCalledWith(input);
   });
@@ -258,7 +265,7 @@ describe("approval tasks", () => {
     const getApprovalRequest = vi.fn(async () => approval);
     const deps = fakeDeps({ getApprovalRequest });
     await expect(
-      getApprovalRequestImpl({ approvalRequestId: "apr-1" }, deps),
+      getApprovalRequestImpl(fakeCtx(), { approvalRequestId: "apr-1" }, deps),
     ).resolves.toEqual(approval);
     expect(getApprovalRequest).toHaveBeenCalledWith("apr-1");
   });
@@ -268,6 +275,7 @@ describe("approval tasks", () => {
     const deps = fakeDeps({ reviewApprovalRequest });
     await expect(
       reviewApprovalRequestImpl(
+        fakeCtx(),
         { approvalRequestId: "apr-1", kind: "comment" },
         deps,
       ),
@@ -279,7 +287,7 @@ describe("approval tasks", () => {
       kind: "approve" as const,
       comment: "ship it",
     };
-    await reviewApprovalRequestImpl(input, deps);
+    await reviewApprovalRequestImpl(fakeCtx(), input, deps);
     expect(reviewApprovalRequest).toHaveBeenCalledTimes(1);
     expect(reviewApprovalRequest).toHaveBeenCalledWith(input);
   });
@@ -291,10 +299,10 @@ describe("approval tasks", () => {
       .mockResolvedValueOnce({ ...approval, reviewStatus: "approved" as const });
     const deps = fakeDeps({ getApprovalRequest });
     await expect(
-      awaitApprovalImpl({ approvalRequestId: "apr-1" }, deps),
+      awaitApprovalImpl(fakeCtx(), { approvalRequestId: "apr-1" }, deps),
     ).rejects.toThrow(/still pending/);
     await expect(
-      awaitApprovalImpl({ approvalRequestId: "apr-1" }, deps),
+      awaitApprovalImpl(fakeCtx(), { approvalRequestId: "apr-1" }, deps),
     ).resolves.toEqual({ approvalRequestId: "apr-1", reviewStatus: "approved" });
   });
 
@@ -306,7 +314,7 @@ describe("approval tasks", () => {
       })),
     });
     await expect(
-      awaitApprovalImpl({ approvalRequestId: "apr-1" }, declined),
+      awaitApprovalImpl(fakeCtx(), { approvalRequestId: "apr-1" }, declined),
     ).rejects.toThrow(/was declined/);
 
     const failed = fakeDeps({
@@ -316,7 +324,7 @@ describe("approval tasks", () => {
       })),
     });
     await expect(
-      awaitApprovalImpl({ approvalRequestId: "apr-1" }, failed),
+      awaitApprovalImpl(fakeCtx(), { approvalRequestId: "apr-1" }, failed),
     ).rejects.toThrow(/failed to apply/);
   });
 
@@ -327,7 +335,7 @@ describe("approval tasks", () => {
     }));
     const deps = fakeDeps({ applyApprovalRequest });
     await expect(
-      applyApprovalRequestImpl({ approvalRequestId: "apr-1" }, deps),
+      applyApprovalRequestImpl(fakeCtx(), { approvalRequestId: "apr-1" }, deps),
     ).resolves.toEqual({ approvalRequestId: "apr-1", status: "completed" });
     expect(applyApprovalRequest).toHaveBeenCalledTimes(1);
     expect(applyApprovalRequest).toHaveBeenCalledWith("apr-1");
@@ -340,6 +348,7 @@ describe("scheduled changes", () => {
     const deps = fakeDeps({ scheduleFlagChange });
     await expect(
       scheduleFlagChangeImpl(
+        fakeCtx(),
         {
           projectKey: "default",
           flagKey: "release-x",
@@ -359,7 +368,7 @@ describe("scheduled changes", () => {
       executionDate: "2026-07-14T00:00:00Z",
       instructions: [{ kind: "turnFlagOn" as const }],
     };
-    await expect(scheduleFlagChangeImpl(input, deps)).resolves.toEqual(
+    await expect(scheduleFlagChangeImpl(fakeCtx(), input, deps)).resolves.toEqual(
       scheduledChange,
     );
     expect(scheduleFlagChange).toHaveBeenCalledTimes(1);

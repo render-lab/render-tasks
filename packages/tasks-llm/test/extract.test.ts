@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { extractImpl } from "../src/extract.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -36,6 +37,7 @@ function memLedger() {
 describe("extractImpl", () => {
   it("parses the JSON object the model returns", async () => {
     const res = await extractImpl(
+      fakeCtx(),
       { text: "Jane Doe, age 34", schema: { name: "string", age: "number" } },
       { chat: reply('{"name":"Jane Doe","age":34}') },
     );
@@ -45,6 +47,7 @@ describe("extractImpl", () => {
 
   it("parses JSON wrapped in code fences", async () => {
     const res = await extractImpl(
+      fakeCtx(),
       { text: "x", schema: { ok: "boolean" } },
       { chat: reply('```json\n{"ok":true}\n```') },
     );
@@ -54,6 +57,7 @@ describe("extractImpl", () => {
   it("carries the schema shape and text into the prompt", async () => {
     let seen = "";
     await extractImpl(
+      fakeCtx(),
       { text: "invoice body", schema: { total: "number" }, instructions: "amounts only" },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -70,6 +74,7 @@ describe("extractImpl", () => {
   it("throws a clear error when nothing parses", async () => {
     await expect(
       extractImpl(
+        fakeCtx(),
         { text: "x", schema: { a: "string" } },
         { chat: reply("I could not extract anything.") },
       ),
@@ -82,9 +87,10 @@ describe("extractImpl", () => {
       seen = req.maxTokens;
       return { text: "{}", model: "m", provider: "anthropic" };
     };
-    await extractImpl({ text: "x", schema: { a: "string" } }, { chat: capture });
+    await extractImpl(fakeCtx(), { text: "x", schema: { a: "string" } }, { chat: capture });
     expect(seen).toBe(1024);
     await extractImpl(
+      fakeCtx(),
       { text: "x", schema: { a: "string" }, maxTokens: 8000 },
       { chat: capture },
     );
@@ -100,6 +106,7 @@ describe("extractImpl", () => {
       }),
     );
     await extractImpl(
+      fakeCtx(),
       { text: "x", schema: { a: "string" }, model: "openai/gpt-4o" },
       { chat: spy },
     );
@@ -110,6 +117,7 @@ describe("extractImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await extractImpl(
+      fakeCtx(),
       { text: "t", schema: { a: "string" }, model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage('{"a":"x"}') },
     );
@@ -124,6 +132,7 @@ describe("extractImpl", () => {
     const { port, pushed } = memLedger();
     await expect(
       extractImpl(
+        fakeCtx(),
         {
           text: "x",
           schema: { a: "string" },
@@ -142,6 +151,7 @@ describe("extractImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await extractImpl(
+      fakeCtx(),
       {
         text: "t",
         schema: { a: "string" },

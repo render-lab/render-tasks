@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_AWAIT_PREDICTION_RETRY } from "./retry.js";
 import type { AwaitPredictionInput, AwaitPredictionResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitPredictionInput, AwaitPredictionResult } from "./types.js";
  * return only the succeeded state. Status handling is exhaustive.
  */
 export async function awaitPredictionImpl(
+  ctx: TaskContext,
   input: AwaitPredictionInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<AwaitPredictionResult> {

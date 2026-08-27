@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
@@ -21,6 +21,7 @@ export const DEFAULT_MODERATION_CATEGORIES = [
  * classifyImpl for the export rationale.
  */
 export async function moderateImpl(
+  ctx: TaskContext,
   input: ModerateInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<ModerateResult> {

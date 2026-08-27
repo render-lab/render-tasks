@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import type { QueryInput, StatementResult } from "./types.js";
@@ -14,6 +14,7 @@ const DEFAULT_MAX_ROWS = 10_000;
  * trimmed to maxRows so a single query task can never return an unbounded set.
  */
 export async function queryImpl(
+  ctx: TaskContext,
   input: QueryInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<StatementResult> {

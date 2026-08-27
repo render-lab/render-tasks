@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HubspotDeps } from "./client.js";
 import { HUBSPOT_RETRY } from "./retry.js";
 import type { CreateTaskInput, CreateTaskResult } from "./types.js";
 
 /** Raw implementation of hubspot.createTask. */
 export async function createTaskImpl(
+  ctx: TaskContext,
   input: CreateTaskInput,
   deps: HubspotDeps = defaultDeps,
 ): Promise<CreateTaskResult> {

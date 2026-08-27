@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { sendMessageImpl } from "../src/sendMessage.js";
 import { getMessageImpl } from "../src/getMessage.js";
@@ -85,7 +86,7 @@ describe("sendMessageImpl", () => {
     const sendMessage = vi.fn(async () => message);
     const d = deps({ sendMessage });
     const input = { to: "+15550002222", body: "hi", from: "+15550001111" };
-    await expect(sendMessageImpl(input, d)).resolves.toEqual(message);
+    await expect(sendMessageImpl(fakeCtx(), input, d)).resolves.toEqual(message);
     expect(sendMessage).toHaveBeenCalledTimes(1);
     expect(sendMessage).toHaveBeenCalledWith(input);
   });
@@ -99,7 +100,7 @@ describe("sendMessageImpl", () => {
       messagingServiceSid: "MG1",
       sendAt: "2026-07-13T09:00:00Z",
     };
-    await sendMessageImpl(input, d);
+    await sendMessageImpl(fakeCtx(), input, d);
     expect(sendMessage).toHaveBeenCalledWith(input);
   });
 });
@@ -107,7 +108,7 @@ describe("sendMessageImpl", () => {
 describe("getMessageImpl", () => {
   it("fetches by SID", async () => {
     const getMessage = vi.fn(async () => message);
-    await expect(getMessageImpl({ messageSid: "SM1" }, deps({ getMessage }))).resolves.toEqual(
+    await expect(getMessageImpl(fakeCtx(), { messageSid: "SM1" }, deps({ getMessage }))).resolves.toEqual(
       message,
     );
     expect(getMessage).toHaveBeenCalledWith("SM1");
@@ -116,7 +117,7 @@ describe("getMessageImpl", () => {
 
 describe("listMessagesImpl", () => {
   it("preserves the explicit next page token", async () => {
-    const page = await listMessagesImpl({ pageSize: 50 }, deps());
+    const page = await listMessagesImpl(fakeCtx(), { pageSize: 50 }, deps());
     expect(page.messages).toHaveLength(1);
     expect(page.nextPageToken).toBe("PAnext");
   });
@@ -133,7 +134,7 @@ describe("awaitMessageDeliveryImpl", () => {
   ] as const)("accepts target %s at status %s", async (target, status) => {
     const d = depsWithMessage({ ...message, status });
     await expect(
-      awaitMessageDeliveryImpl({ messageSid: "SM1", target }, d),
+      awaitMessageDeliveryImpl(fakeCtx(), { messageSid: "SM1", target }, d),
     ).resolves.toMatchObject({ sid: "SM1", status });
   });
 
@@ -142,7 +143,7 @@ describe("awaitMessageDeliveryImpl", () => {
     async (status) => {
       const d = depsWithMessage({ ...message, status });
       await expect(
-        awaitMessageDeliveryImpl({ messageSid: "SM1", target: "delivered" }, d),
+        awaitMessageDeliveryImpl(fakeCtx(), { messageSid: "SM1", target: "delivered" }, d),
       ).rejects.toThrow("waiting for delivered");
     },
   );
@@ -150,7 +151,7 @@ describe("awaitMessageDeliveryImpl", () => {
   it("re-polls when the status has not yet reached the target", async () => {
     const d = depsWithMessage({ ...message, status: "sent" });
     await expect(
-      awaitMessageDeliveryImpl({ messageSid: "SM1", target: "read" }, d),
+      awaitMessageDeliveryImpl(fakeCtx(), { messageSid: "SM1", target: "read" }, d),
     ).rejects.toThrow("Twilio message SM1 is sent; waiting for read.");
   });
 
@@ -164,7 +165,7 @@ describe("awaitMessageDeliveryImpl", () => {
         errorMessage: "Unknown error",
       });
       await expect(
-        awaitMessageDeliveryImpl({ messageSid: "SM1", target: "delivered" }, d),
+        awaitMessageDeliveryImpl(fakeCtx(), { messageSid: "SM1", target: "delivered" }, d),
       ).rejects.toThrow(/terminal status .*errorCode=30008.*errorMessage=Unknown error/);
     },
   );
@@ -172,7 +173,7 @@ describe("awaitMessageDeliveryImpl", () => {
   it("rejects inbound messages", async () => {
     const d = depsWithMessage({ ...message, status: "received" });
     await expect(
-      awaitMessageDeliveryImpl({ messageSid: "SM1", target: "delivered" }, d),
+      awaitMessageDeliveryImpl(fakeCtx(), { messageSid: "SM1", target: "delivered" }, d),
     ).rejects.toThrow("inbound");
   });
 });
@@ -181,6 +182,7 @@ describe("cancelScheduledMessageImpl", () => {
   it("returns canceled: true and the canceled message", async () => {
     const cancelScheduledMessage = vi.fn(async () => ({ ...message, status: "canceled" as const }));
     const result = await cancelScheduledMessageImpl(
+      fakeCtx(),
       { messageSid: "SM1" },
       deps({ cancelScheduledMessage }),
     );
@@ -197,7 +199,7 @@ describe("replyToConversationImpl", () => {
     const replyToConversation = vi.fn(async () => conversationMessage);
     const input = { conversationSid: "CH1", author: "agent", body: "reply" };
     await expect(
-      replyToConversationImpl(input, deps({ replyToConversation })),
+      replyToConversationImpl(fakeCtx(), input, deps({ replyToConversation })),
     ).resolves.toEqual(conversationMessage);
     expect(replyToConversation).toHaveBeenCalledTimes(1);
     expect(replyToConversation).toHaveBeenCalledWith(input);
@@ -206,7 +208,7 @@ describe("replyToConversationImpl", () => {
 
 describe("listConversationMessagesImpl", () => {
   it("preserves the explicit next page token", async () => {
-    const page = await listConversationMessagesImpl({ conversationSid: "CH1" }, deps());
+    const page = await listConversationMessagesImpl(fakeCtx(), { conversationSid: "CH1" }, deps());
     expect(page.messages).toHaveLength(1);
     expect(page.nextPageToken).toBe("PBnext");
   });
@@ -217,7 +219,7 @@ describe("startVerificationImpl", () => {
     const startVerification = vi.fn(async () => verification);
     const input = { to: "+15550002222", channel: "sms" as const };
     await expect(
-      startVerificationImpl(input, deps({ startVerification })),
+      startVerificationImpl(fakeCtx(), input, deps({ startVerification })),
     ).resolves.toEqual(verification);
     expect(startVerification).toHaveBeenCalledTimes(1);
     expect(startVerification).toHaveBeenCalledWith(input);
@@ -232,7 +234,7 @@ describe("checkVerificationImpl", () => {
       valid: true,
     }));
     const input = { to: "+15550002222", code: "123456" };
-    const result = await checkVerificationImpl(input, deps({ checkVerification }));
+    const result = await checkVerificationImpl(fakeCtx(), input, deps({ checkVerification }));
     expect(result).toMatchObject({ status: "approved", valid: true });
     expect(checkVerification).toHaveBeenCalledTimes(1);
     expect(checkVerification).toHaveBeenCalledWith(input);

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_NO_RETRY } from "./retry.js";
 import type { AssetResult, ReplaceAssetInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { AssetResult, ReplaceAssetInput } from "./types.js";
  * never uses find-or-create behavior.
  */
 export async function replaceAssetImpl(
+  ctx: TaskContext,
   input: ReplaceAssetInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<AssetResult> {

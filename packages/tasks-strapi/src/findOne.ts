@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { FindOneInput, FindOneResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { FindOneInput, FindOneResult } from "./types.js";
  * is safe.
  */
 export async function findOneImpl(
+  ctx: TaskContext,
   input: FindOneInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<FindOneResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type KvDeps } from "./client.js";
 import { KV_RETRY } from "./retry.js";
 import type { LockInput, LockResult, UnlockInput, UnlockResult } from "./types.js";
@@ -10,7 +10,7 @@ import type { LockInput, LockResult, UnlockInput, UnlockResult } from "./types.j
  * after `ttlSeconds` so a crashed holder can't deadlock. The dedupe/idempotency
  * guard for workflows. Pair with `kv.unlock` and a unique `token` per holder.
  */
-export async function lockImpl(input: LockInput, deps: KvDeps = defaultDeps): Promise<LockResult> {
+export async function lockImpl(ctx: TaskContext, input: LockInput, deps: KvDeps = defaultDeps): Promise<LockResult> {
   const acquired = await deps.kv.setNx(input.key, input.token, input.ttlSeconds);
   return { acquired };
 }
@@ -26,6 +26,7 @@ export const lock = task({ name: "kv.lock", retry: KV_RETRY }, lockImpl);
  * new holder's lock.
  */
 export async function unlockImpl(
+  ctx: TaskContext,
   input: UnlockInput,
   deps: KvDeps = defaultDeps,
 ): Promise<UnlockResult> {

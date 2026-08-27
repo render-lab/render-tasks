@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { StartReviewInput, StartReviewResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { StartReviewInput, StartReviewResult } from "./types.js";
  * before assignment. Bounded to 1..1000 runs per call.
  */
 export async function startReviewImpl(
+  ctx: TaskContext,
   input: StartReviewInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<StartReviewResult> {

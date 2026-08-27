@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { buildProperties, defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
 import { chunkBlocks, markdownToBlocks } from "./markdown.js";
 import { NOTION_RETRY } from "./retry.js";
@@ -13,6 +13,7 @@ import type { PageDTO, UpsertPageInput } from "./types.js";
  * never appends the body twice. Use notion.appendBlock to add content explicitly.
  */
 export async function upsertPageImpl(
+  ctx: TaskContext,
   input: UpsertPageInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<PageDTO> {

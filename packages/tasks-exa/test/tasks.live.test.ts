@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { searchImpl } from "../src/search.js";
 
@@ -5,7 +6,7 @@ import { searchImpl } from "../src/search.js";
 // this suite is skipped unless RUN_LIVE=1 and a real EXA_API_KEY are set.
 describe.skipIf(!process.env.RUN_LIVE)("exa live", () => {
   it("searches through the default port with a bounded result", async () => {
-    const result = await searchImpl({
+    const result = await searchImpl(fakeCtx(), {
       query: "Render Workflows",
       numResults: 1,
       maxContentChars: 20_000,

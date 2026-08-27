@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { applyLabelsImpl } from "../src/applyLabels.js";
 import { listNewIssuesImpl } from "../src/listNewIssues.js";
@@ -151,6 +152,7 @@ describe("listNewIssuesImpl", () => {
     const github = stubPort({ listIssues });
 
     const res = await listNewIssuesImpl(
+      fakeCtx(),
       { repo: "render-lab/demo", sinceISO: "2026-07-01T00:00:00Z" },
       { github },
     );
@@ -171,6 +173,7 @@ describe("applyLabelsImpl", () => {
     const github = stubPort({ addLabels });
 
     const res = await applyLabelsImpl(
+      fakeCtx(),
       { repo: "a/b", issueNumber: 42, labels: ["bug", "p1"] },
       { github },
     );
@@ -197,6 +200,7 @@ describe("openPRImpl", () => {
     const github = stubPort({ openPR });
 
     const res = await openPRImpl(
+      fakeCtx(),
       { repo: "o/r", title: "Add thing", head: "feature", base: "main", body: "why" },
       { github },
     );
@@ -218,6 +222,7 @@ describe("reviewPRImpl", () => {
     const github = stubPort({ reviewPR });
 
     const res = await reviewPRImpl(
+      fakeCtx(),
       { repo: "o/r", number: 7, event: "APPROVE", body: "lgtm" },
       { github },
     );
@@ -231,6 +236,7 @@ describe("reviewPRImpl", () => {
     const comments = [{ path: "content/a.md", position: 3, body: "check this claim" }];
 
     await reviewPRImpl(
+      fakeCtx(),
       { repo: "o/r", number: 7, event: "COMMENT", body: "summary", comments },
       { github: stubPort({ reviewPR }) },
     );
@@ -243,7 +249,7 @@ describe("mergeWhenGreenImpl", () => {
   it("throws (to trigger durable retry) while checks are pending", async () => {
     const port = { getPRChecksState: vi.fn(async () => "pending"), mergePR: vi.fn() } as any;
     await expect(
-      mergeWhenGreenImpl({ repo: "o/r", number: 7 }, { github: port }),
+      mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port }),
     ).rejects.toThrow(/pending/i);
     expect(port.mergePR).not.toHaveBeenCalled();
   });
@@ -252,19 +258,19 @@ describe("mergeWhenGreenImpl", () => {
       getPRChecksState: vi.fn(async () => "green"),
       mergePR: vi.fn(async () => ({ number: 7, merged: true, state: "closed", sha: "abc" })),
     } as any;
-    const res = await mergeWhenGreenImpl({ repo: "o/r", number: 7 }, { github: port });
+    const res = await mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port });
     expect(res).toEqual({ number: 7, merged: true, state: "closed", sha: "abc" });
   });
   it("throws on failing checks so a human is alerted (no silent merge)", async () => {
     const port = { getPRChecksState: vi.fn(async () => "failing"), mergePR: vi.fn() } as any;
     await expect(
-      mergeWhenGreenImpl({ repo: "o/r", number: 7 }, { github: port }),
+      mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port }),
     ).rejects.toThrow(/failing/i);
   });
   it("defaults the merge method to 'merge'", async () => {
     const mergePR = vi.fn(async () => ({ number: 7, merged: true, state: "closed" }));
     const github = stubPort({ getPRChecksState: vi.fn(async () => "green" as const), mergePR });
-    await mergeWhenGreenImpl({ repo: "o/r", number: 7 }, { github });
+    await mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github });
     expect(mergePR).toHaveBeenCalledWith("o", "r", 7, "merge");
   });
 });
@@ -279,6 +285,7 @@ describe("dispatchWorkflowImpl", () => {
     const github = stubPort({ dispatchWorkflow });
 
     const res = await dispatchWorkflowImpl(
+      fakeCtx(),
       { repo: "o/r", workflowId: "ci.yml", ref: "main", inputs: { env: "prod" } },
       { github },
     );
@@ -296,7 +303,7 @@ describe("searchCodeImpl", () => {
     const searchCode = vi.fn(async () => [hit]);
     const github = stubPort({ searchCode });
 
-    const res = await searchCodeImpl({ query: "TODO" }, { github });
+    const res = await searchCodeImpl(fakeCtx(), { query: "TODO" }, { github });
 
     expect(searchCode).toHaveBeenCalledWith("TODO", 30);
     expect(res).toEqual([hit]);
@@ -310,6 +317,7 @@ describe("createIssueImpl", () => {
     const github = stubPort({ createIssue });
 
     const res = await createIssueImpl(
+      fakeCtx(),
       { repo: "o/r", title: "New bug", body: "steps", labels: ["bug"], assignees: ["alice"] },
       { github },
     );
@@ -330,7 +338,7 @@ describe("getIssueImpl", () => {
     const getIssue = vi.fn(async () => fetched);
     const github = stubPort({ getIssue });
 
-    const res = await getIssueImpl({ repo: "o/r", number: 9 }, { github });
+    const res = await getIssueImpl(fakeCtx(), { repo: "o/r", number: 9 }, { github });
 
     expect(getIssue).toHaveBeenCalledWith("o", "r", 9);
     expect(res).toEqual(fetched);
@@ -344,6 +352,7 @@ describe("commentOnIssueImpl", () => {
     const github = stubPort({ commentOnIssue });
 
     const res = await commentOnIssueImpl(
+      fakeCtx(),
       { repo: "o/r", number: 9, body: "on it" },
       { github },
     );
@@ -360,6 +369,7 @@ describe("updateIssueImpl", () => {
     const github = stubPort({ updateIssue });
 
     const res = await updateIssueImpl(
+      fakeCtx(),
       { repo: "o/r", number: 9, state: "closed", body: "edited", labels: ["done"] },
       { github },
     );
@@ -396,7 +406,7 @@ describe("getPRImpl", () => {
     const getPR = vi.fn(async () => dto);
     const github = stubPort({ getPR });
 
-    const res = await getPRImpl({ repo: "o/r", number: 12 }, { github });
+    const res = await getPRImpl(fakeCtx(), { repo: "o/r", number: 12 }, { github });
 
     expect(getPR).toHaveBeenCalledWith("o", "r", 12);
     expect(res).toEqual(dto);
@@ -410,6 +420,7 @@ describe("getFileContentsImpl", () => {
     const github = stubPort({ getFileContents });
 
     const res = await getFileContentsImpl(
+      fakeCtx(),
       { repo: "o/r", path: "README.md", ref: "main" },
       { github },
     );
@@ -427,7 +438,7 @@ describe("getFileContentsImpl", () => {
     }));
     const github = stubPort({ getFileContents });
 
-    await getFileContentsImpl({ repo: "o/r", path: "a.txt" }, { github });
+    await getFileContentsImpl(fakeCtx(), { repo: "o/r", path: "a.txt" }, { github });
 
     expect(getFileContents).toHaveBeenCalledWith("o", "r", "a.txt", undefined);
   });
@@ -440,6 +451,7 @@ describe("commitFileImpl", () => {
     const github = stubPort({ commitFile });
 
     const res = await commitFileImpl(
+      fakeCtx(),
       {
         repo: "o/r",
         path: "docs/x.md",
@@ -465,7 +477,7 @@ describe("commitFileImpl", () => {
 describe("getRepositoryImpl", () => {
   it("delegates exact owner and repo and returns the repository DTO", async () => {
     const getRepository = vi.fn(async () => repository);
-    const res = await getRepositoryImpl({ owner: "o", repo: "r" }, { github: stubPort({ getRepository }) });
+    const res = await getRepositoryImpl(fakeCtx(), { owner: "o", repo: "r" }, { github: stubPort({ getRepository }) });
     expect(getRepository).toHaveBeenCalledWith("o", "r");
     expect(res).toEqual({ repository });
   });
@@ -476,6 +488,7 @@ describe("ensureOrganizationRepositoryImpl", () => {
     const getRepository = vi.fn(async () => repository);
     const createOrganizationRepository = vi.fn(async () => repository);
     const res = await ensureOrganizationRepositoryImpl(
+      fakeCtx(),
       { org: "o", name: "r", visibility: "private", isTemplate: false },
       { github: stubPort({ getRepository, createOrganizationRepository }) },
     );
@@ -490,6 +503,7 @@ describe("ensureOrganizationRepositoryImpl", () => {
     });
     const createOrganizationRepository = vi.fn(async () => repository);
     const res = await ensureOrganizationRepositoryImpl(
+      fakeCtx(),
       { org: "o", name: "r", description: "repo", visibility: "private" },
       { github: stubPort({ getRepository, createOrganizationRepository }) },
     );
@@ -513,6 +527,7 @@ describe("ensureOrganizationRepositoryImpl", () => {
   it("rejects an incompatible existing repository", async () => {
     await expect(
       ensureOrganizationRepositoryImpl(
+        fakeCtx(),
         { org: "o", name: "r", visibility: "public" },
         { github: stubPort({ getRepository: vi.fn(async () => repository) }) },
       ),
@@ -525,6 +540,7 @@ describe("updateRepositoryImpl", () => {
     const updated = { ...repository, defaultBranch: "stable", isTemplate: true };
     const updateRepository = vi.fn(async () => updated);
     const res = await updateRepositoryImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", defaultBranch: "stable", isTemplate: true, archived: true },
       { github: stubPort({ updateRepository }) },
     );
@@ -549,6 +565,7 @@ describe("deleteRepositoryImpl", () => {
   it("treats a missing repository as already deleted", async () => {
     const deleteRepository = vi.fn(async () => ({ alreadyMissing: true }));
     const res = await deleteRepositoryImpl(
+      fakeCtx(),
       { owner: "o", repo: "r" },
       { github: stubPort({ deleteRepository }) },
     );
@@ -563,6 +580,7 @@ describe("listOrganizationRepositoriesImpl", () => {
       nextPage: 3,
     }));
     const res = await listOrganizationRepositoriesImpl(
+      fakeCtx(),
       { org: "o", type: "private", startPage: 2, pageSize: 10, limit: 10, namePrefix: "r" },
       { github: stubPort({ listOrganizationRepositories }) },
     );
@@ -584,6 +602,7 @@ describe("getBranchImpl", () => {
     const branch: BranchDTO = { name: "main", commitSha: "abc", protected: true };
     const getBranch = vi.fn(async () => branch);
     const res = await getBranchImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", branch: "main" },
       { github: stubPort({ getBranch }) },
     );
@@ -599,6 +618,7 @@ describe("createBranchImpl", () => {
     const github = stubPort({ getRef, createRef });
 
     const res = await createBranchImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", branch: "topic", from: "main" },
       { github },
     );
@@ -613,7 +633,7 @@ describe("createBranchImpl", () => {
     const getRef = vi.fn(async () => ({ sha: "base-head", treeSha: "t" }));
     const github = stubPort({ getRepository, getRef });
 
-    await createBranchImpl({ owner: "o", repo: "r", branch: "topic" }, { github });
+    await createBranchImpl(fakeCtx(), { owner: "o", repo: "r", branch: "topic" }, { github });
 
     expect(getRepository).toHaveBeenCalledWith("o", "r");
     expect(getRef).toHaveBeenCalledWith("o", "r", "main");
@@ -628,6 +648,7 @@ describe("createBranchImpl", () => {
     const github = stubPort({ getRef, createRef });
 
     const res = await createBranchImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", branch: "topic", from: "main" },
       { github },
     );
@@ -641,6 +662,7 @@ describe("deleteBranchImpl", () => {
   it("deletes the ref and reports convergent no-ops", async () => {
     const deleteRef = vi.fn(async () => ({ alreadyMissing: false }));
     const res = await deleteBranchImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", branch: "topic" },
       { github: stubPort({ deleteRef }) },
     );
@@ -648,6 +670,7 @@ describe("deleteBranchImpl", () => {
     expect(res).toEqual({ branch: "topic", deleted: true, alreadyMissing: false });
 
     const gone = await deleteBranchImpl(
+      fakeCtx(),
       { owner: "o", repo: "r", branch: "topic" },
       { github: stubPort({ deleteRef: vi.fn(async () => ({ alreadyMissing: true })) }) },
     );
@@ -671,6 +694,7 @@ describe("listPRsImpl", () => {
       },
     ]);
     const res = await listPRsImpl(
+      fakeCtx(),
       { repo: "o/r", head: "topic", state: "open" },
       { github: stubPort({ listPRs }) },
     );
@@ -697,6 +721,7 @@ describe("commitFilesImpl", () => {
     const github = stubPort({ getRef, createBlob, createTree, createCommit, updateRef });
 
     const res = await commitFilesImpl(
+      fakeCtx(),
       {
         owner: "o",
         repo: "r",
@@ -735,7 +760,7 @@ describe("commitFilesImpl", () => {
 
   it("rejects duplicate paths and unexpected heads", async () => {
     await expect(
-      commitFilesImpl({
+      commitFilesImpl(fakeCtx(), {
         owner: "o",
         repo: "r",
         branch: "main",
@@ -748,6 +773,7 @@ describe("commitFilesImpl", () => {
     ).rejects.toThrow(/duplicate/i);
     await expect(
       commitFilesImpl(
+        fakeCtx(),
         {
           owner: "o",
           repo: "r",
@@ -772,7 +798,7 @@ describe("commitFilesImpl", () => {
     globalThis.Uint8Array = uint8Array as unknown as Uint8ArrayConstructor;
     try {
       await expect(
-        commitFilesImpl({
+        commitFilesImpl(fakeCtx(), {
           owner: "o",
           repo: "r",
           branch: "main",

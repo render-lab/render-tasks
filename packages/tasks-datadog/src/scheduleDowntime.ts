@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_NO_RETRY } from "./retry.js";
 import type { DowntimeDTO, ScheduleDowntimeInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { DowntimeDTO, ScheduleDowntimeInput } from "./types.js";
  * downtime — hence zero retries.
  */
 export async function scheduleDowntimeImpl(
+  ctx: TaskContext,
   input: ScheduleDowntimeInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<DowntimeDTO> {

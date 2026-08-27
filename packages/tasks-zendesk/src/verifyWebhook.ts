@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_READ_RETRY } from "./retry.js";
 import { verifyZendeskSignature } from "./webhook-verification.js";
@@ -12,6 +12,7 @@ import type { VerifyWebhookInput, VerifyWebhookResult } from "./types.js";
  * workflow can branch on the result.
  */
 export async function verifyWebhookImpl(
+  ctx: TaskContext,
   input: VerifyWebhookInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<VerifyWebhookResult> {

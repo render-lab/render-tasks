@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_AWAIT_RETRY } from "./retry.js";
@@ -16,6 +16,7 @@ import type {
  * state handling is exhaustive.
  */
 export async function awaitMonitorRecoveryImpl(
+  ctx: TaskContext,
   input: AwaitMonitorRecoveryInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<AwaitMonitorRecoveryResult> {

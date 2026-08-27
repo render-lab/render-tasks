@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_CANCEL_RETRY } from "./retry.js";
 import type { DeleteWebsetInput, DeleteWebsetResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteWebsetInput, DeleteWebsetResult } from "./types.js";
  * retries freely (EXA_CANCEL_RETRY).
  */
 export async function deleteWebsetImpl(
+  ctx: TaskContext,
   input: DeleteWebsetInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<DeleteWebsetResult> {

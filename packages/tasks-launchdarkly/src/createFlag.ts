@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_NO_RETRY } from "./retry.js";
 import type { CreateFlagInput, FeatureFlagDTO } from "./types.js";
@@ -12,6 +12,7 @@ import type { CreateFlagInput, FeatureFlagDTO } from "./types.js";
  * durable run), so the durable task makes exactly one attempt.
  */
 export async function createFlagImpl(
+  ctx: TaskContext,
   input: CreateFlagInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

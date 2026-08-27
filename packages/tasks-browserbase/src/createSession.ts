@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_CONVERGENT_RETRY } from "./retry.js";
 import type { CreateSessionInput, CreateSessionResult } from "./types.js";
@@ -13,6 +13,7 @@ const MAX_TIMEOUT_SECONDS = 21_600;
  * second paid session.
  */
 export async function createSessionImpl(
+  ctx: TaskContext,
   input: CreateSessionInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<CreateSessionResult> {

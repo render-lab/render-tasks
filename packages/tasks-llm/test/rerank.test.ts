@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { rerankImpl } from "../src/rerank.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -38,6 +39,7 @@ const documents = ["cats are mammals", "the sky is blue", "kittens are baby cats
 describe("rerankImpl", () => {
   it("orders documents from the model's ranking", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "felines", documents },
       { chat: reply('{"ranked":[{"index":2,"score":0.9},{"index":0,"score":0.8},{"index":1,"score":0.1}]}') },
     );
@@ -48,6 +50,7 @@ describe("rerankImpl", () => {
 
   it("drops out-of-range and duplicate indices", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "q", documents },
       { chat: reply('{"ranked":[{"index":0,"score":0.5},{"index":9,"score":0.9},{"index":0,"score":0.4}]}') },
     );
@@ -56,6 +59,7 @@ describe("rerankImpl", () => {
 
   it("clamps scores into [0, 1]", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "q", documents },
       { chat: reply('{"ranked":[{"index":0,"score":5},{"index":1,"score":-2}]}') },
     );
@@ -65,6 +69,7 @@ describe("rerankImpl", () => {
 
   it("respects topN", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "q", documents, topN: 2 },
       { chat: reply('{"ranked":[{"index":0,"score":0.9},{"index":1,"score":0.5},{"index":2,"score":0.1}]}') },
     );
@@ -73,6 +78,7 @@ describe("rerankImpl", () => {
 
   it("returns an empty ranking when the model returns non-JSON", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "q", documents },
       { chat: reply("no ranking here") },
     );
@@ -82,6 +88,7 @@ describe("rerankImpl", () => {
   it("carries the query and documents into the prompt", async () => {
     let seen = "";
     await rerankImpl(
+      fakeCtx(),
       { query: "my query", documents },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -96,6 +103,7 @@ describe("rerankImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await rerankImpl(
+      fakeCtx(),
       { query: "q", documents, model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage('{"ranked":[{"index":0,"score":0.9}]}') },
     );
@@ -109,6 +117,7 @@ describe("rerankImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await rerankImpl(
+      fakeCtx(),
       { query: "q", documents, model: "anthropic/claude-opus-4-8", ledger: "L1" },
       {
         chat: replyWithUsage('{"ranked":[{"index":0,"score":0.9}]}'),

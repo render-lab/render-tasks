@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, type GmailDeps } from "./client.js";
 import { AWAIT_REPLY_RETRY } from "./retry.js";
@@ -12,6 +12,7 @@ import type { AwaitReplyInput, GmailMessage } from "./types.js";
  * policy re-runs it until a human replies (or the retries are exhausted).
  */
 export async function awaitReplyImpl(
+  ctx: TaskContext,
   input: AwaitReplyInput,
   deps: GmailDeps = defaultDeps,
 ): Promise<GmailMessage> {

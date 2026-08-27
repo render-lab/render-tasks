@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { UpsertVectorsInput, UpsertVectorsResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { UpsertVectorsInput, UpsertVectorsResult } from "./types.js";
  * so replay under PINECONE_RETRY converges.
  */
 export async function upsertVectorsImpl(
+  ctx: TaskContext,
   input: UpsertVectorsInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<UpsertVectorsResult> {

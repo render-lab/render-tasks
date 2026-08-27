@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type {
@@ -13,6 +13,7 @@ import type {
  * boundary limit.
  */
 export async function summarizeExperimentImpl(
+  ctx: TaskContext,
   input: SummarizeExperimentInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<ExperimentSummaryDTO> {

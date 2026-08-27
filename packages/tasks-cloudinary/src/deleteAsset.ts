@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { DeleteAssetInput, DeleteAssetResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { DeleteAssetInput, DeleteAssetResult } from "./types.js";
  * asset to success, so a repeated delete converges on `{ deleted: true }`.
  */
 export async function deleteAssetImpl(
+  ctx: TaskContext,
   input: DeleteAssetInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<DeleteAssetResult> {

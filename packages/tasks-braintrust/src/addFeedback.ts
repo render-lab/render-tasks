@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type { AddFeedbackInput, AddFeedbackResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AddFeedbackInput, AddFeedbackResult } from "./types.js";
  * apply.
  */
 export async function addFeedbackImpl(
+  ctx: TaskContext,
   input: AddFeedbackInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<AddFeedbackResult> {

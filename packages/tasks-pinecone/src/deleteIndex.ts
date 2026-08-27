@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { DeleteIndexInput, DeleteIndexResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteIndexInput, DeleteIndexResult } from "./types.js";
  * re-run and always returns the same `{ name, deleted: true }`.
  */
 export async function deleteIndexImpl(
+  ctx: TaskContext,
   input: DeleteIndexInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<DeleteIndexResult> {

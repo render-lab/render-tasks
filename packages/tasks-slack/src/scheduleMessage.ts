@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { ScheduleMessageInput, ScheduleMessageResult } from "./types.js";
 
 /** Raw implementation of slack.scheduleMessage. */
 export async function scheduleMessageImpl(
+  ctx: TaskContext,
   input: ScheduleMessageInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ScheduleMessageResult> {

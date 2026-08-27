@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchImpl } from "../src/search.js";
 import { draftImpl } from "../src/draft.js";
@@ -59,6 +60,7 @@ describe("searchImpl", () => {
     const search = vi.fn(async () => [message]);
 
     const res = await searchImpl(
+      fakeCtx(),
       { query: "subject:planning newer_than:7d", limit: 10 },
       fakeDeps({ search }),
     );
@@ -70,7 +72,7 @@ describe("searchImpl", () => {
   it("defaults the limit to 20 when omitted", async () => {
     const search = vi.fn(async () => []);
 
-    await searchImpl({ query: "is:unread" }, fakeDeps({ search }));
+    await searchImpl(fakeCtx(), { query: "is:unread" }, fakeDeps({ search }));
 
     expect(search).toHaveBeenCalledWith("is:unread", 20);
   });
@@ -81,6 +83,7 @@ describe("draftImpl", () => {
     const createDraft = vi.fn(async () => ({ id: "draft-9" }));
 
     const res = await draftImpl(
+      fakeCtx(),
       { to: "bob@example.com", subject: "Hi", body: "Hello there" },
       fakeDeps({ createDraft }),
     );
@@ -99,6 +102,7 @@ describe("sendImpl", () => {
     const send = vi.fn(async () => ({ id: "sent-7" }));
 
     const res = await sendImpl(
+      fakeCtx(),
       { to: "bob@example.com", subject: "Hi", body: "Hello there" },
       fakeDeps({ send }),
     );
@@ -113,6 +117,7 @@ describe("labelImpl", () => {
     const modifyLabels = vi.fn(async () => undefined);
 
     const res = await labelImpl(
+      fakeCtx(),
       { messageId: "msg-1", addLabels: ["STARRED"], removeLabels: ["UNREAD"] },
       fakeDeps({ modifyLabels }),
     );
@@ -128,7 +133,7 @@ describe("labelImpl", () => {
   it("forwards empty arrays when add/remove are omitted", async () => {
     const modifyLabels = vi.fn(async () => undefined);
 
-    await labelImpl({ messageId: "msg-1" }, fakeDeps({ modifyLabels }));
+    await labelImpl(fakeCtx(), { messageId: "msg-1" }, fakeDeps({ modifyLabels }));
 
     expect(modifyLabels).toHaveBeenCalledWith("msg-1", [], []);
   });
@@ -138,7 +143,7 @@ describe("getMessageImpl", () => {
   it("delegates to getFullMessage and returns the full DTO unchanged", async () => {
     const getFullMessage = vi.fn(async () => fullMessage);
 
-    const res = await getMessageImpl({ id: "msg-1" }, fakeDeps({ getFullMessage }));
+    const res = await getMessageImpl(fakeCtx(), { id: "msg-1" }, fakeDeps({ getFullMessage }));
 
     expect(getFullMessage).toHaveBeenCalledWith("msg-1");
     expect(res).toEqual(fullMessage);
@@ -150,7 +155,7 @@ describe("getThreadImpl", () => {
     const thread = { id: "thread-1", messages: [message] };
     const getThread = vi.fn(async () => thread);
 
-    const res = await getThreadImpl({ id: "thread-1" }, fakeDeps({ getThread }));
+    const res = await getThreadImpl(fakeCtx(), { id: "thread-1" }, fakeDeps({ getThread }));
 
     expect(getThread).toHaveBeenCalledWith("thread-1");
     expect(res).toEqual(thread);
@@ -162,6 +167,7 @@ describe("replyImpl", () => {
     const reply = vi.fn(async () => ({ id: "sent-1", threadId: "thread-1" }));
 
     const res = await replyImpl(
+      fakeCtx(),
       { messageId: "msg-1", body: "Sounds good" },
       fakeDeps({ reply }),
     );
@@ -176,6 +182,7 @@ describe("forwardImpl", () => {
     const forward = vi.fn(async () => ({ id: "sent-2", threadId: "thread-9" }));
 
     const res = await forwardImpl(
+      fakeCtx(),
       { messageId: "msg-1", to: "carol@example.com", note: "FYI" },
       fakeDeps({ forward }),
     );
@@ -189,7 +196,7 @@ describe("createLabelImpl", () => {
   it("creates a label via the port and returns id + name", async () => {
     const createLabel = vi.fn(async () => ({ id: "Label_5", name: "Triage" }));
 
-    const res = await createLabelImpl({ name: "Triage" }, fakeDeps({ createLabel }));
+    const res = await createLabelImpl(fakeCtx(), { name: "Triage" }, fakeDeps({ createLabel }));
 
     expect(createLabel).toHaveBeenCalledWith("Triage");
     expect(res).toEqual({ id: "Label_5", name: "Triage" });
@@ -200,7 +207,7 @@ describe("archiveImpl", () => {
   it("archives via the port and echoes the messageId", async () => {
     const archive = vi.fn(async () => ({ id: "msg-1" }));
 
-    const res = await archiveImpl({ messageId: "msg-1" }, fakeDeps({ archive }));
+    const res = await archiveImpl(fakeCtx(), { messageId: "msg-1" }, fakeDeps({ archive }));
 
     expect(archive).toHaveBeenCalledWith("msg-1");
     expect(res).toEqual({ messageId: "msg-1" });
@@ -211,7 +218,7 @@ describe("trashImpl", () => {
   it("trashes via the port and echoes the messageId", async () => {
     const trash = vi.fn(async () => ({ id: "msg-1" }));
 
-    const res = await trashImpl({ messageId: "msg-1" }, fakeDeps({ trash }));
+    const res = await trashImpl(fakeCtx(), { messageId: "msg-1" }, fakeDeps({ trash }));
 
     expect(trash).toHaveBeenCalledWith("msg-1");
     expect(res).toEqual({ messageId: "msg-1" });
@@ -223,7 +230,7 @@ describe("awaitReplyImpl", () => {
     const findReply = vi.fn(async () => null);
 
     await expect(
-      awaitReplyImpl({ threadId: "thread-1" }, fakeDeps({ findReply })),
+      awaitReplyImpl(fakeCtx(), { threadId: "thread-1" }, fakeDeps({ findReply })),
     ).rejects.toThrow(/no reply yet/i);
     expect(findReply).toHaveBeenCalledWith({
       threadId: "thread-1",
@@ -236,6 +243,7 @@ describe("awaitReplyImpl", () => {
     const findReply = vi.fn(async () => message);
 
     const res = await awaitReplyImpl(
+      fakeCtx(),
       { threadId: "thread-1", query: "from:alice", afterEpoch: 1_700_000_000_000 },
       fakeDeps({ findReply }),
     );

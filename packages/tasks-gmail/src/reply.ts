@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GmailDeps } from "./client.js";
 import { GMAIL_RETRY } from "./retry.js";
 import type { ReplyInput, ThreadReplyResult } from "./types.js";
 
 /** Raw implementation of gmail.reply. */
 export async function replyImpl(
+  ctx: TaskContext,
   input: ReplyInput,
   deps: GmailDeps = defaultDeps,
 ): Promise<ThreadReplyResult> {

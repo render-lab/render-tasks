@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   completeImpl,
   extractJson,
@@ -20,9 +20,13 @@ export interface StepDeps {
   complete: (input: CompleteInput) => Promise<CompleteResult>;
 }
 
-export const stepDefaultDeps: StepDeps = {
-  complete: (input) => completeImpl(input),
-};
+/**
+ * Production deps for step. A factory rather than a constant: dispatching a
+ * chained run needs the calling task's context, which only exists per run.
+ */
+export const stepDefaultDeps = (ctx: TaskContext): StepDeps => ({
+  complete: (input) => completeImpl(ctx, input),
+});
 
 /**
  * Raw implementation of agent.step — one ReAct decision. Builds the prompt,
@@ -30,8 +34,9 @@ export const stepDefaultDeps: StepDeps = {
  * answer). Throws when the model output can't be parsed so AGENT_RETRY re-runs it.
  */
 export async function stepImpl(
+  ctx: TaskContext,
   input: StepInput,
-  deps: StepDeps = stepDefaultDeps,
+  deps: StepDeps = stepDefaultDeps(ctx),
 ): Promise<StepResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildStepPrompt(input);

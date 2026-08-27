@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_READ_RETRY } from "./retry.js";
 import type { BulkResults, GetBulkResultsInput } from "./types.js";
@@ -20,6 +20,7 @@ const DEFAULT_MAX_BYTES = 3_500_000;
  * larger than `maxBytes` and asks the caller to lower `maxRecords`.
  */
 export async function getBulkResultsImpl(
+  ctx: TaskContext,
   input: GetBulkResultsInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<BulkResults> {

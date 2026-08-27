@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { CommitFilesFileInput, CommitFilesInput, CommitFilesResult } from "./types.js";
@@ -41,6 +41,7 @@ function validateFiles(files: CommitFilesFileInput[]): void {
 
 /** Raw implementation of github.commitFiles. */
 export async function commitFilesImpl(
+  ctx: TaskContext,
   input: CommitFilesInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<CommitFilesResult> {

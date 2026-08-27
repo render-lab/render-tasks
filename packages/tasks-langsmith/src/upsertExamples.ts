@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { UpsertExamplesInput, UpsertExamplesResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { UpsertExamplesInput, UpsertExamplesResult } from "./types.js";
  * caller can never lose or collide examples. Bounded to 1..1000 per call.
  */
 export async function upsertExamplesImpl(
+  ctx: TaskContext,
   input: UpsertExamplesInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<UpsertExamplesResult> {

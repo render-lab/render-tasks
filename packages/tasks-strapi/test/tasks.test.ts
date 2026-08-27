@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { findImpl } from "../src/find.js";
 import { findOneImpl } from "../src/findOne.js";
@@ -58,6 +59,7 @@ describe("findImpl", () => {
   it("delegates to the port with the query", async () => {
     const find = vi.fn(async () => ({ data: [doc], meta: {} }));
     const res = await findImpl(
+      fakeCtx(),
       { pluralApiId: "articles", query: { status: "published" } },
       { strapi: port({ find }) },
     );
@@ -65,7 +67,7 @@ describe("findImpl", () => {
     expect(res.data).toEqual([doc]);
   });
   it("rejects an empty pluralApiId", async () => {
-    await expect(findImpl({ pluralApiId: "  " }, { strapi: port() })).rejects.toThrow(
+    await expect(findImpl(fakeCtx(), { pluralApiId: "  " }, { strapi: port() })).rejects.toThrow(
       /nonempty pluralApiId/,
     );
   });
@@ -75,6 +77,7 @@ describe("findOneImpl", () => {
   it("fetches by documentId", async () => {
     const findOne = vi.fn(async () => ({ data: doc, meta: {} }));
     const res = await findOneImpl(
+      fakeCtx(),
       { pluralApiId: "articles", documentId: "abc123" },
       { strapi: port({ findOne }) },
     );
@@ -83,7 +86,7 @@ describe("findOneImpl", () => {
   });
   it("rejects an empty documentId", async () => {
     await expect(
-      findOneImpl({ pluralApiId: "articles", documentId: "" }, { strapi: port() }),
+      findOneImpl(fakeCtx(), { pluralApiId: "articles", documentId: "" }, { strapi: port() }),
     ).rejects.toThrow(/nonempty documentId/);
   });
 });
@@ -92,6 +95,7 @@ describe("createImpl", () => {
   it("creates with the data payload", async () => {
     const create = vi.fn(async () => ({ data: doc, meta: {} }));
     const res = await createImpl(
+      fakeCtx(),
       { pluralApiId: "articles", data: { title: "Hi" } },
       { strapi: port({ create }) },
     );
@@ -104,6 +108,7 @@ describe("updateImpl", () => {
   it("updates by documentId", async () => {
     const update = vi.fn(async () => ({ data: doc, meta: {} }));
     await updateImpl(
+      fakeCtx(),
       { pluralApiId: "articles", documentId: "abc123", data: { title: "New" } },
       { strapi: port({ update }) },
     );
@@ -116,6 +121,7 @@ describe("updateImpl", () => {
   it("rejects an empty documentId", async () => {
     await expect(
       updateImpl(
+        fakeCtx(),
         { pluralApiId: "articles", documentId: "", data: {} },
         { strapi: port() },
       ),
@@ -127,6 +133,7 @@ describe("deleteDocumentImpl", () => {
   it("deletes and echoes the documentId", async () => {
     const del = vi.fn(async () => {});
     const res = await deleteDocumentImpl(
+      fakeCtx(),
       { pluralApiId: "articles", documentId: "abc123" },
       { strapi: port({ delete: del }) },
     );
@@ -139,6 +146,7 @@ describe("uploadImpl", () => {
   it("decodes base64, bounds it, and uploads", async () => {
     const upload = vi.fn(async () => [file]);
     const res = await uploadImpl(
+      fakeCtx(),
       { base64: Buffer.from("x").toString("base64"), contentType: "image/png", filename: "logo.png" },
       { strapi: port({ upload }) },
     );
@@ -148,6 +156,7 @@ describe("uploadImpl", () => {
   it("rejects a missing filename", async () => {
     await expect(
       uploadImpl(
+        fakeCtx(),
         { base64: "AA==", contentType: "image/png", filename: "" },
         { strapi: port() },
       ),
@@ -157,7 +166,7 @@ describe("uploadImpl", () => {
 
 describe("findMediaImpl", () => {
   it("lists media files", async () => {
-    const res = await findMediaImpl({}, { strapi: port() });
+    const res = await findMediaImpl(fakeCtx(), {}, { strapi: port() });
     expect(res).toEqual([file]);
   });
 });
@@ -165,7 +174,7 @@ describe("findMediaImpl", () => {
 describe("deleteMediaImpl", () => {
   it("deletes a media file by id", async () => {
     const deleteMedia = vi.fn(async () => file);
-    const res = await deleteMediaImpl({ id: 7 }, { strapi: port({ deleteMedia }) });
+    const res = await deleteMediaImpl(fakeCtx(), { id: 7 }, { strapi: port({ deleteMedia }) });
     expect(deleteMedia).toHaveBeenCalledWith(7);
     expect(res).toEqual(file);
   });

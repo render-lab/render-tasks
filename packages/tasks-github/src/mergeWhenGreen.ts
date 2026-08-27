@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
@@ -13,6 +13,7 @@ import type { MergeResult, MergeWhenGreenInput } from "./types.js";
  * alerted rather than the PR silently merging or the task retrying forever.
  */
 export async function mergeWhenGreenImpl(
+  ctx: TaskContext,
   input: MergeWhenGreenInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<MergeResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_NO_RETRY } from "./retry.js";
 import type {
@@ -24,6 +24,7 @@ import type {
  * A missing score or metric yields a violation with `actual: null`.
  */
 export async function gateExperimentImpl(
+  ctx: TaskContext,
   input: GateExperimentInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<GateExperimentResult> {

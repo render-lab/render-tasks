@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { ComparisonDTO, CreateComparisonInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { ComparisonDTO, CreateComparisonInput } from "./types.js";
  * compare, so duplicate or single-experiment inputs are rejected.
  */
 export async function createComparisonImpl(
+  ctx: TaskContext,
   input: CreateComparisonInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<ComparisonDTO> {

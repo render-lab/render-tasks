@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_READ_RETRY } from "./retry.js";
 import type { QueryRecordsInput, QueryRecordsResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { QueryRecordsInput, QueryRecordsResult } from "./types.js";
  * (later pages), preserving that cursor for the caller to page through.
  */
 export async function queryRecordsImpl(
+  ctx: TaskContext,
   input: QueryRecordsInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<QueryRecordsResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type { IsolateAudioInput, IsolateAudioResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { IsolateAudioInput, IsolateAudioResult } from "./types.js";
  * retries (ELEVENLABS_NO_RETRY): a replay would re-charge for processing.
  */
 export async function isolateAudioImpl(
+  ctx: TaskContext,
   input: IsolateAudioInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<IsolateAudioResult> {

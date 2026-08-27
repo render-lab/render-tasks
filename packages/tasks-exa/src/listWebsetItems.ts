@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_READ_RETRY } from "./retry.js";
 import type { ListWebsetItemsInput, WebsetItemsPage } from "./types.js";
@@ -9,6 +9,7 @@ import type { ListWebsetItemsInput, WebsetItemsPage } from "./types.js";
  * without exceeding the byte budget.
  */
 export async function listWebsetItemsImpl(
+  ctx: TaskContext,
   input: ListWebsetItemsInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<WebsetItemsPage> {

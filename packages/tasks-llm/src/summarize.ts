@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { LLM_RETRY } from "./retry.js";
@@ -6,6 +6,7 @@ import type { SummarizeInput, SummarizeResult } from "./types.js";
 
 /** Raw implementation of llm.summarize. See classifyImpl for the export rationale. */
 export async function summarizeImpl(
+  ctx: TaskContext,
   input: SummarizeInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<SummarizeResult> {

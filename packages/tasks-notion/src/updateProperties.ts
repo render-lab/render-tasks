@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { buildProperty, defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { PageDTO, UpdatePropertiesInput } from "./types.js";
@@ -8,6 +8,7 @@ import type { PageDTO, UpdatePropertiesInput } from "./types.js";
  * the page body — the same best-effort JS-type -> Notion mapping as upsertPage.
  */
 export async function updatePropertiesImpl(
+  ctx: TaskContext,
   input: UpdatePropertiesInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<PageDTO> {

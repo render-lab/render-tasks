@@ -1,5 +1,5 @@
 import { boundedBinary } from "@render-lab/tasks-core";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_NO_RETRY } from "./retry.js";
 import type {
@@ -16,6 +16,7 @@ const DEFAULT_SCREENSHOT_MAX_BYTES = 524_288;
  * a misleading partial image.
  */
 export async function captureScreenshotImpl(
+  ctx: TaskContext,
   input: CaptureScreenshotInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<CaptureScreenshotResult> {

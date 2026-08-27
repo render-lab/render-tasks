@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type { CreateSpeechInput, CreateSpeechResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateSpeechInput, CreateSpeechResult } from "./types.js";
  * (ELEVENLABS_NO_RETRY): a replay would re-charge for generation.
  */
 export async function createSpeechImpl(
+  ctx: TaskContext,
   input: CreateSpeechInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<CreateSpeechResult> {

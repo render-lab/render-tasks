@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { LLM_RETRY } from "./retry.js";
@@ -9,6 +9,7 @@ import type { TranslateInput, TranslateResult } from "./types.js";
  * language. See classifyImpl for the export rationale.
  */
 export async function translateImpl(
+  ctx: TaskContext,
   input: TranslateInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<TranslateResult> {

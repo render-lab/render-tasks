@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_SAFE_WRITE_RETRY } from "./retry.js";
 import type { RecordMutationResult, UpsertRecordInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { RecordMutationResult, UpsertRecordInput } from "./types.js";
  * was created (HTTP 201) or updated (HTTP 204); that flag is preserved.
  */
 export async function upsertRecordImpl(
+  ctx: TaskContext,
   input: UpsertRecordInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<RecordMutationResult> {

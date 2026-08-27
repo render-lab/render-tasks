@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, type DiscordDeps } from "./client.js";
 import { AWAIT_REACTION_RETRY } from "./retry.js";
@@ -15,6 +15,7 @@ import type { AwaitReactionInput, AwaitReactionResult } from "./types.js";
  * retries are exhausted).
  */
 export async function awaitReactionImpl(
+  ctx: TaskContext,
   input: AwaitReactionInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<AwaitReactionResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_NO_RETRY } from "./retry.js";
 import type { EntryDTO, UnpublishEntryInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { EntryDTO, UnpublishEntryInput } from "./types.js";
  * bumps the version — re-read with getEntry and re-issue on a 409.
  */
 export async function unpublishEntryImpl(
+  ctx: TaskContext,
   input: UnpublishEntryInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<EntryDTO> {

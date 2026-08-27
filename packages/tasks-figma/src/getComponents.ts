@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FigmaDeps } from "./client.js";
 import { FIGMA_RETRY } from "./retry.js";
 import type { FigmaComponent, GetComponentsInput } from "./types.js";
 
 /** Raw implementation of figma.getComponents. */
 export async function getComponentsImpl(
+  ctx: TaskContext,
   input: GetComponentsInput,
   deps: FigmaDeps = defaultDeps,
 ): Promise<FigmaComponent[]> {

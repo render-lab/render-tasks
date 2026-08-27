@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ShopifyDeps } from "./client.js";
 import { SHOPIFY_RETRY } from "./retry.js";
 import type { UpdateInventoryInput, UpdateInventoryResult } from "./types.js";
 
 /** Raw implementation of shopify.updateInventory. */
 export async function updateInventoryImpl(
+  ctx: TaskContext,
   input: UpdateInventoryInput,
   deps: ShopifyDeps = defaultDeps,
 ): Promise<UpdateInventoryResult> {

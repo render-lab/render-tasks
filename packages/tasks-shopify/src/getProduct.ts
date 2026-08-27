@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ShopifyDeps } from "./client.js";
 import { SHOPIFY_RETRY } from "./retry.js";
 import type { GetProductInput, Product } from "./types.js";
 
 /** Raw implementation of shopify.getProduct. */
 export async function getProductImpl(
+  ctx: TaskContext,
   input: GetProductInput,
   deps: ShopifyDeps = defaultDeps,
 ): Promise<Product> {

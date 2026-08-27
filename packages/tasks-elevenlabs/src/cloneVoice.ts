@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type { CloneVoiceInput, CloneVoiceResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CloneVoiceInput, CloneVoiceResult } from "./types.js";
  * voice and charge again.
  */
 export async function cloneVoiceImpl(
+  ctx: TaskContext,
   input: CloneVoiceInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<CloneVoiceResult> {

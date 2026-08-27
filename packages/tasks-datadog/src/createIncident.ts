@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_NO_RETRY } from "./retry.js";
 import type { CreateIncidentInput, IncidentDTO } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateIncidentInput, IncidentDTO } from "./types.js";
  * create would open a second incident rather than converge.
  */
 export async function createIncidentImpl(
+  ctx: TaskContext,
   input: CreateIncidentInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<IncidentDTO> {

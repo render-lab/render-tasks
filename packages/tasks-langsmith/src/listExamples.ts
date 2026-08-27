@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { ListExamplesInput, ListExamplesResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { ListExamplesInput, ListExamplesResult } from "./types.js";
  * at or above the 4 MB task boundary with guidance to lower the limit.
  */
 export async function listExamplesImpl(
+  ctx: TaskContext,
   input: ListExamplesInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<ListExamplesResult> {

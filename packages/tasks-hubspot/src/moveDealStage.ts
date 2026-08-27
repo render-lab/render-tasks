@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HubspotDeps } from "./client.js";
 import { HUBSPOT_RETRY } from "./retry.js";
 import type { MoveDealStageInput, MoveDealStageResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { MoveDealStageInput, MoveDealStageResult } from "./types.js";
  * that sets only the `dealstage` property.
  */
 export async function moveDealStageImpl(
+  ctx: TaskContext,
   input: MoveDealStageInput,
   deps: HubspotDeps = defaultDeps,
 ): Promise<MoveDealStageResult> {

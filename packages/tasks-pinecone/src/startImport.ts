@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_NO_RETRY } from "./retry.js";
 import type { ImportDTO, StartImportInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { ImportDTO, StartImportInput } from "./types.js";
  * caller resumes via awaitImport using the returned id.
  */
 export async function startImportImpl(
+  ctx: TaskContext,
   input: StartImportInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<ImportDTO> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_REVIEW_RETRY } from "./retry.js";
@@ -14,6 +14,7 @@ import type { AwaitReviewInput, ReviewProgressDTO } from "./types.js";
  * feedback key exists for every requested run.
  */
 export async function awaitReviewImpl(
+  ctx: TaskContext,
   input: AwaitReviewInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<ReviewProgressDTO> {

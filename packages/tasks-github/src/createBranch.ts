@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { CreateBranchInput, CreateBranchResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { CreateBranchInput, CreateBranchResult } from "./types.js";
  * own earlier success.
  */
 export async function createBranchImpl(
+  ctx: TaskContext,
   input: CreateBranchInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<CreateBranchResult> {

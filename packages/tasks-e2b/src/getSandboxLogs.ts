@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { MAX_TEXT_BYTES, boundedText, validateByteLimit } from "@render-lab/tasks-core";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_READ_RETRY } from "./retry.js";
@@ -21,6 +21,7 @@ const DEFAULT_MAX_BYTES = 262_144;
  * The vendor's next cursor is passed through so a caller can page forward.
  */
 export async function getSandboxLogsImpl(
+  ctx: TaskContext,
   input: GetSandboxLogsInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<GetSandboxLogsResult> {

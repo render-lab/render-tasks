@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DiscordDeps } from "./client.js";
 import { DISCORD_RETRY } from "./retry.js";
 import type {
@@ -8,6 +8,7 @@ import type {
 
 /** Raw implementation of discord.createWebhookMessage. */
 export async function createWebhookMessageImpl(
+  ctx: TaskContext,
   input: CreateWebhookMessageInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<CreateWebhookMessageResult> {

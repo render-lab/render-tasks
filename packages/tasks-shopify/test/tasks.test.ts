@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getOrderImpl } from "../src/getOrder.js";
 import { listOrdersImpl } from "../src/listOrders.js";
@@ -77,6 +78,7 @@ describe("getOrderImpl", () => {
     const getOrder = vi.fn(async () => order);
 
     const res = await getOrderImpl(
+      fakeCtx(),
       { orderId: "450789469" },
       fakeDeps({ getOrder }),
     );
@@ -93,6 +95,7 @@ describe("listOrdersImpl", () => {
     const listOrders = vi.fn(async () => [order]);
 
     const res = await listOrdersImpl(
+      fakeCtx(),
       { status: "open", limit: 5 },
       fakeDeps({ listOrders }),
     );
@@ -104,7 +107,7 @@ describe("listOrdersImpl", () => {
   it("defaults status to 'any' and limit to 20 when omitted", async () => {
     const listOrders = vi.fn(async () => []);
 
-    await listOrdersImpl({}, fakeDeps({ listOrders }));
+    await listOrdersImpl(fakeCtx(), {}, fakeDeps({ listOrders }));
 
     expect(listOrders).toHaveBeenCalledWith("any", 20);
   });
@@ -118,6 +121,7 @@ describe("fulfillOrderImpl", () => {
     }));
 
     const res = await fulfillOrderImpl(
+      fakeCtx(),
       { orderId: "450789469", trackingNumber: "1Z999" },
       fakeDeps({ fulfillOrder }),
     );
@@ -136,7 +140,7 @@ describe("fulfillOrderImpl", () => {
       status: "success",
     }));
 
-    await fulfillOrderImpl({ orderId: "450789469" }, fakeDeps({ fulfillOrder }));
+    await fulfillOrderImpl(fakeCtx(), { orderId: "450789469" }, fakeDeps({ fulfillOrder }));
 
     expect(fulfillOrder).toHaveBeenCalledWith("450789469", undefined);
   });
@@ -147,6 +151,7 @@ describe("updateInventoryImpl", () => {
     const adjustInventory = vi.fn(async () => ({ available: 8 }));
 
     const res = await updateInventoryImpl(
+      fakeCtx(),
       { inventoryItemId: "inv-1", locationId: "loc-1", delta: -2 },
       fakeDeps({ adjustInventory }),
     );
@@ -161,6 +166,7 @@ describe("refundOrderImpl", () => {
     const refundOrder = vi.fn(async () => ({ id: "r-1", amount: "19.99" }));
 
     const res = await refundOrderImpl(
+      fakeCtx(),
       { orderId: "450789469", amount: "19.99" },
       fakeDeps({ refundOrder }),
     );
@@ -172,7 +178,7 @@ describe("refundOrderImpl", () => {
   it("forwards undefined amount when omitted", async () => {
     const refundOrder = vi.fn(async () => ({ id: "r-2", amount: "" }));
 
-    await refundOrderImpl({ orderId: "450789469" }, fakeDeps({ refundOrder }));
+    await refundOrderImpl(fakeCtx(), { orderId: "450789469" }, fakeDeps({ refundOrder }));
 
     expect(refundOrder).toHaveBeenCalledWith("450789469", undefined);
   });
@@ -183,6 +189,7 @@ describe("cancelOrderImpl", () => {
     const cancelOrder = vi.fn(async () => order);
 
     const res = await cancelOrderImpl(
+      fakeCtx(),
       { orderId: "450789469", reason: "customer" },
       fakeDeps({ cancelOrder }),
     );
@@ -194,7 +201,7 @@ describe("cancelOrderImpl", () => {
   it("forwards undefined reason when omitted", async () => {
     const cancelOrder = vi.fn(async () => order);
 
-    await cancelOrderImpl({ orderId: "450789469" }, fakeDeps({ cancelOrder }));
+    await cancelOrderImpl(fakeCtx(), { orderId: "450789469" }, fakeDeps({ cancelOrder }));
 
     expect(cancelOrder).toHaveBeenCalledWith("450789469", undefined);
   });
@@ -205,6 +212,7 @@ describe("getProductImpl", () => {
     const getProduct = vi.fn(async () => product);
 
     const res = await getProductImpl(
+      fakeCtx(),
       { productId: "2001" },
       fakeDeps({ getProduct }),
     );
@@ -221,6 +229,7 @@ describe("listProductsImpl", () => {
     const listProducts = vi.fn(async () => [product]);
 
     const res = await listProductsImpl(
+      fakeCtx(),
       { limit: 5 },
       fakeDeps({ listProducts }),
     );
@@ -232,7 +241,7 @@ describe("listProductsImpl", () => {
   it("defaults limit to 20 when omitted", async () => {
     const listProducts = vi.fn(async () => []);
 
-    await listProductsImpl({}, fakeDeps({ listProducts }));
+    await listProductsImpl(fakeCtx(), {}, fakeDeps({ listProducts }));
 
     expect(listProducts).toHaveBeenCalledWith(20);
   });
@@ -247,7 +256,7 @@ describe("createProductImpl", () => {
       status: "active",
       variants: [{ price: "19.99", sku: "AW-01" }],
     };
-    const res = await createProductImpl(input, fakeDeps({ createProduct }));
+    const res = await createProductImpl(fakeCtx(), input, fakeDeps({ createProduct }));
 
     expect(createProduct).toHaveBeenCalledWith(input);
     expect(res).toEqual(product);
@@ -259,6 +268,7 @@ describe("updateProductImpl", () => {
     const updateProduct = vi.fn(async () => product);
 
     const res = await updateProductImpl(
+      fakeCtx(),
       { productId: "2001", title: "New Title", status: "draft" },
       fakeDeps({ updateProduct }),
     );
@@ -276,6 +286,7 @@ describe("getCustomerImpl", () => {
     const getCustomer = vi.fn(async () => customer);
 
     const res = await getCustomerImpl(
+      fakeCtx(),
       { customerId: "3001" },
       fakeDeps({ getCustomer }),
     );
@@ -290,6 +301,7 @@ describe("searchCustomersImpl", () => {
     const searchCustomers = vi.fn(async () => [customer]);
 
     const res = await searchCustomersImpl(
+      fakeCtx(),
       { query: "email:jane@example.com", limit: 5 },
       fakeDeps({ searchCustomers }),
     );
@@ -301,7 +313,7 @@ describe("searchCustomersImpl", () => {
   it("defaults limit to 20 when omitted", async () => {
     const searchCustomers = vi.fn(async () => []);
 
-    await searchCustomersImpl({ query: "Jane" }, fakeDeps({ searchCustomers }));
+    await searchCustomersImpl(fakeCtx(), { query: "Jane" }, fakeDeps({ searchCustomers }));
 
     expect(searchCustomers).toHaveBeenCalledWith("Jane", 20);
   });

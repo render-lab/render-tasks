@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type IntercomDeps } from "./client.js";
 import { INTERCOM_RETRY } from "./retry.js";
 import type { TagUserInput, TagUserResult } from "./types.js";
 
 /** Raw implementation of intercom.tagUser. */
 export async function tagUserImpl(
+  ctx: TaskContext,
   input: TagUserInput,
   deps: IntercomDeps = defaultDeps,
 ): Promise<TagUserResult> {

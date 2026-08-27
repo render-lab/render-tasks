@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DiscordDeps } from "./client.js";
 import { DISCORD_RETRY } from "./retry.js";
 import type { CreateThreadInput, ThreadRef } from "./types.js";
 
 /** Raw implementation of discord.createThread. */
 export async function createThreadImpl(
+  ctx: TaskContext,
   input: CreateThreadInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<ThreadRef> {

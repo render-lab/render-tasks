@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { Pipeline, TriggerPipelineInput } from "./types.js";
 
 /** Raw implementation of gitlab.triggerPipeline. */
 export async function triggerPipelineImpl(
+  ctx: TaskContext,
   input: TriggerPipelineInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<Pipeline> {

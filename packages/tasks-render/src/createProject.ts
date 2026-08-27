@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { CreateProjectInput, CreateProjectResult } from "./types.js";
@@ -13,6 +13,7 @@ import type { CreateProjectInput, CreateProjectResult } from "./types.js";
  * `environmentId`.
  */
 export async function createProjectImpl(
+  ctx: TaskContext,
   input: CreateProjectInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<CreateProjectResult> {

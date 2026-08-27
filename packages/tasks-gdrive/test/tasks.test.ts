@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { uploadImpl } from "../src/upload.js";
 import { searchImpl } from "../src/search.js";
@@ -48,6 +49,7 @@ describe("uploadImpl", () => {
     }));
 
     const res = await uploadImpl(
+      fakeCtx(),
       {
         name: "brief.txt",
         content: "hello world",
@@ -76,6 +78,7 @@ describe("uploadImpl", () => {
     }));
 
     await uploadImpl(
+      fakeCtx(),
       { name: "brief.txt", content: "hello" },
       fakeDeps({ upload }),
     );
@@ -94,6 +97,7 @@ describe("searchImpl", () => {
     const search = vi.fn(async () => [file]);
 
     const res = await searchImpl(
+      fakeCtx(),
       { query: "name contains 'brief'", limit: 10 },
       fakeDeps({ search }),
     );
@@ -105,7 +109,7 @@ describe("searchImpl", () => {
   it("forwards undefined limit when omitted", async () => {
     const search = vi.fn(async () => []);
 
-    await searchImpl({ query: "trashed = false" }, fakeDeps({ search }));
+    await searchImpl(fakeCtx(), { query: "trashed = false" }, fakeDeps({ search }));
 
     expect(search).toHaveBeenCalledWith("trashed = false", undefined);
   });
@@ -116,6 +120,7 @@ describe("exportFileImpl", () => {
     const exportFn = vi.fn(async () => ({ content: "# Heading\n\nBody" }));
 
     const res = await exportFileImpl(
+      fakeCtx(),
       { fileId: "doc-7", mimeType: "text/markdown" },
       fakeDeps({ export: exportFn }),
     );
@@ -129,7 +134,7 @@ describe("getFileImpl", () => {
   it("delegates to the port and returns the DTO unchanged", async () => {
     const getFile = vi.fn(async () => file);
 
-    const res = await getFileImpl({ fileId: "file-1" }, fakeDeps({ getFile }));
+    const res = await getFileImpl(fakeCtx(), { fileId: "file-1" }, fakeDeps({ getFile }));
 
     expect(getFile).toHaveBeenCalledWith("file-1");
     expect(res).toEqual(file);
@@ -141,6 +146,7 @@ describe("downloadImpl", () => {
     const download = vi.fn(async () => ({ content: "raw bytes" }));
 
     const res = await downloadImpl(
+      fakeCtx(),
       { fileId: "file-1" },
       fakeDeps({ download }),
     );
@@ -159,6 +165,7 @@ describe("shareImpl", () => {
     }));
 
     const res = await shareImpl(
+      fakeCtx(),
       {
         fileId: "file-1",
         role: "writer",
@@ -180,6 +187,7 @@ describe("shareImpl", () => {
     }));
 
     await shareImpl(
+      fakeCtx(),
       { fileId: "file-1", role: "reader", type: "anyone" },
       fakeDeps({ share }),
     );
@@ -193,6 +201,7 @@ describe("createFolderImpl", () => {
     const createFolder = vi.fn(async () => file);
 
     const res = await createFolderImpl(
+      fakeCtx(),
       { name: "Reports", parentId: "folder-9" },
       fakeDeps({ createFolder }),
     );
@@ -204,7 +213,7 @@ describe("createFolderImpl", () => {
   it("forwards undefined parentId when omitted", async () => {
     const createFolder = vi.fn(async () => file);
 
-    await createFolderImpl({ name: "Reports" }, fakeDeps({ createFolder }));
+    await createFolderImpl(fakeCtx(), { name: "Reports" }, fakeDeps({ createFolder }));
 
     expect(createFolder).toHaveBeenCalledWith("Reports", undefined);
   });
@@ -215,6 +224,7 @@ describe("moveImpl", () => {
     const move = vi.fn(async () => file);
 
     const res = await moveImpl(
+      fakeCtx(),
       { fileId: "file-1", addParents: "folder-b", removeParents: "folder-a" },
       fakeDeps({ move }),
     );
@@ -226,7 +236,7 @@ describe("moveImpl", () => {
   it("forwards undefined parents when omitted", async () => {
     const move = vi.fn(async () => file);
 
-    await moveImpl({ fileId: "file-1" }, fakeDeps({ move }));
+    await moveImpl(fakeCtx(), { fileId: "file-1" }, fakeDeps({ move }));
 
     expect(move).toHaveBeenCalledWith("file-1", undefined, undefined);
   });
@@ -237,6 +247,7 @@ describe("copyImpl", () => {
     const copy = vi.fn(async () => file);
 
     const res = await copyImpl(
+      fakeCtx(),
       { fileId: "file-1", name: "brief (copy).txt" },
       fakeDeps({ copy }),
     );
@@ -248,7 +259,7 @@ describe("copyImpl", () => {
   it("forwards undefined name when omitted", async () => {
     const copy = vi.fn(async () => file);
 
-    await copyImpl({ fileId: "file-1" }, fakeDeps({ copy }));
+    await copyImpl(fakeCtx(), { fileId: "file-1" }, fakeDeps({ copy }));
 
     expect(copy).toHaveBeenCalledWith("file-1", undefined);
   });
@@ -258,7 +269,7 @@ describe("deleteFileImpl", () => {
   it("delegates to the port and returns the deletion marker", async () => {
     const del = vi.fn(async () => ({ id: "file-1", deleted: true as const }));
 
-    const res = await deleteFileImpl({ fileId: "file-1" }, fakeDeps({ delete: del }));
+    const res = await deleteFileImpl(fakeCtx(), { fileId: "file-1" }, fakeDeps({ delete: del }));
 
     expect(del).toHaveBeenCalledWith("file-1");
     expect(res).toEqual({ id: "file-1", deleted: true });

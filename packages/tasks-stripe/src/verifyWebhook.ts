@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { VerifyWebhookInput, WebhookEventDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { VerifyWebhookInput, WebhookEventDTO } from "./types.js";
  * the caller can reject the request before acting on it.
  */
 export async function verifyWebhookImpl(
+  ctx: TaskContext,
   input: VerifyWebhookInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<WebhookEventDTO> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { AWAIT_RETRY } from "./retry.js";
@@ -13,6 +13,7 @@ import type { AwaitReplyInput, ReplyResult } from "./types.js";
  * exhausted).
  */
 export async function awaitReplyImpl(
+  ctx: TaskContext,
   input: AwaitReplyInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ReplyResult> {

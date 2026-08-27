@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { CloseIssueInput, CloseIssueResult } from "./types.js";
 
 /** Raw implementation of gitlab.closeIssue. */
 export async function closeIssueImpl(
+  ctx: TaskContext,
   input: CloseIssueInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<CloseIssueResult> {

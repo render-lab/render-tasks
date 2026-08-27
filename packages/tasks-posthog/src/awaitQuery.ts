@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { validateByteLimit } from "@render-lab/tasks-core";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_QUERY_RETRY } from "./retry.js";
@@ -18,6 +18,7 @@ export const MAX_QUERY_RESULT_BYTES = 3_500_000;
  * boundary, and otherwise return the bounded result.
  */
 export async function awaitQueryImpl(
+  ctx: TaskContext,
   input: AwaitQueryInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<QueryResultDTO> {

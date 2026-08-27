@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { DeleteResourceInput, DeleteResourceResult } from "./types.js";
 
 /** Raw implementation of render.deleteResource. */
 export async function deleteResourceImpl(
+  ctx: TaskContext,
   input: DeleteResourceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<DeleteResourceResult> {

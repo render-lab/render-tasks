@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   completeImpl,
   extractJson,
@@ -14,9 +14,13 @@ export interface RouteDeps {
   complete: (input: CompleteInput) => Promise<CompleteResult>;
 }
 
-export const routeDefaultDeps: RouteDeps = {
-  complete: (input) => completeImpl(input),
-};
+/**
+ * Production deps for route. A factory rather than a constant: dispatching a
+ * chained run needs the calling task's context, which only exists per run.
+ */
+export const routeDefaultDeps = (ctx: TaskContext): RouteDeps => ({
+  complete: (input) => completeImpl(ctx, input),
+});
 
 /**
  * Raw implementation of agent.route — pick one of the given routes for a goal.
@@ -26,8 +30,9 @@ export const routeDefaultDeps: RouteDeps = {
  * best-effort dispatch hint. Throws only when no routes are provided.
  */
 export async function routeImpl(
+  ctx: TaskContext,
   input: RouteInput,
-  deps: RouteDeps = routeDefaultDeps,
+  deps: RouteDeps = routeDefaultDeps(ctx),
 ): Promise<RouteResult> {
   if (input.routes.length === 0) {
     throw new Error("agent.route: no routes provided to choose from.");

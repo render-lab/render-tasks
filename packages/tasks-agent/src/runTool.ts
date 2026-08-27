@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { toolRegistry, type ToolBinding } from "./client.js";
 import { AGENT_RETRY } from "./retry.js";
 import type { RunToolInput, RunToolResult } from "./types.js";
@@ -28,6 +28,7 @@ export const runToolDefaultDeps: RunToolDeps = {
  * getting durable retry + dashboard lineage for the call.
  */
 export async function runToolImpl(
+  ctx: TaskContext,
   input: RunToolInput,
   deps: RunToolDeps = runToolDefaultDeps,
 ): Promise<RunToolResult> {
@@ -39,7 +40,7 @@ export async function runToolImpl(
     );
   }
 
-  const output = await binding.run(input.args ?? {});
+  const output = await binding.run(ctx, input.args ?? {});
   return { tool: input.tool, output };
 }
 

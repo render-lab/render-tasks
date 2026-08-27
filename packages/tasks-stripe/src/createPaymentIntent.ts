@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { CreatePaymentIntentInput, PaymentIntentDTO } from "./types.js";
@@ -8,6 +8,7 @@ import type { CreatePaymentIntentInput, PaymentIntentDTO } from "./types.js";
  * and returns its id, client secret, and status as a JSON-serializable DTO.
  */
 export async function createPaymentIntentImpl(
+  ctx: TaskContext,
   input: CreatePaymentIntentInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<PaymentIntentDTO> {

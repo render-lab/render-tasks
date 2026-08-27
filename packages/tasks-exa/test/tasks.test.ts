@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchImpl } from "../src/search.js";
 import { getContentsImpl } from "../src/getContents.js";
@@ -89,7 +90,7 @@ describe("read tasks delegate to the port", () => {
     }));
     const deps = depsWith({ search });
     const input = { query: "durable workflows", numResults: 10, maxContentChars: 200_000 };
-    const result = await searchImpl(input, deps);
+    const result = await searchImpl(fakeCtx(), input, deps);
     expect(search).toHaveBeenCalledWith(input);
     expect(result.requestId).toBe("req_1");
   });
@@ -107,7 +108,7 @@ describe("read tasks delegate to the port", () => {
       text: true,
       maxContentChars: 200_000,
     };
-    await getContentsImpl(input, deps);
+    await getContentsImpl(fakeCtx(), input, deps);
     expect(getContents).toHaveBeenCalledWith(input);
   });
 
@@ -120,7 +121,7 @@ describe("read tasks delegate to the port", () => {
     }));
     const deps = depsWith({ answer });
     const input = { query: "q", includeCitationText: true, maxContentChars: 200_000 };
-    await answerImpl(input, deps);
+    await answerImpl(fakeCtx(), input, deps);
     expect(answer).toHaveBeenCalledWith(input);
   });
 });
@@ -130,7 +131,7 @@ describe("agent lifecycle", () => {
     const startAgent = vi.fn(async () => ({ runId: "run_1", status: "queued" as const }));
     const deps = depsWith({ startAgent });
     const input = { query: "research", effort: "high" as const };
-    const ref = await startAgentImpl(input, deps);
+    const ref = await startAgentImpl(fakeCtx(), input, deps);
     expect(startAgent).toHaveBeenCalledTimes(1);
     expect(startAgent).toHaveBeenCalledWith(input);
     expect(ref.runId).toBe("run_1");
@@ -142,14 +143,14 @@ describe("agent lifecycle", () => {
         getAgent: vi.fn(async (runId) => ({ runId, status })),
       });
       await expect(
-        awaitAgentImpl({ runId: "run_1", maxOutputBytes: 1_000_000 }, deps),
+        awaitAgentImpl(fakeCtx(), { runId: "run_1", maxOutputBytes: 1_000_000 }, deps),
       ).rejects.toThrow(`Exa agent run_1 is still ${status}.`);
     }
   });
 
   it("awaitAgentImpl returns only the completed result", async () => {
     const deps = depsWith({ getAgent: vi.fn(async () => agentResult) });
-    const result = await awaitAgentImpl({ runId: "run_1", maxOutputBytes: 1_000_000 }, deps);
+    const result = await awaitAgentImpl(fakeCtx(), { runId: "run_1", maxOutputBytes: 1_000_000 }, deps);
     expect(result).toEqual(agentResult);
   });
 
@@ -159,7 +160,7 @@ describe("agent lifecycle", () => {
         getAgent: vi.fn(async (runId) => ({ runId, status, error: `boom ${status}` })),
       });
       await expect(
-        awaitAgentImpl({ runId: "run_1", maxOutputBytes: 1_000_000 }, deps),
+        awaitAgentImpl(fakeCtx(), { runId: "run_1", maxOutputBytes: 1_000_000 }, deps),
       ).rejects.toThrow(`boom ${status}`);
     }
   });
@@ -167,7 +168,7 @@ describe("agent lifecycle", () => {
   it("awaitAgentImpl forwards maxOutputBytes to getAgent", async () => {
     const getAgent = vi.fn(async () => agentResult);
     const deps = depsWith({ getAgent });
-    await awaitAgentImpl({ runId: "run_1", maxOutputBytes: 42 }, deps);
+    await awaitAgentImpl(fakeCtx(), { runId: "run_1", maxOutputBytes: 42 }, deps);
     expect(getAgent).toHaveBeenCalledWith("run_1", 42);
   });
 
@@ -177,7 +178,7 @@ describe("agent lifecycle", () => {
       status: "cancelled" as const,
     }));
     const deps = depsWith({ cancelAgent });
-    const result = await cancelAgentImpl({ runId: "run_x" }, deps);
+    const result = await cancelAgentImpl(fakeCtx(), { runId: "run_x" }, deps);
     expect(cancelAgent).toHaveBeenCalledTimes(1);
     expect(cancelAgent).toHaveBeenCalledWith("run_x");
     expect(result).toEqual({ runId: "run_x", status: "cancelled" });
@@ -189,7 +190,7 @@ describe("Webset lifecycle", () => {
     const createWebset = vi.fn(async () => websetDTO());
     const deps = depsWith({ createWebset });
     await expect(
-      createWebsetImpl({ externalId: "  ", query: "q", count: 10 }, deps),
+      createWebsetImpl(fakeCtx(), { externalId: "  ", query: "q", count: 10 }, deps),
     ).rejects.toThrow(/externalId/);
     expect(createWebset).not.toHaveBeenCalled();
   });
@@ -205,20 +206,20 @@ describe("Webset lifecycle", () => {
       enrichments: [{ description: "headcount", format: "number" as const }],
       metadata: { run: "1" },
     };
-    await createWebsetImpl(input, deps);
+    await createWebsetImpl(fakeCtx(), input, deps);
     expect(createWebset).toHaveBeenCalledWith(input);
   });
 
   it("awaitWebsetImpl returns the idle Webset", async () => {
     const deps = depsWith({ getWebset: vi.fn(async () => websetDTO({ status: "idle" })) });
-    const result = await awaitWebsetImpl({ websetId: "ws_1" }, deps);
+    const result = await awaitWebsetImpl(fakeCtx(), { websetId: "ws_1" }, deps);
     expect(result.status).toBe("idle");
   });
 
   it("awaitWebsetImpl throws for pending, running, and paused", async () => {
     for (const status of ["pending", "running", "paused"] as const) {
       const deps = depsWith({ getWebset: vi.fn(async () => websetDTO({ status })) });
-      await expect(awaitWebsetImpl({ websetId: "ws_1" }, deps)).rejects.toThrow(
+      await expect(awaitWebsetImpl(fakeCtx(), { websetId: "ws_1" }, deps)).rejects.toThrow(
         `Exa Webset ws_1 is ${status}.`,
       );
     }
@@ -230,7 +231,7 @@ describe("Webset lifecycle", () => {
       status: "idle" as const,
     }));
     const deps = depsWith({ cancelWebset });
-    const result = await cancelWebsetImpl({ websetId: "ws_1" }, deps);
+    const result = await cancelWebsetImpl(fakeCtx(), { websetId: "ws_1" }, deps);
     expect(cancelWebset).toHaveBeenCalledWith("ws_1");
     expect(result).toEqual({ websetId: "ws_1", status: "idle" });
   });
@@ -241,7 +242,7 @@ describe("Webset lifecycle", () => {
       deleted: true as const,
     }));
     const deps = depsWith({ deleteWebset });
-    const result = await deleteWebsetImpl({ websetId: "ws_1" }, deps);
+    const result = await deleteWebsetImpl(fakeCtx(), { websetId: "ws_1" }, deps);
     expect(deleteWebset).toHaveBeenCalledWith("ws_1");
     expect(result).toEqual({ websetId: "ws_1", deleted: true });
   });
@@ -261,7 +262,7 @@ describe("Webset items and monitor", () => {
       limit: 20,
       maxOutputBytes: 1_000_000,
     };
-    const page = await listWebsetItemsImpl(input, deps);
+    const page = await listWebsetItemsImpl(fakeCtx(), input, deps);
     expect(listWebsetItems).toHaveBeenCalledWith(input);
     expect(page.hasMore).toBe(true);
     expect(page.nextCursor).toBe("cursor_next");
@@ -278,6 +279,7 @@ describe("Webset items and monitor", () => {
     }));
     const deps = depsWith({ createWebsetMonitor });
     await createWebsetMonitorImpl(
+      fakeCtx(),
       { websetId: "ws_1", cron: "0 9 * * 1", query: "q", count: 10 },
       deps,
     );
@@ -302,6 +304,7 @@ describe("Webset items and monitor", () => {
     }));
     const deps = depsWith({ createWebsetMonitor });
     await createWebsetMonitorImpl(
+      fakeCtx(),
       {
         websetId: "ws_1",
         cron: "*/15 * * * *",
@@ -333,6 +336,7 @@ describe("Webset items and monitor", () => {
     const deps = depsWith({ createWebsetMonitor });
     await expect(
       createWebsetMonitorImpl(
+        fakeCtx(),
         { websetId: "ws_1", cron: "0 9 * *", query: "q", count: 10 },
         deps,
       ),

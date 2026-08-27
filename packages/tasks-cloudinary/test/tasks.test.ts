@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { MediaSource } from "@render-lab/media-contract";
 import { uploadAssetImpl } from "../src/uploadAsset.js";
@@ -69,7 +70,7 @@ describe("cloudinary.uploadAsset", () => {
   it("delegates to ensureUpload and wraps the plain DTO", async () => {
     const ensureUpload = vi.fn(async () => asset({ publicId: "wave-4/img" }));
     const input = { publicId: "wave-4/img", source: urlSource, resourceType: "image" as const };
-    await expect(uploadAssetImpl(input, deps({ ensureUpload }))).resolves.toEqual({
+    await expect(uploadAssetImpl(fakeCtx(), input, deps({ ensureUpload }))).resolves.toEqual({
       asset: asset({ publicId: "wave-4/img" }),
     });
     expect(ensureUpload).toHaveBeenCalledWith(input);
@@ -78,7 +79,7 @@ describe("cloudinary.uploadAsset", () => {
   it("rejects an empty publicId before any port call", async () => {
     const ensureUpload = vi.fn(async () => asset());
     await expect(
-      uploadAssetImpl({ publicId: "", source: urlSource }, deps({ ensureUpload })),
+      uploadAssetImpl(fakeCtx(), { publicId: "", source: urlSource }, deps({ ensureUpload })),
     ).rejects.toThrow(/publicId/);
     expect(ensureUpload).not.toHaveBeenCalled();
   });
@@ -93,14 +94,14 @@ describe("cloudinary.uploadLargeAsset", () => {
       chunkSizeBytes: 6_000_000,
     };
     await expect(
-      uploadLargeAssetImpl(input, deps({ ensureLargeUpload })),
+      uploadLargeAssetImpl(fakeCtx(), input, deps({ ensureLargeUpload })),
     ).resolves.toEqual({ asset: asset() });
     expect(ensureLargeUpload).toHaveBeenCalledWith(input);
   });
 
   it("rejects an empty publicId", async () => {
     await expect(
-      uploadLargeAssetImpl({ publicId: "", source: urlSource }, deps()),
+      uploadLargeAssetImpl(fakeCtx(), { publicId: "", source: urlSource }, deps()),
     ).rejects.toThrow(/publicId/);
   });
 });
@@ -111,7 +112,7 @@ describe("cloudinary.replaceAsset", () => {
     const ensureUpload = vi.fn(async () => asset());
     const input = { publicId: "wave-4/img", source: urlSource, invalidate: true };
     await expect(
-      replaceAssetImpl(input, deps({ replaceAsset, ensureUpload })),
+      replaceAssetImpl(fakeCtx(), input, deps({ replaceAsset, ensureUpload })),
     ).resolves.toEqual({ asset: asset({ version: 2 }) });
     expect(replaceAsset).toHaveBeenCalledWith(input);
     expect(ensureUpload).not.toHaveBeenCalled();
@@ -119,7 +120,7 @@ describe("cloudinary.replaceAsset", () => {
 
   it("rejects an empty publicId", async () => {
     await expect(
-      replaceAssetImpl({ publicId: "", source: urlSource }, deps()),
+      replaceAssetImpl(fakeCtx(), { publicId: "", source: urlSource }, deps()),
     ).rejects.toThrow(/publicId/);
   });
 });
@@ -128,7 +129,7 @@ describe("cloudinary.getAsset", () => {
   it("delegates to getAsset", async () => {
     const getAsset = vi.fn(async () => asset());
     const input = { publicId: "wave-4/img", resourceType: "image" as const };
-    await expect(getAssetImpl(input, deps({ getAsset }))).resolves.toEqual({
+    await expect(getAssetImpl(fakeCtx(), input, deps({ getAsset }))).resolves.toEqual({
       asset: asset(),
     });
     expect(getAsset).toHaveBeenCalledWith(input);
@@ -144,7 +145,7 @@ describe("cloudinary.searchAssets", () => {
     };
     const searchAssets = vi.fn(async () => result);
     const input = { expression: "tags=wave-4", maxResults: 10, nextCursor: "cursor_1" };
-    await expect(searchAssetsImpl(input, deps({ searchAssets }))).resolves.toEqual(result);
+    await expect(searchAssetsImpl(fakeCtx(), input, deps({ searchAssets }))).resolves.toEqual(result);
     expect(searchAssets).toHaveBeenCalledWith(input);
   });
 });
@@ -153,7 +154,7 @@ describe("cloudinary.updateAsset", () => {
   it("delegates an absolute update", async () => {
     const updateAsset = vi.fn(async () => asset({ tags: ["a"] }));
     const input = { publicId: "wave-4/img", tags: ["a"], moderationStatus: "approved" };
-    await expect(updateAssetImpl(input, deps({ updateAsset }))).resolves.toEqual({
+    await expect(updateAssetImpl(fakeCtx(), input, deps({ updateAsset }))).resolves.toEqual({
       asset: asset({ tags: ["a"] }),
     });
     expect(updateAsset).toHaveBeenCalledWith(input);
@@ -164,7 +165,7 @@ describe("cloudinary.renameAsset", () => {
   it("delegates a convergent rename", async () => {
     const renameAsset = vi.fn(async () => asset({ publicId: "wave-4/renamed" }));
     const input = { publicId: "wave-4/img", toPublicId: "wave-4/renamed" };
-    await expect(renameAssetImpl(input, deps({ renameAsset }))).resolves.toEqual({
+    await expect(renameAssetImpl(fakeCtx(), input, deps({ renameAsset }))).resolves.toEqual({
       asset: asset({ publicId: "wave-4/renamed" }),
     });
     expect(renameAsset).toHaveBeenCalledWith(input);
@@ -175,7 +176,7 @@ describe("cloudinary.deleteAsset", () => {
   it("normalizes to a deleted result", async () => {
     const deleteAsset = vi.fn(async () => {});
     const input = { publicId: "wave-4/img" };
-    await expect(deleteAssetImpl(input, deps({ deleteAsset }))).resolves.toEqual({
+    await expect(deleteAssetImpl(fakeCtx(), input, deps({ deleteAsset }))).resolves.toEqual({
       publicId: "wave-4/img",
       deleted: true,
     });
@@ -185,10 +186,10 @@ describe("cloudinary.deleteAsset", () => {
   it("treats a repeated delete as success", async () => {
     const deleteAsset = vi.fn(async () => {});
     await expect(
-      deleteAssetImpl({ publicId: "wave-4/img" }, deps({ deleteAsset })),
+      deleteAssetImpl(fakeCtx(), { publicId: "wave-4/img" }, deps({ deleteAsset })),
     ).resolves.toEqual({ publicId: "wave-4/img", deleted: true });
     await expect(
-      deleteAssetImpl({ publicId: "wave-4/img" }, deps({ deleteAsset })),
+      deleteAssetImpl(fakeCtx(), { publicId: "wave-4/img" }, deps({ deleteAsset })),
     ).resolves.toEqual({ publicId: "wave-4/img", deleted: true });
   });
 });
@@ -197,7 +198,7 @@ describe("cloudinary.restoreAssets", () => {
   it("delegates to restoreAssets and wraps the list", async () => {
     const restoreAssets = vi.fn(async () => [asset(), asset({ publicId: "b" })]);
     await expect(
-      restoreAssetsImpl({ assetIds: ["a", "b"] }, deps({ restoreAssets })),
+      restoreAssetsImpl(fakeCtx(), { assetIds: ["a", "b"] }, deps({ restoreAssets })),
     ).resolves.toEqual({ assets: [asset(), asset({ publicId: "b" })] });
     expect(restoreAssets).toHaveBeenCalledWith(["a", "b"]);
   });
@@ -205,7 +206,7 @@ describe("cloudinary.restoreAssets", () => {
   it("rejects an empty assetIds list", async () => {
     const restoreAssets = vi.fn(async () => []);
     await expect(
-      restoreAssetsImpl({ assetIds: [] }, deps({ restoreAssets })),
+      restoreAssetsImpl(fakeCtx(), { assetIds: [] }, deps({ restoreAssets })),
     ).rejects.toThrow(/assetIds/);
     expect(restoreAssets).not.toHaveBeenCalled();
   });
@@ -224,7 +225,7 @@ describe("cloudinary.generateDerivatives", () => {
       notificationUrl: "https://example.com/hook",
     };
     await expect(
-      generateDerivativesImpl(input, deps({ generateDerivatives })),
+      generateDerivativesImpl(fakeCtx(), input, deps({ generateDerivatives })),
     ).resolves.toEqual({
       publicId: "wave-4/img",
       accepted: true,
@@ -241,6 +242,7 @@ describe("cloudinary.generateDerivatives", () => {
     }));
     await expect(
       generateDerivativesImpl(
+        fakeCtx(),
         { publicId: "x", transformations: [], notificationUrl: "https://e.com/h" },
         deps({ generateDerivatives }),
       ),
@@ -251,6 +253,7 @@ describe("cloudinary.generateDerivatives", () => {
   it("rejects a missing notificationUrl", async () => {
     await expect(
       generateDerivativesImpl(
+        fakeCtx(),
         { publicId: "x", transformations: ["w_100"], notificationUrl: "" },
         deps(),
       ),
@@ -262,17 +265,17 @@ describe("cloudinary.addTags", () => {
   it("delegates set-like tag additions", async () => {
     const addTags = vi.fn(async () => {});
     await expect(
-      addTagsImpl({ publicIds: ["a", "b"], tags: ["x"] }, deps({ addTags })),
+      addTagsImpl(fakeCtx(), { publicIds: ["a", "b"], tags: ["x"] }, deps({ addTags })),
     ).resolves.toEqual({ publicIds: ["a", "b"], tags: ["x"] });
     expect(addTags).toHaveBeenCalledWith(["a", "b"], ["x"]);
   });
 
   it("rejects empty publicIds or tags", async () => {
     await expect(
-      addTagsImpl({ publicIds: [], tags: ["x"] }, deps()),
+      addTagsImpl(fakeCtx(), { publicIds: [], tags: ["x"] }, deps()),
     ).rejects.toThrow(/publicIds/);
     await expect(
-      addTagsImpl({ publicIds: ["a"], tags: [] }, deps()),
+      addTagsImpl(fakeCtx(), { publicIds: ["a"], tags: [] }, deps()),
     ).rejects.toThrow(/tags/);
   });
 });
@@ -281,17 +284,17 @@ describe("cloudinary.removeTags", () => {
   it("delegates set-like tag removals", async () => {
     const removeTags = vi.fn(async () => {});
     await expect(
-      removeTagsImpl({ publicIds: ["a"], tags: ["x", "y"] }, deps({ removeTags })),
+      removeTagsImpl(fakeCtx(), { publicIds: ["a"], tags: ["x", "y"] }, deps({ removeTags })),
     ).resolves.toEqual({ publicIds: ["a"], tags: ["x", "y"] });
     expect(removeTags).toHaveBeenCalledWith(["a"], ["x", "y"]);
   });
 
   it("rejects empty publicIds or tags", async () => {
     await expect(
-      removeTagsImpl({ publicIds: [], tags: ["x"] }, deps()),
+      removeTagsImpl(fakeCtx(), { publicIds: [], tags: ["x"] }, deps()),
     ).rejects.toThrow(/publicIds/);
     await expect(
-      removeTagsImpl({ publicIds: ["a"], tags: [] }, deps()),
+      removeTagsImpl(fakeCtx(), { publicIds: ["a"], tags: [] }, deps()),
     ).rejects.toThrow(/tags/);
   });
 });

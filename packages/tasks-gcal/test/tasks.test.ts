@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { firstFreeSlot } from "../src/client.js";
 import { createEventImpl } from "../src/createEvent.js";
@@ -71,6 +72,7 @@ describe("createEventImpl", () => {
     const createEvent = vi.fn(async () => event);
 
     const res = await createEventImpl(
+      fakeCtx(),
       {
         calendarId: "team@acme.dev",
         summary: "Design review",
@@ -96,6 +98,7 @@ describe("listEventsImpl", () => {
     const listEvents = vi.fn(async () => [event]);
 
     const res = await listEventsImpl(
+      fakeCtx(),
       { timeMin: "2026-07-08T00:00:00.000Z", timeMax: "2026-07-09T00:00:00.000Z", limit: 10 },
       fakeDeps({ listEvents }),
     );
@@ -115,6 +118,7 @@ describe("respondImpl", () => {
     const respond = vi.fn(async () => undefined);
 
     const res = await respondImpl(
+      fakeCtx(),
       { eventId: "ev_1", response: "accepted" },
       fakeDeps({ respond }),
     );
@@ -129,6 +133,7 @@ describe("getEventImpl", () => {
     const getEvent = vi.fn(async () => event);
 
     const res = await getEventImpl(
+      fakeCtx(),
       { calendarId: "team@acme.dev", eventId: "ev_1" },
       fakeDeps({ getEvent }),
     );
@@ -143,6 +148,7 @@ describe("updateEventImpl", () => {
     const updateEvent = vi.fn(async () => event);
 
     const res = await updateEventImpl(
+      fakeCtx(),
       { eventId: "ev_1", summary: "Renamed", start: "2026-07-08T16:00:00.000Z" },
       fakeDeps({ updateEvent }),
     );
@@ -160,6 +166,7 @@ describe("deleteEventImpl", () => {
     const deleteEvent = vi.fn(async () => undefined);
 
     const res = await deleteEventImpl(
+      fakeCtx(),
       { calendarId: "team@acme.dev", eventId: "ev_1" },
       fakeDeps({ deleteEvent }),
     );
@@ -180,6 +187,7 @@ describe("findFreeBusyImpl", () => {
     const findFreeBusy = vi.fn(async () => busy);
 
     const res = await findFreeBusyImpl(
+      fakeCtx(),
       {
         timeMin: "2026-07-08T00:00:00.000Z",
         timeMax: "2026-07-09T00:00:00.000Z",
@@ -202,6 +210,7 @@ describe("quickAddImpl", () => {
     const quickAdd = vi.fn(async () => event);
 
     const res = await quickAddImpl(
+      fakeCtx(),
       { text: "Lunch with Sam tomorrow at noon" },
       fakeDeps({ quickAdd }),
     );

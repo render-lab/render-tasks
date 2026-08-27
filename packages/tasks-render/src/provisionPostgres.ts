@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { PROVISION_RETRY } from "./retry.js";
@@ -12,6 +12,7 @@ import { classifyResource, type PostgresDTO, type ProvisionPostgresInput } from 
  * in-flight instance and keeps waiting until `available`.
  */
 export async function provisionPostgresImpl(
+  ctx: TaskContext,
   input: ProvisionPostgresInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<PostgresDTO> {

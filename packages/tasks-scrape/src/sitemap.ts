@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { fetchUrlImpl } from "./fetchCore.js";
 import { parseSitemap } from "./html.js";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
@@ -10,10 +10,11 @@ import type { FetchInput, SitemapResult } from "./types.js";
  * from its <loc> entries (handles both <urlset> and <sitemapindex> documents).
  */
 export async function sitemapImpl(
+  ctx: TaskContext,
   input: FetchInput,
   deps: ScrapeDeps = defaultDeps,
 ): Promise<SitemapResult> {
-  const res = await fetchUrlImpl(input, deps);
+  const res = await fetchUrlImpl(ctx, input, deps);
   return { url: res.url, urls: parseSitemap(res.body) };
 }
 

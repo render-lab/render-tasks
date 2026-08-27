@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { ensureService as ensureServiceTask, type EnsureServiceResult } from "./ensureService.js";
 import { PROVISION_RETRY } from "./retry.js";
@@ -21,13 +21,13 @@ export interface ProvisionServiceDeps extends RenderDeps {
 
 /**
  * Real deps: the shared port + the wrapped Phase-1 subtask. `ensureService` is
- * called through a thin async wrapper so it stays the *wrapped* (checkpointed)
+ * dispatched with ctx.run so it stays the *wrapped* (checkpointed)
  * task, not the impl — mirroring how `agent.loop` keeps `agent.step` durable.
  */
-const provisionDefaultDeps: ProvisionServiceDeps = {
+const provisionDefaultDeps = (ctx: TaskContext): ProvisionServiceDeps => ({
   ...defaultDeps,
-  ensureService: async (input) => ensureServiceTask(input),
-};
+  ensureService: async (input) => ctx.run(ensureServiceTask, input),
+});
 
 function assertSource(input: ProvisionServiceInput): void {
   if (input.type === "static_site") {
@@ -62,8 +62,9 @@ function assertSource(input: ProvisionServiceInput): void {
  * now absorbs a 429 burst in-process first (RENDER_HTTP_BACKOFF).
  */
 export async function provisionServiceImpl(
+  ctx: TaskContext,
   input: ProvisionServiceInput,
-  deps: ProvisionServiceDeps = provisionDefaultDeps,
+  deps: ProvisionServiceDeps = provisionDefaultDeps(ctx),
 ): Promise<ProvisionServiceResult> {
   assertSource(input);
   // Phase 1: find-or-create (durable subtask; runs once, then replays on re-poll).

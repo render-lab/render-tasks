@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FigmaDeps } from "./client.js";
 import { FIGMA_RETRY } from "./retry.js";
 import type { FigmaStyle, GetStylesInput } from "./types.js";
 
 /** Raw implementation of figma.getStyles. */
 export async function getStylesImpl(
+  ctx: TaskContext,
   input: GetStylesInput,
   deps: FigmaDeps = defaultDeps,
 ): Promise<FigmaStyle[]> {

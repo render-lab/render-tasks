@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_AWAIT_RETRY } from "./retry.js";
 import type { AwaitWebsetInput, WebsetDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { AwaitWebsetInput, WebsetDTO } from "./types.js";
  * handling is exhaustive.
  */
 export async function awaitWebsetImpl(
+  ctx: TaskContext,
   input: AwaitWebsetInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<WebsetDTO> {

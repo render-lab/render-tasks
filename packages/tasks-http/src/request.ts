@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { buildUrl, defaultDeps, headersToRecord, type HttpDeps } from "./client.js";
 import { HTTP_RETRY } from "./retry.js";
 import type { Json, RequestInput, RequestResult } from "./types.js";
@@ -16,6 +16,7 @@ function isJsonContentType(contentType: string | null | undefined): boolean {
  * fires; 4xx responses are returned (they are not transient).
  */
 export async function requestImpl(
+  ctx: TaskContext,
   input: RequestInput,
   deps: HttpDeps = defaultDeps,
 ): Promise<RequestResult> {

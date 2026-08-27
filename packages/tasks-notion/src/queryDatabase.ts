@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { PageDTO, QueryDatabaseInput } from "./types.js";
 
 /** Raw implementation of notion.queryDatabase. */
 export async function queryDatabaseImpl(
+  ctx: TaskContext,
   input: QueryDatabaseInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<PageDTO[]> {

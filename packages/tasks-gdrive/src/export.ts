@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DriveDeps } from "./client.js";
 import { GDRIVE_RETRY } from "./retry.js";
 import type { ExportInput, ExportResult } from "./types.js";
 
 /** Raw implementation of gdrive.export. */
 export async function exportFileImpl(
+  ctx: TaskContext,
   input: ExportInput,
   deps: DriveDeps = defaultDeps,
 ): Promise<ExportResult> {

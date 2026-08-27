@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { MediaResult } from "@render-lab/media-contract";
 import {
@@ -90,7 +91,7 @@ describe("elevenlabs.listVoices", () => {
       { voiceId: "v1", name: "Rachel", category: "premade", description: null },
     ]);
     await expect(
-      listVoicesImpl({ search: "rachel" }, fakeDeps({ listVoices })),
+      listVoicesImpl(fakeCtx(), { search: "rachel" }, fakeDeps({ listVoices })),
     ).resolves.toEqual({
       voices: [
         { voiceId: "v1", name: "Rachel", category: "premade", description: null },
@@ -112,7 +113,7 @@ describe("elevenlabs.cloneVoice", () => {
       name: "Clone",
       samples: [{ kind: "url" as const, url: "https://example.com/a.mp3" }],
     };
-    await expect(cloneVoiceImpl(input, fakeDeps({ cloneVoice }))).resolves.toEqual({
+    await expect(cloneVoiceImpl(fakeCtx(), input, fakeDeps({ cloneVoice }))).resolves.toEqual({
       voice: {
         voiceId: "voice_2",
         name: "Clone",
@@ -126,7 +127,7 @@ describe("elevenlabs.cloneVoice", () => {
   it("rejects an empty sample list before any SDK call", async () => {
     const cloneVoice = vi.fn(async () => dubbed as never);
     await expect(
-      cloneVoiceImpl({ name: "X", samples: [] }, fakeDeps({ cloneVoice })),
+      cloneVoiceImpl(fakeCtx(), { name: "X", samples: [] }, fakeDeps({ cloneVoice })),
     ).rejects.toThrow(/at least one audio sample/);
     expect(cloneVoice).not.toHaveBeenCalled();
   });
@@ -136,7 +137,7 @@ describe("elevenlabs.deleteVoice", () => {
   it("returns a deleted marker after delegating", async () => {
     const deleteVoice = vi.fn(async () => undefined);
     await expect(
-      deleteVoiceImpl({ voiceId: "v9" }, fakeDeps({ deleteVoice })),
+      deleteVoiceImpl(fakeCtx(), { voiceId: "v9" }, fakeDeps({ deleteVoice })),
     ).resolves.toEqual({ voiceId: "v9", deleted: true });
     expect(deleteVoice).toHaveBeenCalledWith("v9");
   });
@@ -145,7 +146,7 @@ describe("elevenlabs.deleteVoice", () => {
     // The port normalizes a 404 to a resolved void; a repeated delete converges.
     const deleteVoice = vi.fn(async () => undefined);
     await expect(
-      deleteVoiceImpl({ voiceId: "v9" }, fakeDeps({ deleteVoice })),
+      deleteVoiceImpl(fakeCtx(), { voiceId: "v9" }, fakeDeps({ deleteVoice })),
     ).resolves.toEqual({ voiceId: "v9", deleted: true });
   });
 });
@@ -155,6 +156,7 @@ describe("elevenlabs.createSpeech", () => {
     const createSpeech = vi.fn(async () => base64Media);
     await expect(
       createSpeechImpl(
+        fakeCtx(),
         { text: "Hello", voiceId: "voice_1", maxInlineBytes: 1024 },
         fakeDeps({ createSpeech }),
       ),
@@ -170,6 +172,7 @@ describe("elevenlabs.createSpeech", () => {
     const createSpeech = vi.fn(async () => uploadedMedia);
     await expect(
       createSpeechImpl(
+        fakeCtx(),
         {
           text: "Hi",
           voiceId: "voice_1",
@@ -194,7 +197,7 @@ describe("elevenlabs.transformVoice", () => {
       voiceId: "voice_1",
     };
     await expect(
-      transformVoiceImpl(input, fakeDeps({ transformVoice })),
+      transformVoiceImpl(fakeCtx(), input, fakeDeps({ transformVoice })),
     ).resolves.toEqual({ media: base64Media });
     expect(transformVoice).toHaveBeenCalledWith(input);
   });
@@ -212,7 +215,7 @@ describe("elevenlabs.transformVoice", () => {
       },
     };
     await expect(
-      transformVoiceImpl(input, fakeDeps({ transformVoice })),
+      transformVoiceImpl(fakeCtx(), input, fakeDeps({ transformVoice })),
     ).resolves.toEqual({ media: uploadedMedia });
   });
 });
@@ -222,6 +225,7 @@ describe("elevenlabs.createSoundEffect", () => {
     const createSoundEffect = vi.fn(async () => base64Media);
     await expect(
       createSoundEffectImpl(
+        fakeCtx(),
         { text: "rain", durationSeconds: 3 },
         fakeDeps({ createSoundEffect }),
       ),
@@ -233,6 +237,7 @@ describe("elevenlabs.createSoundEffect", () => {
     const createSoundEffect = vi.fn(async () => uploadedMedia);
     await expect(
       createSoundEffectImpl(
+        fakeCtx(),
         {
           text: "thunder",
           destination: {
@@ -255,7 +260,7 @@ describe("elevenlabs.isolateAudio", () => {
       source: { kind: "url" as const, url: "https://example.com/noisy.mp3" },
     };
     await expect(
-      isolateAudioImpl(input, fakeDeps({ isolateAudio })),
+      isolateAudioImpl(fakeCtx(), input, fakeDeps({ isolateAudio })),
     ).resolves.toEqual({ media: base64Media });
     expect(isolateAudio).toHaveBeenCalledWith(input);
   });
@@ -264,6 +269,7 @@ describe("elevenlabs.isolateAudio", () => {
     const isolateAudio = vi.fn(async () => uploadedMedia);
     await expect(
       isolateAudioImpl(
+        fakeCtx(),
         {
           source: { kind: "url", url: "https://example.com/noisy.mp3" },
           destination: {
@@ -296,7 +302,7 @@ describe("elevenlabs.createDubbing", () => {
       name: "clip",
     };
     await expect(
-      createDubbingImpl(input, fakeDeps({ createDubbing })),
+      createDubbingImpl(fakeCtx(), input, fakeDeps({ createDubbing })),
     ).resolves.toEqual({ dubbingId: "dub_9", status: "queued" });
     expect(createDubbing).toHaveBeenCalledWith(input);
   });
@@ -306,7 +312,7 @@ describe("elevenlabs.getDubbing", () => {
   it("returns mapped metadata", async () => {
     const getDubbing = vi.fn(async () => dubbed);
     await expect(
-      getDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
+      getDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
     ).resolves.toEqual({ dubbing: dubbed });
     expect(getDubbing).toHaveBeenCalledWith("dub_1");
   });
@@ -316,21 +322,21 @@ describe("elevenlabs.awaitDubbing", () => {
   it("returns only for the dubbed terminal state", async () => {
     const getDubbing = vi.fn(async () => dubbed);
     await expect(
-      awaitDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
+      awaitDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
     ).resolves.toEqual({ dubbing: dubbed });
   });
 
   it("re-polls a job that is still queued", async () => {
     const getDubbing = vi.fn(async () => ({ ...dubbed, status: "queued" as const }));
     await expect(
-      awaitDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
+      awaitDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
     ).rejects.toThrow(/still queued/);
   });
 
   it("re-polls a dubbing job that is still running", async () => {
     const getDubbing = vi.fn(async () => ({ ...dubbed, status: "dubbing" as const }));
     await expect(
-      awaitDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
+      awaitDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
     ).rejects.toThrow(/still dubbing/);
   });
 
@@ -341,7 +347,7 @@ describe("elevenlabs.awaitDubbing", () => {
       error: "bad source",
     }));
     await expect(
-      awaitDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
+      awaitDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ getDubbing })),
     ).rejects.toThrow(/failed: bad source/);
   });
 });
@@ -351,6 +357,7 @@ describe("elevenlabs.exportDubbing", () => {
     const exportDubbing = vi.fn(async () => base64Media);
     await expect(
       exportDubbingImpl(
+        fakeCtx(),
         { dubbingId: "dub_1", targetLanguage: "es", maxInlineBytes: 1024 },
         fakeDeps({ exportDubbing }),
       ),
@@ -366,6 +373,7 @@ describe("elevenlabs.exportDubbing", () => {
     const exportDubbing = vi.fn(async () => uploadedMedia);
     await expect(
       exportDubbingImpl(
+        fakeCtx(),
         {
           dubbingId: "dub_1",
           targetLanguage: "es",
@@ -386,7 +394,7 @@ describe("elevenlabs.deleteDubbing", () => {
   it("treats missing or already-deleted jobs as success", async () => {
     const deleteDubbing = vi.fn(async () => undefined);
     await expect(
-      deleteDubbingImpl({ dubbingId: "dub_1" }, fakeDeps({ deleteDubbing })),
+      deleteDubbingImpl(fakeCtx(), { dubbingId: "dub_1" }, fakeDeps({ deleteDubbing })),
     ).resolves.toEqual({ dubbingId: "dub_1", deleted: true });
     expect(deleteDubbing).toHaveBeenCalledWith("dub_1");
   });

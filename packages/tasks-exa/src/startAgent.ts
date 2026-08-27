@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_CREATE_RETRY } from "./retry.js";
 import type { AgentRunRef, StartAgentInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { AgentRunRef, StartAgentInput } from "./types.js";
  * second run. The durable task still records the single attempt.
  */
 export async function startAgentImpl(
+  ctx: TaskContext,
   input: StartAgentInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<AgentRunRef> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_RETRY } from "./retry.js";
 import type { AddFlagTargetInput, FeatureFlagDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { AddFlagTargetInput, FeatureFlagDTO } from "./types.js";
  * target.
  */
 export async function addFlagTargetImpl(
+  ctx: TaskContext,
   input: AddFlagTargetInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

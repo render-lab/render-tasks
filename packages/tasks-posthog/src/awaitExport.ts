@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_EXPORT_RETRY } from "./retry.js";
 import type { AwaitExportInput, ExportResultDTO } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitExportInput, ExportResultDTO } from "./types.js";
  * the result stays well under the 4 MB boundary. Status handling is exhaustive.
  */
 export async function awaitExportImpl(
+  ctx: TaskContext,
   input: AwaitExportInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<ExportResultDTO> {

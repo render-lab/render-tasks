@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_CANCEL_RETRY } from "./retry.js";
 import type { CancelAgentInput, CancelAgentResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CancelAgentInput, CancelAgentResult } from "./types.js";
  * retries freely (EXA_CANCEL_RETRY).
  */
 export async function cancelAgentImpl(
+  ctx: TaskContext,
   input: CancelAgentInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<CancelAgentResult> {

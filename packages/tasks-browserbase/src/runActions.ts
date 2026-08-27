@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_NO_RETRY } from "./retry.js";
 import type { RunActionsInput, RunActionsResult } from "./types.js";
@@ -16,6 +16,7 @@ const MAX_ACTION_TIMEOUT_MS = 120_000;
  * progress is diagnosable; `extractText` is bounded to caller `maxBytes`.
  */
 export async function runActionsImpl(
+  ctx: TaskContext,
   input: RunActionsInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<RunActionsResult> {

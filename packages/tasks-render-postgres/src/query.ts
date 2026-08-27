@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { QueryInput, QueryResult } from "./types.js";
 
 /** Raw implementation of postgres.query — a parameterized read. */
 export async function queryImpl(
+  ctx: TaskContext,
   input: QueryInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<QueryResult> {

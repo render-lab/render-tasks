@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { DeleteByQueryInput, DeleteResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteByQueryInput, DeleteResult } from "./types.js";
  * remains and returns the empty set — so it is safe under SANITY_RETRY.
  */
 export async function deleteByQueryImpl(
+  ctx: TaskContext,
   input: DeleteByQueryInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<DeleteResult> {

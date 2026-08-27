@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_NO_RETRY } from "./retry.js";
 import type { CreateRecordInput, RecordMutationResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateRecordInput, RecordMutationResult } from "./types.js";
  * attempt would insert a second record rather than resume the first.
  */
 export async function createRecordImpl(
+  ctx: TaskContext,
   input: CreateRecordInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<RecordMutationResult> {

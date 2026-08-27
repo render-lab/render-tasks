@@ -1,9 +1,9 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { extract } from "./html.js";
 import type { ExtractInput, ExtractResult } from "./types.js";
 
 /** Raw implementation of scrape.extract. Pure CPU work, so no retry policy. */
-export async function extractImpl(input: ExtractInput): Promise<ExtractResult> {
+export async function extractImpl(ctx: TaskContext, input: ExtractInput): Promise<ExtractResult> {
   return extract(input.html, input.baseUrl);
 }
 

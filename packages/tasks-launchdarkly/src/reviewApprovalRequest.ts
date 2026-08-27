@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_NO_RETRY } from "./retry.js";
 import type {
@@ -12,6 +12,7 @@ import type {
  * call. Zero retries: each review is appended, so repeating one duplicates it.
  */
 export async function reviewApprovalRequestImpl(
+  ctx: TaskContext,
   input: ReviewApprovalRequestInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<ApprovalRequestDTO> {

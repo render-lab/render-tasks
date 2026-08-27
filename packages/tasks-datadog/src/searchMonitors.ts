@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_RETRY } from "./retry.js";
 import type { MonitorDTO, SearchMonitorsInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { MonitorDTO, SearchMonitorsInput } from "./types.js";
  * follows one requested page only.
  */
 export async function searchMonitorsImpl(
+  ctx: TaskContext,
   input: SearchMonitorsInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<MonitorDTO[]> {

@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { UploadFileInput, UploadFileResult } from "./types.js";
 
 /** Raw implementation of slack.uploadFile. */
 export async function uploadFileImpl(
+  ctx: TaskContext,
   input: UploadFileInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<UploadFileResult> {

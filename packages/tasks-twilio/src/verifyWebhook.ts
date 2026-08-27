@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_READ_RETRY } from "./retry.js";
 import { verifyTwilioRequest } from "./webhook-validation.js";
@@ -12,6 +12,7 @@ import type { VerifyWebhookInput, VerifyWebhookResult } from "./types.js";
  * through `@render-lab/tasks-twilio/webhooks`.
  */
 export async function verifyWebhookImpl(
+  ctx: TaskContext,
   input: VerifyWebhookInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<VerifyWebhookResult> {

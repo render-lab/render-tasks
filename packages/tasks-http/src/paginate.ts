@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { buildUrl, defaultDeps, getJsonPath, type HttpDeps } from "./client.js";
 import { HTTP_RETRY } from "./retry.js";
 import type { Json, PaginateInput, PaginateResult } from "./types.js";
@@ -30,6 +30,7 @@ export function parseNextLink(link: string | null | undefined): string | undefin
  * a network error or a `status >= 500` so the durable `HTTP_RETRY` fires.
  */
 export async function paginateImpl(
+  ctx: TaskContext,
   input: PaginateInput,
   deps: HttpDeps = defaultDeps,
 ): Promise<PaginateResult> {

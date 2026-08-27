@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_AWAIT_RETRY } from "./retry.js";
 import type { AwaitMessageDeliveryInput, TwilioMessage } from "./types.js";
@@ -21,6 +21,7 @@ const DELIVERY_RANK: Record<"sent" | "delivered" | "read", number> = {
  * undelivered/failed/canceled.
  */
 export async function awaitMessageDeliveryImpl(
+  ctx: TaskContext,
   input: AwaitMessageDeliveryInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<TwilioMessage> {

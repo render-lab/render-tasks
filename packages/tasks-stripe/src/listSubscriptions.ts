@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { ListSubscriptionsInput, SubscriptionDTO } from "./types.js";
@@ -8,6 +8,7 @@ import type { ListSubscriptionsInput, SubscriptionDTO } from "./types.js";
  * subscriptions, optionally filtered by status, as JSON-serializable DTOs.
  */
 export async function listSubscriptionsImpl(
+  ctx: TaskContext,
   input: ListSubscriptionsInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<SubscriptionDTO[]> {

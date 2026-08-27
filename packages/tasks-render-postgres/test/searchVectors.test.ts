@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchVectorsImpl } from "../src/searchVectors.js";
 import type { PostgresDeps, PostgresPort } from "../src/client.js";
@@ -20,6 +21,7 @@ describe("searchVectorsImpl", () => {
   it("assembles params with defaults (no filter, no maxDistance, limit 10)", async () => {
     const query = vi.fn(async () => ({ rows: [hit], rowCount: 1 }));
     const res = await searchVectorsImpl(
+      fakeCtx(),
       { table: "docs", embedding: [1, 2] },
       fakeDeps({ query }),
     );
@@ -33,6 +35,7 @@ describe("searchVectorsImpl", () => {
   it("passes filter and maxDistance and caps limit at 1000", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 0 }));
     await searchVectorsImpl(
+      fakeCtx(),
       { table: "docs", embedding: [1], filter: { lang: "fr" }, maxDistance: 0.3, limit: 5000 },
       fakeDeps({ query }),
     );
@@ -43,7 +46,7 @@ describe("searchVectorsImpl", () => {
   it("rejects a malformed embedding before querying", async () => {
     const query = vi.fn();
     await expect(
-      searchVectorsImpl({ table: "docs", embedding: [] }, fakeDeps({ query })),
+      searchVectorsImpl(fakeCtx(), { table: "docs", embedding: [] }, fakeDeps({ query })),
     ).rejects.toThrow(/embedding/);
     expect(query).not.toHaveBeenCalled();
   });
@@ -53,7 +56,7 @@ describe("searchVectorsImpl", () => {
     async (filter) => {
       const query = vi.fn();
       await expect(
-        searchVectorsImpl({ table: "docs", embedding: [1], filter }, fakeDeps({ query })),
+        searchVectorsImpl(fakeCtx(), { table: "docs", embedding: [1], filter }, fakeDeps({ query })),
       ).rejects.toThrow(/filter/);
       expect(query).not.toHaveBeenCalled();
     },

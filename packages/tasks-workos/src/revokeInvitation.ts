@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { RevokeInvitationInput, RevokeInvitationResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { RevokeInvitationInput, RevokeInvitationResult } from "./types.js";
  * either outcome to `{ revoked: true }`. Repeated revoke is convergent.
  */
 export async function revokeInvitationImpl(
+  ctx: TaskContext,
   input: RevokeInvitationInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<RevokeInvitationResult> {

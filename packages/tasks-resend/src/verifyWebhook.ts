@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import type { VerifyWebhookInput, VerifyWebhookResult } from "./types.js";
 
 /** Constant-time compare of two base64-encoded signatures. */
@@ -23,6 +23,7 @@ function signaturesMatch(a: string, expected: string): boolean {
  * reject the request; on success returns the JSON-parsed event.
  */
 export async function verifyWebhookImpl(
+  ctx: TaskContext,
   input: VerifyWebhookInput,
 ): Promise<VerifyWebhookResult> {
   const secret = input.secret ?? process.env.RESEND_WEBHOOK_SECRET;

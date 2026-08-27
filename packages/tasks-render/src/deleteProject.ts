@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { DeleteProjectInput, DeleteProjectResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { DeleteProjectInput, DeleteProjectResult } from "./types.js";
  * services/datastores first, then the project last.
  */
 export async function deleteProjectImpl(
+  ctx: TaskContext,
   input: DeleteProjectInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<DeleteProjectResult> {

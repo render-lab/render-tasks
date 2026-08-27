@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_RETRY } from "./retry.js";
 import type { MapInput, MapResult } from "./types.js";
 
 /** Raw implementation of firecrawl.map — a thin typed delegation to the port. */
 export async function mapImpl(
+  ctx: TaskContext,
   input: MapInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<MapResult> {

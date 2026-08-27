@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { getFlagImpl } from "../src/getFlag.js";
 
@@ -11,7 +12,7 @@ describe.skipIf(!process.env.RUN_LIVE)("launchdarkly live", () => {
     if (!flagKey) {
       throw new Error("LD_LIVE_FLAG_KEY is required for the live flag read test.");
     }
-    const flag = await getFlagImpl({ projectKey, flagKey });
+    const flag = await getFlagImpl(fakeCtx(), { projectKey, flagKey });
     expect(flag.key).toBe(flagKey);
     expect(Array.isArray(flag.variations)).toBe(true);
   });

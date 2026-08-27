@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { MigrateInput, MigrateResult, Statement } from "./types.js";
@@ -15,6 +15,7 @@ const MIGRATIONS_TABLE = "_render_migrations";
  * didn't run. Idempotent by design: re-running with the same input is a no-op.
  */
 export async function migrateImpl(
+  ctx: TaskContext,
   input: MigrateInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<MigrateResult> {

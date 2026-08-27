@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { AWAIT_DEPLOY_RETRY } from "./retry.js";
@@ -13,6 +13,7 @@ import { classifyDeploy, type AwaitDeployInput, type AwaitDeployResult } from ".
  * error so a human is alerted rather than the deploy silently never resolving).
  */
 export async function awaitDeployImpl(
+  ctx: TaskContext,
   input: AwaitDeployInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<AwaitDeployResult> {

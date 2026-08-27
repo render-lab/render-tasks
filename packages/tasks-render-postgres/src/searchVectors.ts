@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { quoteIdent, vectorLiteral } from "./identifiers.js";
 import { PG_RETRY } from "./retry.js";
@@ -15,6 +15,7 @@ import type { SearchVectorsInput, SearchVectorsResult, VectorSearchRow } from ".
  * results labeled as filtered. Omit `filter` entirely to search unfiltered.
  */
 export async function searchVectorsImpl(
+  ctx: TaskContext,
   input: SearchVectorsInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<SearchVectorsResult> {

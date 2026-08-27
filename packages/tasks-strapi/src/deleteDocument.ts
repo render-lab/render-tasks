@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { DeleteInput, DeleteResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteInput, DeleteResult } from "./types.js";
  * no-op — so replay under STRAPI_RETRY converges.
  */
 export async function deleteDocumentImpl(
+  ctx: TaskContext,
   input: DeleteInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<DeleteResult> {

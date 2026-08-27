@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import { buildMultiStatement } from "./sql.js";
@@ -11,6 +11,7 @@ import type { ExecuteManyInput, ExecuteManyResult } from "./types.js";
  * the caller UUID and retry=true.
  */
 export async function executeManyImpl(
+  ctx: TaskContext,
   input: ExecuteManyInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<ExecuteManyResult> {

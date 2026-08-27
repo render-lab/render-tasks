@@ -1,9 +1,10 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { templateImpl } from "../src/template.js";
 
 describe("templateImpl", () => {
   it("substitutes {{var}} into subject, text, and html", async () => {
-    const res = await templateImpl({
+    const res = await templateImpl(fakeCtx(), {
       subject: "Welcome {{name}}",
       body: "Hi {{name}},\nYour code is {{code}}.",
       data: { name: "Ada", code: 42 },
@@ -15,7 +16,7 @@ describe("templateImpl", () => {
   });
 
   it("escapes HTML-unsafe characters in the html render", async () => {
-    const res = await templateImpl({
+    const res = await templateImpl(fakeCtx(), {
       subject: "s",
       body: "5 < 6 & <b>bold</b>",
     });
@@ -27,7 +28,7 @@ describe("templateImpl", () => {
   });
 
   it("leaves unknown placeholders intact and drops blank lines from html", async () => {
-    const res = await templateImpl({
+    const res = await templateImpl(fakeCtx(), {
       subject: "Hi {{missing}}",
       body: "line one\n\nline two",
     });

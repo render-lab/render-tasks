@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { QueryRunDTO, RunQueryInput } from "./types.js";
@@ -12,6 +12,7 @@ import type { QueryRunDTO, RunQueryInput } from "./types.js";
  * key, so a retry could start a second run.
  */
 export async function runQueryImpl(
+  ctx: TaskContext,
   input: RunQueryInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<QueryRunDTO> {

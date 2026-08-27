@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { translateImpl } from "../src/translate.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -28,6 +29,7 @@ function memLedger() {
 describe("translateImpl", () => {
   it("trims and returns the translation with the target language", async () => {
     const res = await translateImpl(
+      fakeCtx(),
       { text: "hello", targetLang: "French" },
       {
         chat: async (): Promise<ChatResult> => ({
@@ -45,6 +47,7 @@ describe("translateImpl", () => {
   it("includes the target and source languages and text in the prompt", async () => {
     let seen = "";
     await translateImpl(
+      fakeCtx(),
       { text: "good morning", targetLang: "Spanish", sourceLang: "English" },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -60,6 +63,7 @@ describe("translateImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await translateImpl(
+      fakeCtx(),
       { text: "hello", targetLang: "French", model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage("bonjour") },
     );
@@ -73,6 +77,7 @@ describe("translateImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await translateImpl(
+      fakeCtx(),
       {
         text: "hello",
         targetLang: "French",

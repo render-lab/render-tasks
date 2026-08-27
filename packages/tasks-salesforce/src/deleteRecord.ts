@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_SAFE_WRITE_RETRY } from "./retry.js";
 import type { DeleteRecordInput, DeleteRecordResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { DeleteRecordInput, DeleteRecordResult } from "./types.js";
  * record is deleted.
  */
 export async function deleteRecordImpl(
+  ctx: TaskContext,
   input: DeleteRecordInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<DeleteRecordResult> {

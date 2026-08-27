@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { SearchAssetsInput, SearchAssetsResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { SearchAssetsInput, SearchAssetsResult } from "./types.js";
  * returns the assets, a `nextCursor` (or null), and a total count.
  */
 export async function searchAssetsImpl(
+  ctx: TaskContext,
   input: SearchAssetsInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<SearchAssetsResult> {

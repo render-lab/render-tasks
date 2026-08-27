@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_NO_RETRY } from "./retry.js";
 import type { CreatePortalLinkInput, PortalLinkDTO } from "./types.js";
 
 /** Raw impl of workos.createPortalLink — a thin typed delegation to the port. */
 export async function createPortalLinkImpl(
+  ctx: TaskContext,
   input: CreatePortalLinkInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<PortalLinkDTO> {

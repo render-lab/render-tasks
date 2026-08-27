@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { ThreadRef, UpdateMessageInput } from "./types.js";
 
 /** Raw implementation of slack.updateMessage. */
 export async function updateMessageImpl(
+  ctx: TaskContext,
   input: UpdateMessageInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ThreadRef> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { MAX_BINARY_BYTES, assertByteLimit } from "@render-lab/tasks-core";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
@@ -12,6 +12,7 @@ import type { MediaFile, UploadInput } from "./types.js";
  * create a duplicate file — dedupe downstream if that matters.
  */
 export async function uploadImpl(
+  ctx: TaskContext,
   input: UploadInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<MediaFile[]> {

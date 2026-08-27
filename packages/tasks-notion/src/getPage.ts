@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { GetPageInput, PageDTO } from "./types.js";
 
 /** Raw implementation of notion.getPage. */
 export async function getPageImpl(
+  ctx: TaskContext,
   input: GetPageInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<PageDTO> {

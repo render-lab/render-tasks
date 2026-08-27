@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_AWAIT_RETRY } from "./retry.js";
 import type { AwaitJobInput, FirecrawlJobState } from "./types.js";
@@ -10,6 +10,7 @@ import type { AwaitJobInput, FirecrawlJobState } from "./types.js";
  * and return only the completed state.
  */
 export async function awaitBatchScrapeImpl(
+  ctx: TaskContext,
   input: AwaitJobInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<FirecrawlJobState> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { verifyWebhookImpl } from "../src/verifyWebhook.js";
 import { getCustomerImpl } from "../src/getCustomer.js";
@@ -51,6 +52,7 @@ describe("verifyWebhookImpl", () => {
     const stripe: StripePort = { ...basePort(), verifyWebhook };
 
     const res = await verifyWebhookImpl(
+      fakeCtx(),
       { payload: "{...}", signature: "sig", secret: "whsec_x" },
       { stripe },
     );
@@ -68,7 +70,7 @@ describe("verifyWebhookImpl", () => {
     };
 
     await expect(
-      verifyWebhookImpl({ payload: "{}", signature: "nope" }, { stripe }),
+      verifyWebhookImpl(fakeCtx(), { payload: "{}", signature: "nope" }, { stripe }),
     ).rejects.toThrow(/signature verification failed/);
   });
 });
@@ -78,7 +80,7 @@ describe("getCustomerImpl", () => {
     const getCustomer = vi.fn(async () => customer);
     const stripe: StripePort = { ...basePort(), getCustomer };
 
-    const res = await getCustomerImpl({ customerId: "cus_1" }, { stripe });
+    const res = await getCustomerImpl(fakeCtx(), { customerId: "cus_1" }, { stripe });
 
     expect(getCustomer).toHaveBeenCalledWith("cus_1");
     expect(res).toEqual(customer);
@@ -91,7 +93,7 @@ describe("createCustomerImpl", () => {
     const stripe: StripePort = { ...basePort(), createCustomer };
     const input = { email: "a@b.com", name: "Ada", metadata: { tier: "pro" } };
 
-    const res = await createCustomerImpl(input, { stripe });
+    const res = await createCustomerImpl(fakeCtx(), input, { stripe });
 
     expect(createCustomer).toHaveBeenCalledWith(input);
     expect(res).toEqual(customer);
@@ -113,7 +115,7 @@ describe("listSubscriptionsImpl", () => {
     const stripe: StripePort = { ...basePort(), listSubscriptions };
     const input = { customerId: "cus_1", status: "active" };
 
-    const res = await listSubscriptionsImpl(input, { stripe });
+    const res = await listSubscriptionsImpl(fakeCtx(), input, { stripe });
 
     expect(listSubscriptions).toHaveBeenCalledWith(input);
     expect(res).toEqual(subs);
@@ -133,7 +135,7 @@ describe("cancelSubscriptionImpl", () => {
     const stripe: StripePort = { ...basePort(), cancelSubscription };
     const input = { subscriptionId: "sub_1", atPeriodEnd: true };
 
-    const res = await cancelSubscriptionImpl(input, { stripe });
+    const res = await cancelSubscriptionImpl(fakeCtx(), input, { stripe });
 
     expect(cancelSubscription).toHaveBeenCalledWith(input);
     expect(res).toEqual(sub);
@@ -154,7 +156,7 @@ describe("createInvoiceImpl", () => {
     const stripe: StripePort = { ...basePort(), createInvoice };
     const input = { customerId: "cus_1", autoAdvance: true };
 
-    const res = await createInvoiceImpl(input, { stripe });
+    const res = await createInvoiceImpl(fakeCtx(), input, { stripe });
 
     expect(createInvoice).toHaveBeenCalledWith(input);
     expect(res).toEqual(invoice);
@@ -174,7 +176,7 @@ describe("createPaymentIntentImpl", () => {
     const stripe: StripePort = { ...basePort(), createPaymentIntent };
     const input = { amount: 2500, currency: "usd", customerId: "cus_1" };
 
-    const res = await createPaymentIntentImpl(input, { stripe });
+    const res = await createPaymentIntentImpl(fakeCtx(), input, { stripe });
 
     expect(createPaymentIntent).toHaveBeenCalledWith(input);
     expect(res).toEqual(intent);
@@ -195,7 +197,7 @@ describe("createCheckoutSessionImpl", () => {
       cancelUrl: "https://no",
     };
 
-    const res = await createCheckoutSessionImpl(input, { stripe });
+    const res = await createCheckoutSessionImpl(fakeCtx(), input, { stripe });
 
     expect(createCheckoutSession).toHaveBeenCalledWith(input);
     expect(res).toEqual(session);

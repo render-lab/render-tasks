@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { buildStepPrompt } from "../src/prompts.js";
 import { planImpl } from "../src/plan.js";
@@ -48,14 +49,14 @@ describe("planImpl", () => {
       text: '{"steps":["look it up","summarize"]}',
       model: "m",
     }));
-    const res = await planImpl({ goal: "g" }, { complete } as any);
+    const res = await planImpl(fakeCtx(), { goal: "g" }, { complete } as any);
     expect(res.steps).toEqual(["look it up", "summarize"]);
     expect(res.model).toBe("m");
   });
 
   it("returns an empty plan when the model output is unparseable", async () => {
     const complete = vi.fn(async () => ({ text: "not json", model: "m" }));
-    const res = await planImpl({ goal: "g" }, { complete } as any);
+    const res = await planImpl(fakeCtx(), { goal: "g" }, { complete } as any);
     expect(res.steps).toEqual([]);
   });
 });
@@ -66,13 +67,13 @@ describe("reflectImpl", () => {
       text: '{"done":true,"critique":"looks complete"}',
       model: "m",
     }));
-    const res = await reflectImpl({ goal: "g", history: [] }, { complete } as any);
+    const res = await reflectImpl(fakeCtx(), { goal: "g", history: [] }, { complete } as any);
     expect(res).toEqual({ done: true, critique: "looks complete", model: "m" });
   });
 
   it("defaults to not-done on a garbled response", async () => {
     const complete = vi.fn(async () => ({ text: "???", model: "m" }));
-    const res = await reflectImpl({ goal: "g", history: [] }, { complete } as any);
+    const res = await reflectImpl(fakeCtx(), { goal: "g", history: [] }, { complete } as any);
     expect(res.done).toBe(false);
     expect(res.critique).toBe("");
   });

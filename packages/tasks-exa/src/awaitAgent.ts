@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_AWAIT_RETRY } from "./retry.js";
 import type { AgentResult, AwaitAgentInput } from "./types.js";
@@ -11,6 +11,7 @@ import type { AgentResult, AwaitAgentInput } from "./types.js";
  * handling is exhaustive.
  */
 export async function awaitAgentImpl(
+  ctx: TaskContext,
   input: AwaitAgentInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<AgentResult> {

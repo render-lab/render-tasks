@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HttpDeps } from "./client.js";
 import { HTTP_RETRY } from "./retry.js";
 import type { DownloadInput, DownloadResult } from "./types.js";
@@ -16,6 +16,7 @@ import type { DownloadInput, DownloadResult } from "./types.js";
  * and re-encoded to base64 — exact for text payloads.
  */
 export async function downloadImpl(
+  ctx: TaskContext,
   input: DownloadInput,
   deps: HttpDeps = defaultDeps,
 ): Promise<DownloadResult> {

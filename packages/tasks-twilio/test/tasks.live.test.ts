@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { getMessageImpl } from "../src/getMessage.js";
 import { listMessagesImpl } from "../src/listMessages.js";
@@ -12,12 +13,12 @@ describe.skipIf(!process.env.RUN_LIVE)("twilio live", () => {
     if (!messageSid) {
       throw new Error("Set TWILIO_LIVE_MESSAGE_SID to run the live read test.");
     }
-    const message = await getMessageImpl({ messageSid });
+    const message = await getMessageImpl(fakeCtx(), { messageSid });
     expect(message.sid).toBe(messageSid);
   });
 
   it("lists one bounded page of messages", async () => {
-    const page = await listMessagesImpl({ pageSize: 1 });
+    const page = await listMessagesImpl(fakeCtx(), { pageSize: 1 });
     expect(Array.isArray(page.messages)).toBe(true);
     expect(page.messages.length).toBeLessThanOrEqual(1);
   });

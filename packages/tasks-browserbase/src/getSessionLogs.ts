@@ -1,5 +1,5 @@
 import { boundedText, validateByteLimit, MAX_TEXT_BYTES } from "@render-lab/tasks-core";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_READ_RETRY } from "./retry.js";
 import type {
@@ -31,6 +31,7 @@ function serializeField(structured: unknown, body: string): string {
  * the workflow payload cap.
  */
 export async function getSessionLogsImpl(
+  ctx: TaskContext,
   input: GetSessionLogsInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<GetSessionLogsResult> {

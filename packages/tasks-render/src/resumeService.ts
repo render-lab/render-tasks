@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { ResumeServiceInput, ResumeServiceResult } from "./types.js";
 
 /** Raw implementation of render.resumeService. */
 export async function resumeServiceImpl(
+  ctx: TaskContext,
   input: ResumeServiceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<ResumeServiceResult> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { queryImpl } from "../src/query.js";
@@ -8,7 +9,7 @@ import { queryImpl } from "../src/query.js";
 // warehouse) are set. Read-only by design: it never runs DDL or DML.
 describe.skipIf(!process.env.RUN_LIVE)("snowflake live", () => {
   it("returns wide numeric and timestamp cells as strings, never parsed", async () => {
-    const result = await queryImpl({
+    const result = await queryImpl(fakeCtx(), {
       statement:
         "select 9007199254740993::number(38,0), 123.4500::number(10,4), current_timestamp()",
       requestId: randomUUID(),

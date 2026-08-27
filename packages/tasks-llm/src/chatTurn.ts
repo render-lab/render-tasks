@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 // skillCore registers no task — subpath isolation holds (see complete.ts).
@@ -12,6 +12,7 @@ import type { ChatTurnInput, ChatTurnResult } from "./types.js";
  * See classifyImpl for the export rationale.
  */
 export async function chatTurnImpl(
+  ctx: TaskContext,
   input: ChatTurnInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<ChatTurnResult> {
@@ -19,7 +20,7 @@ export async function chatTurnImpl(
   const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const res = await deps.chat({
     model,
-    system: await composeSystemWithSkills(input.skills, input.system, deps.skills),
+    system: await composeSystemWithSkills(ctx, input.skills, input.system, deps.skills),
     messages: input.messages,
     maxTokens: input.maxTokens ?? 1024,
   });

@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { ListMergeRequestsInput, MergeRequest } from "./types.js";
 
 /** Raw implementation of gitlab.listMergeRequests. */
 export async function listMergeRequestsImpl(
+  ctx: TaskContext,
   input: ListMergeRequestsInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<MergeRequest[]> {

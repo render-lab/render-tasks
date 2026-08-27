@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_AWAIT_RETRY } from "./retry.js";
 import type { AwaitBulkJobInput, BulkJob } from "./types.js";
@@ -12,6 +12,7 @@ import type { AwaitBulkJobInput, BulkJob } from "./types.js";
  * and must not be caught.
  */
 export async function awaitBulkJobImpl(
+  ctx: TaskContext,
   input: AwaitBulkJobInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<BulkJob> {

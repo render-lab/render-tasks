@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GcalDeps } from "./client.js";
 import { GCAL_RETRY } from "./retry.js";
 import type { CalEvent, UpdateEventInput } from "./types.js";
 
 /** Raw implementation of gcal.updateEvent. */
 export async function updateEventImpl(
+  ctx: TaskContext,
   input: UpdateEventInput,
   deps: GcalDeps = defaultDeps,
 ): Promise<CalEvent> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { DirectoryDTO, ListDirectoriesInput, Page } from "./types.js";
@@ -9,6 +9,7 @@ import { validatePageInput } from "./validate.js";
  * `list_metadata`; it never auto-drains an unbounded list.
  */
 export async function listDirectoriesImpl(
+  ctx: TaskContext,
   input: ListDirectoriesInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<Page<DirectoryDTO>> {

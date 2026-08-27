@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_CREATE_RETRY } from "./retry.js";
 import type { CreateWebsetMonitorInput, WebsetMonitorDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateWebsetMonitorInput, WebsetMonitorDTO } from "./types.js";
  * stable recoverable identity, so a retried create would spawn a second monitor.
  */
 export async function createWebsetMonitorImpl(
+  ctx: TaskContext,
   input: CreateWebsetMonitorInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<WebsetMonitorDTO> {

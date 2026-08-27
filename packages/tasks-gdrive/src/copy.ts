@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DriveDeps } from "./client.js";
 import { GDRIVE_RETRY } from "./retry.js";
 import type { CopyInput, DriveFile } from "./types.js";
 
 /** Raw implementation of gdrive.copy. */
 export async function copyImpl(
+  ctx: TaskContext,
   input: CopyInput,
   deps: DriveDeps = defaultDeps,
 ): Promise<DriveFile> {

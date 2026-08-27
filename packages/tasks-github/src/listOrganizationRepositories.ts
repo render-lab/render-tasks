@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type {
@@ -8,6 +8,7 @@ import type {
 
 /** Raw implementation of github.listOrganizationRepositories. */
 export async function listOrganizationRepositoriesImpl(
+  ctx: TaskContext,
   input: ListOrganizationRepositoriesInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<ListOrganizationRepositoriesResult> {

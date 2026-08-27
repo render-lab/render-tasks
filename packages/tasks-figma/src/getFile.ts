@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FigmaDeps } from "./client.js";
 import { FIGMA_RETRY } from "./retry.js";
 import type { FigmaFile, GetFileInput } from "./types.js";
 
 /** Raw implementation of figma.getFile. */
 export async function getFileImpl(
+  ctx: TaskContext,
   input: GetFileInput,
   deps: FigmaDeps = defaultDeps,
 ): Promise<FigmaFile> {

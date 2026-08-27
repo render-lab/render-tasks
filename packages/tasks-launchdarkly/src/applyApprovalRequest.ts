@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_NO_RETRY } from "./retry.js";
 import type {
@@ -12,6 +12,7 @@ import type {
  * timeout could re-execute the change. Resume by polling status instead.
  */
 export async function applyApprovalRequestImpl(
+  ctx: TaskContext,
   input: ApplyApprovalRequestInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<ApplyApprovalRequestResult> {

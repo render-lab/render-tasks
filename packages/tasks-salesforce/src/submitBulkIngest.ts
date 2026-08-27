@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_NO_RETRY } from "./retry.js";
 import type { BulkJobRef, SubmitBulkIngestInput } from "./types.js";
@@ -13,6 +13,7 @@ import type { BulkJobRef, SubmitBulkIngestInput } from "./types.js";
  * the created job ID so a caller can inspect or abort it.
  */
 export async function submitBulkIngestImpl(
+  ctx: TaskContext,
   input: SubmitBulkIngestInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<BulkJobRef> {

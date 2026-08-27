@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireInteractions, type DiscordDeps } from "./client.js";
 import { AWAIT_BUTTON_RETRY } from "./retry.js";
@@ -16,6 +16,7 @@ import type { AwaitButtonInput, AwaitButtonResult } from "./types.js";
  * `deps.interactions`.
  */
 export async function awaitButtonImpl(
+  ctx: TaskContext,
   input: AwaitButtonInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<AwaitButtonResult> {

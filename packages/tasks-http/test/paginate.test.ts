@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { paginateImpl, parseNextLink } from "../src/paginate.js";
 
@@ -35,6 +36,7 @@ describe("paginateImpl", () => {
       });
 
     const res = await paginateImpl(
+      fakeCtx(),
       { url: "https://api/items", query: { per: "2" }, itemsPath: "items" },
       { http: { fetch } } as any,
     );
@@ -57,6 +59,7 @@ describe("paginateImpl", () => {
       text: async () => "{}",
     }));
     const res = await paginateImpl(
+      fakeCtx(),
       { url: "https://api/items", maxPages: 2 },
       { http: { fetch } } as any,
     );
@@ -73,7 +76,7 @@ describe("paginateImpl", () => {
       text: async () => "boom",
     }));
     await expect(
-      paginateImpl({ url: "https://api/items" }, { http: { fetch } } as any),
+      paginateImpl(fakeCtx(), { url: "https://api/items" }, { http: { fetch } } as any),
     ).rejects.toThrow(/500/);
   });
 });

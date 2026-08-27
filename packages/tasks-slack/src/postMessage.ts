@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SlackDeps } from "./client.js";
 import { renderBlocks } from "./render.js";
 import { SLACK_RETRY } from "./retry.js";
@@ -6,6 +6,7 @@ import type { PostMessageInput, PostMessageResult } from "./types.js";
 
 /** Raw implementation of slack.postMessage. */
 export async function postMessageImpl(
+  ctx: TaskContext,
   input: PostMessageInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<PostMessageResult> {

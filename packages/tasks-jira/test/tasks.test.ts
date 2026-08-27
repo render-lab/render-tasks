@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createIssueImpl } from "../src/createIssue.js";
 import { transitionImpl } from "../src/transition.js";
@@ -47,6 +48,7 @@ describe("createIssueImpl", () => {
     const { deps, jira } = fakeDeps();
 
     const res = await createIssueImpl(
+      fakeCtx(),
       { projectKey: "ENG", summary: "Login is broken" },
       deps,
     );
@@ -71,6 +73,7 @@ describe("createIssueImpl", () => {
     const { deps, jira } = fakeDeps();
 
     await createIssueImpl(
+      fakeCtx(),
       {
         projectKey: "OPS",
         summary: "Rotate keys",
@@ -94,7 +97,7 @@ describe("transitionImpl", () => {
   it("delegates to the port and echoes the target", async () => {
     const { deps, jira } = fakeDeps();
 
-    const res = await transitionImpl({ issueKey: "ENG-42", to: "Done" }, deps);
+    const res = await transitionImpl(fakeCtx(), { issueKey: "ENG-42", to: "Done" }, deps);
 
     expect(jira.transition).toHaveBeenCalledWith("ENG-42", "Done");
     expect(res).toEqual({ issueKey: "ENG-42", to: "Done" });
@@ -105,7 +108,7 @@ describe("commentImpl", () => {
   it("maps the returned comment id to commentId", async () => {
     const { deps, jira } = fakeDeps();
 
-    const res = await commentImpl({ issueKey: "ENG-42", body: "on it" }, deps);
+    const res = await commentImpl(fakeCtx(), { issueKey: "ENG-42", body: "on it" }, deps);
 
     expect(jira.comment).toHaveBeenCalledWith("ENG-42", "on it");
     expect(res).toEqual({ issueKey: "ENG-42", commentId: "c-99" });
@@ -124,7 +127,7 @@ describe("jqlImpl", () => {
     ];
     const { deps, jira } = fakeDeps({ search: vi.fn(async () => issues) });
 
-    const res = await jqlImpl({ jql: "project = ENG" }, deps);
+    const res = await jqlImpl(fakeCtx(), { jql: "project = ENG" }, deps);
 
     expect(jira.search).toHaveBeenCalledWith("project = ENG", 50);
     expect(res).toEqual(issues);
@@ -132,7 +135,7 @@ describe("jqlImpl", () => {
 
   it("forwards an explicit limit", async () => {
     const { deps, jira } = fakeDeps();
-    await jqlImpl({ jql: "assignee = currentUser()", limit: 10 }, deps);
+    await jqlImpl(fakeCtx(), { jql: "assignee = currentUser()", limit: 10 }, deps);
     expect(jira.search).toHaveBeenCalledWith("assignee = currentUser()", 10);
   });
 });
@@ -141,7 +144,7 @@ describe("getIssueImpl", () => {
   it("delegates to the port and returns the mapped issue DTO", async () => {
     const { deps, jira } = fakeDeps();
 
-    const res = await getIssueImpl({ issueKey: "ENG-42" }, deps);
+    const res = await getIssueImpl(fakeCtx(), { issueKey: "ENG-42" }, deps);
 
     expect(jira.getIssue).toHaveBeenCalledWith("ENG-42");
     expect(res).toEqual({
@@ -160,6 +163,7 @@ describe("updateIssueImpl", () => {
     const { deps, jira } = fakeDeps();
 
     const res = await updateIssueImpl(
+      fakeCtx(),
       { issueKey: "ENG-42", fields: { summary: "New title" } },
       deps,
     );
@@ -176,6 +180,7 @@ describe("assignIssueImpl", () => {
     const { deps, jira } = fakeDeps();
 
     const res = await assignIssueImpl(
+      fakeCtx(),
       { issueKey: "ENG-42", accountId: "acc-123" },
       deps,
     );
@@ -195,7 +200,7 @@ describe("listTransitionsImpl", () => {
       listTransitions: vi.fn(async () => transitions),
     });
 
-    const res = await listTransitionsImpl({ issueKey: "ENG-42" }, deps);
+    const res = await listTransitionsImpl(fakeCtx(), { issueKey: "ENG-42" }, deps);
 
     expect(jira.listTransitions).toHaveBeenCalledWith("ENG-42");
     expect(res).toEqual(transitions);
@@ -207,6 +212,7 @@ describe("linkIssuesImpl", () => {
     const { deps, jira } = fakeDeps();
 
     const res = await linkIssuesImpl(
+      fakeCtx(),
       { type: "Blocks", inwardIssue: "ENG-1", outwardIssue: "ENG-2" },
       deps,
     );
@@ -223,6 +229,7 @@ describe("addAttachmentImpl", () => {
     });
 
     const res = await addAttachmentImpl(
+      fakeCtx(),
       { issueKey: "ENG-42", filename: "trace.log", content: "boom" },
       deps,
     );

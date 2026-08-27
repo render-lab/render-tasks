@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_NO_RETRY } from "./retry.js";
 import type {
@@ -13,6 +13,7 @@ import type {
  * read-back means a replay observes the terminal state rather than erroring.
  */
 export async function cancelScheduledMessageImpl(
+  ctx: TaskContext,
   input: CancelScheduledMessageInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<CancelScheduledMessageResult> {

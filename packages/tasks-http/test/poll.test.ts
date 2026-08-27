@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { pollImpl } from "../src/poll.js";
 
@@ -11,6 +12,7 @@ describe("pollImpl", () => {
     }));
     await expect(
       pollImpl(
+        fakeCtx(),
         { url: "https://x", until: { status: 200 } },
         { http: { fetch } } as any,
       ),
@@ -25,6 +27,7 @@ describe("pollImpl", () => {
       text: async () => '{"state":"done"}',
     }));
     const res = await pollImpl(
+      fakeCtx(),
       { url: "https://x", until: { status: 200 } },
       { http: { fetch } } as any,
     );
@@ -41,6 +44,7 @@ describe("pollImpl", () => {
       text: async () => '{"job":{"state":"done"}}',
     }));
     const res = await pollImpl(
+      fakeCtx(),
       {
         url: "https://x",
         until: { jsonEquals: { path: "job.state", value: "done" } },
@@ -59,6 +63,7 @@ describe("pollImpl", () => {
     }));
     await expect(
       pollImpl(
+        fakeCtx(),
         {
           url: "https://x",
           until: { jsonEquals: { path: "job.state", value: "done" } },

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import type { GetStatementResultsInput, StatementResult } from "./types.js";
@@ -14,6 +14,7 @@ const DEFAULT_MAX_BYTES = 3_500_000;
  * than returning an oversized payload.
  */
 export async function getStatementResultsImpl(
+  ctx: TaskContext,
   input: GetStatementResultsInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<StatementResult> {

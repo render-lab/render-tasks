@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchMonitorsImpl } from "../src/searchMonitors.js";
 import { getMonitorImpl } from "../src/getMonitor.js";
@@ -96,6 +97,7 @@ describe("searchMonitorsImpl", () => {
   it("passes query, page, and perPage", async () => {
     const searchMonitors = vi.fn(async () => [monitor]);
     const result = await searchMonitorsImpl(
+      fakeCtx(),
       { query: "status:alert", page: 1, perPage: 50 },
       fakeDeps({ searchMonitors }),
     );
@@ -111,7 +113,7 @@ describe("searchMonitorsImpl", () => {
   it("rejects perPage: 101", async () => {
     const searchMonitors = vi.fn(async () => [monitor]);
     await expect(
-      searchMonitorsImpl({ perPage: 101 }, fakeDeps({ searchMonitors })),
+      searchMonitorsImpl(fakeCtx(), { perPage: 101 }, fakeDeps({ searchMonitors })),
     ).rejects.toThrow(/1 through 100/);
     expect(searchMonitors).not.toHaveBeenCalled();
   });
@@ -120,7 +122,7 @@ describe("searchMonitorsImpl", () => {
 describe("getMonitorImpl", () => {
   it("returns the plain mapped monitor", async () => {
     const getMonitor = vi.fn(async () => monitor);
-    const result = await getMonitorImpl({ monitorId: 7 }, fakeDeps({ getMonitor }));
+    const result = await getMonitorImpl(fakeCtx(), { monitorId: 7 }, fakeDeps({ getMonitor }));
     expect(getMonitor).toHaveBeenCalledWith(7);
     expect(result).toEqual(monitor);
   });
@@ -134,10 +136,10 @@ describe("awaitMonitorRecoveryImpl", () => {
       .mockResolvedValueOnce({ ...monitor, overallState: "OK" as const });
     const deps = fakeDeps({ getMonitor });
     await expect(
-      awaitMonitorRecoveryImpl({ monitorId: 7 }, deps),
+      awaitMonitorRecoveryImpl(fakeCtx(), { monitorId: 7 }, deps),
     ).rejects.toThrow(/still not recovered/);
     await expect(
-      awaitMonitorRecoveryImpl({ monitorId: 7 }, deps),
+      awaitMonitorRecoveryImpl(fakeCtx(), { monitorId: 7 }, deps),
     ).resolves.toEqual({ monitorId: 7, state: "OK", recovered: true });
   });
 
@@ -147,7 +149,7 @@ describe("awaitMonitorRecoveryImpl", () => {
       overallState: "Unknown" as const,
     }));
     await expect(
-      awaitMonitorRecoveryImpl({ monitorId: 7 }, fakeDeps({ getMonitor })),
+      awaitMonitorRecoveryImpl(fakeCtx(), { monitorId: 7 }, fakeDeps({ getMonitor })),
     ).rejects.toThrow(/monitor state is unknown/);
   });
 });
@@ -156,6 +158,7 @@ describe("createIncidentImpl", () => {
   it("delegates once and returns the incident", async () => {
     const createIncident = vi.fn(async () => incident);
     const result = await createIncidentImpl(
+      fakeCtx(),
       { title: "API degraded", severity: "SEV-2" },
       fakeDeps({ createIncident }),
     );
@@ -168,6 +171,7 @@ describe("getIncidentImpl", () => {
   it("delegates by incident ID", async () => {
     const getIncident = vi.fn(async () => incident);
     const result = await getIncidentImpl(
+      fakeCtx(),
       { incidentId: "inc-1" },
       fakeDeps({ getIncident }),
     );
@@ -180,6 +184,7 @@ describe("updateIncidentImpl", () => {
   it("passes an absolute patch", async () => {
     const updateIncident = vi.fn(async () => incident);
     await updateIncidentImpl(
+      fakeCtx(),
       { incidentId: "inc-1", status: "resolved" },
       fakeDeps({ updateIncident }),
     );
@@ -192,7 +197,7 @@ describe("updateIncidentImpl", () => {
   it("rejects an empty patch before calling the port", async () => {
     const updateIncident = vi.fn(async () => incident);
     await expect(
-      updateIncidentImpl({ incidentId: "inc-1" }, fakeDeps({ updateIncident })),
+      updateIncidentImpl(fakeCtx(), { incidentId: "inc-1" }, fakeDeps({ updateIncident })),
     ).rejects.toThrow(/at least one/);
     expect(updateIncident).not.toHaveBeenCalled();
   });
@@ -202,6 +207,7 @@ describe("createIncidentTodoImpl", () => {
   it("delegates once and returns a todo", async () => {
     const createIncidentTodo = vi.fn(async () => todo);
     const result = await createIncidentTodoImpl(
+      fakeCtx(),
       { incidentId: "inc-1", content: "page infra" },
       fakeDeps({ createIncidentTodo }),
     );
@@ -214,6 +220,7 @@ describe("updateIncidentTodoImpl", () => {
   it("passes an absolute patch", async () => {
     const updateIncidentTodo = vi.fn(async () => ({ ...todo, completed: true }));
     await updateIncidentTodoImpl(
+      fakeCtx(),
       { incidentId: "inc-1", todoId: "todo-1", completed: true },
       fakeDeps({ updateIncidentTodo }),
     );
@@ -228,6 +235,7 @@ describe("updateIncidentTodoImpl", () => {
     const updateIncidentTodo = vi.fn(async () => todo);
     await expect(
       updateIncidentTodoImpl(
+        fakeCtx(),
         { incidentId: "inc-1", todoId: "todo-1" },
         fakeDeps({ updateIncidentTodo }),
       ),
@@ -240,6 +248,7 @@ describe("scheduleDowntimeImpl", () => {
   it("delegates once and returns the downtime", async () => {
     const scheduleDowntime = vi.fn(async () => downtime);
     const result = await scheduleDowntimeImpl(
+      fakeCtx(),
       { scope: "service:api", monitorId: 7 },
       fakeDeps({ scheduleDowntime }),
     );
@@ -252,6 +261,7 @@ describe("cancelDowntimeImpl", () => {
   it("returns canceled true when the port reports canceled", async () => {
     const cancelDowntime = vi.fn(async () => "canceled" as const);
     const result = await cancelDowntimeImpl(
+      fakeCtx(),
       { downtimeId: "dt-1" },
       fakeDeps({ cancelDowntime }),
     );
@@ -261,6 +271,7 @@ describe("cancelDowntimeImpl", () => {
   it("returns canceled true when the downtime is already absent", async () => {
     const cancelDowntime = vi.fn(async () => "absent" as const);
     const result = await cancelDowntimeImpl(
+      fakeCtx(),
       { downtimeId: "dt-1" },
       fakeDeps({ cancelDowntime }),
     );
@@ -272,6 +283,7 @@ describe("postEventImpl", () => {
   it("delegates once and returns the event", async () => {
     const postEvent = vi.fn(async () => event);
     const result = await postEventImpl(
+      fakeCtx(),
       { title: "deploy started", text: "release 1.2.3" },
       fakeDeps({ postEvent }),
     );
@@ -287,6 +299,7 @@ describe("searchEventsImpl", () => {
       nextCursor: "cur-2",
     }));
     const result = await searchEventsImpl(
+      fakeCtx(),
       { query: "sources:deploy", limit: 25 },
       fakeDeps({ searchEvents }),
     );
@@ -297,7 +310,7 @@ describe("searchEventsImpl", () => {
   it("rejects limit: 101", async () => {
     const searchEvents = vi.fn(async () => ({ events: [], nextCursor: null }));
     await expect(
-      searchEventsImpl({ limit: 101 }, fakeDeps({ searchEvents })),
+      searchEventsImpl(fakeCtx(), { limit: 101 }, fakeDeps({ searchEvents })),
     ).rejects.toThrow(/1 through 100/);
     expect(searchEvents).not.toHaveBeenCalled();
   });

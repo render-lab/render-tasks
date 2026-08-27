@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_AWAIT_RETRY } from "./retry.js";
 import type { AwaitExtractInput, ExtractResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitExtractInput, ExtractResult } from "./types.js";
  * `maxOutputBytes` in the port). Status handling is exhaustive.
  */
 export async function awaitExtractImpl(
+  ctx: TaskContext,
   input: AwaitExtractInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<ExtractResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { DirectoryUserDTO, ListGroupUsersInput, Page } from "./types.js";
@@ -10,6 +10,7 @@ import { validatePageInput } from "./validate.js";
  * `DirectoryUser.groups` field is deprecated and never exposed.
  */
 export async function listGroupUsersImpl(
+  ctx: TaskContext,
   input: ListGroupUsersInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<Page<DirectoryUserDTO>> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { downloadImpl } from "../src/download.js";
 
@@ -9,7 +10,7 @@ describe("downloadImpl", () => {
       headers: new Map([["content-type", "text/csv"]]),
       text: async () => "a,b,c",
     }));
-    const res = await downloadImpl({ url: "https://x/file.csv" }, { http: { fetch } } as any);
+    const res = await downloadImpl(fakeCtx(), { url: "https://x/file.csv" }, { http: { fetch } } as any);
     expect(fetch.mock.calls[0]![0]).toBe("https://x/file.csv");
     expect((fetch.mock.calls[0]![1] as any).method).toBe("GET");
     expect(res.url).toBe("https://x/file.csv");
@@ -26,7 +27,7 @@ describe("downloadImpl", () => {
       headers: new Map(),
       text: async () => "x",
     }));
-    const res = await downloadImpl({ url: "https://x" }, { http: { fetch } } as any);
+    const res = await downloadImpl(fakeCtx(), { url: "https://x" }, { http: { fetch } } as any);
     expect(res.contentType).toBe("");
   });
 
@@ -38,7 +39,7 @@ describe("downloadImpl", () => {
       text: async () => "timeout",
     }));
     await expect(
-      downloadImpl({ url: "https://x" }, { http: { fetch } } as any),
+      downloadImpl(fakeCtx(), { url: "https://x" }, { http: { fetch } } as any),
     ).rejects.toThrow(/504/);
   });
 });

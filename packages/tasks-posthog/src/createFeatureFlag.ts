@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { CreateFeatureFlagInput, FeatureFlagDTO } from "./types.js";
@@ -11,6 +11,7 @@ import { assertRollout } from "./rollout.js";
  * constraint would then surface as a hard error on the retry.
  */
 export async function createFeatureFlagImpl(
+  ctx: TaskContext,
   input: CreateFeatureFlagInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

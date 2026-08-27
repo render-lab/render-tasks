@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { completeImpl } from "../src/complete.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -29,6 +30,7 @@ describe("completeImpl", () => {
   it("passes prompt, system, and maxTokens through and returns the text", async () => {
     let captured: ChatRequest | undefined;
     const res = await completeImpl(
+      fakeCtx(),
       { prompt: "hi", system: "be terse", maxTokens: 42 },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -45,6 +47,7 @@ describe("completeImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await completeImpl(
+      fakeCtx(),
       { prompt: "hi", model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage("hello") },
     );
@@ -58,6 +61,7 @@ describe("completeImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await completeImpl(
+      fakeCtx(),
       { prompt: "hi", model: "anthropic/claude-opus-4-8", ledger: "L1" },
       { chat: replyWithUsage("hello"), costLedger: port },
     );
@@ -72,6 +76,7 @@ describe("completeImpl", () => {
 describe("stopReason passthrough", () => {
   it("surfaces a length stop so callers can detect truncated rewrites", async () => {
     const res = await completeImpl(
+      fakeCtx(),
       { prompt: "rewrite the whole article" },
       {
         chat: async (): Promise<ChatResult> => ({
@@ -87,6 +92,7 @@ describe("stopReason passthrough", () => {
 
   it("is undefined when the adapter does not report one", async () => {
     const res = await completeImpl(
+      fakeCtx(),
       { prompt: "hi" },
       {
         chat: async (): Promise<ChatResult> => ({
@@ -104,6 +110,7 @@ describe("skills option", () => {
   it("injects loaded skill text before the caller system prompt", async () => {
     let captured: ChatRequest | undefined;
     await completeImpl(
+      fakeCtx(),
       { prompt: "edit this", system: "caller rules", skills: ["file:skills/no-ai-slop/SKILL.md"] },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -124,6 +131,7 @@ describe("skills option", () => {
   it("leaves the system prompt untouched when skills is absent", async () => {
     let captured: ChatRequest | undefined;
     await completeImpl(
+      fakeCtx(),
       { prompt: "hi", system: "just me" },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {

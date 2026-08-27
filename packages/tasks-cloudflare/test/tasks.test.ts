@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { purgeCacheImpl } from "../src/purgeCache.js";
 import { dnsUpsertImpl } from "../src/dnsUpsert.js";
@@ -30,7 +31,7 @@ describe("purgeCacheImpl", () => {
   it("delegates to the port and returns the resolved zoneId with purged=true", async () => {
     const purgeCache = vi.fn(async () => ({ zoneId: "zone_default" }));
 
-    const res = await purgeCacheImpl({ everything: true }, fakeDeps({ purgeCache }));
+    const res = await purgeCacheImpl(fakeCtx(), { everything: true }, fakeDeps({ purgeCache }));
 
     expect(purgeCache).toHaveBeenCalledWith({ everything: true });
     expect(res).toEqual({ zoneId: "zone_default", purged: true });
@@ -40,6 +41,7 @@ describe("purgeCacheImpl", () => {
     const purgeCache = vi.fn(async () => ({ zoneId: "zone_1" }));
 
     const res = await purgeCacheImpl(
+      fakeCtx(),
       { zoneId: "zone_1", files: ["https://x/a", "https://x/b"] },
       fakeDeps({ purgeCache }),
     );
@@ -57,6 +59,7 @@ describe("dnsUpsertImpl", () => {
     const upsertDnsRecord = vi.fn(async () => ({ recordId: "rec_1", name: "api.acme.dev" }));
 
     const res = await dnsUpsertImpl(
+      fakeCtx(),
       { type: "CNAME", name: "api.acme.dev", content: "acme.onrender.com" },
       fakeDeps({ upsertDnsRecord }),
     );
@@ -75,6 +78,7 @@ describe("deployWorkerImpl", () => {
     const deployWorker = vi.fn(async () => ({ scriptName: "edge-fn" }));
 
     const res = await deployWorkerImpl(
+      fakeCtx(),
       { scriptName: "edge-fn", script: "export default {}" },
       fakeDeps({ deployWorker }),
     );
@@ -95,6 +99,7 @@ describe("listDnsRecordsImpl", () => {
     const listDnsRecords = vi.fn(async () => records);
 
     const res = await listDnsRecordsImpl(
+      fakeCtx(),
       { type: "A", name: "acme.dev" },
       fakeDeps({ listDnsRecords }),
     );
@@ -109,6 +114,7 @@ describe("deleteDnsRecordImpl", () => {
     const deleteDnsRecord = vi.fn(async () => ({ id: "rec_1" }));
 
     const res = await deleteDnsRecordImpl(
+      fakeCtx(),
       { recordId: "rec_1" },
       fakeDeps({ deleteDnsRecord }),
     );
@@ -123,6 +129,7 @@ describe("workersKvPutImpl", () => {
     const workersKvPut = vi.fn(async () => ({ key: "greeting" }));
 
     const res = await workersKvPutImpl(
+      fakeCtx(),
       { key: "greeting", value: "hello" },
       fakeDeps({ workersKvPut }),
     );
@@ -136,7 +143,7 @@ describe("workersKvGetImpl", () => {
   it("delegates to the port and returns the stored value", async () => {
     const workersKvGet = vi.fn(async () => ({ key: "greeting", value: "hello" }));
 
-    const res = await workersKvGetImpl({ key: "greeting" }, fakeDeps({ workersKvGet }));
+    const res = await workersKvGetImpl(fakeCtx(), { key: "greeting" }, fakeDeps({ workersKvGet }));
 
     expect(workersKvGet).toHaveBeenCalledWith({ key: "greeting" });
     expect(res).toEqual({ key: "greeting", value: "hello" });
@@ -145,7 +152,7 @@ describe("workersKvGetImpl", () => {
   it("returns null for a missing key", async () => {
     const workersKvGet = vi.fn(async () => ({ key: "absent", value: null }));
 
-    const res = await workersKvGetImpl({ key: "absent" }, fakeDeps({ workersKvGet }));
+    const res = await workersKvGetImpl(fakeCtx(), { key: "absent" }, fakeDeps({ workersKvGet }));
 
     expect(res).toEqual({ key: "absent", value: null });
   });

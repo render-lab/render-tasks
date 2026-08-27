@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { MAX_BINARY_BYTES, assertByteLimit } from "@render-lab/tasks-core";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
@@ -11,6 +11,7 @@ import type { AssetDTO, UploadAssetInput } from "./types.js";
  * bytes returns the same asset — replay under SANITY_RETRY converges.
  */
 export async function uploadAssetImpl(
+  ctx: TaskContext,
   input: UploadAssetInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<AssetDTO> {

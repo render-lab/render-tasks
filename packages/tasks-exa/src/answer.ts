@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_READ_RETRY } from "./retry.js";
 import type { AnswerInput, AnswerResult } from "./types.js";
 
 /** Raw implementation of exa.answer — a thin typed delegation to the port. */
 export async function answerImpl(
+  ctx: TaskContext,
   input: AnswerInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<AnswerResult> {

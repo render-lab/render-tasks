@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { graphqlImpl } from "../src/graphql.js";
 
@@ -10,6 +11,7 @@ describe("graphqlImpl", () => {
       text: async () => '{"data":{"viewer":{"login":"raph"}}}',
     }));
     const res = await graphqlImpl(
+      fakeCtx(),
       {
         url: "https://api/graphql",
         query: "query Me { viewer { login } }",
@@ -39,6 +41,7 @@ describe("graphqlImpl", () => {
       text: async () => '{"data":null,"errors":[{"message":"nope"}]}',
     }));
     const res = await graphqlImpl(
+      fakeCtx(),
       { url: "https://api/graphql", query: "{ x }" },
       { http: { fetch } } as any,
     );
@@ -54,7 +57,7 @@ describe("graphqlImpl", () => {
       text: async () => "bad gateway",
     }));
     await expect(
-      graphqlImpl({ url: "https://api/graphql", query: "{ x }" }, { http: { fetch } } as any),
+      graphqlImpl(fakeCtx(), { url: "https://api/graphql", query: "{ x }" }, { http: { fetch } } as any),
     ).rejects.toThrow(/502/);
   });
 });

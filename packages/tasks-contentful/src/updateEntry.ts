@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_NO_RETRY } from "./retry.js";
 import type { EntryDTO, UpdateEntryInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { EntryDTO, UpdateEntryInput } from "./types.js";
  * with getEntry and re-issue on conflict.
  */
 export async function updateEntryImpl(
+  ctx: TaskContext,
   input: UpdateEntryInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<EntryDTO> {

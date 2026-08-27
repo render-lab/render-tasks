@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_NO_RETRY } from "./retry.js";
 import type { UploadFileInput, UploadFileResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { UploadFileInput, UploadFileResult } from "./types.js";
  * upload would create a second copy.
  */
 export async function uploadFileImpl(
+  ctx: TaskContext,
   input: UploadFileInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<UploadFileResult> {

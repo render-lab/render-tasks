@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireInbox, type EmailDeps } from "./client.js";
 import { AWAIT_REPLY_RETRY } from "./retry.js";
@@ -14,6 +14,7 @@ import type { AwaitReplyInput, AwaitReplyResult } from "./types.js";
  * There is no default inbox provider (POC limitation); inject `deps.inbox`.
  */
 export async function awaitReplyImpl(
+  ctx: TaskContext,
   input: AwaitReplyInput,
   deps: EmailDeps = defaultDeps,
 ): Promise<AwaitReplyResult> {

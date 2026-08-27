@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { MutateInput, MutateResult } from "./types.js";
@@ -14,6 +14,7 @@ import type { MutateInput, MutateResult } from "./types.js";
  * patch is not.
  */
 export async function mutateImpl(
+  ctx: TaskContext,
   input: MutateInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<MutateResult> {

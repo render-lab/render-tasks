@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_RETRY } from "./retry.js";
 import type { GetMonitorInput, MonitorDTO } from "./types.js";
 
 /** Raw implementation of datadog.getMonitor — read one monitor by ID. */
 export async function getMonitorImpl(
+  ctx: TaskContext,
   input: GetMonitorInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<MonitorDTO> {

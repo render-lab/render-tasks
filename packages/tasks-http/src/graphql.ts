@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HttpDeps } from "./client.js";
 import { HTTP_RETRY } from "./retry.js";
 import type { GraphqlInput, GraphqlResult, Json } from "./types.js";
@@ -13,6 +13,7 @@ import type { GraphqlInput, GraphqlResult, Json } from "./types.js";
  * to the caller (they are not transient).
  */
 export async function graphqlImpl(
+  ctx: TaskContext,
   input: GraphqlInput,
   deps: HttpDeps = defaultDeps,
 ): Promise<GraphqlResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_NO_RETRY } from "./retry.js";
 import type { StartVerificationInput, Verification } from "./types.js";
@@ -9,6 +9,7 @@ import type { StartVerificationInput, Verification } from "./types.js";
  * must never start a second verification (a second code, a second charge).
  */
 export async function startVerificationImpl(
+  ctx: TaskContext,
   input: StartVerificationInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<Verification> {

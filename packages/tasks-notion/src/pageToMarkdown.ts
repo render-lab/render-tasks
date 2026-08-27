@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type NotionDeps } from "./client.js";
 import { blocksToMarkdown } from "./markdown.js";
 import { NOTION_RETRY } from "./retry.js";
@@ -6,6 +6,7 @@ import type { PageToMarkdownInput, PageToMarkdownResult } from "./types.js";
 
 /** Raw implementation of notion.pageToMarkdown. */
 export async function pageToMarkdownImpl(
+  ctx: TaskContext,
   input: PageToMarkdownInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<PageToMarkdownResult> {

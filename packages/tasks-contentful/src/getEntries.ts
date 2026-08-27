@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_RETRY } from "./retry.js";
 import type { EntryCollection, GetEntriesInput } from "./types.js";
@@ -8,6 +8,7 @@ import type { EntryCollection, GetEntriesInput } from "./types.js";
  * Delivery API (byte-bounded). A read, so replay under CONTENTFUL_RETRY is safe.
  */
 export async function getEntriesImpl(
+  ctx: TaskContext,
   input: GetEntriesInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<EntryCollection> {

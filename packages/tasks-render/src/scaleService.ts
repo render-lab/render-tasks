@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { ScaleServiceInput, ScaleServiceResult } from "./types.js";
 
 /** Raw implementation of render.scaleService. */
 export async function scaleServiceImpl(
+  ctx: TaskContext,
   input: ScaleServiceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<ScaleServiceResult> {

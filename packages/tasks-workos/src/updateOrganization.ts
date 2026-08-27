@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { OrganizationDTO, UpdateOrganizationInput } from "./types.js";
@@ -9,6 +9,7 @@ import { validateUpdateOrganizationInput } from "./validate.js";
  * absolute field set the caller supplied — a retry converges on the same state.
  */
 export async function updateOrganizationImpl(
+  ctx: TaskContext,
   input: UpdateOrganizationInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<OrganizationDTO> {

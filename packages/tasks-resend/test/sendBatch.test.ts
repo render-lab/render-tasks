@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { sendBatchImpl } from "../src/sendBatch.js";
 import { resendPort } from "../src/client.js";
@@ -13,6 +14,7 @@ describe("sendBatchImpl", () => {
   it("passes the messages array to the port and returns the ids", async () => {
     const sendBatch = vi.fn(async () => ({ ids: ["re_1", "re_2"] }));
     const res = await sendBatchImpl(
+      fakeCtx(),
       {
         messages: [
           { to: "a@b.co", from: "me@x.co", subject: "One" },

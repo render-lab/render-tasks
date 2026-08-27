@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listNewErrorsImpl } from "../src/listNewErrors.js";
 import { getIssueImpl } from "../src/getIssue.js";
@@ -62,6 +63,7 @@ describe("listNewErrorsImpl", () => {
     const listIssues = vi.fn(async () => [issue]);
 
     const res = await listNewErrorsImpl(
+      fakeCtx(),
       { project: "backend", query: "is:unresolved", limit: 25 },
       fakeDeps({ listIssues }),
     );
@@ -73,7 +75,7 @@ describe("listNewErrorsImpl", () => {
   it("forwards undefined query/limit when omitted", async () => {
     const listIssues = vi.fn(async () => []);
 
-    await listNewErrorsImpl({ project: "backend" }, fakeDeps({ listIssues }));
+    await listNewErrorsImpl(fakeCtx(), { project: "backend" }, fakeDeps({ listIssues }));
 
     expect(listIssues).toHaveBeenCalledWith("backend", undefined, undefined);
   });
@@ -83,7 +85,7 @@ describe("getIssueImpl", () => {
   it("delegates to the port by issueId", async () => {
     const getIssue = vi.fn(async () => issue);
 
-    const res = await getIssueImpl({ issueId: "1234" }, fakeDeps({ getIssue }));
+    const res = await getIssueImpl(fakeCtx(), { issueId: "1234" }, fakeDeps({ getIssue }));
 
     expect(getIssue).toHaveBeenCalledWith("1234");
     expect(res).toEqual(issue);
@@ -95,6 +97,7 @@ describe("resolveIssueImpl", () => {
     const updateIssue = vi.fn(async () => ({ ...issue, status: "resolved" }));
 
     const res = await resolveIssueImpl(
+      fakeCtx(),
       { issueId: "1234" },
       fakeDeps({ updateIssue }),
     );
@@ -109,6 +112,7 @@ describe("assignIssueImpl", () => {
     const updateIssue = vi.fn(async () => issue);
 
     const res = await assignIssueImpl(
+      fakeCtx(),
       { issueId: "1234", assignee: "user:99" },
       fakeDeps({ updateIssue }),
     );
@@ -123,6 +127,7 @@ describe("getLatestEventImpl", () => {
     const getLatestEvent = vi.fn(async () => event);
 
     const res = await getLatestEventImpl(
+      fakeCtx(),
       { issueId: "1234" },
       fakeDeps({ getLatestEvent }),
     );
@@ -137,6 +142,7 @@ describe("ignoreIssueImpl", () => {
     const updateIssue = vi.fn(async () => ({ ...issue, status: "ignored" }));
 
     const res = await ignoreIssueImpl(
+      fakeCtx(),
       { issueId: "1234" },
       fakeDeps({ updateIssue }),
     );
@@ -151,6 +157,7 @@ describe("addCommentImpl", () => {
     const addComment = vi.fn(async () => ({ id: "note-1" }));
 
     const res = await addCommentImpl(
+      fakeCtx(),
       { issueId: "1234", text: "looking into it" },
       fakeDeps({ addComment }),
     );
@@ -165,6 +172,7 @@ describe("listEventsImpl", () => {
     const listEvents = vi.fn(async () => [event]);
 
     const res = await listEventsImpl(
+      fakeCtx(),
       { issueId: "1234", limit: 10 },
       fakeDeps({ listEvents }),
     );
@@ -176,7 +184,7 @@ describe("listEventsImpl", () => {
   it("forwards undefined limit when omitted", async () => {
     const listEvents = vi.fn(async () => []);
 
-    await listEventsImpl({ issueId: "1234" }, fakeDeps({ listEvents }));
+    await listEventsImpl(fakeCtx(), { issueId: "1234" }, fakeDeps({ listEvents }));
 
     expect(listEvents).toHaveBeenCalledWith("1234", undefined);
   });
@@ -186,7 +194,7 @@ describe("listProjectsImpl", () => {
   it("delegates to the port and returns the DTOs unchanged", async () => {
     const listProjects = vi.fn(async () => [project]);
 
-    const res = await listProjectsImpl({}, fakeDeps({ listProjects }));
+    const res = await listProjectsImpl(fakeCtx(), {}, fakeDeps({ listProjects }));
 
     expect(listProjects).toHaveBeenCalledWith();
     expect(res).toEqual([project]);

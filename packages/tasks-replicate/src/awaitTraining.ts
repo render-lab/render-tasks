@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_AWAIT_TRAINING_RETRY } from "./retry.js";
 import type { AwaitTrainingInput, AwaitTrainingResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitTrainingInput, AwaitTrainingResult } from "./types.js";
  * return only the succeeded state. Status handling is exhaustive.
  */
 export async function awaitTrainingImpl(
+  ctx: TaskContext,
   input: AwaitTrainingInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<AwaitTrainingResult> {

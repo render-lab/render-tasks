@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { upsertContactImpl } from "../src/upsertContact.js";
 import { logActivityImpl } from "../src/logActivity.js";
@@ -30,6 +31,7 @@ describe("upsertContactImpl", () => {
   it("passes email + properties to the port and maps to the result DTO", async () => {
     const upsertContact = vi.fn(async () => ({ id: "c_1", created: true }));
     const res = await upsertContactImpl(
+      fakeCtx(),
       { email: "ada@example.com", properties: { firstname: "Ada" } },
       { hubspot: port({ upsertContact }) },
     );
@@ -42,6 +44,7 @@ describe("upsertContactImpl", () => {
   it("defaults properties to an empty object when omitted", async () => {
     const upsertContact = vi.fn(async () => ({ id: "c_2", created: false }));
     const res = await upsertContactImpl(
+      fakeCtx(),
       { email: "grace@example.com" },
       { hubspot: port({ upsertContact }) },
     );
@@ -54,6 +57,7 @@ describe("logActivityImpl", () => {
   it("delegates to the port and returns the engagement id DTO", async () => {
     const logActivity = vi.fn(async () => ({ id: "n_9" }));
     const res = await logActivityImpl(
+      fakeCtx(),
       { contactId: "c_1", note: "Called the customer" },
       { hubspot: port({ logActivity }) },
     );
@@ -71,7 +75,7 @@ describe("createDealImpl", () => {
       stage: "qualifiedtobuy",
       contactId: "c_1",
     };
-    const res = await createDealImpl(input, { hubspot: port({ createDeal }) });
+    const res = await createDealImpl(fakeCtx(), input, { hubspot: port({ createDeal }) });
     expect(createDeal).toHaveBeenCalledWith(input);
     expect(res).toEqual({ dealId: "d_5" });
   });
@@ -84,6 +88,7 @@ describe("getContactImpl", () => {
       properties: { email: "ada@example.com" },
     }));
     const res = await getContactImpl(
+      fakeCtx(),
       { contactId: "c_7", properties: ["email"] },
       { hubspot: port({ getContact }) },
     );
@@ -106,7 +111,7 @@ describe("searchContactsImpl", () => {
       properties: ["email"],
       limit: 5,
     };
-    const res = await searchContactsImpl(input, {
+    const res = await searchContactsImpl(fakeCtx(), input, {
       hubspot: port({ searchContacts }),
     });
     expect(searchContacts).toHaveBeenCalledWith(input);
@@ -126,6 +131,7 @@ describe("updateDealImpl", () => {
       properties: { amount: "9000" },
     }));
     const res = await updateDealImpl(
+      fakeCtx(),
       { dealId: "d_3", properties: { amount: "9000" } },
       { hubspot: port({ updateDeal }) },
     );
@@ -141,6 +147,7 @@ describe("moveDealStageImpl", () => {
       properties: { dealstage: "closedwon" },
     }));
     const res = await moveDealStageImpl(
+      fakeCtx(),
       { dealId: "d_4", stage: "closedwon" },
       { hubspot: port({ updateDeal }) },
     );
@@ -160,6 +167,7 @@ describe("createCompanyImpl", () => {
       domain: "acme.com",
     }));
     const res = await createCompanyImpl(
+      fakeCtx(),
       { name: "Acme", domain: "acme.com", properties: { industry: "SaaS" } },
       { hubspot: port({ createCompany }) },
     );
@@ -174,6 +182,7 @@ describe("createCompanyImpl", () => {
   it("omits domain from the property bag when not given", async () => {
     const createCompany = vi.fn(async () => ({ id: "co_2", name: "Beta" }));
     await createCompanyImpl(
+      fakeCtx(),
       { name: "Beta" },
       { hubspot: port({ createCompany }) },
     );
@@ -185,6 +194,7 @@ describe("createTaskImpl", () => {
   it("maps subject/body/timestamp to hs_task_* and passes the contact id", async () => {
     const createTask = vi.fn(async () => ({ id: "t_9" }));
     const res = await createTaskImpl(
+      fakeCtx(),
       {
         subject: "Follow up",
         body: "Send pricing",
@@ -207,6 +217,7 @@ describe("createTaskImpl", () => {
   it("defaults hs_timestamp to now and omits body when absent", async () => {
     const createTask = vi.fn(async () => ({ id: "t_2" }));
     await createTaskImpl(
+      fakeCtx(),
       { subject: "Call" },
       { hubspot: port({ createTask }) },
     );
@@ -222,6 +233,7 @@ describe("addToListImpl", () => {
   it("delegates to the port and returns the membership DTO", async () => {
     const addToList = vi.fn(async () => ({ listId: "42", added: true }));
     const res = await addToListImpl(
+      fakeCtx(),
       { listId: "42", contactId: "c_1" },
       { hubspot: port({ addToList }) },
     );

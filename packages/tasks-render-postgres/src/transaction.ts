@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { TransactionInput, TransactionResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { TransactionInput, TransactionResult } from "./types.js";
  * cleanly rather than leaving a half-applied write.
  */
 export async function transactionImpl(
+  ctx: TaskContext,
   input: TransactionInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<TransactionResult> {

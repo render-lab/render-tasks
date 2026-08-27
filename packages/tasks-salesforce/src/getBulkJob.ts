@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_READ_RETRY } from "./retry.js";
 import type { BulkJob, GetBulkJobInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { BulkJob, GetBulkJobInput } from "./types.js";
  * {@link awaitBulkJobImpl} to block until the job reaches a terminal state.
  */
 export async function getBulkJobImpl(
+  ctx: TaskContext,
   input: GetBulkJobInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<BulkJob> {

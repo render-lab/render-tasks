@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { EnsureExperimentInput, ExperimentDTO } from "./types.js";
@@ -11,6 +11,7 @@ import type { EnsureExperimentInput, ExperimentDTO } from "./types.js";
  * identity is an error, never silently ignored.
  */
 export async function ensureExperimentImpl(
+  ctx: TaskContext,
   input: EnsureExperimentInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<ExperimentDTO> {

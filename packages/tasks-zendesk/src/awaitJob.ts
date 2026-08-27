@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_AWAIT_RETRY } from "./retry.js";
 import type { AwaitJobInput, ZendeskJob } from "./types.js";
@@ -12,6 +12,7 @@ import type { AwaitJobInput, ZendeskJob } from "./types.js";
  * no cancel task. Status handling is exhaustive.
  */
 export async function awaitJobImpl(
+  ctx: TaskContext,
   input: AwaitJobInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<ZendeskJob> {

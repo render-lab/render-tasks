@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type AgentDeps } from "./client.js";
 import { AGENT_RETRY } from "./retry.js";
 import type {
@@ -23,8 +23,9 @@ import type {
  * introduce nondeterminism (clocks, randomness) outside the wrapped subtasks.
  */
 export async function loopImpl(
+  ctx: TaskContext,
   input: LoopInput,
-  deps: AgentDeps = defaultDeps,
+  deps: AgentDeps = defaultDeps(ctx),
 ): Promise<LoopResult> {
   const toolMap: Record<string, AgentDeps["tools"][string]> = input.toolNames
     ? Object.fromEntries(
@@ -70,7 +71,7 @@ export async function loopImpl(
       continue;
     }
 
-    const observation = await binding.run(action.args ?? {});
+    const observation = await binding.run(ctx, action.args ?? {});
     lastObservation = observation;
     history.push({
       thought: action.thought,

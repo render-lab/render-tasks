@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type {
@@ -21,6 +21,7 @@ const DEFAULT_MAX_ATTEMPTS = 4;
  * idempotent turn so each attempt is one observable durable run.
  */
 export async function dunningStepImpl(
+  ctx: TaskContext,
   input: DunningStepInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<DunningStepResult> {

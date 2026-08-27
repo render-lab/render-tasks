@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_AWAIT_RETRY } from "./retry.js";
 import type { AwaitStatementInput, StatementStatusResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { AwaitStatementInput, StatementStatusResult } from "./types.js";
  * exhaustive.
  */
 export async function awaitStatementImpl(
+  ctx: TaskContext,
   input: AwaitStatementInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<StatementStatusResult> {

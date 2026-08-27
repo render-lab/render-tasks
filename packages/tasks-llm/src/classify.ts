@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
@@ -10,6 +10,7 @@ import type { ClassifyInput, ClassifyResult } from "./types.js";
  * task around it (their name, their retry policy) or inject a fake chat in tests.
  */
 export async function classifyImpl(
+  ctx: TaskContext,
   input: ClassifyInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<ClassifyResult> {

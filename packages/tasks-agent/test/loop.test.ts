@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { loopImpl } from "../src/loop.js";
 
@@ -15,17 +16,18 @@ describe("loopImpl", () => {
     const tools = {
       echo: {
         spec: { name: "echo", description: "", parameters: {} },
-        run: vi.fn(async (a: any) => `echoed:${a.v}`),
+        run: vi.fn(async (_ctx: any, a: any) => `echoed:${a.v}`),
       },
     };
     const res = await loopImpl(
+      fakeCtx(),
       { goal: "g", maxSteps: 5 },
       { step, tools } as any,
     );
     expect(res.answer).toBe("all done");
     expect(res.stoppedReason).toBe("final");
     expect(res.steps[0]).toMatchObject({ tool: "echo", observation: "echoed:hi" });
-    expect(tools.echo.run).toHaveBeenCalledWith({ v: "hi" });
+    expect(tools.echo.run).toHaveBeenCalledWith(expect.anything(), { v: "hi" });
   });
 
   it("stops at maxSteps with stoppedReason='maxSteps'", async () => {
@@ -38,10 +40,11 @@ describe("loopImpl", () => {
     const tools = {
       echo: {
         spec: { name: "echo", description: "", parameters: {} },
-        run: async () => "x",
+        run: async (_ctx: unknown) => "x",
       },
     };
     const res = await loopImpl(
+      fakeCtx(),
       { goal: "g", maxSteps: 2 },
       { step, tools } as any,
     );
@@ -57,10 +60,10 @@ describe("loopImpl", () => {
     const tools = {
       echo: {
         spec: { name: "echo", description: "", parameters: {} },
-        run: async () => "x",
+        run: async (_ctx: unknown) => "x",
       },
     };
-    const res = await loopImpl({ goal: "g" }, { step, tools } as any);
+    const res = await loopImpl(fakeCtx(), { goal: "g" }, { step, tools } as any);
     expect(res.answer).toBe("recovered");
     expect(res.steps[0]?.observation).toMatch(/unknown tool/);
   });
@@ -70,12 +73,13 @@ describe("loopImpl", () => {
       .fn()
       .mockResolvedValueOnce({ type: "tool", tool: "a", args: {}, model: "m" })
       .mockResolvedValueOnce({ type: "final", answer: "ok", model: "m" });
-    const bRun = vi.fn(async () => "b-ran");
+    const bRun = vi.fn(async (_ctx: any) => "b-ran");
     const tools = {
-      a: { spec: { name: "a", description: "", parameters: {} }, run: async () => "a-ran" },
+      a: { spec: { name: "a", description: "", parameters: {} }, run: async (_ctx: unknown) => "a-ran" },
       b: { spec: { name: "b", description: "", parameters: {} }, run: bRun },
     };
     const res = await loopImpl(
+      fakeCtx(),
       { goal: "g", toolNames: ["a"] },
       { step, tools } as any,
     );
@@ -92,7 +96,7 @@ describe("loopImpl", () => {
       .fn()
       .mockResolvedValueOnce({ type: "final", answer: "done", model: "m" });
     const tools = {};
-    await loopImpl({ goal: "g", ledger: "L1" }, { step, tools } as any);
+    await loopImpl(fakeCtx(), { goal: "g", ledger: "L1" }, { step, tools } as any);
     expect(step.mock.calls[0]![0].ledger).toBe("L1");
   });
 });

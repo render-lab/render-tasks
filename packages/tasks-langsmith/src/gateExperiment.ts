@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_NO_RETRY } from "./retry.js";
 import type {
@@ -25,6 +25,7 @@ import type {
  * A missing feedback mean yields a violation with `actual: null`.
  */
 export async function gateExperimentImpl(
+  ctx: TaskContext,
   input: GateExperimentInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<GateExperimentResult> {

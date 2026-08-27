@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_READ_RETRY } from "./retry.js";
 import type { ListFilesInput, ListFilesResult } from "./types.js";
@@ -14,6 +14,7 @@ const MAX_LIMIT = 1_000;
  * truncated.
  */
 export async function listFilesImpl(
+  ctx: TaskContext,
   input: ListFilesInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<ListFilesResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_NO_RETRY } from "./retry.js";
 import type { AssetDTO, CreateAssetInput } from "./types.js";
@@ -12,6 +12,7 @@ import type { AssetDTO, CreateAssetInput } from "./types.js";
  * Contentful's side; publish once the file URL is populated.
  */
 export async function createAssetImpl(
+  ctx: TaskContext,
   input: CreateAssetInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<AssetDTO> {

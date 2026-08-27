@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_NO_RETRY } from "./retry.js";
 import type { ConversationMessage, ReplyToConversationInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { ConversationMessage, ReplyToConversationInput } from "./types.js";
  * post a duplicate conversation message.
  */
 export async function replyToConversationImpl(
+  ctx: TaskContext,
   input: ReplyToConversationInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<ConversationMessage> {

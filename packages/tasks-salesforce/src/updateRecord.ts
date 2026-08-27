@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_SAFE_WRITE_RETRY } from "./retry.js";
 import type { UpdateRecordInput, UpdateRecordResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { UpdateRecordInput, UpdateRecordResult } from "./types.js";
  * {@link SALESFORCE_SAFE_WRITE_RETRY}.
  */
 export async function updateRecordImpl(
+  ctx: TaskContext,
   input: UpdateRecordInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<UpdateRecordResult> {

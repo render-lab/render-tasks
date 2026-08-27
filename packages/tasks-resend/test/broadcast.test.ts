@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createBroadcastImpl } from "../src/createBroadcast.js";
 import { sendBroadcastImpl } from "../src/sendBroadcast.js";
@@ -14,6 +15,7 @@ describe("createBroadcastImpl", () => {
   it("delegates to the port and returns the broadcast id", async () => {
     const createBroadcast = vi.fn(async () => ({ id: "bc_1" }));
     const res = await createBroadcastImpl(
+      fakeCtx(),
       {
         audienceId: "aud_1",
         from: "me@x.co",
@@ -33,6 +35,7 @@ describe("sendBroadcastImpl", () => {
   it("delegates to the port and returns the broadcast id", async () => {
     const sendBroadcast = vi.fn(async () => ({ id: "bc_1" }));
     const res = await sendBroadcastImpl(
+      fakeCtx(),
       { id: "bc_1", scheduledAt: "in 1 hour" },
       { email: { sendBroadcast } as any },
     );

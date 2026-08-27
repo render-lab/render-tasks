@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_NO_RETRY } from "./retry.js";
 import type { AssetDTO, PublishAssetInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { AssetDTO, PublishAssetInput } from "./types.js";
  * fully processed first, or Contentful rejects the publish.
  */
 export async function publishAssetImpl(
+  ctx: TaskContext,
   input: PublishAssetInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<AssetDTO> {

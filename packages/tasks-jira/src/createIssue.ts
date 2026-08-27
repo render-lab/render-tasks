@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   defaultDeps,
   textToAdf,
@@ -10,6 +10,7 @@ import type { CreateIssueInput, CreateIssueResult } from "./types.js";
 
 /** Raw implementation of jira.createIssue. */
 export async function createIssueImpl(
+  ctx: TaskContext,
   input: CreateIssueInput,
   deps: JiraDeps = defaultDeps,
 ): Promise<CreateIssueResult> {

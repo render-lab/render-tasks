@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { GetPipelineStatusInput, Pipeline } from "./types.js";
 
 /** Raw implementation of gitlab.getPipelineStatus. */
 export async function getPipelineStatusImpl(
+  ctx: TaskContext,
   input: GetPipelineStatusInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<Pipeline> {

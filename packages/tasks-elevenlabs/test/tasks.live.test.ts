@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { listVoicesImpl } from "../src/listVoices.js";
 import { createSpeechImpl } from "../src/createSpeech.js";
@@ -8,17 +9,17 @@ import { createSpeechImpl } from "../src/createSpeech.js";
 // generation (createSpeech) additionally requires RUN_LIVE_BILLABLE=1.
 describe.skipIf(!process.env.RUN_LIVE)("elevenlabs live", () => {
   it("lists voices through the default port", async () => {
-    const result = await listVoicesImpl({});
+    const result = await listVoicesImpl(fakeCtx(), {});
     expect(Array.isArray(result.voices)).toBe(true);
   });
 
   it.skipIf(!process.env.RUN_LIVE_BILLABLE)(
     "synthesizes a short narration as bounded inline media",
     async () => {
-      const voices = await listVoicesImpl({});
+      const voices = await listVoicesImpl(fakeCtx(), {});
       const voiceId = voices.voices[0]?.voiceId;
       expect(voiceId, "account has at least one voice").toBeTruthy();
-      const result = await createSpeechImpl({
+      const result = await createSpeechImpl(fakeCtx(), {
         text: "Hello from a Render workflow.",
         voiceId: voiceId as string,
         maxInlineBytes: 1_048_576,

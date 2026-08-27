@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type NotionDeps } from "./client.js";
 import { chunkBlocks, markdownToBlocks } from "./markdown.js";
 import { NOTION_RETRY } from "./retry.js";
@@ -9,6 +9,7 @@ import type { AppendBlockInput, AppendBlockResult } from "./types.js";
  * 100 children, so the converted blocks are appended in sequential chunks.
  */
 export async function appendBlockImpl(
+  ctx: TaskContext,
   input: AppendBlockInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<AppendBlockResult> {

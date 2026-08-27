@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { ensureDatasetImpl } from "../src/ensureDataset.js";
 
@@ -7,7 +8,7 @@ import { ensureDatasetImpl } from "../src/ensureDataset.js";
 describe.skipIf(!process.env.RUN_LIVE)("langsmith live", () => {
   it("find-or-creates a dataset through the default hybrid port", async () => {
     const name = `render-tasks-live-${Date.now()}`;
-    const dataset = await ensureDatasetImpl({
+    const dataset = await ensureDatasetImpl(fakeCtx(), {
       name,
       description: "render-tasks live smoke test",
     });
@@ -15,7 +16,7 @@ describe.skipIf(!process.env.RUN_LIVE)("langsmith live", () => {
     expect(dataset.id).toBeTruthy();
 
     // Find-or-create must converge: a second call returns the same dataset.
-    const again = await ensureDatasetImpl({ name });
+    const again = await ensureDatasetImpl(fakeCtx(), { name });
     expect(again.id).toBe(dataset.id);
   });
 });

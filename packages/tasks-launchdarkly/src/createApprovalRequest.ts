@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_NO_RETRY } from "./retry.js";
 import type {
@@ -14,6 +14,7 @@ import type {
  * (Approvals and scheduled changes require a LaunchDarkly Enterprise plan.)
  */
 export async function createApprovalRequestImpl(
+  ctx: TaskContext,
   input: CreateApprovalRequestInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<ApprovalRequestDTO> {

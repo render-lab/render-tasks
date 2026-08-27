@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type { CreateDubbingInput, CreateDubbingResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateDubbingInput, CreateDubbingResult } from "./types.js";
  * a replay would start a duplicate billable job.
  */
 export async function createDubbingImpl(
+  ctx: TaskContext,
   input: CreateDubbingInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<CreateDubbingResult> {

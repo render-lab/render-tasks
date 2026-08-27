@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_SAFE_WRITE_RETRY } from "./retry.js";
 import type { UpdateTicketInput, UpdateTicketResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { UpdateTicketInput, UpdateTicketResult } from "./types.js";
  * replay.
  */
 export async function updateTicketImpl(
+  ctx: TaskContext,
   input: UpdateTicketInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<UpdateTicketResult> {

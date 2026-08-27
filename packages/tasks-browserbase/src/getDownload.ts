@@ -1,5 +1,5 @@
 import { boundedBinary } from "@render-lab/tasks-core";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_READ_RETRY } from "./retry.js";
 import type { GetDownloadInput, GetDownloadResult } from "./types.js";
@@ -12,6 +12,7 @@ const DEFAULT_MAX_BYTES = 1_048_576;
  * never streams into memory only to be rejected at the boundary.
  */
 export async function getDownloadImpl(
+  ctx: TaskContext,
   input: GetDownloadInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<GetDownloadResult> {

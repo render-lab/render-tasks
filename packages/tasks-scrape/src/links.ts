@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { fetchUrlImpl } from "./fetchCore.js";
 import { extractLinks } from "./html.js";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
@@ -10,10 +10,11 @@ import type { FetchInput, LinksResult } from "./types.js";
  * de-duplicated absolute links, resolved against the final URL.
  */
 export async function extractPageLinksImpl(
+  ctx: TaskContext,
   input: FetchInput,
   deps: ScrapeDeps = defaultDeps,
 ): Promise<LinksResult> {
-  const res = await fetchUrlImpl(input, deps);
+  const res = await fetchUrlImpl(ctx, input, deps);
   return { url: res.url, links: extractLinks(res.body, res.url) };
 }
 

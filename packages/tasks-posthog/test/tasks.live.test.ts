@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { captureImpl } from "../src/capture.js";
 import { evaluateFlagsImpl } from "../src/evaluateFlags.js";
@@ -8,7 +9,7 @@ import { evaluateFlagsImpl } from "../src/evaluateFlags.js";
 // set. It never runs on `pnpm -r test`.
 describe.skipIf(!process.env.RUN_LIVE)("posthog live", () => {
   it("captures an event through the default port", async () => {
-    const result = await captureImpl({
+    const result = await captureImpl(fakeCtx(), {
       event: "render_tasks_live_test",
       distinctId: `live-${Date.now()}`,
       properties: { source: "tasks-posthog live test" },
@@ -17,7 +18,7 @@ describe.skipIf(!process.env.RUN_LIVE)("posthog live", () => {
   });
 
   it("evaluates feature flags for a distinct id", async () => {
-    const result = await evaluateFlagsImpl({
+    const result = await evaluateFlagsImpl(fakeCtx(), {
       distinctId: `live-${Date.now()}`,
     });
     expect(Array.isArray(result.flags)).toBe(true);

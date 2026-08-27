@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createIssueImpl } from "../src/createIssue.js";
 import { moveIssueImpl } from "../src/moveIssue.js";
@@ -66,6 +67,7 @@ describe("createIssueImpl", () => {
   it("delegates to the port and returns the issue ref DTO", async () => {
     const createIssue = vi.fn(async () => ref);
     const res = await createIssueImpl(
+      fakeCtx(),
       { teamId: "team_1", title: "Boom" },
       { linear: port({ createIssue }) },
     );
@@ -76,6 +78,7 @@ describe("createIssueImpl", () => {
   it("passes projectId and stateId through to the port", async () => {
     const createIssue = vi.fn(async () => ref);
     await createIssueImpl(
+      fakeCtx(),
       { teamId: "team_1", title: "Boom", projectId: "proj_1", stateId: "state_1" },
       { linear: port({ createIssue }) },
     );
@@ -92,6 +95,7 @@ describe("moveIssueImpl", () => {
   it("delegates to the port and returns the moved issue ref", async () => {
     const moveIssue = vi.fn(async () => ref);
     const res = await moveIssueImpl(
+      fakeCtx(),
       { issueId: "iss_1", stateId: "state_2" },
       { linear: port({ moveIssue }) },
     );
@@ -112,6 +116,7 @@ describe("commentOnIssueImpl", () => {
     };
     const commentOnIssue = vi.fn(async () => result);
     const res = await commentOnIssueImpl(
+      fakeCtx(),
       { issueId: "iss_1", body: "hello" },
       { linear: port({ commentOnIssue }) },
     );
@@ -127,6 +132,7 @@ describe("listCycleIssuesImpl", () => {
   it("delegates to the port and returns an array of issue refs", async () => {
     const listCycleIssues = vi.fn(async () => [ref]);
     const res = await listCycleIssuesImpl(
+      fakeCtx(),
       { teamId: "team_1" },
       { linear: port({ listCycleIssues }) },
     );
@@ -144,6 +150,7 @@ describe("linkPRImpl", () => {
     };
     const linkPR = vi.fn(async () => result);
     const res = await linkPRImpl(
+      fakeCtx(),
       { issueId: "iss_1", prUrl: "https://github.com/o/r/pull/9", title: "Fix" },
       { linear: port({ linkPR }) },
     );
@@ -160,6 +167,7 @@ describe("getIssueImpl", () => {
   it("delegates to the port and returns the issue detail DTO", async () => {
     const getIssue = vi.fn(async () => detail);
     const res = await getIssueImpl(
+      fakeCtx(),
       { id: "ENG-1" },
       { linear: port({ getIssue }) },
     );
@@ -172,6 +180,7 @@ describe("searchIssuesImpl", () => {
   it("delegates to the port and returns an array of issue detail DTOs", async () => {
     const searchIssues = vi.fn(async () => [detail]);
     const res = await searchIssuesImpl(
+      fakeCtx(),
       { query: "boom", teamId: "team_1", limit: 10 },
       { linear: port({ searchIssues }) },
     );
@@ -188,6 +197,7 @@ describe("assignIssueImpl", () => {
   it("delegates to the port and returns the assigned issue DTO", async () => {
     const assignIssue = vi.fn(async () => detail);
     const res = await assignIssueImpl(
+      fakeCtx(),
       { issueId: "iss_1", assigneeId: "usr_9" },
       { linear: port({ assignIssue }) },
     );
@@ -203,6 +213,7 @@ describe("setPriorityImpl", () => {
   it("delegates to the port and returns the updated issue DTO", async () => {
     const setPriority = vi.fn(async () => detail);
     const res = await setPriorityImpl(
+      fakeCtx(),
       { issueId: "iss_1", priority: 1 },
       { linear: port({ setPriority }) },
     );
@@ -215,6 +226,7 @@ describe("addLabelImpl", () => {
   it("delegates to the port and returns the labeled issue DTO", async () => {
     const addLabel = vi.fn(async () => detail);
     const res = await addLabelImpl(
+      fakeCtx(),
       { issueId: "iss_1", labelId: "lab_c" },
       { linear: port({ addLabel }) },
     );
@@ -230,6 +242,7 @@ describe("listTeamsImpl", () => {
   it("delegates to the port and returns an array of team refs", async () => {
     const listTeams = vi.fn(async () => [team]);
     const res = await listTeamsImpl(
+      fakeCtx(),
       { limit: 25 },
       { linear: port({ listTeams }) },
     );
@@ -239,7 +252,7 @@ describe("listTeamsImpl", () => {
 
   it("defaults to an empty input when called with no arguments", async () => {
     const listTeams = vi.fn(async () => [team]);
-    const res = await listTeamsImpl(undefined, { linear: port({ listTeams }) });
+    const res = await listTeamsImpl(fakeCtx(), undefined, { linear: port({ listTeams }) });
     expect(listTeams).toHaveBeenCalledWith({});
     expect(res).toEqual([team]);
   });
@@ -249,6 +262,7 @@ describe("createProjectImpl", () => {
   it("delegates to the port and returns the project ref DTO", async () => {
     const createProject = vi.fn(async () => project);
     const res = await createProjectImpl(
+      fakeCtx(),
       { name: "Q3 Launch", teamIds: ["team_1"], description: "Ship it" },
       { linear: port({ createProject }) },
     );

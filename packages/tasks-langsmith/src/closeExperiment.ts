@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { CloseExperimentInput, CloseExperimentResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CloseExperimentInput, CloseExperimentResult } from "./types.js";
  * caller omits `endTime` the port stamps a deterministic ISO timestamp.
  */
 export async function closeExperimentImpl(
+  ctx: TaskContext,
   input: CloseExperimentInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<CloseExperimentResult> {

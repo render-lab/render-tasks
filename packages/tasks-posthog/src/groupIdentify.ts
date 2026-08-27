@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { GroupIdentifyInput, IngestionResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { GroupIdentifyInput, IngestionResult } from "./types.js";
  * is not guaranteed to deduplicate.
  */
 export async function groupIdentifyImpl(
+  ctx: TaskContext,
   input: GroupIdentifyInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<IngestionResult> {

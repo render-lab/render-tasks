@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_READ_RETRY } from "./retry.js";
 import type { ListDownloadsInput, ListDownloadsResult } from "./types.js";
@@ -12,6 +12,7 @@ const MAX_LIMIT = 100;
  * offset/limit with explicit collection truncation metadata.
  */
 export async function listDownloadsImpl(
+  ctx: TaskContext,
   input: ListDownloadsInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<ListDownloadsResult> {

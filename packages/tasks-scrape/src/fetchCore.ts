@@ -1,3 +1,4 @@
+import type { TaskContext } from "@renderinc/sdk/workflows";
 import { isRetryable } from "@render-lab/tasks-core";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
 import type { FetchInput, FetchResult } from "./types.js";
@@ -12,6 +13,7 @@ import type { FetchInput, FetchResult } from "./types.js";
  * registering scrape.fetch as a side effect of their own subpath.
  */
 export async function fetchUrlImpl(
+  ctx: TaskContext,
   input: FetchInput,
   deps: ScrapeDeps = defaultDeps,
 ): Promise<FetchResult> {
