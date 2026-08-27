@@ -285,3 +285,36 @@ export interface CostReportResult {
     estimatedCostUsd?: number;
   };
 }
+
+/**
+ * Schema-enforced extraction via provider tool use.
+ *
+ * `llm.extract` serializes a shape into the prompt and parses whatever comes
+ * back, which is fine for advisory output but not for a value a workflow
+ * branches on. Here the schema is the tool's `input_schema`, so the provider
+ * constrains generation instead of the prompt asking nicely.
+ */
+export interface ExtractStrictInput {
+  /** Free text to pull structured fields out of. */
+  text: string;
+  /**
+   * A real JSON Schema, e.g. `{ type: "object", properties: {...}, required: [...] }`.
+   * Unlike `llm.extract`'s `schema`, this is sent to the provider, not the prompt.
+   */
+  schema: Record<string, unknown>;
+  /** Optional steering, e.g. "leave a field null when it is not stated". */
+  instructions?: string;
+  /** Response token budget. Default 1024. */
+  maxTokens?: number;
+  model?: string;
+  ledger?: string;
+  /** Tool name the model sees. Defaults to "emit". */
+  toolName?: string;
+}
+
+export interface ExtractStrictResult<T = Record<string, unknown>> {
+  /** The tool input the model produced. Conforms to `schema` by construction. */
+  data: T;
+  model: string;
+  usage?: LlmUsage;
+}

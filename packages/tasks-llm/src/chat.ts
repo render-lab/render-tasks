@@ -34,6 +34,37 @@ export interface ChatResult {
   usage?: { inputTokens?: number; outputTokens?: number };
 }
 
+/**
+ * A request for schema-constrained output.
+ *
+ * Unlike a chat request, the schema is enforced by the provider's tool-use
+ * machinery rather than described in the prompt, so the model cannot return a
+ * shape that does not fit. That matters wherever a downstream decision branches
+ * on the result.
+ */
+export interface StructuredRequest {
+  model: string;
+  system?: string;
+  messages: ChatMessage[];
+  maxTokens?: number;
+  /** JSON Schema the output must satisfy. */
+  schema: Record<string, unknown>;
+  /** Tool name the model sees. Defaults to "emit". */
+  toolName?: string;
+  toolDescription?: string;
+}
+
+export interface StructuredResult {
+  /** The tool input the model produced, conforming to the schema. */
+  data: Record<string, unknown>;
+  model: string;
+  provider: ChatProvider;
+  usage?: { inputTokens?: number; outputTokens?: number };
+}
+
+/** A pluggable structured-output function. Tests inject a fake. */
+export type StructuredFn = (req: StructuredRequest) => Promise<StructuredResult>;
+
 /** A pluggable chat function. Task impls depend on this; tests inject a fake. */
 export type ChatFn = (req: ChatRequest) => Promise<ChatResult>;
 
@@ -46,6 +77,12 @@ import type { CostLedgerPort } from "./costLedger.js";
 /** Injectable dependencies shared by every llm.* impl. */
 export interface LlmDeps {
   chat: ChatFn;
+  /**
+   * Schema-constrained output via provider tool use. Optional: only
+   * `llm.extractStrict` needs it, and it defaults to the real implementation, so
+   * existing fakes stay valid.
+   */
+  structured?: StructuredFn;
   /** IO for resolving `skills` sources (complete/chatTurn); defaults to real fetch/fs. */
   skills?: SkillDeps;
   /** Cost-ledger port; when an input carries `ledger` and this is unset, a default is wired lazily from REDIS_URL. */
@@ -192,5 +229,101 @@ export const chat: ChatFn = async (req) => {
   };
 };
 
+/**
+ * Schema-constrained output through provider tool use.
+ *
+ * Both providers are asked to call exactly one tool whose input schema is the
+ * caller's, and the tool input is the result. `extractJson` parsing is not
+ * involved: there is no prose to parse.
+ */
+export const structured: StructuredFn = async (req) => {
+  const { provider, model, baseURL } = resolveProvider(req.model);
+  const maxTokens = req.maxTokens ?? 1024;
+  const toolName = req.toolName ?? "emit";
+  const toolDescription =
+    req.toolDescription ?? "Return the extracted fields. Call this tool exactly once.";
+
+  if (provider === "anthropic") {
+    const client = new Anthropic({ maxRetries: 0 });
+    // Streaming for the same reason as `chat`: the SDK rejects non-streaming
+    // requests whose budget could exceed the 10-minute ceiling.
+    const resp = await client.messages
+      .stream({
+        model,
+        max_tokens: maxTokens,
+        ...(req.system ? { system: req.system } : {}),
+        messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
+        tools: [
+          {
+            name: toolName,
+            description: toolDescription,
+            input_schema: req.schema as Anthropic.Tool["input_schema"],
+          },
+        ],
+        // Forcing the tool is what makes the shape guaranteed rather than likely.
+        tool_choice: { type: "tool", name: toolName },
+      })
+      .finalMessage();
+    const block = resp.content.find(
+      (b): b is Anthropic.ToolUseBlock => b.type === "tool_use",
+    );
+    if (!block) {
+      throw new Error(
+        `llm: model returned no tool_use block for "${toolName}" (stop_reason: ${resp.stop_reason}).`,
+      );
+    }
+    return {
+      data: block.input as Record<string, unknown>,
+      model,
+      provider,
+      usage: {
+        inputTokens: resp.usage.input_tokens,
+        outputTokens: resp.usage.output_tokens,
+      },
+    };
+  }
+
+  const apiKey = process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY;
+  const client = new OpenAI({
+    maxRetries: 0,
+    ...(baseURL ? { baseURL } : {}),
+    ...(apiKey ? { apiKey } : {}),
+  });
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
+  if (req.system) messages.push({ role: "system", content: req.system });
+  for (const m of req.messages) messages.push({ role: m.role, content: m.content });
+
+  const resp = await client.chat.completions
+    .stream({
+      model,
+      ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
+      messages,
+      tools: [
+        {
+          type: "function",
+          function: { name: toolName, description: toolDescription, parameters: req.schema },
+        },
+      ],
+      tool_choice: { type: "function", function: { name: toolName } },
+    })
+    .finalChatCompletion();
+  const raw = resp.choices[0]?.message?.tool_calls?.[0];
+  const args = raw && "function" in raw ? raw.function.arguments : undefined;
+  if (!args) {
+    throw new Error(
+      `llm: model returned no tool call for "${toolName}" (finish_reason: ${resp.choices[0]?.finish_reason}).`,
+    );
+  }
+  return {
+    data: JSON.parse(args) as Record<string, unknown>,
+    model,
+    provider,
+    usage: {
+      inputTokens: resp.usage?.prompt_tokens,
+      outputTokens: resp.usage?.completion_tokens,
+    },
+  };
+};
+
 /** Default deps used by the wrapped tasks in production. */
-export const defaultDeps: LlmDeps = { chat };
+export const defaultDeps: LlmDeps = { chat, structured };
