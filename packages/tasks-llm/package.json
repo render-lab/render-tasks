@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0"
+    "@renderinc/sdk": "1.0.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
@@ -32,9 +32,10 @@
     "openai": "^6.45.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "@render-lab/test-utils": "workspace:*"
   }
 }

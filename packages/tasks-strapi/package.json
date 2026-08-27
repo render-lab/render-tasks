@@ -29,7 +29,7 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@render-lab/triggers": "workspace:*"
   },
   "peerDependenciesMeta": {
@@ -41,10 +41,11 @@
     "@render-lab/tasks-core": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@render-lab/triggers": "workspace:*",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "@render-lab/test-utils": "workspace:*"
   }
 }

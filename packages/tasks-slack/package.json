@@ -28,15 +28,16 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@render-lab/triggers": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",
-    "@render-lab/triggers": "workspace:*"
+    "@render-lab/triggers": "workspace:*",
+    "@render-lab/test-utils": "workspace:*"
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*"

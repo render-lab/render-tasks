@@ -30,9 +30,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -55,9 +58,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -89,9 +95,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -117,9 +126,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -145,9 +157,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -176,8 +191,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -204,9 +219,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -232,9 +250,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -266,9 +287,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -294,9 +318,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -325,9 +352,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -359,9 +389,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -399,9 +432,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -430,8 +466,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -461,9 +497,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -492,9 +531,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -523,9 +565,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -554,9 +599,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/tasks-pinecone
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -588,9 +636,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -625,9 +676,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -659,9 +713,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -697,9 +754,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-llm
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -716,9 +776,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -741,9 +804,12 @@ importers:
         specifier: ^1.61.1
         version: 1.61.1
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -760,9 +826,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -785,12 +854,15 @@ importers:
         specifier: ^2.10.0
         version: 2.10.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -807,12 +879,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -826,8 +901,8 @@ importers:
   packages/tasks-core:
     devDependencies:
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -844,12 +919,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -866,9 +944,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -888,9 +969,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -913,12 +997,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -938,12 +1025,15 @@ importers:
         specifier: ^2.16.0
         version: 2.16.0(ws@8.21.0)
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -960,9 +1050,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -979,12 +1072,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1001,9 +1097,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1020,9 +1119,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1042,12 +1144,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1064,12 +1169,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1086,9 +1194,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1101,9 +1212,12 @@ importers:
 
   packages/tasks-http:
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1120,9 +1234,12 @@ importers:
         specifier: ^12.0.0
         version: 12.1.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1139,12 +1256,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1161,9 +1281,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1183,12 +1306,15 @@ importers:
         specifier: ^0.8.1
         version: 0.8.1(openai@6.45.0(ws@8.21.0)(zod@4.4.3))(ws@8.21.0)
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1205,12 +1331,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1227,12 +1356,15 @@ importers:
         specifier: ^40.0.0
         version: 40.0.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1255,9 +1387,12 @@ importers:
         specifier: ^6.45.0
         version: 6.45.0(ws@8.21.0)(zod@4.4.3)
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1274,9 +1409,12 @@ importers:
         specifier: ^5.23.1
         version: 5.23.1
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1293,12 +1431,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1318,9 +1459,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1337,9 +1481,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1356,9 +1503,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1375,9 +1525,12 @@ importers:
         specifier: ^5.4.0
         version: 5.11.1
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1394,9 +1547,12 @@ importers:
         specifier: ^8.13.0
         version: 8.22.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1422,12 +1578,15 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1444,9 +1603,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1463,9 +1625,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1485,12 +1650,15 @@ importers:
         specifier: ^7.23.0
         version: 7.23.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1507,9 +1675,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1526,12 +1697,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1548,12 +1722,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1570,12 +1747,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1592,9 +1772,12 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1611,12 +1794,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1633,12 +1819,15 @@ importers:
         specifier: ^17.0.0
         version: 17.7.0
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.13.2
@@ -1658,12 +1847,15 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1680,12 +1872,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1702,12 +1897,15 @@ importers:
         specifier: workspace:*
         version: link:../tasks-core
     devDependencies:
+      '@render-lab/test-utils':
+        specifier: workspace:*
+        version: link:../test-utils
       '@render-lab/triggers':
         specifier: workspace:*
         version: link:../triggers
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.1.1
         version: 26.1.1
@@ -1718,14 +1916,26 @@ importers:
         specifier: ^4.1.10
         version: 4.1.10(@types/node@26.1.1)(vite@8.1.3(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
 
+  packages/test-utils:
+    devDependencies:
+      '@renderinc/sdk':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
+      typescript:
+        specifier: ^6.0.0
+        version: 6.0.3
+
   packages/triggers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.0.0
         version: 2.0.8(hono@4.12.28)
       '@renderinc/sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 1.0.0
+        version: 1.0.0
       hono:
         specifier: ^4.12.0
         version: 4.12.28
@@ -2618,8 +2828,8 @@ packages:
     peerDependencies:
       '@redis/client': ^5.12.1
 
-  '@renderinc/sdk@0.6.0':
-    resolution: {integrity: sha512-qH3iabwz50qZq+/3OM9RoqUV5B6ZT8BaGww6wRL+P3VaGjUKrk56jxSN5uKZ3dpPbF1/dDzXomR0wgnKV+9uDg==}
+  '@renderinc/sdk@1.0.0':
+    resolution: {integrity: sha512-upLn8LBi8j6C43FyIl33cSAIOtsAmvU2CZXNY0Y7rE0Pt8N7g8tX8MmNB10z9BZMh8WLIrwNCtwCd1dPskl45g==}
     engines: {node: '>=18.0.0'}
 
   '@rolldown/binding-android-arm64@1.1.4':
@@ -6385,7 +6595,7 @@ snapshots:
     dependencies:
       '@redis/client': 5.12.1
 
-  '@renderinc/sdk@0.6.0':
+  '@renderinc/sdk@1.0.0':
     dependencies:
       eventsource: 4.1.0
       openapi-fetch: 0.15.2
