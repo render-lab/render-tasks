@@ -36,7 +36,7 @@ The full candidate backlog (every pack with kind, priority, providers, and the d
 
 ## Worked example: GitHub issue triage (the working POC)
 
-Grounded in the actual SDK (`@renderinc/sdk` 0.6.0, pinned exactly): `task({ name }, fn)`, calling a task function chains a durable run on its own instance, and registration is a side effect of import. This is not hypothetical: it's the [issue-triage demo](https://github.com/render-lab/render-tasks/tree/main/examples/issue-triage) running in the render-tasks repo today, composing three shipped packs (`tasks-github`, `tasks-llm`, `tasks-slack`).
+Grounded in the actual SDK (`@renderinc/sdk` 1.0.0, pinned exactly): `task({ name }, fn)`, dispatching a task with `ctx.run(task, args)` chains a durable run on its own instance, and registration is a side effect of import. This is not hypothetical: it's the [issue-triage demo](https://github.com/render-lab/render-tasks/tree/main/examples/issue-triage) running in the render-tasks repo today, composing three shipped packs (`tasks-github`, `tasks-llm`, `tasks-slack`).
 
 ### Inside `@render-lab/tasks-github`
 

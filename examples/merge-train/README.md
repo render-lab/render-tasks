@@ -24,7 +24,7 @@ webhook (an MR opened/updated) and the cron sweep — so each MR is merged under
 `kv.lock` keyed `mergeTrain:<project>:<iid>` with a unique fencing token. If a
 second run can't acquire the lock, it skips that MR instead of double-merging.
 
-**`gitlab.mergeWhenGreen` is a durable wait.** SDK 0.6.0 has no native await, so
+**`gitlab.mergeWhenGreen` is a durable wait.** SDK 1.0 has no native await, so
 the task "waits" by throwing while the pipeline is pending; the baked-in durable
 retry re-runs it until checks resolve. Green → merge. Failing checks → a distinct
 error so a human is alerted rather than the MR silently merging or looping.

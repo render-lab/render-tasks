@@ -32,7 +32,7 @@ import {
 } from "@render-lab/tasks-langsmith";
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to `0.6.0`; install it alongside this pack in your workflow service. `@render-lab/triggers` is an optional peer dependency needed only for the `./webhooks` subpath.
+`@renderinc/sdk` is a peer dependency pinned to `1.0.0`; install it alongside this pack in your workflow service. `@render-lab/triggers` is an optional peer dependency needed only for the `./webhooks` subpath.
 
 ## Tasks
 
@@ -75,7 +75,7 @@ Threshold mapping (`GateThresholds`):
 
 ### Review queue lifecycle
 
-`startReview` ensures the annotation queue and assigns runs; `awaitReview` is a **durable human-review wait**. SDK 0.6.0 has no native sleep, so it polls by throwing: it reads review progress once per attempt and throws a polling message while any run is still missing a required feedback key, so the fixed-interval review retry (every 30s for up to **seven days**) re-runs it. It returns only once every requested feedback key exists for every requested run.
+`startReview` ensures the annotation queue and assigns runs; `awaitReview` is a **durable human-review wait**. SDK 1.0 has no native sleep, so it polls by throwing: it reads review progress once per attempt and throws a polling message while any run is still missing a required feedback key, so the fixed-interval review retry (every 30s for up to **seven days**) re-runs it. It returns only once every requested feedback key exists for every requested run.
 
 ```ts
 // 1. Seed the dataset (stable example IDs).

@@ -40,7 +40,7 @@ import {
 | `firecrawl.startExtract` | `StartExtractInput` | `ExtractJobRef` | trigger (0 retries) |
 | `firecrawl.awaitExtract` | `AwaitExtractInput` | `ExtractResult` | await (poll every 10s up to 1h) |
 
-The `start*` tasks get **zero retries**: a retried start would spawn a second remote job (Firecrawl has no find-or-create). You resume instead via the matching `await*`/`getJobResults` task using the returned `jobId`. The `await*` tasks are **durable waits** — SDK 0.6.0 has no native sleep, so they poll by throwing: still running → throw a progress error the fixed-interval retry re-runs; terminal failure → throw a terminal error so a failure is never retried as ordinary progress; completed → return. `cancel*` tasks are idempotent — a 404 (already finished/expired) normalizes to `{ status: "cancelled" }`.
+The `start*` tasks get **zero retries**: a retried start would spawn a second remote job (Firecrawl has no find-or-create). You resume instead via the matching `await*`/`getJobResults` task using the returned `jobId`. The `await*` tasks are **durable waits** — SDK 1.0 has no native sleep, so they poll by throwing: still running → throw a progress error the fixed-interval retry re-runs; terminal failure → throw a terminal error so a failure is never retried as ordinary progress; completed → return. `cancel*` tasks are idempotent — a 404 (already finished/expired) normalizes to `{ status: "cancelled" }`.
 
 ## Async job example
 

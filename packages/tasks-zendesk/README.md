@@ -12,7 +12,7 @@ This pack talks to the Zendesk Support API v2 over direct HTTP rather than throu
 pnpm add @render-lab/tasks-zendesk
 ```
 
-`@renderinc/sdk` is a peer dependency (pinned to `0.6.0`). `@render-lab/triggers` is an optional peer, needed only if you wire the `./webhooks` adapter into a dispatch server.
+`@renderinc/sdk` is a peer dependency (pinned to `1.0.0`). `@render-lab/triggers` is an optional peer, needed only if you wire the `./webhooks` adapter into a dispatch server.
 
 ```ts
 import {
@@ -125,7 +125,7 @@ const job = await awaitJob({ jobId: ref.id }); // queued/working → re-poll; fa
 handle(job.results);
 ```
 
-`awaitJob` is a durable wait — SDK 0.6.0 has no native sleep, so it polls by throwing: `queued`/`working` throws a progress error the fixed-interval retry re-runs; `failed`/`killed` throws a terminal error so a failure is never retried as ordinary progress; `completed` returns. **Zendesk offers no cancel operation for `update_many` jobs, so there is no cancel task** — a submitted job runs to completion. Use `getJobStatus` for a single, non-blocking read.
+`awaitJob` is a durable wait — SDK 1.0 has no native sleep, so it polls by throwing: `queued`/`working` throws a progress error the fixed-interval retry re-runs; `failed`/`killed` throws a terminal error so a failure is never retried as ordinary progress; `completed` returns. **Zendesk offers no cancel operation for `update_many` jobs, so there is no cancel task** — a submitted job runs to completion. Use `getJobStatus` for a single, non-blocking read.
 
 ## Payload limits
 

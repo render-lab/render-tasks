@@ -50,7 +50,7 @@ The four flag mutation tasks (`setFlagEnabled`, `setFlagRollout`, `addFlagTarget
 
 `createFlag`, `createApprovalRequest`, `reviewApprovalRequest`, `applyApprovalRequest`, and `scheduleFlagChange` get **zero retries**. They have no find-or-create identity, so a retried attempt after an ambiguous timeout could open a duplicate request, append a duplicate review, or re-execute a change. Resume by reading state (`getFlag`, `getApprovalRequest`) instead.
 
-`awaitApproval` is a **durable wait**. SDK 0.6.0 has no native sleep, so it polls by throwing: a pending review throws a progress error that the fixed-interval retry re-runs; a declined review and a failed execution status throw **distinct terminal errors** so a human sees them rather than a silent forever-retry; an approved review returns.
+`awaitApproval` is a **durable wait**. SDK 1.0 has no native sleep, so it polls by throwing: a pending review throws a progress error that the fixed-interval retry re-runs; a declined review and a failed execution status throw **distinct terminal errors** so a human sees them rather than a silent forever-retry; an approved review returns.
 
 ## Flag instructions
 

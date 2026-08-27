@@ -12,7 +12,7 @@ This pack wraps the official `@elevenlabs/elevenlabs-js` SDK with vendor retries
 pnpm add @render-lab/tasks-elevenlabs
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to `0.6.0`. `@render-lab/triggers` is an optional peer, needed only for the webhook adapter.
+`@renderinc/sdk` is a peer dependency pinned to `1.0.0`. `@render-lab/triggers` is an optional peer, needed only for the webhook adapter.
 
 ## Import
 
@@ -56,7 +56,7 @@ Importing the package root registers all 12 `elevenlabs.*` tasks with the Workfl
 
 - **Read (`ELEVENLABS_READ_RETRY`)** — `listVoices`, `getDubbing`, `exportDubbing`, and the normalized deletes retry transient 5xx / rate limits with exponential backoff. Deletes are safe to retry because the port normalizes an already-missing resource (404) to success, so a replay converges rather than failing.
 - **None (`ELEVENLABS_NO_RETRY`)** — the five billable generation/create operations (`cloneVoice`, `createSpeech`, `transformVoice`, `createSoundEffect`, `isolateAudio`) plus `createDubbing` get **zero retries**: a replay could duplicate a resource or double-charge for generation. Resume a dubbing job through its ID instead of re-triggering.
-- **Await (`ELEVENLABS_AWAIT_DUBBING_RETRY`)** — `awaitDubbing` is a durable wait. SDK 0.6.0 has no native sleep, so it polls by throwing: still `queued`/`dubbing` → throw a progress error the fixed-interval retry re-runs; `failed` → throw a terminal error so a failure is never retried as ordinary progress; `dubbed` → return. Status handling is exhaustive over `DubbingStatus`.
+- **Await (`ELEVENLABS_AWAIT_DUBBING_RETRY`)** — `awaitDubbing` is a durable wait. SDK 1.0 has no native sleep, so it polls by throwing: still `queued`/`dubbing` → throw a progress error the fixed-interval retry re-runs; `failed` → throw a terminal error so a failure is never retried as ordinary progress; `dubbed` → return. Status handling is exhaustive over `DubbingStatus`.
 
 There is no ElevenLabs cancel endpoint in this surface. Cleanup uses `deleteDubbing` — do not expect a `cancelDubbing`.
 

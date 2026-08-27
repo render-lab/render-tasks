@@ -712,7 +712,7 @@ Create a temporary project and run:
 
 ```bash
 npm init -y
-npm install @renderinc/sdk@0.6.0 \
+npm install @renderinc/sdk@1.0.0 \
   @render-lab/tasks-agent@next \
   @render-lab/tasks-github@next \
   @render-lab/triggers@next

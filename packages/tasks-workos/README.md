@@ -18,7 +18,7 @@ boundary (ADR-0003).
 ```bash
 pnpm add @render-lab/tasks-workos
 # peers (provided by the workflow service):
-pnpm add @renderinc/sdk@0.6.0 @render-lab/triggers
+pnpm add @renderinc/sdk@1.0.0 @render-lab/triggers
 ```
 
 ## Import

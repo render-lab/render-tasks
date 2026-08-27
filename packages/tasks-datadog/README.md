@@ -56,7 +56,7 @@ Two policies plus one await cadence keep durability honest (ADR-0005):
 | --- | --- | --- |
 | `DATADOG_RETRY` (3× backoff ~1s, 2s, 4s) | reads and replay-safe convergent writes: `searchMonitors`, `getMonitor`, `getIncident`, `updateIncident`, `updateIncidentTodo`, `cancelDowntime`, `searchEvents` | Reading is safe to repeat; the incident/todo patches are absolute, so a retry re-applies the same target state; a repeated `cancelDowntime` normalizes a `404` to a settled cancellation and converges. |
 | `DATADOG_NO_RETRY` (0 retries) | non-idempotent creates: `createIncident`, `createIncidentTodo`, `scheduleDowntime`, `postEvent` | These have no stable request idempotency key, so a retried attempt would duplicate the remote work (a second incident, a duplicate todo/downtime/event) rather than converge. Resume by reading the resource instead. |
-| `DATADOG_AWAIT_RETRY` (poll every 15s for up to 1h) | fixed-interval polling: `awaitMonitorRecovery` | A durable wait: SDK 0.6.0 has no native sleep, so the task polls by throwing. |
+| `DATADOG_AWAIT_RETRY` (poll every 15s for up to 1h) | fixed-interval polling: `awaitMonitorRecovery` | A durable wait: SDK 1.0 has no native sleep, so the task polls by throwing. |
 
 `awaitMonitorRecovery` is a **durable wait**. It reads the monitor's overall state on each attempt: `"OK"` returns `{ monitorId, state: "OK", recovered: true }`; `"Unknown"` throws a distinct terminal error (a human should look, not a silent forever-retry); every other state (`Alert`, `Warn`, `No Data`) throws a progress error so the fixed 15s-cadence retry re-polls.
 

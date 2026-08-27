@@ -29,7 +29,7 @@ The other Web API tasks require a bot token (`SLACK_BOT_TOKEN`). They post/edit 
 
 ### Durable human-in-the-loop: `slack.awaitReaction` & `slack.awaitReply`
 
-`awaitReaction` and `awaitReply` are **poll-with-retry** tasks. SDK 0.6.0 has no native sleep/await, so the task throws when the awaited reaction/reply is not yet present, and the durable `AWAIT_RETRY` policy (poll ~every 10s for up to ~1h) re-runs it until a human acts. For `awaitReaction`, pass `emoji` (a name without colons, e.g. `white_check_mark`) to wait for a specific reaction, or omit it to resolve on any reaction. For `awaitReply`, pass the thread anchor `threadTs`; it resolves with the first reply posted under that thread. The run parks on these tasks across restarts — the durable wait, made concrete.
+`awaitReaction` and `awaitReply` are **poll-with-retry** tasks. SDK 1.0 has no native sleep/await, so the task throws when the awaited reaction/reply is not yet present, and the durable `AWAIT_RETRY` policy (poll ~every 10s for up to ~1h) re-runs it until a human acts. For `awaitReaction`, pass `emoji` (a name without colons, e.g. `white_check_mark`) to wait for a specific reaction, or omit it to resolve on any reaction. For `awaitReply`, pass the thread anchor `threadTs`; it resolves with the first reply posted under that thread. The run parks on these tasks across restarts — the durable wait, made concrete.
 
 ## Install
 
