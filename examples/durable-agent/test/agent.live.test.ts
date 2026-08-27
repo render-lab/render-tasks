@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { loopImpl, stepImpl } from "@render-lab/tasks-agent";
 import { requestImpl } from "@render-lab/tasks-http";
@@ -20,7 +21,7 @@ describe.skipIf(!process.env.RUN_LIVE)("durable-agent (live)", () => {
         throw new Error("Set NOTION_DATABASE_ID to a scratch Notion database.");
       }
 
-      const page = await upsertPageImpl({
+      const page = await upsertPageImpl(fakeCtx(), {
         databaseId,
         title: `Agent live test ${new Date().toISOString()}`,
         titleProperty: process.env.NOTION_TITLE_PROPERTY ?? "Name",
@@ -39,7 +40,7 @@ describe.skipIf(!process.env.RUN_LIVE)("durable-agent (live)", () => {
             },
           },
           run: async ({ url }: any) =>
-            (await requestImpl({ url: String(url) })).body.slice(0, 4000),
+            (await requestImpl(fakeCtx(), { url: String(url) })).body.slice(0, 4000),
         },
         recordFinding: {
           spec: {
@@ -52,13 +53,14 @@ describe.skipIf(!process.env.RUN_LIVE)("durable-agent (live)", () => {
             },
           },
           run: async ({ markdown }: any) => {
-            await appendBlockImpl({ pageId: page.id, markdown: String(markdown) });
+            await appendBlockImpl(fakeCtx(), { pageId: page.id, markdown: String(markdown) });
             return "recorded";
           },
         },
       };
 
       const res = await loopImpl(
+        fakeCtx(),
         {
           goal:
             process.env.AGENT_GOAL ??
@@ -67,7 +69,7 @@ describe.skipIf(!process.env.RUN_LIVE)("durable-agent (live)", () => {
           maxSteps: Number(process.env.AGENT_MAX_STEPS ?? 6),
           model: process.env.LLM_MODEL,
         },
-        { step: (input) => stepImpl(input), tools },
+        { step: (input) => stepImpl(fakeCtx(), input), tools },
       );
 
       expect(["final", "maxSteps"]).toContain(res.stoppedReason);

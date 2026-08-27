@@ -35,8 +35,8 @@ export const fetchUrl: ToolBinding = {
       required: ["url"],
     },
   },
-  run: async ({ url }) => {
-    const res = await request({ url: String(url) });
+  run: async (ctx, { url }) => {
+    const res = await ctx.run(request, { url: String(url) });
     return res.body.slice(0, 4000);
   },
 };
@@ -52,13 +52,13 @@ export const recordFinding: ToolBinding = {
       required: ["markdown"],
     },
   },
-  run: async ({ markdown }) => {
+  run: async (ctx, { markdown }) => {
     const pageId = getPageId();
     if (!pageId) {
       console.log(`\n[recordFinding] (dry-run, no Notion page)\n${String(markdown)}\n`);
       return "recorded (dry-run, no Notion page)";
     }
-    await appendBlock({ pageId, markdown: String(markdown) });
+    await ctx.run(appendBlock, { pageId, markdown: String(markdown) });
     return "recorded";
   },
 };

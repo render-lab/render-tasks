@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { search, type GmailMessage } from "@render-lab/tasks-gmail";
 import { summarize } from "@render-lab/tasks-llm";
 import { upload } from "@render-lab/tasks-gdrive";
@@ -51,15 +51,15 @@ export function eventDescription(brief: string, briefLink: string): string {
  */
 export const run = task(
   { name: "meetingPrep.run" },
-  async function run(input: MeetingInput = {}): Promise<MeetingRunResult> {
+  async function run(ctx: TaskContext, input: MeetingInput = {}): Promise<MeetingRunResult> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: pull the relevant Gmail threads.
-    const messages = await search({ query: cfg.query, limit: cfg.maxThreads });
+    const messages = await ctx.run(search, { query: cfg.query, limit: cfg.maxThreads });
 
     // 2) Summarize the threads into a one-paragraph prep brief. tasks-llm is
     //    reused unchanged — no LLM glue lives here.
-    const { summary: brief } = await summarize({
+    const { summary: brief } = await ctx.run(summarize, {
       text: briefSourceText(messages),
       instructions:
         "Write a one-paragraph meeting prep brief from these email threads. " +
@@ -69,7 +69,7 @@ export const run = task(
     });
 
     // 3) Upload the brief to Drive and get a shareable link.
-    const { fileId, webViewLink } = await upload({
+    const { fileId, webViewLink } = await ctx.run(upload, {
       name: cfg.briefName,
       content: brief,
       mimeType: "text/plain",
@@ -80,7 +80,7 @@ export const run = task(
     let start = cfg.start;
     let end = cfg.end;
     if (!start || !end) {
-      const slot = await suggestTime({
+      const slot = await ctx.run(suggestTime, {
         calendarId: cfg.calendarId,
         durationMinutes: cfg.durationMinutes,
       });
@@ -88,7 +88,7 @@ export const run = task(
       end = slot.end;
     }
 
-    const event = await createEvent({
+    const event = await ctx.run(createEvent, {
       calendarId: cfg.calendarId,
       summary: cfg.summary,
       start,

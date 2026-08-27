@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { openThreadImpl, awaitReactionImpl } from "@render-lab/tasks-slack";
 
@@ -17,7 +18,7 @@ live("approval-gate (live)", () => {
         );
       }
 
-      const thread = await openThreadImpl({
+      const thread = await openThreadImpl(fakeCtx(), {
         channel,
         text: "Live approval test — react with :white_check_mark: within 60s to pass.",
       });
@@ -30,7 +31,7 @@ live("approval-gate (live)", () => {
       let reaction: Awaited<ReturnType<typeof awaitReactionImpl>> | undefined;
       while (Date.now() < deadline) {
         try {
-          reaction = await awaitReactionImpl({
+          reaction = await awaitReactionImpl(fakeCtx(), {
             channel: thread.channel,
             ts: thread.ts,
             emoji: "white_check_mark",

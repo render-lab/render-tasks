@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ShopifyDeps, ShopifyPort, Order } from "@render-lab/tasks-shopify";
 import { getOrderImpl, fulfillOrderImpl, updateInventoryImpl } from "@render-lab/tasks-shopify";
@@ -58,14 +59,14 @@ describe("runOrderOps (composition)", () => {
     const slackDeps: SlackDeps = { slack: { post: slackPost } as SlackPort };
 
     const steps: OrderOpsSteps = {
-      getOrder: (input) => getOrderImpl(input, shopifyDeps),
-      fulfillOrder: (input) => fulfillOrderImpl(input, shopifyDeps),
-      updateInventory: (input) => updateInventoryImpl(input, shopifyDeps),
-      send: (input) => sendImpl(input, emailDeps),
-      postMessage: (input) => postMessageImpl(input, slackDeps),
+      getOrder: (input) => getOrderImpl(fakeCtx(), input, shopifyDeps),
+      fulfillOrder: (input) => fulfillOrderImpl(fakeCtx(), input, shopifyDeps),
+      updateInventory: (input) => updateInventoryImpl(fakeCtx(), input, shopifyDeps),
+      send: (input) => sendImpl(fakeCtx(), input, emailDeps),
+      postMessage: (input) => postMessageImpl(fakeCtx(), input, slackDeps),
     };
 
-    const result = await runOrderOps(cfg, steps);
+    const result = await runOrderOps(fakeCtx(), cfg, steps);
 
     // Fulfillment happened, with the tracking number.
     expect(fulfillOrder).toHaveBeenCalledWith("450789469", "1Z999");
@@ -106,14 +107,14 @@ describe("runOrderOps (composition)", () => {
     const slackPost = vi.fn(async () => true);
 
     const steps: OrderOpsSteps = {
-      getOrder: (input) => getOrderImpl(input, shopifyDeps),
-      fulfillOrder: (input) => fulfillOrderImpl(input, shopifyDeps),
-      updateInventory: (input) => updateInventoryImpl(input, shopifyDeps),
-      send: (input) => sendImpl(input, { email: { send: emailSend } as EmailPort }),
-      postMessage: (input) => postMessageImpl(input, { slack: { post: slackPost } as SlackPort }),
+      getOrder: (input) => getOrderImpl(fakeCtx(), input, shopifyDeps),
+      fulfillOrder: (input) => fulfillOrderImpl(fakeCtx(), input, shopifyDeps),
+      updateInventory: (input) => updateInventoryImpl(fakeCtx(), input, shopifyDeps),
+      send: (input) => sendImpl(fakeCtx(), input, { email: { send: emailSend } as EmailPort }),
+      postMessage: (input) => postMessageImpl(fakeCtx(), input, { slack: { post: slackPost } as SlackPort }),
     };
 
-    const result = await runOrderOps(cfg, steps);
+    const result = await runOrderOps(fakeCtx(), cfg, steps);
 
     expect(emailSend).not.toHaveBeenCalled();
     expect(result.receiptSent).toBe(false);

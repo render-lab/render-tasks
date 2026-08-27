@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { listNewErrors } from "@render-lab/tasks-sentry";
 import { classify } from "@render-lab/tasks-llm";
 import { createIssue } from "@render-lab/tasks-jira";
@@ -40,11 +40,11 @@ export interface IncidentRunResult {
  */
 export const run = task(
   { name: "incident.run" },
-  async function run(input: IncidentInput = {}): Promise<IncidentRunResult> {
+  async function run(ctx: TaskContext, input: IncidentInput = {}): Promise<IncidentRunResult> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: pull recent errors from Sentry.
-    const errors = await listNewErrors({
+    const errors = await ctx.run(listNewErrors, {
       project: cfg.project,
       query: cfg.query,
       limit: cfg.maxErrors,
@@ -53,8 +53,8 @@ export const run = task(
     if (errors.length === 0) {
       const digest = `No new Sentry errors in ${cfg.project}.`;
       const [{ delivered }] = await Promise.all([
-        slackPost({ text: digest, channel: cfg.slackChannel }),
-        discordPost({ channelId: cfg.discordChannel, content: digest }),
+        ctx.run(slackPost, { text: digest, channel: cfg.slackChannel }),
+        ctx.run(discordPost, { channelId: cfg.discordChannel, content: digest }),
       ]);
       return { errors: 0, issuesCreated: 0, paged: 0, alerted: delivered, details: [] };
     }
@@ -62,7 +62,7 @@ export const run = task(
     // 2) Fan-out: classify each error's severity in parallel — one chained run each.
     const classifications = await Promise.all(
       errors.map((e) =>
-        classify({
+        ctx.run(classify, {
           text: `${e.title}\nCulprit: ${e.culprit}\nLevel: ${e.level}  Events: ${e.count}`,
           labels: cfg.labels,
           maxLabels: 1,
@@ -85,7 +85,7 @@ export const run = task(
           `**Severity:** ${severity}`,
         ].join("\n");
 
-        const issue = await createIssue({
+        const issue = await ctx.run(createIssue, {
           projectKey: cfg.jiraProjectKey,
           summary,
           description,
@@ -93,7 +93,7 @@ export const run = task(
 
         let paged = false;
         if (shouldPage(severity)) {
-          await trigger({
+          await ctx.run(trigger, {
             summary,
             source: cfg.source,
             severity,
@@ -114,7 +114,7 @@ export const run = task(
     );
     const digest = `Incident digest for ${cfg.project}\n${lines.join("\n")}`;
     const [{ delivered }] = await Promise.all([
-      slackPost({
+      ctx.run(slackPost, {
         text: `Sentry incidents - ${cfg.project} (${details.length})`,
         title: "Incident response",
         context: [
@@ -125,7 +125,7 @@ export const run = task(
         markdown: lines.join("\n"),
         channel: cfg.slackChannel,
       }),
-      discordPost({ channelId: cfg.discordChannel, content: digest }),
+      ctx.run(discordPost, { channelId: cfg.discordChannel, content: digest }),
     ]);
 
     return {

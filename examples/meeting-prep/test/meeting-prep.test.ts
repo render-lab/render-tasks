@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchImpl, type GmailMessage } from "@render-lab/tasks-gmail";
 import { summarizeImpl } from "@render-lab/tasks-llm";
@@ -43,6 +44,7 @@ describe("meeting-prep composition", () => {
     // 1) Search Gmail from a fake port; query/limit must reach the port.
     const gmailSearch = vi.fn(async () => messages);
     const found = await searchImpl(
+      fakeCtx(),
       { query: "subject:roadmap newer_than:7d", limit: 10 },
       { gmail: { search: gmailSearch } } as any,
     );
@@ -54,6 +56,7 @@ describe("meeting-prep composition", () => {
     //    handed to the model is built from the found messages.
     const briefText = "Prep for the Q3 roadmap sync: align on launch date and staffing.";
     const { summary: brief } = await summarizeImpl(
+      fakeCtx(),
       { text: briefSourceText(found), maxWords: 150 },
       { chat: chatReturning(briefText) },
     );
@@ -64,6 +67,7 @@ describe("meeting-prep composition", () => {
     const link = "https://drive.google.com/file/d/FILE1/view";
     const driveUpload = vi.fn(async () => ({ id: "FILE1", webViewLink: link }));
     const { fileId, webViewLink } = await uploadImpl(
+      fakeCtx(),
       { name: "meeting-prep-brief.txt", content: brief, mimeType: "text/plain" },
       { drive: { upload: driveUpload } } as any,
     );
@@ -85,6 +89,7 @@ describe("meeting-prep composition", () => {
       }),
     );
     const event = await createEventImpl(
+      fakeCtx(),
       {
         calendarId: "primary",
         summary: "Meeting prep",

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   getMonitor,
   getMonitorImpl,
@@ -53,6 +53,14 @@ export interface GuardedReleaseResult {
 }
 
 /**
+ * An impl's signature with the context removed. The forwarding closures below
+ * dispatch through ctx.run, so a dependency only needs the task's own input.
+ */
+type WithoutCtx<F> = F extends (ctx: TaskContext, ...args: infer A) => infer R
+  ? (...args: A) => R
+  : never;
+
+/**
  * The seam that keeps orchestration hermetically testable. Every vendor task
  * this workflow composes is reached through one injected raw-implementation
  * signature. Tier 1 tests pass `vi.fn()` fakes bound to fake vendor ports;
@@ -61,15 +69,15 @@ export interface GuardedReleaseResult {
  * boundary, and per-run observability.
  */
 export interface GuardedReleaseDeps {
-  getMonitor: typeof getMonitorImpl;
-  createIncident: typeof createIncidentImpl;
-  awaitMonitorRecovery: typeof awaitMonitorRecoveryImpl;
-  runQuery: typeof runQueryImpl;
-  awaitQuery: typeof awaitQueryImpl;
-  listEvents: typeof listEventsImpl;
-  createApprovalRequest: typeof createApprovalRequestImpl;
-  awaitApproval: typeof awaitApprovalImpl;
-  applyApprovalRequest: typeof applyApprovalRequestImpl;
+  getMonitor: WithoutCtx<typeof getMonitorImpl>;
+  createIncident: WithoutCtx<typeof createIncidentImpl>;
+  awaitMonitorRecovery: WithoutCtx<typeof awaitMonitorRecoveryImpl>;
+  runQuery: WithoutCtx<typeof runQueryImpl>;
+  awaitQuery: WithoutCtx<typeof awaitQueryImpl>;
+  listEvents: WithoutCtx<typeof listEventsImpl>;
+  createApprovalRequest: WithoutCtx<typeof createApprovalRequestImpl>;
+  awaitApproval: WithoutCtx<typeof awaitApprovalImpl>;
+  applyApprovalRequest: WithoutCtx<typeof applyApprovalRequestImpl>;
 }
 
 /**
@@ -79,17 +87,18 @@ export interface GuardedReleaseDeps {
  * The forwarding closures deliberately drop the second argument so no vendor
  * port object is ever serialized across a durable task boundary.
  */
-const defaultGuardedReleaseDeps: GuardedReleaseDeps = {
-  getMonitor: async (input) => getMonitor(input),
-  createIncident: async (input) => createIncident(input),
-  awaitMonitorRecovery: async (input) => awaitMonitorRecovery(input),
-  runQuery: async (input) => runQuery(input),
-  awaitQuery: async (input) => awaitQuery(input),
-  listEvents: async (input) => listEvents(input),
-  createApprovalRequest: async (input) => createApprovalRequest(input),
-  awaitApproval: async (input) => awaitApproval(input),
-  applyApprovalRequest: async (input) => applyApprovalRequest(input),
-};
+// A factory, not a constant: dispatching a wrapped task needs the calling task's context.
+const defaultGuardedReleaseDeps = (ctx: TaskContext): GuardedReleaseDeps => ({
+  getMonitor: async (input) => ctx.run(getMonitor, input),
+  createIncident: async (input) => ctx.run(createIncident, input),
+  awaitMonitorRecovery: async (input) => ctx.run(awaitMonitorRecovery, input),
+  runQuery: async (input) => ctx.run(runQuery, input),
+  awaitQuery: async (input) => ctx.run(awaitQuery, input),
+  listEvents: async (input) => ctx.run(listEvents, input),
+  createApprovalRequest: async (input) => ctx.run(createApprovalRequest, input),
+  awaitApproval: async (input) => ctx.run(awaitApproval, input),
+  applyApprovalRequest: async (input) => ctx.run(applyApprovalRequest, input),
+});
 
 /** The single flag change this guard proposes: turn the release flag off. */
 const TURN_FLAG_OFF: FlagInstruction[] = [{ kind: "turnFlagOff" }];
@@ -110,8 +119,9 @@ const TURN_FLAG_OFF: FlagInstruction[] = [{ kind: "turnFlagOff" }];
  *   9. Return only IDs, counts, states, and booleans.
  */
 export async function guardAndRespondImpl(
+  ctx: TaskContext,
   config: GuardedReleaseConfig,
-  deps: GuardedReleaseDeps = defaultGuardedReleaseDeps,
+  deps: GuardedReleaseDeps = defaultGuardedReleaseDeps(ctx),
 ): Promise<GuardedReleaseResult> {
   // 1) Independent reads/triggers run concurrently.
   const [monitor, queryRun, eventsPage] = await Promise.all([
@@ -224,8 +234,9 @@ export async function guardAndRespondImpl(
 export const guardAndRespond = task(
   { name: "release.guardAndRespond" },
   async function guardAndRespond(
+    ctx: TaskContext,
     input: GuardedReleaseInput = {},
   ): Promise<GuardedReleaseResult> {
-    return guardAndRespondImpl(loadConfig(input), defaultGuardedReleaseDeps);
+    return guardAndRespondImpl(ctx, loadConfig(input), defaultGuardedReleaseDeps(ctx));
   },
 );

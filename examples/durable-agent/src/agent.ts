@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { loop, type LoopResult } from "@render-lab/tasks-agent";
 import { upsertPage } from "@render-lab/tasks-notion";
 import { loadConfig, type AgentInput } from "./config.js";
@@ -26,14 +26,14 @@ export interface AgentRunResult extends LoopResult {
  */
 export const run = task(
   { name: "durableAgent.run" },
-  async function run(input: AgentInput = {}): Promise<AgentRunResult> {
+  async function run(ctx: TaskContext, input: AgentInput = {}): Promise<AgentRunResult> {
     const cfg = loadConfig(input);
 
     // 1) Ensure a Notion target page exists (idempotent upsert by title). In
     //    dry-run / when no database is configured, recordFinding logs instead.
     let pageId: string | null = null;
     if (!cfg.dryRun && cfg.notionDatabaseId) {
-      const page = await upsertPage({
+      const page = await ctx.run(upsertPage, {
         databaseId: cfg.notionDatabaseId,
         title: `Agent: ${cfg.goal}`,
         titleProperty: cfg.notionTitleProperty,
@@ -44,7 +44,7 @@ export const run = task(
     setPageId(pageId);
 
     // 2) Drive the durable ReAct loop over the two registered tools.
-    const result = await loop({
+    const result = await ctx.run(loop, {
       goal: cfg.goal,
       toolNames: ["fetchUrl", "recordFinding"],
       maxSteps: cfg.maxSteps,

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   getFile,
   getComponents,
@@ -74,16 +74,16 @@ function buildContext(
  */
 export const run = task(
   { name: "design.review" },
-  async function run(input: DesignReviewInput = {}): Promise<DesignReviewResult> {
+  async function run(ctx: TaskContext, input: DesignReviewInput = {}): Promise<DesignReviewResult> {
     const cfg = loadConfig(input);
 
     // 1) Fan out over the file's structure — five independent chained runs.
     const [file, components, styles, comments, versions] = await Promise.all([
-      getFile({ fileKey: cfg.fileKey }),
-      getComponents({ fileKey: cfg.fileKey }),
-      getStyles({ fileKey: cfg.fileKey }),
-      listComments({ fileKey: cfg.fileKey }),
-      getVersions({ fileKey: cfg.fileKey }),
+      ctx.run(getFile, { fileKey: cfg.fileKey }),
+      ctx.run(getComponents, { fileKey: cfg.fileKey }),
+      ctx.run(getStyles, { fileKey: cfg.fileKey }),
+      ctx.run(listComments, { fileKey: cfg.fileKey }),
+      ctx.run(getVersions, { fileKey: cfg.fileKey }),
     ]);
 
     const openComments = comments.filter((c) => !c.resolved);
@@ -99,7 +99,7 @@ export const run = task(
     );
 
     // 2) Chained run: ask the LLM for a free-form design critique of the context.
-    const { text: critique } = await complete({
+    const { text: critique } = await ctx.run(complete, {
       model: cfg.model,
       system:
         "You are a senior product designer running a design review. Given a summary " +
@@ -114,7 +114,7 @@ export const run = task(
     // 3) Optionally write the critique back into the file as a Figma comment.
     let posted = false;
     if (cfg.postBack) {
-      await postComment({
+      await ctx.run(postComment, {
         fileKey: cfg.fileKey,
         message: `Automated design review:\n\n${truncate(critique, COMMENT_LIMIT)}`,
       });
@@ -122,7 +122,7 @@ export const run = task(
     }
 
     // 4) Post a digest to Slack.
-    const { delivered } = await slackPost({
+    const { delivered } = await ctx.run(slackPost, {
       text: `Design review - ${file.name}`,
       title: "Design review",
       context: [

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { search } from "@render-lab/tasks-pinecone";
 import { complete } from "@render-lab/tasks-llm";
 import {
@@ -79,17 +79,18 @@ export interface RagReleaseGateOperations {
   ): Promise<LangSmithGateExperimentResult>;
 }
 
-const defaultOperations: RagReleaseGateOperations = {
-  search: async (input) => search(input),
-  complete: async (input) => complete(input),
-  braintrustEnsureExperiment: async (input) => braintrustEnsureExperiment(input),
-  braintrustLogResults: async (input) => braintrustLogExperimentResults(input),
-  braintrustGate: async (input) => braintrustGateExperiment(input),
-  langsmithEnsureExperiment: async (input) => langsmithEnsureExperiment(input),
-  langsmithLogRuns: async (input) => langsmithLogExperimentRuns(input),
-  langsmithCloseExperiment: async (input) => langsmithCloseExperiment(input),
-  langsmithGate: async (input) => langsmithGateExperiment(input),
-};
+// A factory, not a constant: dispatching a wrapped task needs the calling task's context.
+const defaultOperations = (ctx: TaskContext): RagReleaseGateOperations => ({
+  search: async (input) => ctx.run(search, input),
+  complete: async (input) => ctx.run(complete, input),
+  braintrustEnsureExperiment: async (input) => ctx.run(braintrustEnsureExperiment, input),
+  braintrustLogResults: async (input) => ctx.run(braintrustLogExperimentResults, input),
+  braintrustGate: async (input) => ctx.run(braintrustGateExperiment, input),
+  langsmithEnsureExperiment: async (input) => ctx.run(langsmithEnsureExperiment, input),
+  langsmithLogRuns: async (input) => ctx.run(langsmithLogExperimentRuns, input),
+  langsmithCloseExperiment: async (input) => ctx.run(langsmithCloseExperiment, input),
+  langsmithGate: async (input) => ctx.run(langsmithGateExperiment, input),
+});
 
 /**
  * ragGate.run — the demo workflow. Composes four packages into one durable
@@ -111,8 +112,9 @@ const defaultOperations: RagReleaseGateOperations = {
  * `released: true`.
  */
 export async function runRagReleaseGateImpl(
+  ctx: TaskContext,
   input: RagReleaseGateInput,
-  operations: RagReleaseGateOperations = defaultOperations,
+  operations: RagReleaseGateOperations = defaultOperations(ctx),
 ): Promise<RagReleaseGateResult> {
   const config = loadConfig(input);
   const startTime = new Date().toISOString();
@@ -245,5 +247,5 @@ export async function runRagReleaseGateImpl(
  */
 export const run = task(
   { name: "ragGate.run" },
-  (input: RagReleaseGateInput) => runRagReleaseGateImpl(input),
+  (ctx: TaskContext, input: RagReleaseGateInput) => runRagReleaseGateImpl(ctx, input),
 );

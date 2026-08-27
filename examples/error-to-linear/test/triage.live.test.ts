@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/triage.js";
 
@@ -10,7 +11,7 @@ import { run } from "../src/triage.js";
 // scratch/test team.
 describe.skipIf(!process.env.RUN_LIVE)("error-to-linear (live)", () => {
   it("classifies a real error and files it in Linear", async () => {
-    const res = await run({
+    const res = await run.func(localCtx(), {
       errorText:
         "TypeError: cannot read properties of undefined (reading 'id')\n" +
         "    at handleRequest (server.ts:42:17)",

@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -11,7 +12,7 @@ import { run } from "../src/pipeline.js";
 // SUPPORT_CONTACT_EMAIL at a scratch/test contact.
 describe.skipIf(!process.env.RUN_LIVE)("support-to-crm (live)", () => {
   it("summarizes a real conversation and syncs it to HubSpot", async () => {
-    const res = await run({});
+    const res = await run.func(localCtx(), {});
 
     expect(res.conversationId.length).toBeGreaterThan(0);
     expect(res.contactId.length).toBeGreaterThan(0);

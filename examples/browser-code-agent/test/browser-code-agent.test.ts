@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { Buffer } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -118,15 +119,15 @@ function fakeE2B(over: Partial<E2BPort>): E2BPort {
 // so the test exercises the whole data path — not a re-implementation of it.
 function makeOps(browserbase: BrowserbasePort, e2b: E2BPort): BrowserCodeAgentOps {
   return {
-    createBrowserSession: (input) => createSessionImpl(input, { browserbase }),
-    runBrowserActions: (input) => runActionsImpl(input, { browserbase }),
-    captureBrowserScreenshot: (input) => captureScreenshotImpl(input, { browserbase }),
-    closeBrowserSession: (input) => closeSessionImpl(input, { browserbase }),
-    createCodeSandbox: (input) => createSandboxImpl(input, { e2b }),
-    writeSandboxFiles: (input) => writeFilesImpl(input, { e2b }),
-    runSandboxCode: (input) => runCodeImpl(input, { e2b }),
-    readSandboxFile: (input) => readFileImpl(input, { e2b }),
-    killCodeSandbox: (input) => killSandboxImpl(input, { e2b }),
+    createBrowserSession: (input) => createSessionImpl(fakeCtx(), input, { browserbase }),
+    runBrowserActions: (input) => runActionsImpl(fakeCtx(), input, { browserbase }),
+    captureBrowserScreenshot: (input) => captureScreenshotImpl(fakeCtx(), input, { browserbase }),
+    closeBrowserSession: (input) => closeSessionImpl(fakeCtx(), input, { browserbase }),
+    createCodeSandbox: (input) => createSandboxImpl(fakeCtx(), input, { e2b }),
+    writeSandboxFiles: (input) => writeFilesImpl(fakeCtx(), input, { e2b }),
+    runSandboxCode: (input) => runCodeImpl(fakeCtx(), input, { e2b }),
+    readSandboxFile: (input) => readFileImpl(fakeCtx(), input, { e2b }),
+    killCodeSandbox: (input) => killSandboxImpl(fakeCtx(), input, { e2b }),
   };
 }
 
@@ -227,6 +228,7 @@ describe("browser-code-agent composition", () => {
     });
 
     const result = await runPipeline(
+      fakeCtx(),
       { url: "https://example.com", selector: "body" },
       makeOps(browserbase, e2b),
     );
@@ -327,7 +329,7 @@ describe("browser-code-agent composition", () => {
     });
 
     await expect(
-      runPipeline({ url: "https://example.com" }, makeOps(browserbase, e2b)),
+      runPipeline(fakeCtx(), { url: "https://example.com" }, makeOps(browserbase, e2b)),
     ).rejects.toThrow(/Analysis code failed: KeyError/);
 
     // Report was never read, but both cleanup calls still ran.

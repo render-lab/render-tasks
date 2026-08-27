@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { runPipeline } from "../src/pipeline.js";
 
@@ -10,7 +11,7 @@ describe.skipIf(!process.env.RUN_LIVE)("browser-code-agent live", () => {
   it(
     "runs the full browser + sandbox pipeline end to end",
     async () => {
-      const result = await runPipeline({
+      const result = await runPipeline(fakeCtx(), {
         url: "https://example.com",
         selector: "body",
       });

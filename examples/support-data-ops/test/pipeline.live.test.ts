@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { incrementalExportTicketsImpl } from "@render-lab/tasks-zendesk";
 import { classifyImpl } from "@render-lab/tasks-llm";
@@ -36,17 +37,18 @@ describe.skipIf(!process.env.RUN_LIVE)("support-data-ops live", () => {
   const ready = missing.length === 0;
 
   const operations: SupportDataOpsOperations = {
-    exportTickets: (input) => incrementalExportTicketsImpl(input),
-    classify: (input) => classifyImpl(input),
-    upsertSalesforce: (input) => upsertRecordImpl(input),
-    insertSnowflake: (input) => insertRowsImpl(input),
-    sendTwilio: (input) => sendMessageImpl(input),
+    exportTickets: (input) => incrementalExportTicketsImpl(fakeCtx(), input),
+    classify: (input) => classifyImpl(fakeCtx(), input),
+    upsertSalesforce: (input) => upsertRecordImpl(fakeCtx(), input),
+    insertSnowflake: (input) => insertRowsImpl(fakeCtx(), input),
+    sendTwilio: (input) => sendMessageImpl(fakeCtx(), input),
   };
 
   it.skipIf(!ready)(
     `reconciles one live Zendesk page (missing: ${missing.join(", ") || "none"})`,
     async () => {
       const result = await runSupportDataOps(
+        fakeCtx(),
         {
           runId: runId!,
           startTime: Number(startTimeRaw),

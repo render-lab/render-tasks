@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { awaitPrediction, createPrediction } from "@render-lab/tasks-replicate";
 import { uploadAsset } from "@render-lab/tasks-cloudinary";
 import { createSpeech } from "@render-lab/tasks-elevenlabs";
@@ -43,13 +43,14 @@ export interface AiMediaPipelineResult {
  * that pack's retry policy.
  */
 export async function runAiMediaPipelineImpl(
+  ctx: TaskContext,
   input: AiMediaPipelineInput = {},
 ): Promise<AiMediaPipelineResult> {
   const config = loadConfig(input);
 
   // 1) Start the async image prediction. createPrediction is zero-retry: a
   //    replay would spawn a second billable prediction.
-  const created = await createPrediction({
+  const created = await ctx.run(createPrediction, {
     version: config.predictionVersion,
     input: { prompt: config.prompt },
   });
@@ -57,7 +58,7 @@ export async function runAiMediaPipelineImpl(
 
   // 2) Wait for terminal success. awaitPrediction throws on running/failed/
   //    canceled, so we only continue on `succeeded`.
-  const completed = await awaitPrediction({ predictionId });
+  const completed = await ctx.run(awaitPrediction, { predictionId });
 
   // 3) Require an HTTPS output media URL; never trust an empty or non-HTTPS
   //    result even when the prediction reports success.
@@ -70,14 +71,14 @@ export async function runAiMediaPipelineImpl(
 
   // 4) Persist the generated image by streaming the temporary URL into
   //    Cloudinary under the deterministic image public id.
-  const imageAsset = await uploadAsset({
+  const imageAsset = await ctx.run(uploadAsset, {
     publicId: config.assetPublicId,
     resourceType: "image",
     source: { kind: "url", url: outputMedia.url },
   });
 
   // 5) Synthesize a short narration as bounded inline base64.
-  const narration = await createSpeech({
+  const narration = await ctx.run(createSpeech, {
     text: config.narration,
     voiceId: config.voiceId,
   });
@@ -94,7 +95,7 @@ export async function runAiMediaPipelineImpl(
   // 6) Convert the bounded base64 to a validated data URI and persist it.
   //    Cloudinary classifies audio assets under resourceType "video".
   const { contentType, byteCount } = narration.media.metadata;
-  const narrationAsset = await uploadAsset({
+  const narrationAsset = await ctx.run(uploadAsset, {
     publicId: config.narrationPublicId,
     resourceType: "video",
     source: {
@@ -125,5 +126,5 @@ export async function runAiMediaPipelineImpl(
  */
 export const runAiMediaPipeline = task(
   { name: "media.runAiMediaPipeline" },
-  (input: AiMediaPipelineInput = {}) => runAiMediaPipelineImpl(input),
+  (ctx: TaskContext, input: AiMediaPipelineInput = {}) => runAiMediaPipelineImpl(ctx, input),
 );

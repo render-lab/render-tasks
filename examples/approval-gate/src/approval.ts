@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { openThread, awaitReaction, postMessage } from "@render-lab/tasks-slack";
 import { loadConfig, type ApprovalInput } from "./config.js";
 
@@ -27,14 +27,14 @@ export interface ApprovalResult {
  */
 export const runApproval = task(
   { name: "approval.runApproval" },
-  async function runApproval(input: ApprovalInput = {}): Promise<ApprovalResult> {
+  async function runApproval(ctx: TaskContext, input: ApprovalInput = {}): Promise<ApprovalResult> {
     const cfg = loadConfig(input);
 
     // 1) Post the approval request as a thread root (Web API — needs a bot token).
-    const thread = await openThread({ channel: cfg.channel, text: cfg.text });
+    const thread = await ctx.run(openThread, { channel: cfg.channel, text: cfg.text });
 
     // 2) Durably block until a human reacts with the approve emoji.
-    const reaction = await awaitReaction({
+    const reaction = await ctx.run(awaitReaction, {
       channel: thread.channel,
       ts: thread.ts,
       emoji: cfg.emoji,
@@ -42,7 +42,7 @@ export const runApproval = task(
 
     // 3) Announce the outcome (incoming webhook; console fallback if unset).
     const who = reaction.users.map((u) => `<@${u}>`).join(", ") || "someone";
-    await postMessage({
+    await ctx.run(postMessage, {
       text: `Approved by ${who} :${reaction.emoji}:`,
       channel: cfg.channel,
     });

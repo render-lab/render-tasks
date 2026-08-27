@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -12,7 +13,7 @@ import { run } from "../src/pipeline.js";
 // projects/services.
 describe.skipIf(!process.env.RUN_LIVE)("incident-response (live)", () => {
   it("triages real Sentry errors into Jira + PagerDuty + chat", async () => {
-    const res = await run({});
+    const res = await run.func(localCtx(), {});
 
     expect(typeof res.errors).toBe("number");
     expect(res.issuesCreated).toBeLessThanOrEqual(res.errors);

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import {
   getFailedInvoiceImpl,
@@ -21,13 +22,13 @@ describe.skipIf(!process.env.RUN_LIVE)("dunning (live)", () => {
         throw new Error("Set DUNNING_INVOICE_ID to a Stripe test-mode invoice.");
       }
 
-      const invoice = await getFailedInvoiceImpl({ invoiceId });
+      const invoice = await getFailedInvoiceImpl(fakeCtx(), { invoiceId });
       expect(invoice.id).toBe(invoiceId);
 
-      const step = await dunningStepImpl({ invoiceId: invoice.id, maxAttempts: 4 });
+      const step = await dunningStepImpl(fakeCtx(), { invoiceId: invoice.id, maxAttempts: 4 });
       expect(["recovered", "retrying", "exhausted"]).toContain(step.outcome);
 
-      const { delivered } = await postMessageImpl({
+      const { delivered } = await postMessageImpl(fakeCtx(), {
         text: `Dunning ${step.outcome} for ${step.invoiceId} (live test)`,
         channel: process.env.SLACK_CHANNEL ?? "#billing",
       });

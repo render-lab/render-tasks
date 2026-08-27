@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../src/config.js";
 import {
@@ -148,7 +149,7 @@ describe("rag-release-gate composition", () => {
   it("retrieves, generates, logs, and releases when both gates pass", async () => {
     const operations = baseOperations();
 
-    const result = await runRagReleaseGateImpl(INPUT, operations);
+    const result = await runRagReleaseGateImpl(fakeCtx(), INPUT, operations);
 
     // 1) Pinecone retrieval carried both matches with metadata.text.
     expect(operations.search).toHaveBeenCalledWith(
@@ -224,7 +225,7 @@ describe("rag-release-gate composition", () => {
       );
     });
 
-    await expect(runRagReleaseGateImpl(INPUT, operations)).rejects.toThrow(
+    await expect(runRagReleaseGateImpl(fakeCtx(), INPUT, operations)).rejects.toThrow(
       /Release gate failed:/,
     );
     // The LangSmith gate is downstream of the Braintrust gate, so it never ran.
@@ -239,7 +240,7 @@ describe("rag-release-gate composition", () => {
       );
     });
 
-    await expect(runRagReleaseGateImpl(INPUT, operations)).rejects.toThrow(
+    await expect(runRagReleaseGateImpl(fakeCtx(), INPUT, operations)).rejects.toThrow(
       /Release gate failed:/,
     );
   });
@@ -251,7 +252,7 @@ describe("rag-release-gate composition", () => {
       matches: [{ id: "doc_a", score: 0.5, metadata: { title: "no text field" } }],
     }));
 
-    await expect(runRagReleaseGateImpl(INPUT, operations)).rejects.toThrow(
+    await expect(runRagReleaseGateImpl(fakeCtx(), INPUT, operations)).rejects.toThrow(
       /no usable context/,
     );
   });

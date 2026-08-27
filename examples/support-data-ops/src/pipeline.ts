@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   incrementalExportTickets,
   incrementalExportTicketsImpl,
@@ -26,26 +26,36 @@ export interface SupportDataOpsResult {
 }
 
 /**
+ * An impl's signature with the context removed. The forwarding closures below
+ * dispatch through ctx.run, so a dependency only needs the task's own input.
+ */
+type WithoutCtx<F> = F extends (ctx: TaskContext, ...args: infer A) => infer R
+  ? (...args: A) => R
+  : never;
+
+/**
  * The seam that keeps orchestration hermetically testable: every package task
  * this workflow composes is reached through one injected operation. Tier 1
  * tests pass closures around each `*Impl` with fake vendor deps; production
  * passes `wrappedOperations`, which are the durable wrapped tasks.
  */
 export interface SupportDataOpsOperations {
-  exportTickets: typeof incrementalExportTicketsImpl;
-  classify: typeof classifyImpl;
-  upsertSalesforce: typeof upsertRecordImpl;
-  insertSnowflake: typeof insertRowsImpl;
-  sendTwilio: typeof sendMessageImpl;
+  exportTickets: WithoutCtx<typeof incrementalExportTicketsImpl>;
+  classify: WithoutCtx<typeof classifyImpl>;
+  upsertSalesforce: WithoutCtx<typeof upsertRecordImpl>;
+  insertSnowflake: WithoutCtx<typeof insertRowsImpl>;
+  sendTwilio: WithoutCtx<typeof sendMessageImpl>;
 }
 
-const wrappedOperations: SupportDataOpsOperations = {
-  exportTickets: async (input) => incrementalExportTickets(input),
-  classify: async (input) => classify(input),
-  upsertSalesforce: async (input) => upsertRecord(input),
-  insertSnowflake: async (input) => insertRows(input),
-  sendTwilio: async (input) => sendMessage(input),
-};
+// A factory, not a constant: dispatching a wrapped task needs the calling
+// task's context.
+const wrappedOperations = (ctx: TaskContext): SupportDataOpsOperations => ({
+  exportTickets: async (input) => ctx.run(incrementalExportTickets, input),
+  classify: async (input) => ctx.run(classify, input),
+  upsertSalesforce: async (input) => ctx.run(upsertRecord, input),
+  insertSnowflake: async (input) => ctx.run(insertRows, input),
+  sendTwilio: async (input) => ctx.run(sendMessage, input),
+});
 
 const SNOWFLAKE_COLUMNS = [
   "RUN_ID",
@@ -83,6 +93,7 @@ function ticketText(ticket: ZendeskTicket): string {
  * idempotent — the Salesforce external ID and Snowflake request ID are stable.
  */
 export async function runSupportDataOps(
+  ctx: TaskContext,
   input: SupportDataOpsInput,
   operations: SupportDataOpsOperations,
 ): Promise<SupportDataOpsResult> {
@@ -198,6 +209,6 @@ function resolveUrgency(labels: string[]): "urgent" | "normal" {
  */
 export const run = task(
   { name: "supportDataOps.run" },
-  async (input: SupportDataOpsInput): Promise<SupportDataOpsResult> =>
-    runSupportDataOps(input, wrappedOperations),
+  async (ctx: TaskContext, input: SupportDataOpsInput): Promise<SupportDataOpsResult> =>
+    runSupportDataOps(ctx, input, wrappedOperations(ctx)),
 );

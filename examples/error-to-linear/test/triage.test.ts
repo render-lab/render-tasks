@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { classifyImpl } from "@render-lab/tasks-llm";
 import type { ChatRequest, ChatResult } from "@render-lab/tasks-llm";
@@ -21,6 +22,7 @@ describe("error-to-linear composition", () => {
   it("classifies an error, files a Linear issue, and links it in the Slack alert", async () => {
     // 1) Classify with a fake LLM chat port.
     const classified = await classifyImpl(
+      fakeCtx(),
       { text: "TypeError: cannot read 'id' of undefined", labels: DEFAULT_LABELS },
       { chat: chatReturning('{"labels":["crash"],"reasoning":"null dereference in handler"}') },
     );
@@ -35,6 +37,7 @@ describe("error-to-linear composition", () => {
       title: "[crash] TypeError: cannot read 'id' of undefined",
     }));
     const issue = await createIssueImpl(
+      fakeCtx(),
       {
         teamId: "team_1",
         title: `[${classified.labels.join(", ")}] boom`,
@@ -49,6 +52,7 @@ describe("error-to-linear composition", () => {
     // 3) Alert Slack with a fake webhook port; the issue url must reach the payload.
     const post = vi.fn(async () => true);
     await postMessageImpl(
+      fakeCtx(),
       {
         text: `New Linear issue ${issue.identifier}: ${issue.title}`,
         markdown: `<${issue.url}|${issue.identifier}> — ${issue.title}`,

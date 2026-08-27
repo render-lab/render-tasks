@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -12,7 +13,7 @@ import { run } from "../src/pipeline.js";
 // it at a scratch project/MR you can safely merge, never a real one.
 describe.skipIf(!process.env.RUN_LIVE)("merge-train (live)", () => {
   it("merges a real green MR under a KV lock and notifies Slack", async () => {
-    const res = await run({});
+    const res = await run.func(localCtx(), {});
 
     expect(typeof res.project).toBe("string");
     expect(typeof res.merged).toBe("number");

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   purgeCache,
   listDnsRecords,
@@ -33,22 +33,22 @@ export interface EdgeRunResult {
  */
 export const run = task(
   { name: "edge.deploy" },
-  async function run(input: EdgeInput = {}): Promise<EdgeRunResult> {
+  async function run(ctx: TaskContext, input: EdgeInput = {}): Promise<EdgeRunResult> {
     const cfg = loadConfig(input);
 
     // 1) Purge the CDN cache — specific URLs if given, else the whole zone.
     const purge =
       cfg.purgeUrls.length > 0
-        ? await purgeCache({ files: cfg.purgeUrls })
-        : await purgeCache({ everything: true });
+        ? await ctx.run(purgeCache, { files: cfg.purgeUrls })
+        : await ctx.run(purgeCache, { everything: true });
 
     // 2) Ensure the release's DNS record (only when a hostname is configured).
     //    List first so the current records are a visible chained run, then upsert
     //    idempotently (find by name+type, create-or-update).
     let dnsRecordId: string | undefined;
     if (cfg.hostname && cfg.dnsContent) {
-      await listDnsRecords({ type: cfg.dnsType, name: cfg.hostname });
-      const record = await dnsUpsert({
+      await ctx.run(listDnsRecords, { type: cfg.dnsType, name: cfg.hostname });
+      const record = await ctx.run(dnsUpsert, {
         type: cfg.dnsType,
         name: cfg.hostname,
         content: cfg.dnsContent,
@@ -59,8 +59,8 @@ export const run = task(
     // 3) Stamp a deterministic deploy marker into Workers KV, then read it back.
     const key = `deploy:${cfg.release}`;
     const marker = deployMarker(cfg.release, cfg.markedAt);
-    const { stored } = await workersKvPut({ key, value: marker });
-    const { value: kvReadBack } = await workersKvGet({ key });
+    const { stored } = await ctx.run(workersKvPut, { key, value: marker });
+    const { value: kvReadBack } = await ctx.run(workersKvGet, { key });
 
     // 4) Post one digest to Slack.
     const lines = [
@@ -71,7 +71,7 @@ export const run = task(
       cfg.hostname ? `DNS: ${cfg.hostname} -> ${cfg.dnsContent}` : "DNS: unchanged",
       `KV marker: ${key}`,
     ];
-    const { delivered } = await slackPost({
+    const { delivered } = await ctx.run(slackPost, {
       text: `Edge release ${cfg.release} shipped`,
       title: "Edge release",
       context: [

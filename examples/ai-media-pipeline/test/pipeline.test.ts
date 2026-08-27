@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createPredictionImpl } from "@render-lab/tasks-replicate";
 import { awaitPredictionImpl } from "@render-lab/tasks-replicate";
@@ -198,16 +199,19 @@ function fakeElevenLabsSpeechBase64(
 describe("ai-media-pipeline composition", () => {
   it("persists generated image and narration through Cloudinary", async () => {
     const prediction = await createPredictionImpl(
+      fakeCtx(),
       { version: "owner/model:version", input: { prompt: "A lunar greenhouse" } },
       { replicate: fakeReplicateCreating("pred_1") },
     );
     const completed = await awaitPredictionImpl(
+      fakeCtx(),
       { predictionId: prediction.prediction.predictionId },
       { replicate: fakeReplicateSucceeded("https://replicate.delivery/image.png") },
     );
     const imageUrl = completed.prediction.outputMedia[0]!.url;
 
     const uploaded = await uploadAssetImpl(
+      fakeCtx(),
       {
         publicId: "wave-4/lunar-greenhouse",
         resourceType: "image",
@@ -217,6 +221,7 @@ describe("ai-media-pipeline composition", () => {
     );
 
     const narration = await createSpeechImpl(
+      fakeCtx(),
       { text: "A greenhouse on the Moon.", voiceId: "voice_1" },
       { elevenlabs: fakeElevenLabsSpeechBase64("audio/mpeg", "bmFycmF0aW9u") },
     );
@@ -225,6 +230,7 @@ describe("ai-media-pipeline composition", () => {
     }
 
     const narrationAsset = await uploadAssetImpl(
+      fakeCtx(),
       {
         publicId: "wave-4/lunar-greenhouse-narration",
         resourceType: "video",

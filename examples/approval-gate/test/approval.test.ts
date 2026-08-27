@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import {
   openThreadImpl,
@@ -24,6 +25,7 @@ describe("approval-gate composition", () => {
 
     // openThread posts the request and returns the thread anchor.
     const thread = await openThreadImpl(
+      fakeCtx(),
       { channel: "C1", text: "Deploy to prod?" },
       deps,
     );
@@ -32,6 +34,7 @@ describe("approval-gate composition", () => {
     // First poll: no reaction yet -> throws so the durable retry re-runs it.
     await expect(
       awaitReactionImpl(
+        fakeCtx(),
         { channel: thread.channel, ts: thread.ts, emoji: "white_check_mark" },
         deps,
       ),
@@ -39,6 +42,7 @@ describe("approval-gate composition", () => {
 
     // Second poll (the durable retry): the approver has reacted -> resolves.
     const reaction = await awaitReactionImpl(
+      fakeCtx(),
       { channel: thread.channel, ts: thread.ts, emoji: "white_check_mark" },
       deps,
     );
@@ -53,6 +57,7 @@ describe("approval-gate composition", () => {
   it("announces the outcome naming the approver", async () => {
     const post = vi.fn(async () => true);
     await postMessageImpl(
+      fakeCtx(),
       { text: `Approved by <@U1> :white_check_mark:`, channel: "C1" },
       { slack: { post } },
     );

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { dunningStepImpl } from "@render-lab/tasks-stripe";
 import { postMessageImpl } from "@render-lab/tasks-slack";
@@ -24,6 +25,7 @@ describe("dunning composition", () => {
       createRefund: vi.fn(),
     };
     const step = await dunningStepImpl(
+      fakeCtx(),
       { invoiceId: "in_1", maxAttempts: 4 },
       { stripe } as any,
     );
@@ -31,6 +33,7 @@ describe("dunning composition", () => {
 
     const post = vi.fn(async () => true);
     const { delivered } = await postMessageImpl(
+      fakeCtx(),
       { text: `Dunning ${step.outcome} for ${step.invoiceId}` },
       { slack: { post } },
     );
@@ -45,6 +48,7 @@ describe("dunning composition", () => {
       createRefund: vi.fn(),
     };
     const step = await dunningStepImpl(
+      fakeCtx(),
       { invoiceId: "in_1", maxAttempts: 4 },
       { stripe } as any,
     );
@@ -52,6 +56,7 @@ describe("dunning composition", () => {
 
     const post = vi.fn(async () => true);
     await postMessageImpl(
+      fakeCtx(),
       { text: `Dunning ${step.outcome} for ${step.invoiceId}` },
       { slack: { post } },
     );

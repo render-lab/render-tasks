@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import {
   getFileImpl,
@@ -86,11 +87,11 @@ describe("design-review composition", () => {
 
     // 1) Fan out over the file's structure via the figma impls.
     const [file, components, styles, comments, versions] = await Promise.all([
-      getFileImpl({ fileKey }, deps),
-      getComponentsImpl({ fileKey }, deps),
-      getStylesImpl({ fileKey }, deps),
-      listCommentsImpl({ fileKey }, deps),
-      getVersionsImpl({ fileKey }, deps),
+      getFileImpl(fakeCtx(), { fileKey }, deps),
+      getComponentsImpl(fakeCtx(), { fileKey }, deps),
+      getStylesImpl(fakeCtx(), { fileKey }, deps),
+      listCommentsImpl(fakeCtx(), { fileKey }, deps),
+      getVersionsImpl(fakeCtx(), { fileKey }, deps),
     ]);
     expect(file.name).toBe("Checkout Redesign");
     expect(components).toHaveLength(2);
@@ -103,6 +104,7 @@ describe("design-review composition", () => {
     //    must reach the prompt.
     const chat = vi.fn(chatReturning(CRITIQUE));
     const { text: critique } = await completeImpl(
+      fakeCtx(),
       {
         system: "You are a senior product designer.",
         prompt: `Review this Figma file:\n\nFile: ${file.name}\nOpen comments:\n- @${openComments[0]!.user}: ${openComments[0]!.message}`,
@@ -116,6 +118,7 @@ describe("design-review composition", () => {
     // 3) postBack: write the critique into the file as a Figma comment.
     const postComment = vi.fn(figma.postComment);
     const posted = await postCommentImpl(
+      fakeCtx(),
       { fileKey, message: `Automated design review:\n\n${critique}` },
       { figma: { ...figma, postComment } },
     );
@@ -127,6 +130,7 @@ describe("design-review composition", () => {
     //    critique must reach the payload.
     const post = vi.fn(async () => true);
     const { delivered } = await postMessageImpl(
+      fakeCtx(),
       {
         text: `Design review - ${file.name}`,
         context: [`File: ${file.name}`, `Open comments: ${openComments.length}`],

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import {
   mergeWhenGreenImpl,
@@ -35,6 +36,7 @@ describe("merge-train composition", () => {
     const delIfEquals = vi.fn(async () => true);
     const kv = { setNx, delIfEquals } as any;
     const { acquired } = await lockImpl(
+      fakeCtx(),
       { key: KEY, token: TOKEN, ttlSeconds: 300 },
       { kv },
     );
@@ -48,10 +50,10 @@ describe("merge-train composition", () => {
     const commentFn = vi.fn(async () => ({ id: 101 }));
     const gitlab = { getMergeRequest, getMrChecksState, mergeMr, comment: commentFn } as any;
 
-    const mr = await getMergeRequestImpl({ project: PROJECT, iid: IID }, { gitlab });
+    const mr = await getMergeRequestImpl(fakeCtx(), { project: PROJECT, iid: IID }, { gitlab });
     expect(mr.state).toBe("opened");
 
-    const result = await mergeWhenGreenImpl({ project: PROJECT, iid: IID }, { gitlab });
+    const result = await mergeWhenGreenImpl(fakeCtx(), { project: PROJECT, iid: IID }, { gitlab });
     expect(getMrChecksState).toHaveBeenCalledWith(PROJECT, IID);
     expect(mergeMr).toHaveBeenCalledWith(PROJECT, IID);
     expect(result.merged).toBe(true);
@@ -59,6 +61,7 @@ describe("merge-train composition", () => {
 
     // 3) Comment on the MR through the merge_request resource.
     const note = await commentImpl(
+      fakeCtx(),
       { project: PROJECT, kind: "merge_request", iid: IID, body: "merged by merge-train" },
       { gitlab },
     );
@@ -68,6 +71,7 @@ describe("merge-train composition", () => {
     // 4) Notify Slack with a fake webhook port; the MR web URL must reach the payload.
     const post = vi.fn(async () => true);
     await postMessageImpl(
+      fakeCtx(),
       {
         text: `Merged !${IID} — ${mr.title}`,
         markdown: `Merged <${mr.webUrl}|!${IID} ${mr.title}>`,
@@ -78,7 +82,7 @@ describe("merge-train composition", () => {
     expect(JSON.stringify(post.mock.calls[0]![0])).toContain(mr.webUrl);
 
     // 5) Release the lock — only this token holds it.
-    const { released } = await unlockImpl({ key: KEY, token: TOKEN }, { kv });
+    const { released } = await unlockImpl(fakeCtx(), { key: KEY, token: TOKEN }, { kv });
     expect(delIfEquals).toHaveBeenCalledWith(KEY, TOKEN);
     expect(released).toBe(true);
   });
@@ -86,6 +90,7 @@ describe("merge-train composition", () => {
   it("skips when the lock is held by another run (setNx fails)", async () => {
     const setNx = vi.fn(async () => false);
     const { acquired } = await lockImpl(
+      fakeCtx(),
       { key: KEY, token: TOKEN, ttlSeconds: 300 },
       { kv: { setNx } as any },
     );
@@ -98,6 +103,7 @@ describe("merge-train composition", () => {
     const mergeMr = vi.fn(async () => ({ iid: IID, merged: true, state: "merged" }));
     await expect(
       mergeWhenGreenImpl(
+        fakeCtx(),
         { project: PROJECT, iid: IID },
         { gitlab: { getMrChecksState, mergeMr } as any },
       ),

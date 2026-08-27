@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -15,7 +16,7 @@ import { run } from "../src/pipeline.js";
 describe.skipIf(!process.env.RUN_LIVE)("edge-ops (live)", () => {
   it("purges the cache, stamps a KV marker, reads it back, and digests to Slack", async () => {
     const markedAt = new Date().toISOString();
-    const res = await run({ release: `test-${Date.now()}`, markedAt });
+    const res = await run.func(localCtx(), { release: `test-${Date.now()}`, markedAt });
 
     expect(typeof res.release).toBe("string");
     expect(res.purged).toBe(true);

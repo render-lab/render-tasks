@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { runResearchImpl, type ResearchOperations } from "../src/pipeline.js";
@@ -164,6 +165,7 @@ describe("research-agent composition", () => {
     };
 
     const result = await runResearchImpl(
+      fakeCtx(),
       {
         topic: "Durable workflows",
         maxSources: 2,
@@ -216,6 +218,7 @@ describe("research-agent composition", () => {
   it("skips Notion and prints in dry-run mode", async () => {
     const operations = baseOperations();
     const result = await runResearchImpl(
+      fakeCtx(),
       { topic: "Durable workflows", maxSources: 2, notionDatabaseId: "db_1" },
       operations,
     );
@@ -233,7 +236,7 @@ describe("research-agent composition", () => {
       results: [],
     }));
     await expect(
-      runResearchImpl({ topic: "Durable workflows" }, operations),
+      runResearchImpl(fakeCtx(), { topic: "Durable workflows" }, operations),
     ).rejects.toThrow(/no usable URLs/);
   });
 
@@ -264,6 +267,7 @@ describe("research-agent composition", () => {
       .mockResolvedValueOnce(page("cursor_1"));
     await expect(
       runResearchImpl(
+        fakeCtx(),
         { topic: "Durable workflows", maxSources: 3, dryRun: false },
         operations,
       ),
@@ -292,7 +296,7 @@ describe("research-agent composition", () => {
       nextCursor: null,
     }));
     await expect(
-      runResearchImpl({ topic: "Durable workflows" }, operations),
+      runResearchImpl(fakeCtx(), { topic: "Durable workflows" }, operations),
     ).rejects.toThrow(/No readable Markdown source/);
   });
 });

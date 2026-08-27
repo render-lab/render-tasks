@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   getOrder,
   fulfillOrder,
@@ -47,14 +47,18 @@ export interface OrderOpsSteps {
   ): PostMessageResult | Promise<PostMessageResult>;
 }
 
-/** Real steps: each is a durable chained run with that package's retry policy. */
-export const defaultSteps: OrderOpsSteps = {
-  getOrder,
-  fulfillOrder,
-  updateInventory,
-  send,
-  postMessage,
-};
+/**
+ * Real steps: each is a durable chained run with that package's retry policy.
+ * A factory, not a constant: a wrapped task is a definition in SDK 1.0, so it is
+ * dispatched with ctx.run rather than called.
+ */
+export const defaultSteps = (ctx: TaskContext): OrderOpsSteps => ({
+  getOrder: (input) => ctx.run(getOrder, input),
+  fulfillOrder: (input) => ctx.run(fulfillOrder, input),
+  updateInventory: (input) => ctx.run(updateInventory, input),
+  send: (input) => ctx.run(send, input),
+  postMessage: (input) => ctx.run(postMessage, input),
+});
 
 /** Build the plain-text receipt body from the order and its fulfillment. */
 export function buildReceipt(order: Order, fulfillment: FulfillResult): string {
@@ -81,8 +85,9 @@ export function buildReceipt(order: Order, fulfillment: FulfillResult): string {
  * registry so it can be unit-tested with injected steps.
  */
 export async function runOrderOps(
+  ctx: TaskContext,
   cfg: OrderOpsConfig,
-  steps: OrderOpsSteps = defaultSteps,
+  steps: OrderOpsSteps = defaultSteps(ctx),
 ): Promise<OrderOpsResult> {
   // 1) Load the order (with line items).
   const order = await steps.getOrder({ orderId: cfg.orderId });
@@ -147,7 +152,7 @@ export async function runOrderOps(
  */
 export const run = task(
   { name: "orderOps.run" },
-  async function run(input: OrderOpsInput = {}): Promise<OrderOpsResult> {
-    return runOrderOps(loadConfig(input));
+  async function run(ctx: TaskContext, input: OrderOpsInput = {}): Promise<OrderOpsResult> {
+    return runOrderOps(ctx, loadConfig(input));
   },
 );

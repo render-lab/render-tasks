@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -13,7 +14,7 @@ import { run } from "../src/pipeline.js";
 // file you own. Left read-only by default here.
 describe.skipIf(!process.env.RUN_LIVE)("design-review (live)", () => {
   it("reviews a real Figma file and returns a result shape", async () => {
-    const res = await run({ postBack: false });
+    const res = await run.func(localCtx(), { postBack: false });
 
     expect(typeof res.fileKey).toBe("string");
     expect(typeof res.fileName).toBe("string");

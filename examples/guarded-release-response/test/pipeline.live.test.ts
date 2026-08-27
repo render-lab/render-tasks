@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { getMonitorImpl } from "@render-lab/tasks-datadog";
 import { listEventsImpl } from "@render-lab/tasks-workos";
@@ -12,12 +13,12 @@ describe.skipIf(!process.env.RUN_LIVE)("guarded release live reads", () => {
     if (!Number.isInteger(monitorId)) {
       throw new Error("DATADOG_MONITOR_ID is required when RUN_LIVE=1");
     }
-    await expect(getMonitorImpl({ monitorId })).resolves.toHaveProperty(
+    await expect(getMonitorImpl(fakeCtx(), { monitorId })).resolves.toHaveProperty(
       "id",
       monitorId,
     );
     await expect(
-      listEventsImpl({
+      listEventsImpl(fakeCtx(), {
         events: (process.env.WORKOS_EVENT_TYPES ?? "").split(",").filter(Boolean),
         limit: 1,
       }),
