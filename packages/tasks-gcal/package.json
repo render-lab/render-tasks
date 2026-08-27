@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gcal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Durable Google Calendar tasks for Render Workflows: gcal.createEvent/suggestTime/respond/listEvents.",
   "type": "module",
   "main": "./dist/index.js",

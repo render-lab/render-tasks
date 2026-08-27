@@ -1,4 +1,8 @@
-import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
+import {
+  createHttpClient,
+  googleAccessToken,
+  type FetchLike,
+} from "@render-lab/tasks-core";
 import type { DriveFile } from "./types.js";
 
 export type { FetchLike };
@@ -73,23 +77,22 @@ export function driveFetchPort(
 ): DrivePort {
   const env = opts.env ?? process.env;
 
-  const token = (): string => {
-    const t = env.GOOGLE_ACCESS_TOKEN;
-    if (!t) {
-      throw new Error(
-        "GOOGLE_ACCESS_TOKEN is required for the gdrive.* tasks " +
-          "(gdrive.upload, gdrive.search, gdrive.export). " +
-          "Supply a pre-issued OAuth access token; token acquisition is out of POC scope.",
-      );
-    }
-    return t;
-  };
+  /**
+   * Access token for the gdrive.* tasks.
+   *
+   * GOOGLE_ACCESS_TOKEN still takes precedence, so an existing deployment is
+   * unaffected. Otherwise a token is minted from
+   * GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REFRESH_TOKEN and cached until
+   * shortly before it expires - a pre-issued token lasts about an hour, which
+   * does not survive a scheduled workflow.
+   */
+  const token = googleAccessToken({ env, fetchImpl: opts.fetchImpl });
 
   // One client for both the API host and the upload host — they share a base
   // (`https://www.googleapis.com`) and differ only by path.
   const { call } = createHttpClient({
     baseUrl: "https://www.googleapis.com",
-    auth: () => ({ authorization: `Bearer ${token()}` }),
+    auth: async () => ({ authorization: `Bearer ${await token()}` }),
     label: "Google Drive",
     fetchImpl: opts.fetchImpl,
   });
