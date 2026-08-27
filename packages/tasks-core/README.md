@@ -50,3 +50,19 @@ const api = createHttpClient({
 });
 const mr = await api.call(`/projects/${enc(project)}/merge_requests/${iid}`);
 ```
+
+## Google access tokens
+
+`googleAccessToken()` returns a token getter for the Google packs (gmail, gcal,
+gdrive). `GOOGLE_ACCESS_TOKEN` still takes precedence, so an existing deployment
+behaves exactly as before. Otherwise a token is minted from
+`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`GOOGLE_REFRESH_TOKEN` and cached until
+shortly before it expires.
+
+This exists because a pre-issued token lasts about an hour, which does not
+survive a workflow that runs on a schedule: the token is stale long before the
+next run. Concurrent misses collapse onto a single exchange, and a failed
+exchange is surfaced rather than cached so the durable retry decides.
+
+`createHttpClient`'s `auth` builder may now return a promise, which is what lets
+a port mint a token per call. A synchronous builder still satisfies the type.

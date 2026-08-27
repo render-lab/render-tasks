@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shared mechanism for Render task packages: a fetch-backed HTTP client, a retryable-status predicate, and poll-by-throwing helpers. Defines no tasks.",
   "type": "module",
   "main": "./dist/index.js",
