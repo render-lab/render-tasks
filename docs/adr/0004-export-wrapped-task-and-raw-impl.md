@@ -43,6 +43,12 @@ and ejected tasks always get a new name.
   generator expect.
 - Slightly more surface area per operation (two exports), accepted for the flexibility.
 
+## Amendments
+
+- **ADR-0029** (SDK 1.0): the impl signature gained a leading `TaskContext`, so the shape
+  above is now `classifyImpl(ctx, input, deps = defaultDeps)`. The decision here stands
+  unchanged; only the arity moved.
+
 ## References
 
 - `proposal.md` — "Extending and overriding package tasks" (wrap / reuse impl / eject),

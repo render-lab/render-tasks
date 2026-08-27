@@ -38,6 +38,7 @@ Consequences. Each ADR states its current status.
 | [0026](0026-llm-skills-instruction-injection.md) | LLM skills are pinned instruction injection (verbatim SKILL.md text into the prompt), not a full sandboxed harness |
 | [0027](0027-run-scoped-llm-cost-ledger.md) | Run-scoped LLM cost ledger over Render KV: correlation travels as a `ledger` string in task inputs, leaf tasks append best-effort, composing packs forward the id |
 | [0028](0028-pgvector-ops-in-render-postgres-pack.md) | pgvector ops (`setupVectorStore`/`upsertVectors`/`searchVectors`/`deleteVectors`) live in `tasks-render-postgres`, not a separate pack or generic capability |
+| [0029](0029-sdk-1.0-task-context.md) | Migrate to `@renderinc/sdk` 1.0: every task function takes `TaskContext` first, chained runs go through `ctx.run`, and module-level `defaultDeps` that dispatch become context factories |
 
 ## Adding an ADR
 
