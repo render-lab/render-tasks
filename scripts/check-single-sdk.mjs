@@ -1,4 +1,4 @@
-import { readdirSync, realpathSync, existsSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync, existsSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /**
@@ -45,9 +45,16 @@ for (const dir of workspaceDirs()) {
   const link = join(dir, "node_modules", "@renderinc", "sdk");
   if (!existsSync(link)) continue;
   const real = realpathSync(link);
-  // pnpm lays copies out as node_modules/.pnpm/@renderinc+sdk@<version>/node_modules/@renderinc/sdk
-  const m = real.match(/@renderinc\+sdk@([^/\\]+)/);
-  const version = (m ? m[1] : real).split("_")[0];
+  // Identify a copy by its resolved path, so two links to the same install
+  // count once. Read the version from the manifest: pnpm encodes it in the
+  // store path but npm does not, and consumers use npm.
+  let version = real;
+  try {
+    version = JSON.parse(readFileSync(join(real, "package.json"), "utf8")).version ?? real;
+  } catch {
+    const m = real.match(/@renderinc\+sdk@([^/\\]+)/);
+    if (m) version = m[1].split("_")[0];
+  }
   if (!byVersion.has(version)) byVersion.set(version, []);
   byVersion.get(version).push(dir.replace(repoRoot + "/", "") || ".");
 }

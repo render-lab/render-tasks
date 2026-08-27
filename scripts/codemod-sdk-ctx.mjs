@@ -69,7 +69,13 @@ function walk(dir, out = []) {
   return out;
 }
 
-const universe = walk(root).filter((f) => f.includes("/packages/") || f.includes("/examples/"));
+const allTs = walk(root);
+const inWorkspace = (f) => f.includes("/packages/") || f.includes("/examples/");
+/**
+ * In this monorepo, only packages/ and examples/ are migration targets. In a
+ * consumer repo there is no such layout, so take every source file instead.
+ */
+const universe = allTs.some(inWorkspace) ? allTs.filter(inWorkspace) : allTs;
 const parse = (f) => ts.createSourceFile(f, readFileSync(f, "utf8"), ts.ScriptTarget.ESNext, true);
 /** Every file is parsed: resolution needs the whole graph even when filtered. */
 const srcs = new Map(universe.map((f) => [f, parse(f)]));
@@ -153,6 +159,51 @@ for (const [file, src] of srcs) {
   importsByFile.set(file, imports);
 }
 
+/** installed pack name -> dist dir, for resolving bare specifiers in a consumer repo. */
+const pkgDistDir = new Map();
+
+/**
+ * Index the .d.ts of every installed @render-lab pack.
+ *
+ * A consumer repo gets the packs from node_modules, not from a sibling folder,
+ * so the only way to know which imported names are wrapped tasks (and which
+ * impls take a context) is to read what the packs actually ship. These files are
+ * never edited: they are not in `universe`, so they cannot become targets.
+ */
+function indexInstalledPacks() {
+  const base = join(root, "node_modules", "@render-lab");
+  if (!existsSync(base)) return;
+  for (const pkg of readdirSync(base)) {
+    const dist = join(base, pkg, "dist");
+    if (!existsSync(dist)) continue;
+    pkgDistDir.set(`@render-lab/${pkg}`, dist);
+    for (const entry of readdirSync(dist)) {
+      if (!entry.endsWith(".d.ts")) continue;
+      const file = join(dist, entry);
+      const src = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ESNext, true);
+      srcs.set(file, src);
+      for (const st of src.statements) {
+        // export declare const X: TaskDefinition<...>  =>  a wrapped task
+        if (ts.isVariableStatement(st)) {
+          for (const d of st.declarationList.declarations) {
+            if (ts.isIdentifier(d.name) && d.type && /TaskDefinition/.test(d.type.getText(src))) {
+              addTo(taskConstsByFile, file, d.name.text);
+            }
+          }
+        }
+        // export declare function xImpl(ctx: TaskContext, ...)  =>  takes a context
+        if (ts.isFunctionDeclaration(st) && st.name) {
+          const first = st.parameters[0];
+          if (first && ts.isIdentifier(first.name) && first.name.text === "ctx") {
+            addTo(taskTargetNamesByFile, file, st.name.text);
+          }
+        }
+      }
+    }
+  }
+}
+indexInstalledPacks();
+
 /** Resolve an import specifier to the set of files it could declare names in. */
 function resolveSpecFiles(fromFile, spec) {
   const out = [];
@@ -172,12 +223,21 @@ function resolveSpecFiles(fromFile, spec) {
   const m = spec.match(/^(@[^/]+\/[^/]+)(?:\/(.+))?$/);
   if (!m) return out;
   const dir = pkgSrcDir.get(m[1]);
-  if (!dir) return out;
+  if (dir) {
+    if (m[2]) {
+      const sub = join(dir, `${m[2].replace(/\.js$/, "")}.ts`);
+      if (existsSync(sub)) return [sub];
+    }
+    return universe.filter((f) => f.startsWith(dir + "/"));
+  }
+  // Not a sibling package: fall back to the installed pack's declarations.
+  const dist = pkgDistDir.get(m[1]);
+  if (!dist) return out;
   if (m[2]) {
-    const sub = join(dir, `${m[2].replace(/\.js$/, "")}.ts`);
+    const sub = join(dist, `${m[2].replace(/\.js$/, "")}.d.ts`);
     if (existsSync(sub)) return [sub];
   }
-  return universe.filter((f) => f.startsWith(dir + "/"));
+  return [...srcs.keys()].filter((f) => f.startsWith(dist + "/"));
 }
 
 /** Is `name`, as used in `file`, actually a wrapped task const? */
@@ -239,6 +299,132 @@ for (const [file, src] of srcs) {
   visit(src);
 }
 
+/**
+ * Propagate the context requirement through the call graph.
+ *
+ * A task target needs a context. So does any function that calls one, and any
+ * function that calls *that*, transitively: SDK 1.0 dispatches a run through
+ * ctx.run, so the context has to reach every frame that dispatches. Consumer
+ * code often routes task calls through a helper layer, which is where this
+ * matters.
+ *
+ * Functions passed around as values rather than called are reported instead of
+ * rewritten: changing their arity would break whoever invokes them.
+ */
+function propagateCtxRequirement() {
+  /** file -> Map(name -> function node) for resolvable declarations */
+  const declsByFile = new Map();
+  for (const [file, src] of srcs) {
+    if (file.endsWith(".d.ts")) continue;
+    const m = new Map();
+    const visit = (n) => {
+      if (ts.isFunctionDeclaration(n) && n.name) m.set(n.name.text, n);
+      if (
+        ts.isVariableDeclaration(n) &&
+        ts.isIdentifier(n.name) &&
+        n.initializer &&
+        (ts.isArrowFunction(n.initializer) || ts.isFunctionExpression(n.initializer))
+      ) {
+        m.set(n.name.text, n.initializer);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(src);
+    declsByFile.set(file, m);
+  }
+
+  /** Resolve a called name to its declaring (file, node), following relative imports. */
+  const resolveFn = (file, name, seen = new Set()) => {
+    const key = `${file}::${name}`;
+    if (seen.has(key)) return null;
+    seen.add(key);
+    const local = declsByFile.get(file)?.get(name);
+    if (local) return { file, node: local };
+    const imp = importsByFile.get(file)?.get(name);
+    if (!imp) return null;
+    for (const f of resolveSpecFiles(file, imp.spec)) {
+      const hit = resolveFn(f, imp.orig, seen);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const needs = new Set();
+  for (const [, nodes] of ctxTargetsByFile) for (const n of nodes) needs.add(n);
+
+  let grew = true;
+  let rounds = 0;
+  const unnamed = [];
+  while (grew && rounds++ < 20) {
+    grew = false;
+    for (const [file, src] of srcs) {
+      if (file.endsWith(".d.ts")) continue;
+      // A test passes fakeCtx() explicitly; its callbacks are invoked by the
+      // runner, so their arity is not ours to change.
+      if (isTestFile(file)) continue;
+      const stack = [];
+      const visit = (n) => {
+        const isFn = fnLike(n);
+        if (isFn) stack.push(n);
+
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+          const name = n.expression.text;
+          const isTask = isTaskConstInScope(file, name) || isCtxTakingImpl(file, name);
+          const target = isTask ? null : resolveFn(file, name);
+          const calleeNeeds = isTask || (target && needs.has(target.node));
+          if (calleeNeeds) {
+            const enclosing = stack[stack.length - 1];
+            if (enclosing && !needs.has(enclosing)) {
+              const named = [...(declsByFile.get(file) ?? new Map())].some(
+                ([, node]) => node === enclosing,
+              );
+              if (named) {
+                needs.add(enclosing);
+                grew = true;
+              } else {
+                const { line } = src.getLineAndCharacterOfPosition(enclosing.getStart(src));
+                unnamed.push(`${file.replace(root + "/", "")}:${line + 1}  anonymous function needs ctx`);
+              }
+            }
+          }
+        }
+
+        ts.forEachChild(n, visit);
+        if (isFn) stack.pop();
+      };
+      visit(src);
+    }
+  }
+
+  // Attribute each newly-required function back to its file, and record the
+  // names so call sites can be rewritten.
+  const added = [];
+  for (const [file, src] of srcs) {
+    if (file.endsWith(".d.ts")) continue;
+    const owned = new Set();
+    const visit = (n) => {
+      if (fnLike(n) && needs.has(n)) owned.add(n);
+      ts.forEachChild(n, visit);
+    };
+    visit(src);
+    for (const n of owned) {
+      const existing = ctxTargetsByFile.get(file);
+      if (existing?.has(n)) continue;
+      if (isTestFile(file)) continue;
+      addTo(ctxTargetsByFile, file, n);
+      // name it, so calls to it get a forwarded ctx
+      const nm = [...(declsByFile.get(file) ?? new Map())].find(([, node]) => node === n)?.[0];
+      if (nm) {
+        addTo(taskTargetNamesByFile, file, nm);
+        added.push(`${file.replace(root + "/", "")}::${nm}`);
+      }
+    }
+  }
+  return { added, unnamed: [...new Set(unnamed)] };
+}
+
+const propagation = propagateCtxRequirement();
+
 /** Is `name`, as used in `file`, a function that will gain a ctx parameter? */
 function isCtxTakingImpl(file, name) {
   if ((taskTargetNamesByFile.get(file) ?? new Set()).has(name)) return true;
@@ -263,7 +449,7 @@ const addEdit = (file, start, end, text) => {
   edits.get(file).push({ start, end, text });
 };
 
-const skipped = [];
+const skipped = [...propagation.unnamed];
 let paramsAdded = 0;
 let implForwards = 0;
 let implTestArgs = 0;
@@ -323,6 +509,14 @@ for (const [file, src] of srcs) {
 
       if (openParen && !wrappedSrcOnly && isCtxTakingImpl(file, name)) {
         // Calling a raw impl: it now takes a context first.
+        // Skip when a context is already there, so a re-run is a no-op rather
+        // than inserting a second one.
+        const firstArg = hasArgs ? n.arguments[0].getText(src) : "";
+        if (/^(ctx|fakeCtx\(\)|localCtx\(\)|_ctx)$/.test(firstArg.trim())) {
+          ts.forEachChild(n, visit);
+          if (fnLike(n)) stack.pop();
+          return;
+        }
         const at = hasArgs ? n.arguments[0].getStart(src) : openParen.end;
         if (test) {
           addEdit(file, at, at, `fakeCtx()${gap}`);
@@ -394,6 +588,7 @@ for (const file of [...edits.keys()]) {
 // ---------------------------------------------------------------------------
 console.log(`files scanned:          ${targetFiles.size}${filter ? ` (filter: ${filter})` : ""}`);
 console.log(`ctx params inserted:    ${paramsAdded}`);
+console.log(`  of which propagated:  ${propagation.added.length}`);
 console.log(`impl calls + ctx (src): ${implForwards}`);
 console.log(`impl calls + fakeCtx:   ${implTestArgs}`);
 console.log(`wrapped -> ctx.run:     ${wrappedSrcCalls}`);
