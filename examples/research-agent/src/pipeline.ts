@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { searchImpl } from "@render-lab/tasks-exa";
 import {
   awaitBatchScrapeImpl,
@@ -51,15 +51,16 @@ export interface ResearchOperations {
   upsertPage(input: UpsertPageInput): Promise<PageDTO>;
 }
 
-const defaultOperations: ResearchOperations = {
-  search: (input) => searchImpl(input),
-  startBatchScrape: (input) => startBatchScrapeImpl(input),
-  awaitBatchScrape: (input) => awaitBatchScrapeImpl(input),
-  getJobResults: (input) => getJobResultsImpl(input),
-  summarize: (input) => summarizeImpl(input),
-  complete: (input) => completeImpl(input),
-  upsertPage: (input) => upsertPageImpl(input),
-};
+// A factory, not a constant: each impl now needs the calling task's context.
+const defaultOperations = (ctx: TaskContext): ResearchOperations => ({
+  search: (input) => searchImpl(ctx, input),
+  startBatchScrape: (input) => startBatchScrapeImpl(ctx, input),
+  awaitBatchScrape: (input) => awaitBatchScrapeImpl(ctx, input),
+  getJobResults: (input) => getJobResultsImpl(ctx, input),
+  summarize: (input) => summarizeImpl(ctx, input),
+  complete: (input) => completeImpl(ctx, input),
+  upsertPage: (input) => upsertPageImpl(ctx, input),
+});
 
 /**
  * research.run — the demo workflow. Composes four packages into one durable
@@ -77,8 +78,9 @@ const defaultOperations: ResearchOperations = {
  * retry policy; the pagination loop keeps each page under the 4 MB payload cap.
  */
 export async function runResearchImpl(
+  ctx: TaskContext,
   input: ResearchInput = {},
-  operations: ResearchOperations = defaultOperations,
+  operations: ResearchOperations = defaultOperations(ctx),
 ): Promise<ResearchRunResult> {
   const config = loadConfig(input);
 
@@ -227,5 +229,5 @@ export async function runResearchImpl(
  */
 export const run = task(
   { name: "research.run" },
-  (input: ResearchInput = {}) => runResearchImpl(input),
+  (ctx: TaskContext, input: ResearchInput = {}) => runResearchImpl(ctx, input),
 );

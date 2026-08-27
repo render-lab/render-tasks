@@ -16,7 +16,7 @@ own instance with that package's retry policy, visible in the dashboard.
 
 ## The durable wait, made concrete
 
-SDK 0.6.0 has no native sleep/await, so `slack.awaitReaction` is a **poll-with-retry**:
+SDK 1.0 has no native sleep/await, so `slack.awaitReaction` is a **poll-with-retry**:
 it throws while the approve emoji is absent, and its `AWAIT_RETRY` policy re-runs it
 (~every 10s for up to ~1h). The run **parks on that step across restarts** — nothing
 downstream executes until a person clicks the reaction. That is the human-in-the-loop

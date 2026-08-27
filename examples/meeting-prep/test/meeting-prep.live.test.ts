@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/pipeline.js";
 
@@ -10,7 +11,7 @@ import { run } from "../src/pipeline.js";
 // REAL calendar event, so point it at a scratch account.
 describe.skipIf(!process.env.RUN_LIVE)("meeting-prep (live)", () => {
   it("briefs real Gmail threads into a Drive file + calendar event", async () => {
-    const res = await run({});
+    const res = await run.func(localCtx(), {});
 
     expect(typeof res.threads).toBe("number");
     expect(res.briefFileId).toBeTruthy();

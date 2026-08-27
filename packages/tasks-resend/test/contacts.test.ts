@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { addContactImpl } from "../src/addContact.js";
 import { listAudiencesImpl } from "../src/listAudiences.js";
@@ -15,6 +16,7 @@ describe("addContactImpl", () => {
   it("delegates to the port and returns the contact id", async () => {
     const addContact = vi.fn(async () => ({ id: "con_1" }));
     const res = await addContactImpl(
+      fakeCtx(),
       { audienceId: "aud_1", email: "a@b.co", firstName: "Ada" },
       { email: { addContact } as any },
     );
@@ -28,7 +30,7 @@ describe("addContactImpl", () => {
 describe("listAudiencesImpl", () => {
   it("returns the audiences from the port", async () => {
     const listAudiences = vi.fn(async () => [{ id: "aud_1", name: "News" }]);
-    const res = await listAudiencesImpl({}, {
+    const res = await listAudiencesImpl(fakeCtx(), {}, {
       email: { listAudiences },
     } as any);
     expect(res).toEqual([{ id: "aud_1", name: "News" }]);
@@ -42,7 +44,7 @@ describe("getDeliveryStatusImpl", () => {
       status: "delivered",
       lastEvent: "delivered",
     }));
-    const res = await getDeliveryStatusImpl({ id: "re_1" }, {
+    const res = await getDeliveryStatusImpl(fakeCtx(), { id: "re_1" }, {
       email: { getDeliveryStatus },
     } as any);
     expect(getDeliveryStatus).toHaveBeenCalledWith("re_1");

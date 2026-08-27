@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { DeleteNamespaceInput, DeleteNamespaceResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteNamespaceInput, DeleteNamespaceResult } from "./types.js";
  * always returns the same `{ indexName, name, deleted: true }`.
  */
 export async function deleteNamespaceImpl(
+  ctx: TaskContext,
   input: DeleteNamespaceInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<DeleteNamespaceResult> {

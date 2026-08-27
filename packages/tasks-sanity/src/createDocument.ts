@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { CreateDocumentInput, SanityDocument } from "./types.js";
@@ -11,6 +11,7 @@ import type { CreateDocumentInput, SanityDocument } from "./types.js";
  * or `createOrReplace` when you want at-most-once semantics.
  */
 export async function createDocumentImpl(
+  ctx: TaskContext,
   input: CreateDocumentInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<SanityDocument> {

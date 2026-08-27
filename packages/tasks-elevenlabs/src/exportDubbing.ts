@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_READ_RETRY } from "./retry.js";
 import type { ExportDubbingInput, ExportDubbingResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { ExportDubbingInput, ExportDubbingResult } from "./types.js";
  * re-fetching the same completed track produces the same bytes.
  */
 export async function exportDubbingImpl(
+  ctx: TaskContext,
   input: ExportDubbingInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<ExportDubbingResult> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { embedImpl } from "../src/embed.js";
 import { embedTexts, type EmbedRequest, type EmbedFnResult } from "../src/embedding.js";
@@ -26,6 +27,7 @@ describe("embedImpl", () => {
   it("passes texts and the default model through and returns the vectors", async () => {
     let captured: EmbedRequest | undefined;
     const res = await embedImpl(
+      fakeCtx(),
       { texts: ["a", "b"] },
       {
         embed: async (req: EmbedRequest): Promise<EmbedFnResult> => {
@@ -43,6 +45,7 @@ describe("embedImpl", () => {
   it("honors an explicit model override", async () => {
     let captured: EmbedRequest | undefined;
     await embedImpl(
+      fakeCtx(),
       { texts: ["a"], model: "openai/text-embedding-3-large" },
       {
         embed: async (req) => {
@@ -57,6 +60,7 @@ describe("embedImpl", () => {
   it("returns an empty batch without calling the provider", async () => {
     let called = false;
     const res = await embedImpl(
+      fakeCtx(),
       { texts: [] },
       {
         embed: async () => {
@@ -72,6 +76,7 @@ describe("embedImpl", () => {
   it("returns usage and appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     const res = await embedImpl(
+      fakeCtx(),
       { texts: ["a"], model: "openai/text-embedding-3-small", ledger: "L1" },
       { embed: fakeEmbedWithUsage, costLedger: port },
     );

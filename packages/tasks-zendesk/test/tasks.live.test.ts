@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { getTicketImpl } from "../src/getTicket.js";
 import { searchTicketsImpl } from "../src/searchTickets.js";
@@ -9,13 +10,13 @@ import { searchTicketsImpl } from "../src/searchTickets.js";
 describe.skipIf(!process.env.RUN_LIVE)("zendesk live", () => {
   it("fetches ZENDESK_LIVE_TICKET_ID through the default port", async () => {
     const ticketId = Number(process.env.ZENDESK_LIVE_TICKET_ID);
-    const ticket = await getTicketImpl({ ticketId });
+    const ticket = await getTicketImpl(fakeCtx(), { ticketId });
     expect(ticket.id).toBe(ticketId);
     expect(typeof ticket.subject).toBe("string");
   });
 
   it("returns one bounded page of search results", async () => {
-    const page = await searchTicketsImpl({ query: "type:ticket", pageSize: 1 });
+    const page = await searchTicketsImpl(fakeCtx(), { query: "type:ticket", pageSize: 1 });
     expect(Array.isArray(page.tickets)).toBe(true);
     expect(page.tickets.length).toBeLessThanOrEqual(1);
   });

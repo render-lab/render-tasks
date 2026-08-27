@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   completeImpl,
   extractJson,
@@ -14,9 +14,13 @@ export interface PlanDeps {
   complete: (input: CompleteInput) => Promise<CompleteResult>;
 }
 
-export const planDefaultDeps: PlanDeps = {
-  complete: (input) => completeImpl(input),
-};
+/**
+ * Production deps for plan. A factory rather than a constant: dispatching a
+ * chained run needs the calling task's context, which only exists per run.
+ */
+export const planDefaultDeps = (ctx: TaskContext): PlanDeps => ({
+  complete: (input) => completeImpl(ctx, input),
+});
 
 /**
  * Raw implementation of agent.plan — turn a goal into an ordered list of steps.
@@ -24,8 +28,9 @@ export const planDefaultDeps: PlanDeps = {
  * since a plan is advisory (the loop can still run without it).
  */
 export async function planImpl(
+  ctx: TaskContext,
   input: PlanInput,
-  deps: PlanDeps = planDefaultDeps,
+  deps: PlanDeps = planDefaultDeps(ctx),
 ): Promise<PlanResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildPlanPrompt(input);

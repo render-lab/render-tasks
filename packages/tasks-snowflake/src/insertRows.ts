@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import { affectedRowsFrom, buildInsertRows } from "./sql.js";
@@ -12,6 +12,7 @@ import type { InsertRowsInput, InsertRowsResult } from "./types.js";
  * attempt is deduped by Snowflake rather than double-inserting.
  */
 export async function insertRowsImpl(
+  ctx: TaskContext,
   input: InsertRowsInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<InsertRowsResult> {

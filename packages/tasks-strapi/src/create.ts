@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_NO_RETRY } from "./retry.js";
 import type { CreateInput, WriteResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateInput, WriteResult } from "./types.js";
  * replay-safe, look up by a natural key first or use strapi.update on a known id.
  */
 export async function createImpl(
+  ctx: TaskContext,
   input: CreateInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<WriteResult> {

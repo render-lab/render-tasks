@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { fetchUrlImpl } from "./fetchCore.js";
 import { extractTitle, htmlToMarkdown } from "./html.js";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
@@ -10,10 +10,11 @@ import type { FetchInput, ToMarkdownResult } from "./types.js";
  * retry-on-429/5xx semantics) and converts its main text to clean markdown.
  */
 export async function toMarkdownImpl(
+  ctx: TaskContext,
   input: FetchInput,
   deps: ScrapeDeps = defaultDeps,
 ): Promise<ToMarkdownResult> {
-  const res = await fetchUrlImpl(input, deps);
+  const res = await fetchUrlImpl(ctx, input, deps);
   return {
     url: res.url,
     title: extractTitle(res.body),

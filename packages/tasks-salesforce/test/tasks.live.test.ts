@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { getRecordImpl } from "../src/getRecord.js";
 import { queryRecordsImpl } from "../src/queryRecords.js";
@@ -13,14 +14,14 @@ describe.skipIf(!process.env.RUN_LIVE)("salesforce live", () => {
     if (!recordId) {
       throw new Error("SALESFORCE_LIVE_RECORD_ID is required for the live read test.");
     }
-    const record = await getRecordImpl({ object, recordId });
+    const record = await getRecordImpl(fakeCtx(), { object, recordId });
     expect(record.id).toBe(recordId);
     expect(record.object).toBe(object);
   });
 
   it("runs a bounded SOQL query", async () => {
     const object = process.env.SALESFORCE_LIVE_OBJECT ?? "Account";
-    const result = await queryRecordsImpl({
+    const result = await queryRecordsImpl(fakeCtx(), {
       soql: `SELECT Id FROM ${object} LIMIT 1`,
     });
     expect(Array.isArray(result.records)).toBe(true);

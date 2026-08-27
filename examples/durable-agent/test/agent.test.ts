@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { loopImpl } from "@render-lab/tasks-agent";
 import { requestImpl } from "@render-lab/tasks-http";
@@ -22,13 +23,13 @@ describe("durable-agent composition", () => {
     const tools = {
       fetchUrl: {
         spec: { name: "fetchUrl", description: "", parameters: {} },
-        run: async ({ url }: any) =>
-          (await requestImpl({ url }, { http: { fetch } } as any)).body,
+        run: async (_ctx: any, { url }: any) =>
+          (await requestImpl(fakeCtx(), { url }, { http: { fetch } } as any)).body,
       },
       recordFinding: {
         spec: { name: "recordFinding", description: "", parameters: {} },
-        run: async ({ markdown }: any) => {
-          await appendBlockImpl({ pageId: "pg_1", markdown }, { notion } as any);
+        run: async (_ctx: any, { markdown }: any) => {
+          await appendBlockImpl(fakeCtx(), { pageId: "pg_1", markdown }, { notion } as any);
           return "recorded";
         },
       },
@@ -50,7 +51,7 @@ describe("durable-agent composition", () => {
       })
       .mockResolvedValueOnce({ type: "final", answer: "summary", model: "m" });
 
-    const res = await loopImpl({ goal: "research x", maxSteps: 5 }, { step, tools } as any);
+    const res = await loopImpl(fakeCtx(), { goal: "research x", maxSteps: 5 }, { step, tools } as any);
 
     expect(res.answer).toBe("summary");
     expect(res.stoppedReason).toBe("final");

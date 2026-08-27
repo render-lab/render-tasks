@@ -8,10 +8,10 @@
 //
 // This demo reuses @render-lab/tasks-llm with zero changes from the issue-triage
 // demo: two workflows, one LLM package. That's the composability claim on a slide.
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import "./research.js";
 
 // Zero-dep smoke task, handy for verifying the service is live.
-task({ name: "ping" }, function ping(): string {
+task({ name: "ping" }, function ping(ctx: TaskContext): string {
   return "pong";
 });

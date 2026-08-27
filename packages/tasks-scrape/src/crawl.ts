@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { fetchUrlImpl } from "./fetchCore.js";
 import { extractLinks, extractTitle } from "./html.js";
 import { defaultDeps, type ScrapeDeps } from "./client.js";
@@ -20,6 +20,7 @@ function hostOf(url: string): string | undefined {
  * so the whole crawl is one durable run.
  */
 export async function crawlImpl(
+  ctx: TaskContext,
   input: CrawlInput,
   deps: ScrapeDeps = defaultDeps,
 ): Promise<CrawlResult> {
@@ -35,7 +36,7 @@ export async function crawlImpl(
     if (visited.has(next)) continue;
     visited.add(next);
 
-    const res = await fetchUrlImpl({ url: next, headers: input.headers }, deps);
+    const res = await fetchUrlImpl(ctx, { url: next, headers: input.headers }, deps);
     if (!res.ok) continue; // skip client errors; retryable statuses already threw
     pages.push({ url: res.url, title: extractTitle(res.body) });
 

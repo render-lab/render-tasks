@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { queryImpl } from "../src/query.js";
 import { executeImpl } from "../src/execute.js";
@@ -23,6 +24,7 @@ describe("queryImpl", () => {
   it("passes sql/params to the port and returns rows + rowCount", async () => {
     const query = vi.fn(async () => ({ rows: [{ id: 1, name: "a" }], rowCount: 1 }));
     const res = await queryImpl(
+      fakeCtx(),
       { sql: "SELECT * FROM t WHERE id = $1", params: [1] },
       fakeDeps({ query }),
     );
@@ -35,6 +37,7 @@ describe("executeImpl", () => {
   it("returns only the affected row count", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 3 }));
     const res = await executeImpl(
+      fakeCtx(),
       { sql: "DELETE FROM t WHERE flag = $1", params: [true] },
       fakeDeps({ query }),
     );
@@ -47,6 +50,7 @@ describe("upsertImpl", () => {
   it("builds a parameterized INSERT … ON CONFLICT DO UPDATE", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 2 }));
     const res = await upsertImpl(
+      fakeCtx(),
       {
         table: "users",
         rows: [
@@ -69,6 +73,7 @@ describe("upsertImpl", () => {
   it("emits DO NOTHING when every column is a conflict column", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 1 }));
     await upsertImpl(
+      fakeCtx(),
       { table: "tags", rows: [{ id: 1 }], conflictColumns: ["id"] },
       fakeDeps({ query }),
     );
@@ -77,6 +82,7 @@ describe("upsertImpl", () => {
 
   it("no-ops on empty rows without touching the port", async () => {
     const res = await upsertImpl(
+      fakeCtx(),
       { table: "users", rows: [], conflictColumns: ["id"] },
       fakeDeps({}),
     );
@@ -91,7 +97,7 @@ describe("transactionImpl", () => {
       { sql: "INSERT INTO a DEFAULT VALUES" },
       { sql: "UPDATE b SET x = $1", params: [2] },
     ];
-    const res = await transactionImpl({ statements }, fakeDeps({ batch }));
+    const res = await transactionImpl(fakeCtx(), { statements }, fakeDeps({ batch }));
     expect(batch).toHaveBeenCalledWith(statements);
     expect(res).toEqual({ rowCounts: [1, 1] });
   });
@@ -106,6 +112,7 @@ describe("migrateImpl", () => {
     const batch = vi.fn(async () => ({ rowCounts: [0, 1] }));
 
     const res = await migrateImpl(
+      fakeCtx(),
       {
         migrations: [
           { name: "001_init", sql: "CREATE TABLE a ()" },
@@ -130,6 +137,7 @@ describe("migrateImpl", () => {
     });
     const batch = vi.fn();
     const res = await migrateImpl(
+      fakeCtx(),
       { migrations: [{ name: "001_init", sql: "CREATE TABLE a ()" }] },
       fakeDeps({ query, batch: batch as any }),
     );

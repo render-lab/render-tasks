@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_READ_RETRY } from "./retry.js";
 import type { DeleteDubbingInput, DeleteDubbingResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { DeleteDubbingInput, DeleteDubbingResult } from "./types.js";
  * in this surface — deleteDubbing is the cleanup path.
  */
 export async function deleteDubbingImpl(
+  ctx: TaskContext,
   input: DeleteDubbingInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<DeleteDubbingResult> {

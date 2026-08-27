@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { AGENT_RETRY } from "./retry.js";
 import type { MemoryInput, MemoryResult } from "./types.js";
 
@@ -42,6 +42,7 @@ export function requireKv(deps: MemoryDeps): MemoryKvPort {
  * value. The KV port is required and injected by the caller.
  */
 export async function memoryImpl(
+  ctx: TaskContext,
   input: MemoryInput,
   deps: MemoryDeps = memoryDefaultDeps,
 ): Promise<MemoryResult> {

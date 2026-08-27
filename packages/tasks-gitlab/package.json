@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gitlab",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable GitLab tasks for Render Workflows: gitlab.listMergeRequests/mergeWhenGreen/createIssue/comment.",
   "type": "module",
   "main": "./dist/index.js",
@@ -32,15 +32,16 @@
     "@render-lab/tasks-core": "workspace:*"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@render-lab/triggers": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",
-    "@render-lab/triggers": "workspace:*"
+    "@render-lab/triggers": "workspace:*",
+    "@render-lab/test-utils": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {

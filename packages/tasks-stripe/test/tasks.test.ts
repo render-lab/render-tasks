@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getFailedInvoiceImpl } from "../src/getFailedInvoice.js";
 import { retryChargeImpl } from "../src/retryCharge.js";
@@ -24,7 +25,7 @@ describe("getFailedInvoiceImpl", () => {
       createRefund: vi.fn(),
     };
 
-    const res = await getFailedInvoiceImpl({ invoiceId: "in_1" }, { stripe });
+    const res = await getFailedInvoiceImpl(fakeCtx(), { invoiceId: "in_1" }, { stripe });
 
     expect(getInvoice).toHaveBeenCalledWith("in_1");
     expect(res).toEqual(invoice);
@@ -44,7 +45,7 @@ describe("retryChargeImpl", () => {
       createRefund: vi.fn(),
     };
 
-    const res = await retryChargeImpl({ invoiceId: "in_1" }, { stripe });
+    const res = await retryChargeImpl(fakeCtx(), { invoiceId: "in_1" }, { stripe });
 
     expect(payInvoice).toHaveBeenCalledWith("in_1");
     expect(res).toEqual({
@@ -62,7 +63,7 @@ describe("retryChargeImpl", () => {
       createRefund: vi.fn(),
     };
 
-    const res = await retryChargeImpl({ invoiceId: "in_1" }, { stripe });
+    const res = await retryChargeImpl(fakeCtx(), { invoiceId: "in_1" }, { stripe });
 
     expect(res.paid).toBe(false);
     expect(res.status).toBe("open");
@@ -85,6 +86,7 @@ describe("refundImpl", () => {
     };
 
     const res = await refundImpl(
+      fakeCtx(),
       { chargeId: "ch_1", reason: "requested_by_customer" },
       { stripe },
     );

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { PatchDocumentInput, SanityDocument } from "./types.js";
@@ -10,6 +10,7 @@ import type { PatchDocumentInput, SanityDocument } from "./types.js";
  * not, so pass `ifRevisionId` for optimistic locking when replay-safety matters.
  */
 export async function patchDocumentImpl(
+  ctx: TaskContext,
   input: PatchDocumentInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<SanityDocument> {

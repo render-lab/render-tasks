@@ -28,7 +28,7 @@ network error or `status >= 500`** so the durable `HTTP_RETRY` policy (backoff
 
 ### Durable wait-until: `http.poll`
 
-`http.poll` is a **poll-with-retry** task. SDK 0.6.0 has no native sleep/await,
+`http.poll` is a **poll-with-retry** task. SDK 1.0 has no native sleep/await,
 so the task does one fetch per attempt and **throws when the `until` predicate is
 not yet satisfied**; the durable `POLL_RETRY` policy (poll ~every 5s for up to
 ~30m) re-runs it until the condition holds. The run parks on this task across

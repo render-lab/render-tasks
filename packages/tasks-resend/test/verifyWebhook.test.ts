@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { createHmac, randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { verifyWebhookImpl } from "../src/verifyWebhook.js";
@@ -35,7 +36,7 @@ afterEach(() => {
 describe("verifyWebhookImpl", () => {
   it("accepts a correctly signed payload and returns the parsed event", async () => {
     const { secret, keyBytes } = makeSecret();
-    const res = await verifyWebhookImpl({
+    const res = await verifyWebhookImpl(fakeCtx(), {
       payload,
       headers: {
         "svix-id": svixId,
@@ -55,7 +56,7 @@ describe("verifyWebhookImpl", () => {
   it("accepts when any space-separated v1 entry matches", async () => {
     const { secret, keyBytes } = makeSecret();
     const good = sign(keyBytes, svixId, svixTimestamp, payload);
-    const res = await verifyWebhookImpl({
+    const res = await verifyWebhookImpl(fakeCtx(), {
       payload,
       headers: {
         "svix-id": svixId,
@@ -70,7 +71,7 @@ describe("verifyWebhookImpl", () => {
   it("reads the secret from RESEND_WEBHOOK_SECRET when not passed", async () => {
     const { secret, keyBytes } = makeSecret();
     process.env.RESEND_WEBHOOK_SECRET = secret;
-    const res = await verifyWebhookImpl({
+    const res = await verifyWebhookImpl(fakeCtx(), {
       payload,
       headers: {
         "svix-id": svixId,
@@ -85,7 +86,7 @@ describe("verifyWebhookImpl", () => {
     const { secret, keyBytes } = makeSecret();
     const signature = sign(keyBytes, svixId, svixTimestamp, payload);
     await expect(
-      verifyWebhookImpl({
+      verifyWebhookImpl(fakeCtx(), {
         payload: payload.replace("re_99", "re_HACKED"),
         headers: {
           "svix-id": svixId,
@@ -101,7 +102,7 @@ describe("verifyWebhookImpl", () => {
     const signer = makeSecret();
     const verifier = makeSecret();
     await expect(
-      verifyWebhookImpl({
+      verifyWebhookImpl(fakeCtx(), {
         payload,
         headers: {
           "svix-id": svixId,
@@ -120,7 +121,7 @@ describe("verifyWebhookImpl", () => {
 
   it("throws when no secret is available", async () => {
     await expect(
-      verifyWebhookImpl({
+      verifyWebhookImpl(fakeCtx(), {
         payload,
         headers: {
           "svix-id": svixId,
@@ -134,7 +135,7 @@ describe("verifyWebhookImpl", () => {
   it("throws when a Svix header is missing", async () => {
     const { secret } = makeSecret();
     await expect(
-      verifyWebhookImpl({
+      verifyWebhookImpl(fakeCtx(), {
         payload,
         headers: {
           "svix-id": "",

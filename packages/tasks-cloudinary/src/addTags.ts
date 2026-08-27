@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { AddTagsInput, TagAssetsResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { AddTagsInput, TagAssetsResult } from "./types.js";
  * tag that is already present is a no-op, so a retry is safe.
  */
 export async function addTagsImpl(
+  ctx: TaskContext,
   input: AddTagsInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<TagAssetsResult> {

@@ -1,3 +1,4 @@
+import { localCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { enrichDocument } from "../src/enrich.js";
 
@@ -12,7 +13,7 @@ describe.skipIf(!process.env.RUN_LIVE)("cms-content-enrich (live)", () => {
     const documentId = process.env.CMS_ENRICH_DOCUMENT_ID;
     expect(documentId, "set CMS_ENRICH_DOCUMENT_ID to a real document").toBeTruthy();
 
-    const res = await enrichDocument({ documentId, dryRun: true });
+    const res = await enrichDocument.func(localCtx(), { documentId, dryRun: true });
 
     expect(res.documentId).toBe(documentId);
     expect(res.applied).toBe(false);

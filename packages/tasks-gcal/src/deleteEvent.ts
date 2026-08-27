@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GcalDeps } from "./client.js";
 import { GCAL_RETRY } from "./retry.js";
 import type { DeleteEventInput, DeleteEventResult } from "./types.js";
 
 /** Raw implementation of gcal.deleteEvent. */
 export async function deleteEventImpl(
+  ctx: TaskContext,
   input: DeleteEventInput,
   deps: GcalDeps = defaultDeps,
 ): Promise<DeleteEventResult> {

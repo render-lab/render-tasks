@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { getFailedInvoice, dunningStep } from "@render-lab/tasks-stripe";
 import type { DunningOutcome } from "@render-lab/tasks-stripe";
 import { postMessage } from "@render-lab/tasks-slack";
@@ -26,14 +26,14 @@ const OUTCOME_COPY: Record<DunningOutcome, { emoji: string; headline: string }> 
  */
 export const runDunning = task(
   { name: "dunning.runDunning" },
-  async function runDunning(input: DunningInput = {}): Promise<DunningSummary> {
+  async function runDunning(ctx: TaskContext, input: DunningInput = {}): Promise<DunningSummary> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: read the failed invoice as a JSON-serializable DTO.
-    const invoice = await getFailedInvoice({ invoiceId: cfg.invoiceId });
+    const invoice = await ctx.run(getFailedInvoice, { invoiceId: cfg.invoiceId });
 
     // 2) Chained run: attempt one dunning turn and classify the outcome.
-    const step = await dunningStep({
+    const step = await ctx.run(dunningStep, {
       invoiceId: invoice.id,
       maxAttempts: cfg.maxAttempts,
     });
@@ -52,7 +52,7 @@ export const runDunning = task(
       context.push(`Invoice page: ${step.hostedInvoiceUrl}`);
     }
 
-    const { delivered } = await postMessage({
+    const { delivered } = await ctx.run(postMessage, {
       text: `${copy.emoji} ${copy.headline} — invoice ${step.invoiceId} (${step.outcome})`,
       title: copy.headline,
       context,

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type {
@@ -12,6 +12,7 @@ import type {
  * page at or above the 4 MB boundary limit with guidance to lower the limit.
  */
 export async function listDatasetRowsImpl(
+  ctx: TaskContext,
   input: ListDatasetRowsInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<ListDatasetRowsResult> {

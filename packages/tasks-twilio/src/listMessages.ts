@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_READ_RETRY } from "./retry.js";
 import type { ListMessagesInput, MessagePage } from "./types.js";
@@ -8,6 +8,7 @@ import type { ListMessagesInput, MessagePage } from "./types.js";
  * owns pagination: pass `nextPageToken` back as `pageToken` to advance.
  */
 export async function listMessagesImpl(
+  ctx: TaskContext,
   input: ListMessagesInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<MessagePage> {

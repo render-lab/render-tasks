@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { FindInput, FindResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { FindInput, FindResult } from "./types.js";
  * draft or published version. A read, so replay under STRAPI_RETRY is safe.
  */
 export async function findImpl(
+  ctx: TaskContext,
   input: FindInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<FindResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_NO_RETRY } from "./retry.js";
 import type { CheckVerificationInput, Verification } from "./types.js";
@@ -9,6 +9,7 @@ import type { CheckVerificationInput, Verification } from "./types.js";
  * transient failure must never silently burn a second attempt.
  */
 export async function checkVerificationImpl(
+  ctx: TaskContext,
   input: CheckVerificationInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<Verification> {

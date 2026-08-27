@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_RETRY } from "./retry.js";
 import type { RemoveFlagTargetInput, FeatureFlagDTO } from "./types.js";
@@ -9,6 +9,7 @@ import type { RemoveFlagTargetInput, FeatureFlagDTO } from "./types.js";
  * that are already absent is a no-op, so a retry converges rather than erroring.
  */
 export async function removeFlagTargetImpl(
+  ctx: TaskContext,
   input: RemoveFlagTargetInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

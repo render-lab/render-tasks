@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_NO_RETRY } from "./retry.js";
 import type { CreatePredictionInput, CreatePredictionResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreatePredictionInput, CreatePredictionResult } from "./types.js";
  * getPrediction/awaitPrediction instead.
  */
 export async function createPredictionImpl(
+  ctx: TaskContext,
   input: CreatePredictionInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<CreatePredictionResult> {

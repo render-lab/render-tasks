@@ -1,3 +1,4 @@
+import type { TaskContext } from "@renderinc/sdk/workflows";
 import { step } from "./step.js";
 import type { AgentTool, Json, StepInput, StepResult } from "./types.js";
 
@@ -10,7 +11,11 @@ import type { AgentTool, Json, StepInput, StepResult } from "./types.js";
  */
 export interface ToolBinding {
   spec: AgentTool;
-  run(args: { [k: string]: Json }): Promise<string>;
+  /**
+   * Receives the loop's context so a handler can dispatch a wrapped task with
+   * ctx.run and keep it a durable child run.
+   */
+  run(ctx: TaskContext, args: { [k: string]: Json }): Promise<string>;
 }
 
 /**
@@ -38,10 +43,10 @@ export function registerAgentTool(binding: ToolBinding): void {
 
 /**
  * Default deps used by the wrapped `agent.loop` task in production: the real
- * durable `agent.step` task and the module-global tool registry. `step` is called
- * through a thin wrapper so it stays the wrapped (checkpointed) task, not the impl.
+ * durable `agent.step` task and the module-global tool registry. `step` is dispatched
+ * with ctx.run so it stays the wrapped (checkpointed) task, not the impl.
  */
-export const defaultDeps: AgentDeps = {
-  step: async (input) => step(input),
+export const defaultDeps = (ctx: TaskContext): AgentDeps => ({
+  step: async (input) => ctx.run(step, input),
   tools: toolRegistry,
-};
+});

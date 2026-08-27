@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { afterAll, describe, expect, it } from "vitest";
 import { defaultDeps } from "../src/client.js";
 import { executeImpl } from "../src/execute.js";
@@ -14,11 +15,12 @@ describe.skipIf(!process.env.RUN_LIVE)("pgvector live round trip", () => {
   const table = `vector_live_test_${Date.now()}`;
 
   afterAll(async () => {
-    await executeImpl({ sql: `DROP TABLE IF EXISTS "${table}"` }, defaultDeps);
+    await executeImpl(fakeCtx(), { sql: `DROP TABLE IF EXISTS "${table}"` }, defaultDeps);
   });
 
   it("sets up, upserts, searches (plain + filtered), and deletes (id + filter)", async () => {
     const setupRes = await setupVectorStoreImpl(
+      fakeCtx(),
       { table, dimensions: 4, index: "hnsw" },
       defaultDeps,
     );
@@ -30,7 +32,7 @@ describe.skipIf(!process.env.RUN_LIVE)("pgvector live round trip", () => {
     });
 
     // Re-running setup against the same table/index converges: nothing new created.
-    const rerun = await setupVectorStoreImpl({ table, dimensions: 4, index: "hnsw" }, defaultDeps);
+    const rerun = await setupVectorStoreImpl(fakeCtx(), { table, dimensions: 4, index: "hnsw" }, defaultDeps);
     expect(rerun.tableCreated).toBe(false);
     expect(rerun.indexCreated).toBe(false);
 
@@ -39,12 +41,13 @@ describe.skipIf(!process.env.RUN_LIVE)("pgvector live round trip", () => {
       { id: "row-2", content: "second", metadata: { kind: "b" }, embedding: [0, 1, 0, 0] },
       { id: "row-3", content: "third", metadata: { kind: "b" }, embedding: [0, 0, 1, 0] },
     ];
-    const upsertRes = await upsertVectorsImpl({ table, rows }, defaultDeps);
+    const upsertRes = await upsertVectorsImpl(fakeCtx(), { table, rows }, defaultDeps);
     expect(upsertRes).toEqual({ table, upserted: 3 });
 
     // Query vector nearest row-1 (identical direction) — expect row-1 first,
     // with the highest similarity, in descending similarity order.
     const searchRes = await searchVectorsImpl(
+      fakeCtx(),
       { table, embedding: [1, 0, 0, 0], limit: 10 },
       defaultDeps,
     );
@@ -59,6 +62,7 @@ describe.skipIf(!process.env.RUN_LIVE)("pgvector live round trip", () => {
 
     // Filtered search: only rows whose metadata contains { kind: "b" }.
     const filteredRes = await searchVectorsImpl(
+      fakeCtx(),
       { table, embedding: [1, 0, 0, 0], filter: { kind: "b" } },
       defaultDeps,
     );
@@ -66,17 +70,18 @@ describe.skipIf(!process.env.RUN_LIVE)("pgvector live round trip", () => {
     expect(filteredRes.rows.map((r) => r.id).sort()).toEqual(["row-2", "row-3"]);
 
     // Delete by id.
-    const deleteByIdRes = await deleteVectorsImpl({ table, ids: ["row-1"] }, defaultDeps);
+    const deleteByIdRes = await deleteVectorsImpl(fakeCtx(), { table, ids: ["row-1"] }, defaultDeps);
     expect(deleteByIdRes).toEqual({ table, deleted: 1 });
 
     // Delete by filter — both remaining rows match { kind: "b" }.
     const deleteByFilterRes = await deleteVectorsImpl(
+      fakeCtx(),
       { table, filter: { kind: "b" } },
       defaultDeps,
     );
     expect(deleteByFilterRes.deleted).toBeGreaterThanOrEqual(1);
 
-    const remaining = await searchVectorsImpl({ table, embedding: [1, 0, 0, 0] }, defaultDeps);
+    const remaining = await searchVectorsImpl(fakeCtx(), { table, embedding: [1, 0, 0, 0] }, defaultDeps);
     expect(remaining.rows).toHaveLength(0);
   });
 });

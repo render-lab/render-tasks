@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { DeleteAssetInput, DeleteResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { DeleteAssetInput, DeleteResult } from "./types.js";
  * document, or Sanity rejects the delete.
  */
 export async function deleteAssetImpl(
+  ctx: TaskContext,
   input: DeleteAssetInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<DeleteResult> {

@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
 import type { CreateIssueInput, CreateIssueResult } from "./types.js";
 
 /** Raw implementation of gitlab.createIssue. */
 export async function createIssueImpl(
+  ctx: TaskContext,
   input: CreateIssueInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<CreateIssueResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_LIFECYCLE_RETRY } from "./retry.js";
 import type { CreateSandboxInput, CreateSandboxResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { CreateSandboxInput, CreateSandboxResult } from "./types.js";
  * exists do we create one and return it with `created: true`.
  */
 export async function createSandboxImpl(
+  ctx: TaskContext,
   input: CreateSandboxInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<CreateSandboxResult> {

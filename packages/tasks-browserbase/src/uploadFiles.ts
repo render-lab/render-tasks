@@ -1,5 +1,5 @@
 import { validateByteLimit, MAX_BINARY_BYTES } from "@render-lab/tasks-core";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_NO_RETRY } from "./retry.js";
 import type { UploadFilesInput, UploadFilesResult } from "./types.js";
@@ -25,6 +25,7 @@ function decodeBase64Strict(value: string, name: string): Buffer {
  * counts.
  */
 export async function uploadFilesImpl(
+  ctx: TaskContext,
   input: UploadFilesInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<UploadFilesResult> {

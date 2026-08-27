@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_READ_RETRY } from "./retry.js";
 import type {
@@ -13,6 +13,7 @@ import type {
  * `endOfStream` — not the ticket count — signals the caller to stop.
  */
 export async function incrementalExportTicketsImpl(
+  ctx: TaskContext,
   input: IncrementalExportTicketsInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<IncrementalTicketPage> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { AddFeedbackInput, AddFeedbackResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AddFeedbackInput, AddFeedbackResult } from "./types.js";
  * a `score`, when present, must be in `[0, 1]`.
  */
 export async function addFeedbackImpl(
+  ctx: TaskContext,
   input: AddFeedbackInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<AddFeedbackResult> {

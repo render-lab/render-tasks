@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_NO_RETRY } from "./retry.js";
 import type { CreateContextInput, CreateContextResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { CreateContextInput, CreateContextResult } from "./types.js";
  * the port. Only `contextId` crosses the boundary.
  */
 export async function createContextImpl(
+  ctx: TaskContext,
   input: CreateContextInput = {},
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<CreateContextResult> {

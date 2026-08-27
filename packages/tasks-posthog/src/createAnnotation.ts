@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { AnnotationDTO, CreateAnnotationInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { AnnotationDTO, CreateAnnotationInput } from "./types.js";
  * annotation create can duplicate after an ambiguous timeout.
  */
 export async function createAnnotationImpl(
+  ctx: TaskContext,
   input: CreateAnnotationInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<AnnotationDTO> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_READ_RETRY } from "./retry.js";
 import type { GetFileInput, GetFileResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { GetFileInput, GetFileResult } from "./types.js";
  * and current download URL; transient-retryable (REPLICATE_READ_RETRY).
  */
 export async function getFileImpl(
+  ctx: TaskContext,
   input: GetFileInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<GetFileResult> {

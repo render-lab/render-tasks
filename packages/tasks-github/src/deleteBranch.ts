@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { DeleteBranchInput, DeleteBranchResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteBranchInput, DeleteBranchResult } from "./types.js";
  * so retries and re-runs never fail on their own earlier success.
  */
 export async function deleteBranchImpl(
+  ctx: TaskContext,
   input: DeleteBranchInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<DeleteBranchResult> {

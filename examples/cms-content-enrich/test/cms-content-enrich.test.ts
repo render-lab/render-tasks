@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getDocumentImpl, patchDocumentImpl, type SanityPort } from "@render-lab/tasks-sanity";
 import { summarizeImpl } from "@render-lab/tasks-llm";
@@ -30,7 +31,7 @@ describe("cms-content-enrich composition", () => {
         { _type: "block", children: [{ _type: "span", text: "Each await is a chained run." }] },
       ],
     }));
-    const doc = await getDocumentImpl({ id: cfg.documentId }, {
+    const doc = await getDocumentImpl(fakeCtx(), { id: cfg.documentId }, {
       sanity: { getDocument } as unknown as SanityPort,
     });
     expect(getDocument).toHaveBeenCalledWith("post_1");
@@ -41,6 +42,7 @@ describe("cms-content-enrich composition", () => {
 
     // 2) Summarize with a fake LLM chat port.
     const { summary } = await summarizeImpl(
+      fakeCtx(),
       { text, maxWords: cfg.maxWords },
       { chat: chatReturning("A concise excerpt about durable Render Workflows.") },
     );
@@ -50,6 +52,7 @@ describe("cms-content-enrich composition", () => {
     //    carry the generated summary.
     const patch = vi.fn(async () => ({ _id: "post_1", _type: "post", excerpt: summary }));
     const updated = await patchDocumentImpl(
+      fakeCtx(),
       { id: cfg.documentId, set: { [cfg.summaryField]: summary } },
       { sanity: { patch } as unknown as SanityPort },
     );

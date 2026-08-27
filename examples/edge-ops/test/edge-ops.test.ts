@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import {
   purgeCacheImpl,
@@ -44,15 +45,16 @@ describe("edge-ops composition", () => {
     } as any;
 
     // 1) Purge the whole zone (no specific URLs configured).
-    const purge = await purgeCacheImpl({ everything: true }, deps);
+    const purge = await purgeCacheImpl(fakeCtx(), { everything: true }, deps);
     expect(purge.purged).toBe(true);
     expect(purgeCache).toHaveBeenCalledTimes(1);
     expect(purgeCache.mock.calls[0]![0]).toEqual({ everything: true });
 
     // 2) List current DNS, then upsert the release's record idempotently.
-    const records = await listDnsRecordsImpl({ type: "CNAME", name: hostname }, deps);
+    const records = await listDnsRecordsImpl(fakeCtx(), { type: "CNAME", name: hostname }, deps);
     expect(records).toEqual(existing);
     const record = await dnsUpsertImpl(
+      fakeCtx(),
       { type: "CNAME", name: hostname, content: dnsContent },
       deps,
     );
@@ -62,9 +64,9 @@ describe("edge-ops composition", () => {
     // 3) Stamp the deploy marker into KV, then read it back — same value.
     const key = `deploy:${release}`;
     const marker = deployMarker(release, markedAt);
-    const put = await workersKvPutImpl({ key, value: marker }, deps);
+    const put = await workersKvPutImpl(fakeCtx(), { key, value: marker }, deps);
     expect(put.stored).toBe(true);
-    const got = await workersKvGetImpl({ key }, deps);
+    const got = await workersKvGetImpl(fakeCtx(), { key }, deps);
     expect(got.value).toBe(marker);
     expect(JSON.parse(got.value!)).toEqual({ release, markedAt });
 
@@ -72,6 +74,7 @@ describe("edge-ops composition", () => {
     //    reach the payload.
     const post = vi.fn(async () => true);
     const digest = await postMessageImpl(
+      fakeCtx(),
       {
         text: `Edge release ${release} shipped`,
         markdown: `Release: ${release}\nKV marker: ${key}`,

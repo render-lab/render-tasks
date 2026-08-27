@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { CaptureInput, IngestionResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CaptureInput, IngestionResult } from "./types.js";
  * deduplicates, so a retried attempt could double-count.
  */
 export async function captureImpl(
+  ctx: TaskContext,
   input: CaptureInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<IngestionResult> {

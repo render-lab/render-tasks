@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HubspotDeps } from "./client.js";
 import { HUBSPOT_RETRY } from "./retry.js";
 import type { LogActivityInput, LogActivityResult } from "./types.js";
 
 /** Raw implementation of hubspot.logActivity. */
 export async function logActivityImpl(
+  ctx: TaskContext,
   input: LogActivityInput,
   deps: HubspotDeps = defaultDeps,
 ): Promise<LogActivityResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_NO_RETRY } from "./retry.js";
 import type { ScheduleFlagChangeInput, ScheduledChangeDTO } from "./types.js";
@@ -15,6 +15,7 @@ const RFC_3339 =
  * Enterprise plan.)
  */
 export async function scheduleFlagChangeImpl(
+  ctx: TaskContext,
   input: ScheduleFlagChangeInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<ScheduledChangeDTO> {

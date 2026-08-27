@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { FindMediaInput, MediaFile } from "./types.js";
@@ -8,6 +8,7 @@ import type { FindMediaInput, MediaFile } from "./types.js";
  * qs-style filters/sort/pagination. A read, so replay under STRAPI_RETRY is safe.
  */
 export async function findMediaImpl(
+  ctx: TaskContext,
   input: FindMediaInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<MediaFile[]> {

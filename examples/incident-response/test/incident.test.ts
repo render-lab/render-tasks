@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listNewErrorsImpl, type SentryIssue } from "@render-lab/tasks-sentry";
 import { classifyImpl } from "@render-lab/tasks-llm";
@@ -38,6 +39,7 @@ describe("incident-response composition", () => {
     // 1) List errors from a fake Sentry port; query/limit must reach the port.
     const listIssues = vi.fn(async () => [criticalError]);
     const errors = await listNewErrorsImpl(
+      fakeCtx(),
       { project: "backend", limit: 10 },
       { sentry: { listIssues } } as any,
     );
@@ -47,6 +49,7 @@ describe("incident-response composition", () => {
 
     // 2) Classify severity with a fake LLM chat.
     const classified = await classifyImpl(
+      fakeCtx(),
       { text: errors[0]!.title, labels: DEFAULT_LABELS, maxLabels: 1 },
       { chat: chatReturning('{"labels":["critical"],"reasoning":"unhandled type error in request handler"}') },
     );
@@ -57,6 +60,7 @@ describe("incident-response composition", () => {
     // 3) File a Jira issue with a fake Jira port; the browse url is built from the key.
     const createIssue = vi.fn(async () => ({ id: "10001", key: "OPS-7" }));
     const issue = await createIssueImpl(
+      fakeCtx(),
       {
         projectKey: "OPS",
         summary: `[${severity}] ${errors[0]!.title}`,
@@ -71,6 +75,7 @@ describe("incident-response composition", () => {
     // 4) Page PagerDuty; the Sentry shortId becomes the dedup key + severity flows through.
     const enqueue = vi.fn(async () => ({ dedupKey: errors[0]!.shortId, status: "success" }));
     const event = await triggerImpl(
+      fakeCtx(),
       { summary: issue.key, source: "sentry", severity, dedupKey: errors[0]!.shortId },
       { pagerduty: { enqueue } } as any,
     );
@@ -84,6 +89,7 @@ describe("incident-response composition", () => {
     //    reach the payload.
     const post = vi.fn(async () => true);
     await postMessageImpl(
+      fakeCtx(),
       {
         text: `Sentry incidents - backend (1)`,
         markdown: `- ${issue.key} (${severity}, paged) ${issue.url}`,

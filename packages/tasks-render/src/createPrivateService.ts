@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { PROVISION_RETRY } from "./retry.js";
@@ -19,6 +19,7 @@ import {
  * initial deploy until `live`.
  */
 export async function createPrivateServiceImpl(
+  ctx: TaskContext,
   input: CreatePrivateServiceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<CreatePrivateServiceResult> {

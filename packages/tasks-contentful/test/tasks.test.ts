@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getEntriesImpl } from "../src/getEntries.js";
 import { getEntryImpl } from "../src/getEntry.js";
@@ -70,6 +71,7 @@ describe("getEntriesImpl", () => {
   it("queries the delivery API", async () => {
     const getEntries = vi.fn(async () => ({ items: [entry], total: 1, skip: 0, limit: 100 }));
     const res = await getEntriesImpl(
+      fakeCtx(),
       { query: { content_type: "post" } },
       { contentful: port({ getEntries }) },
     );
@@ -80,11 +82,11 @@ describe("getEntriesImpl", () => {
 
 describe("getEntryImpl", () => {
   it("reads a single entry with its version", async () => {
-    const res = await getEntryImpl({ id: "e1" }, { contentful: port() });
+    const res = await getEntryImpl(fakeCtx(), { id: "e1" }, { contentful: port() });
     expect(res.version).toBe(3);
   });
   it("rejects an empty id", async () => {
-    await expect(getEntryImpl({ id: "" }, { contentful: port() })).rejects.toThrow(/nonempty id/);
+    await expect(getEntryImpl(fakeCtx(), { id: "" }, { contentful: port() })).rejects.toThrow(/nonempty id/);
   });
 });
 
@@ -92,6 +94,7 @@ describe("createEntryImpl", () => {
   it("creates with the content type and fields", async () => {
     const createEntry = vi.fn(async () => entry);
     await createEntryImpl(
+      fakeCtx(),
       { contentType: "post", fields: { title: { "en-US": "Hi" } } },
       { contentful: port({ createEntry }) },
     );
@@ -102,7 +105,7 @@ describe("createEntryImpl", () => {
   });
   it("requires a content type", async () => {
     await expect(
-      createEntryImpl({ contentType: "  ", fields: {} }, { contentful: port() }),
+      createEntryImpl(fakeCtx(), { contentType: "  ", fields: {} }, { contentful: port() }),
     ).rejects.toThrow(/contentType/);
   });
 });
@@ -111,6 +114,7 @@ describe("updateEntryImpl", () => {
   it("passes the version for optimistic concurrency", async () => {
     const updateEntry = vi.fn(async () => ({ ...entry, version: 4 }));
     const res = await updateEntryImpl(
+      fakeCtx(),
       { id: "e1", version: 3, fields: { title: { "en-US": "New" } } },
       { contentful: port({ updateEntry }) },
     );
@@ -125,11 +129,11 @@ describe("updateEntryImpl", () => {
 
 describe("publishEntryImpl / unpublishEntryImpl", () => {
   it("publishes at a known version", async () => {
-    const res = await publishEntryImpl({ id: "e1", version: 3 }, { contentful: port() });
+    const res = await publishEntryImpl(fakeCtx(), { id: "e1", version: 3 }, { contentful: port() });
     expect(res.publishedVersion).toBe(3);
   });
   it("unpublishes at a known version", async () => {
-    const res = await unpublishEntryImpl({ id: "e1", version: 3 }, { contentful: port() });
+    const res = await unpublishEntryImpl(fakeCtx(), { id: "e1", version: 3 }, { contentful: port() });
     expect(res.publishedVersion).toBeNull();
   });
 });
@@ -137,7 +141,7 @@ describe("publishEntryImpl / unpublishEntryImpl", () => {
 describe("deleteEntryImpl", () => {
   it("deletes and echoes the id", async () => {
     const deleteEntry = vi.fn(async () => {});
-    const res = await deleteEntryImpl({ id: "e1" }, { contentful: port({ deleteEntry }) });
+    const res = await deleteEntryImpl(fakeCtx(), { id: "e1" }, { contentful: port({ deleteEntry }) });
     expect(deleteEntry).toHaveBeenCalledWith("e1");
     expect(res).toEqual({ id: "e1", deleted: true });
   });
@@ -145,7 +149,7 @@ describe("deleteEntryImpl", () => {
 
 describe("getAssetsImpl", () => {
   it("queries the delivery API for assets", async () => {
-    const res = await getAssetsImpl({}, { contentful: port() });
+    const res = await getAssetsImpl(fakeCtx(), {}, { contentful: port() });
     expect(res.items).toEqual([asset]);
   });
 });
@@ -154,6 +158,7 @@ describe("createAssetImpl", () => {
   it("creates and processes an asset", async () => {
     const createAsset = vi.fn(async () => asset);
     const res = await createAssetImpl(
+      fakeCtx(),
       {
         fields: {
           title: { "en-US": "Logo" },
@@ -167,21 +172,21 @@ describe("createAssetImpl", () => {
   });
   it("requires a locale-keyed file field", async () => {
     await expect(
-      createAssetImpl({ fields: { title: { "en-US": "no file" } } }, { contentful: port() }),
+      createAssetImpl(fakeCtx(), { fields: { title: { "en-US": "no file" } } }, { contentful: port() }),
     ).rejects.toThrow(/fields\.file/);
   });
 });
 
 describe("publishAssetImpl", () => {
   it("publishes an asset at a known version", async () => {
-    const res = await publishAssetImpl({ id: "a1", version: 2 }, { contentful: port() });
+    const res = await publishAssetImpl(fakeCtx(), { id: "a1", version: 2 }, { contentful: port() });
     expect(res.publishedVersion).toBe(2);
   });
 });
 
 describe("getContentTypesImpl", () => {
   it("lists the content model", async () => {
-    const res = await getContentTypesImpl({}, { contentful: port() });
+    const res = await getContentTypesImpl(fakeCtx(), {}, { contentful: port() });
     expect(res.items[0]!.id).toBe("post");
   });
 });

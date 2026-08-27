@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { queryImpl } from "../src/query.js";
 import { getDocumentImpl } from "../src/getDocument.js";
@@ -45,6 +46,7 @@ describe("queryImpl", () => {
   it("runs a GROQ query with params and wraps the result", async () => {
     const query = vi.fn(async () => [doc]);
     const res = await queryImpl(
+      fakeCtx(),
       { query: "*[_type == $t]", params: { t: "post" } },
       { sanity: port({ query }) },
     );
@@ -54,18 +56,19 @@ describe("queryImpl", () => {
 
   it("defaults params to an empty object", async () => {
     const query = vi.fn(async () => []);
-    await queryImpl({ query: "*[_type == 'post']" }, { sanity: port({ query }) });
+    await queryImpl(fakeCtx(), { query: "*[_type == 'post']" }, { sanity: port({ query }) });
     expect(query).toHaveBeenCalledWith("*[_type == 'post']", {});
   });
 });
 
 describe("getDocumentImpl", () => {
   it("returns the document", async () => {
-    const res = await getDocumentImpl({ id: "post_1" }, { sanity: port() });
+    const res = await getDocumentImpl(fakeCtx(), { id: "post_1" }, { sanity: port() });
     expect(res).toEqual(doc);
   });
   it("returns null when absent", async () => {
     const res = await getDocumentImpl(
+      fakeCtx(),
       { id: "missing" },
       { sanity: port({ getDocument: vi.fn(async () => null) }) },
     );
@@ -77,6 +80,7 @@ describe("getDocumentsImpl", () => {
   it("batch-fetches and preserves order with null gaps", async () => {
     const getDocuments = vi.fn(async () => [doc, null]);
     const res = await getDocumentsImpl(
+      fakeCtx(),
       { ids: ["post_1", "missing"] },
       { sanity: port({ getDocuments }) },
     );
@@ -84,7 +88,7 @@ describe("getDocumentsImpl", () => {
     expect(res).toEqual({ documents: [doc, null] });
   });
   it("rejects an empty id list", async () => {
-    await expect(getDocumentsImpl({ ids: [] }, { sanity: port() })).rejects.toThrow(
+    await expect(getDocumentsImpl(fakeCtx(), { ids: [] }, { sanity: port() })).rejects.toThrow(
       /at least one id/,
     );
   });
@@ -94,6 +98,7 @@ describe("createDocumentImpl", () => {
   it("defaults to createOrReplace", async () => {
     const create = vi.fn(async () => doc);
     await createDocumentImpl(
+      fakeCtx(),
       { document: { _type: "post", title: "Hi" } },
       { sanity: port({ create }) },
     );
@@ -103,6 +108,7 @@ describe("createDocumentImpl", () => {
   it("passes an explicit mode through", async () => {
     const create = vi.fn(async () => doc);
     await createDocumentImpl(
+      fakeCtx(),
       { document: { _id: "x", _type: "post" }, mode: "createIfNotExists" },
       { sanity: port({ create }) },
     );
@@ -111,13 +117,14 @@ describe("createDocumentImpl", () => {
 
   it("requires _type", async () => {
     await expect(
-      createDocumentImpl({ document: { title: "no type" } }, { sanity: port() }),
+      createDocumentImpl(fakeCtx(), { document: { title: "no type" } }, { sanity: port() }),
     ).rejects.toThrow(/_type/);
   });
 
   it("requires a caller _id for bare create mode", async () => {
     await expect(
       createDocumentImpl(
+        fakeCtx(),
         { document: { _type: "post" }, mode: "create" },
         { sanity: port() },
       ),
@@ -129,6 +136,7 @@ describe("patchDocumentImpl", () => {
   it("delegates the patch input to the port", async () => {
     const patch = vi.fn(async () => doc);
     await patchDocumentImpl(
+      fakeCtx(),
       { id: "post_1", set: { title: "New" } },
       { sanity: port({ patch }) },
     );
@@ -136,7 +144,7 @@ describe("patchDocumentImpl", () => {
   });
 
   it("rejects an empty patch", async () => {
-    await expect(patchDocumentImpl({ id: "post_1" }, { sanity: port() })).rejects.toThrow(
+    await expect(patchDocumentImpl(fakeCtx(), { id: "post_1" }, { sanity: port() })).rejects.toThrow(
       /at least one/,
     );
   });
@@ -144,7 +152,7 @@ describe("patchDocumentImpl", () => {
 
 describe("deleteDocumentImpl", () => {
   it("returns the deleted ids", async () => {
-    const res = await deleteDocumentImpl({ id: "post_1" }, { sanity: port() });
+    const res = await deleteDocumentImpl(fakeCtx(), { id: "post_1" }, { sanity: port() });
     expect(res).toEqual({ deletedIds: ["post_1"] });
   });
 });
@@ -153,6 +161,7 @@ describe("deleteByQueryImpl", () => {
   it("deletes matching documents", async () => {
     const deleteByQuery = vi.fn(async () => ["post_1", "post_2"]);
     const res = await deleteByQueryImpl(
+      fakeCtx(),
       { query: "*[_type == 'draft']" },
       { sanity: port({ deleteByQuery }) },
     );
@@ -160,7 +169,7 @@ describe("deleteByQueryImpl", () => {
     expect(res).toEqual({ deletedIds: ["post_1", "post_2"] });
   });
   it("rejects an empty query", async () => {
-    await expect(deleteByQueryImpl({ query: "  " }, { sanity: port() })).rejects.toThrow(
+    await expect(deleteByQueryImpl(fakeCtx(), { query: "  " }, { sanity: port() })).rejects.toThrow(
       /nonempty/,
     );
   });
@@ -169,12 +178,12 @@ describe("deleteByQueryImpl", () => {
 describe("mutateImpl", () => {
   it("submits mutations and returns the transaction result", async () => {
     const mutations = [{ createOrReplace: { _id: "post_1", _type: "post" } }];
-    const res = await mutateImpl({ mutations }, { sanity: port() });
+    const res = await mutateImpl(fakeCtx(), { mutations }, { sanity: port() });
     expect(res.transactionId).toBe("txn_1");
     expect(res.results).toEqual([{ id: "post_1", operation: "create" }]);
   });
   it("rejects an empty mutation list", async () => {
-    await expect(mutateImpl({ mutations: [] }, { sanity: port() })).rejects.toThrow(
+    await expect(mutateImpl(fakeCtx(), { mutations: [] }, { sanity: port() })).rejects.toThrow(
       /at least one mutation/,
     );
   });
@@ -185,6 +194,7 @@ describe("uploadAssetImpl", () => {
     const uploadAsset = vi.fn(async () => asset);
     const base64 = Buffer.from("hello").toString("base64");
     const res = await uploadAssetImpl(
+      fakeCtx(),
       { assetType: "image", base64, contentType: "image/png", filename: "logo.png" },
       { sanity: port({ uploadAsset }) },
     );
@@ -200,6 +210,7 @@ describe("uploadAssetImpl", () => {
 describe("deleteAssetImpl", () => {
   it("returns the deleted asset id", async () => {
     const res = await deleteAssetImpl(
+      fakeCtx(),
       { id: "image-abc-200x200-png" },
       { sanity: port() },
     );

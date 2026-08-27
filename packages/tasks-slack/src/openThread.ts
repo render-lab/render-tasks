@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { OpenThreadInput, ThreadRef } from "./types.js";
 
 /** Raw implementation of slack.openThread. */
 export async function openThreadImpl(
+  ctx: TaskContext,
   input: OpenThreadInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ThreadRef> {

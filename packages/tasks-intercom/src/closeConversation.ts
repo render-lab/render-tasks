@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type IntercomDeps } from "./client.js";
 import { INTERCOM_RETRY } from "./retry.js";
 import type { CloseConversationInput, Conversation } from "./types.js";
 
 /** Raw implementation of intercom.closeConversation. */
 export async function closeConversationImpl(
+  ctx: TaskContext,
   input: CloseConversationInput,
   deps: IntercomDeps = defaultDeps,
 ): Promise<Conversation> {

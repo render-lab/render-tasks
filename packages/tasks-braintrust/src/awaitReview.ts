@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_REVIEW_RETRY } from "./retry.js";
@@ -14,6 +14,7 @@ import type { AwaitReviewInput, ReviewProgressDTO } from "./types.js";
  * `minimumReviewed` is set, at least that many rows have been reviewed.
  */
 export async function awaitReviewImpl(
+  ctx: TaskContext,
   input: AwaitReviewInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<ReviewProgressDTO> {

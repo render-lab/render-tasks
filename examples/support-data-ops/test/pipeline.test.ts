@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { classifyImpl } from "@render-lab/tasks-llm";
 import { incrementalExportTicketsImpl } from "@render-lab/tasks-zendesk";
@@ -98,7 +99,7 @@ function makeFakes(page: IncrementalTicketPage = PAGE): Fakes {
     zendesk: { incrementalExportTickets: zendeskExport },
   } as unknown as ZendeskDeps;
 
-  const classifySpy = vi.fn((input: ClassifyInput) => classifyImpl(input, { chat }));
+  const classifySpy = vi.fn((input: ClassifyInput) => classifyImpl(fakeCtx(), input, { chat }));
 
   const salesforceUpsert = vi.fn(async (input: UpsertRecordInput) => ({
     id: `sf-${input.externalId}`,
@@ -136,11 +137,11 @@ function makeFakes(page: IncrementalTicketPage = PAGE): Fakes {
   } as unknown as TwilioDeps;
 
   const operations: SupportDataOpsOperations = {
-    exportTickets: (input) => incrementalExportTicketsImpl(input, zendeskDeps),
+    exportTickets: (input) => incrementalExportTicketsImpl(fakeCtx(), input, zendeskDeps),
     classify: (input) => classifySpy(input),
-    upsertSalesforce: (input) => upsertRecordImpl(input, salesforceDeps),
-    insertSnowflake: (input) => insertRowsImpl(input, snowflakeDeps),
-    sendTwilio: (input) => sendMessageImpl(input, twilioDeps),
+    upsertSalesforce: (input) => upsertRecordImpl(fakeCtx(), input, salesforceDeps),
+    insertSnowflake: (input) => insertRowsImpl(fakeCtx(), input, snowflakeDeps),
+    sendTwilio: (input) => sendMessageImpl(fakeCtx(), input, twilioDeps),
   };
 
   return {
@@ -208,7 +209,7 @@ describe("runSupportDataOps composition", () => {
 
   it("classifies, upserts, warehouses, and alerts only urgent tickets", async () => {
     const f = makeFakes();
-    const result = await runSupportDataOps(input, f.operations);
+    const result = await runSupportDataOps(fakeCtx(), input, f.operations);
 
     // Zendesk read once with the start-time page.
     expect(f.zendeskExport).toHaveBeenCalledTimes(1);
@@ -265,9 +266,9 @@ describe("runSupportDataOps composition", () => {
 
   it("reuses the run ID as the stable external key on replay", async () => {
     const first = makeFakes();
-    await runSupportDataOps(input, first.operations);
+    await runSupportDataOps(fakeCtx(), input, first.operations);
     const second = makeFakes();
-    await runSupportDataOps(input, second.operations);
+    await runSupportDataOps(fakeCtx(), input, second.operations);
 
     const firstExternal = (
       first.salesforceUpsert.mock.calls.map(
@@ -289,7 +290,7 @@ describe("runSupportDataOps composition", () => {
 
   it("maps the fake urgent and normal labels to matching urgency", async () => {
     const f = makeFakes();
-    const result = await runSupportDataOps(input, f.operations);
+    const result = await runSupportDataOps(fakeCtx(), input, f.operations);
     expect(result.processed.map((p) => p.urgency)).toEqual(["urgent", "normal"]);
   });
 
@@ -310,7 +311,7 @@ describe("runSupportDataOps composition", () => {
         model: "fake/model",
       }),
     };
-    await expect(runSupportDataOps(input, operations)).rejects.toThrow(
+    await expect(runSupportDataOps(fakeCtx(), input, operations)).rejects.toThrow(
       "Support classification returned no single urgency label",
     );
   });
@@ -318,6 +319,7 @@ describe("runSupportDataOps composition", () => {
   it("skips Twilio when no alert destination is configured", async () => {
     const f = makeFakes();
     const result = await runSupportDataOps(
+      fakeCtx(),
       { runId: RUN_ID, startTime: 1_752_393_600 },
       f.operations,
     );

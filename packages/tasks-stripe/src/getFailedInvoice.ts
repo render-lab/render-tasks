@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { GetFailedInvoiceInput, InvoiceDTO } from "./types.js";
@@ -9,6 +9,7 @@ import type { GetFailedInvoiceInput, InvoiceDTO } from "./types.js";
  * this is a plain reader so it never surprises consumers by filtering.
  */
 export async function getFailedInvoiceImpl(
+  ctx: TaskContext,
   input: GetFailedInvoiceInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<InvoiceDTO> {

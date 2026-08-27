@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { upsertVectorsImpl } from "../src/upsertVectors.js";
 import type { PostgresDeps, PostgresPort } from "../src/client.js";
@@ -20,6 +21,7 @@ describe("upsertVectorsImpl", () => {
       rowCounts: stmts.map(() => 1),
     }));
     const res = await upsertVectorsImpl(
+      fakeCtx(),
       {
         table: "docs",
         rows: [
@@ -41,7 +43,7 @@ describe("upsertVectorsImpl", () => {
 
   it("returns 0 without touching the DB for empty rows", async () => {
     const batch = vi.fn();
-    const res = await upsertVectorsImpl({ table: "docs", rows: [] }, fakeDeps({ batch }));
+    const res = await upsertVectorsImpl(fakeCtx(), { table: "docs", rows: [] }, fakeDeps({ batch }));
     expect(res).toEqual({ table: "docs", upserted: 0 });
     expect(batch).not.toHaveBeenCalled();
   });
@@ -52,6 +54,7 @@ describe("upsertVectorsImpl", () => {
       const batch = vi.fn();
       await expect(
         upsertVectorsImpl(
+          fakeCtx(),
           { table: "docs", rows: [{ id: "a", embedding: [1] }, { id: "b", embedding: bad as number[] }] },
           fakeDeps({ batch }),
         ),

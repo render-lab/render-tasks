@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createPredictionImpl } from "../src/createPrediction.js";
 import { getPredictionImpl } from "../src/getPrediction.js";
@@ -99,20 +100,21 @@ describe("replicate prediction lifecycle", () => {
       webhookEvents: ["completed" as const],
     };
     await expect(
-      createPredictionImpl(input, fakeDeps({ createPrediction })),
+      createPredictionImpl(fakeCtx(), input, fakeDeps({ createPrediction })),
     ).resolves.toEqual({ prediction: prediction("starting") });
     expect(createPrediction).toHaveBeenCalledWith(input);
   });
 
   it("getPrediction reads by id", async () => {
     const getPrediction = vi.fn(async () => prediction("processing"));
-    const result = await getPredictionImpl({ predictionId: "pred_1" }, fakeDeps({ getPrediction }));
+    const result = await getPredictionImpl(fakeCtx(), { predictionId: "pred_1" }, fakeDeps({ getPrediction }));
     expect(result.prediction.status).toBe("processing");
     expect(getPrediction).toHaveBeenCalledWith("pred_1");
   });
 
   it("awaitPrediction returns only for succeeded", async () => {
     const result = await awaitPredictionImpl(
+      fakeCtx(),
       { predictionId: "pred_1" },
       fakeDeps({ getPrediction: vi.fn(async () => prediction("succeeded")) }),
     );
@@ -122,12 +124,14 @@ describe("replicate prediction lifecycle", () => {
   it("awaitPrediction re-polls while running", async () => {
     await expect(
       awaitPredictionImpl(
+        fakeCtx(),
         { predictionId: "pred_1" },
         fakeDeps({ getPrediction: vi.fn(async () => prediction("processing")) }),
       ),
     ).rejects.toThrow(/still running/);
     await expect(
       awaitPredictionImpl(
+        fakeCtx(),
         { predictionId: "pred_1" },
         fakeDeps({ getPrediction: vi.fn(async () => prediction("starting")) }),
       ),
@@ -137,12 +141,14 @@ describe("replicate prediction lifecycle", () => {
   it("awaitPrediction throws a terminal error for failed and canceled", async () => {
     await expect(
       awaitPredictionImpl(
+        fakeCtx(),
         { predictionId: "pred_1" },
         fakeDeps({ getPrediction: vi.fn(async () => prediction("failed")) }),
       ),
     ).rejects.toThrow(/failed: boom/);
     await expect(
       awaitPredictionImpl(
+        fakeCtx(),
         { predictionId: "pred_1" },
         fakeDeps({ getPrediction: vi.fn(async () => prediction("canceled")) }),
       ),
@@ -152,6 +158,7 @@ describe("replicate prediction lifecycle", () => {
   it("cancelPrediction delegates and returns the terminal object", async () => {
     const cancelPrediction = vi.fn(async () => prediction("canceled"));
     const result = await cancelPredictionImpl(
+      fakeCtx(),
       { predictionId: "pred_1" },
       fakeDeps({ cancelPrediction }),
     );
@@ -174,14 +181,14 @@ describe("replicate training lifecycle", () => {
       webhookUrl: "https://hook",
     };
     await expect(
-      createTrainingImpl(input, fakeDeps({ createTraining })),
+      createTrainingImpl(fakeCtx(), input, fakeDeps({ createTraining })),
     ).resolves.toEqual({ training: training("starting") });
     expect(createTraining).toHaveBeenCalledWith(input);
   });
 
   it("getTraining reads by id", async () => {
     const getTraining = vi.fn(async () => training("processing"));
-    const result = await getTrainingImpl({ trainingId: "train_1" }, fakeDeps({ getTraining }));
+    const result = await getTrainingImpl(fakeCtx(), { trainingId: "train_1" }, fakeDeps({ getTraining }));
     expect(result.training.status).toBe("processing");
     expect(getTraining).toHaveBeenCalledWith("train_1");
   });
@@ -189,24 +196,28 @@ describe("replicate training lifecycle", () => {
   it("awaitTraining returns only for succeeded and re-polls / fails otherwise", async () => {
     await expect(
       awaitTrainingImpl(
+        fakeCtx(),
         { trainingId: "train_1" },
         fakeDeps({ getTraining: vi.fn(async () => training("succeeded")) }),
       ),
     ).resolves.toEqual({ training: training("succeeded") });
     await expect(
       awaitTrainingImpl(
+        fakeCtx(),
         { trainingId: "train_1" },
         fakeDeps({ getTraining: vi.fn(async () => training("processing")) }),
       ),
     ).rejects.toThrow(/still running/);
     await expect(
       awaitTrainingImpl(
+        fakeCtx(),
         { trainingId: "train_1" },
         fakeDeps({ getTraining: vi.fn(async () => training("failed")) }),
       ),
     ).rejects.toThrow(/failed: boom/);
     await expect(
       awaitTrainingImpl(
+        fakeCtx(),
         { trainingId: "train_1" },
         fakeDeps({ getTraining: vi.fn(async () => training("canceled")) }),
       ),
@@ -216,6 +227,7 @@ describe("replicate training lifecycle", () => {
   it("cancelTraining delegates and returns the terminal object", async () => {
     const cancelTraining = vi.fn(async () => training("canceled"));
     const result = await cancelTrainingImpl(
+      fakeCtx(),
       { trainingId: "train_1" },
       fakeDeps({ cancelTraining }),
     );
@@ -234,13 +246,13 @@ describe("replicate files and model", () => {
       name: "in.png",
       maxSourceBytes: 1024,
     };
-    await expect(uploadFileImpl(input, fakeDeps({ uploadFile }))).resolves.toEqual({ file });
+    await expect(uploadFileImpl(fakeCtx(), input, fakeDeps({ uploadFile }))).resolves.toEqual({ file });
     expect(uploadFile).toHaveBeenCalledWith(input);
   });
 
   it("getFile reads by id", async () => {
     const getFile = vi.fn(async () => file);
-    await expect(getFileImpl({ fileId: "file_1" }, fakeDeps({ getFile }))).resolves.toEqual({
+    await expect(getFileImpl(fakeCtx(), { fileId: "file_1" }, fakeDeps({ getFile }))).resolves.toEqual({
       file,
     });
     expect(getFile).toHaveBeenCalledWith("file_1");
@@ -249,11 +261,11 @@ describe("replicate files and model", () => {
   it("deleteFile returns a normalized deleted marker and repeats idempotently", async () => {
     const deleteFile = vi.fn(async () => undefined);
     const deps = fakeDeps({ deleteFile });
-    await expect(deleteFileImpl({ fileId: "file_1" }, deps)).resolves.toEqual({
+    await expect(deleteFileImpl(fakeCtx(), { fileId: "file_1" }, deps)).resolves.toEqual({
       fileId: "file_1",
       deleted: true,
     });
-    await expect(deleteFileImpl({ fileId: "file_1" }, deps)).resolves.toEqual({
+    await expect(deleteFileImpl(fakeCtx(), { fileId: "file_1" }, deps)).resolves.toEqual({
       fileId: "file_1",
       deleted: true,
     });
@@ -262,7 +274,7 @@ describe("replicate files and model", () => {
 
   it("getModel reads by owner and name", async () => {
     const getModel = vi.fn(async () => model);
-    await expect(getModelImpl({ owner: "stability-ai", name: "sdxl" }, fakeDeps({ getModel })))
+    await expect(getModelImpl(fakeCtx(), { owner: "stability-ai", name: "sdxl" }, fakeDeps({ getModel })))
       .resolves.toEqual({ model });
     expect(getModel).toHaveBeenCalledWith("stability-ai", "sdxl");
   });

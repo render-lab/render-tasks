@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { E2BDeps, E2BPort, SandboxDTO } from "../src/index.js";
 import {
@@ -56,7 +57,7 @@ function fakeDeps(over: Partial<E2BPort> = {}): E2BDeps {
 describe("createSandbox", () => {
   it("rejects a blank idempotency key", async () => {
     await expect(
-      createSandboxImpl({ idempotencyKey: "  " }, fakeDeps()),
+      createSandboxImpl(fakeCtx(), { idempotencyKey: "  " }, fakeDeps()),
     ).rejects.toThrow(/idempotencyKey/);
   });
 
@@ -65,6 +66,7 @@ describe("createSandbox", () => {
     const findSandbox = vi.fn(async () => existing);
     const createSandbox = vi.fn();
     const result = await createSandboxImpl(
+      fakeCtx(),
       { idempotencyKey: "job-42", template: "code-interpreter-v1" },
       fakeDeps({ findSandbox, createSandbox: createSandbox as never }),
     );
@@ -77,6 +79,7 @@ describe("createSandbox", () => {
     const findSandbox = vi.fn(async () => null);
     const createSandbox = vi.fn(async () => created);
     const result = await createSandboxImpl(
+      fakeCtx(),
       { idempotencyKey: "job-9" },
       fakeDeps({ findSandbox, createSandbox }),
     );
@@ -89,6 +92,7 @@ describe("getSandbox", () => {
   it("returns the mapped JSON DTO", async () => {
     const dto = sandbox();
     const result = await getSandboxImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1" },
       fakeDeps({ getSandbox: async () => dto }),
     );
@@ -100,6 +104,7 @@ describe("pause / resume / kill", () => {
   it("normalizes an already-paused sandbox to changed: false and forwards keepMemory", async () => {
     const pauseSandbox = vi.fn(async () => false);
     const result = await pauseSandboxImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", keepMemory: false },
       fakeDeps({ pauseSandbox }),
     );
@@ -109,13 +114,14 @@ describe("pause / resume / kill", () => {
 
   it("defaults keepMemory to true when unset", async () => {
     const pauseSandbox = vi.fn(async () => true);
-    await pauseSandboxImpl({ sandboxId: "sbx_1" }, fakeDeps({ pauseSandbox }));
+    await pauseSandboxImpl(fakeCtx(), { sandboxId: "sbx_1" }, fakeDeps({ pauseSandbox }));
     expect(pauseSandbox).toHaveBeenCalledWith("sbx_1", true);
   });
 
   it("resume reconnects and reports running / changed", async () => {
     const resumeSandbox = vi.fn(async () => undefined);
     const result = await resumeSandboxImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1" },
       fakeDeps({ resumeSandbox }),
     );
@@ -125,6 +131,7 @@ describe("pause / resume / kill", () => {
 
   it("normalizes a not-found kill to changed: false", async () => {
     const result = await killSandboxImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1" },
       fakeDeps({ killSandbox: async () => false }),
     );
@@ -136,6 +143,7 @@ describe("runCommand", () => {
   it("delegates once and truncates stdout / stderr independently", async () => {
     const runCommand = vi.fn(async () => ({ exitCode: 0, stdout: "hello", stderr: "world!!" }));
     const result = await runCommandImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", command: "echo hi", maxOutputBytes: 3 },
       fakeDeps({ runCommand }),
     );
@@ -171,6 +179,7 @@ describe("runCode", () => {
       error: { name: "ValueError", value: "bad", traceback: "trace" },
     }));
     const result = await runCodeImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", code: "print(1)" },
       fakeDeps({ runCode }),
     );
@@ -214,6 +223,7 @@ describe("runCode", () => {
     }));
     await expect(
       runCodeImpl(
+        fakeCtx(),
         { sandboxId: "sbx_1", code: "plot()", maxArtifactBytes: 8 },
         fakeDeps({ runCode }),
       ),
@@ -228,6 +238,7 @@ describe("writeFiles", () => {
       { path: "/b.bin", byteCount: 5 },
     ]);
     const result = await writeFilesImpl(
+      fakeCtx(),
       {
         sandboxId: "sbx_1",
         files: [
@@ -251,6 +262,7 @@ describe("writeFiles", () => {
     const writeFiles = vi.fn();
     await expect(
       writeFilesImpl(
+        fakeCtx(),
         {
           sandboxId: "sbx_1",
           files: [
@@ -268,6 +280,7 @@ describe("writeFiles", () => {
     const writeFiles = vi.fn();
     await expect(
       writeFilesImpl(
+        fakeCtx(),
         {
           sandboxId: "sbx_1",
           maxTotalBytes: 4,
@@ -285,6 +298,7 @@ describe("readFile", () => {
     const readFile = vi.fn();
     await expect(
       readFileImpl(
+        fakeCtx(),
         { sandboxId: "sbx_1", path: "/tmp/large.bin", maxBytes: 8 },
         fakeDeps({
           readFileInfo: async () => ({ size: 9 }),
@@ -297,6 +311,7 @@ describe("readFile", () => {
 
   it("reads a within-limit file as utf8 and reports truncated: false", async () => {
     const result = await readFileImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", path: "/tmp/ok.txt" },
       fakeDeps({
         readFileInfo: async () => ({ size: 3 }),
@@ -325,6 +340,7 @@ describe("listFiles", () => {
       size: 1,
     }));
     const result = await listFilesImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", path: "/", limit: 2 },
       fakeDeps({ listFiles: async () => entries }),
     );
@@ -335,6 +351,7 @@ describe("listFiles", () => {
   it("caps limit at 1,000", async () => {
     const listFiles = vi.fn(async () => []);
     const result = await listFilesImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", path: "/", limit: 5_000 },
       fakeDeps({ listFiles }),
     );
@@ -352,6 +369,7 @@ describe("getSandboxLogs", () => {
       cursor: 7,
     }));
     const result = await getSandboxLogsImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", limit: 5_000 },
       fakeDeps({ getSandboxLogs }),
     );
@@ -368,6 +386,7 @@ describe("getSandboxLogs", () => {
       cursor: null,
     }));
     const result = await getSandboxLogsImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", limit: 1, maxBytes: 5 },
       fakeDeps({ getSandboxLogs }),
     );
@@ -398,6 +417,7 @@ describe("getSandboxMetrics", () => {
       point("2026-07-13T10:00:01Z"),
     ]);
     const result = await getSandboxMetricsImpl(
+      fakeCtx(),
       { sandboxId: "sbx_1", limit: 2 },
       fakeDeps({ getSandboxMetrics }),
     );

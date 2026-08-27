@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { quoteIdent, vectorLiteral } from "./identifiers.js";
 import { PG_RETRY } from "./retry.js";
@@ -11,6 +11,7 @@ import type { UpsertVectorsInput, UpsertVectorsResult } from "./types.js";
  * rejects wrong-dimension vectors and that error propagates loudly.
  */
 export async function upsertVectorsImpl(
+  ctx: TaskContext,
   input: UpsertVectorsInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<UpsertVectorsResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   MAX_BINARY_BYTES,
   MAX_TEXT_BYTES,
@@ -18,6 +18,7 @@ const DEFAULT_MAX_BYTES = 262_144;
  * default to UTF-8; base64 returns the raw bytes encoded for JSON transport.
  */
 export async function readFileImpl(
+  ctx: TaskContext,
   input: ReadFileInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<ReadFileResult> {

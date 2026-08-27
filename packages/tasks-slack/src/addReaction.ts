@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { AddReactionInput, AddReactionResult } from "./types.js";
 
 /** Raw implementation of slack.addReaction. */
 export async function addReactionImpl(
+  ctx: TaskContext,
   input: AddReactionInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<AddReactionResult> {

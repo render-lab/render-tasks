@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { provisionIndexImpl } from "../src/provisionIndex.js";
 import { upsertVectorsImpl } from "../src/upsertVectors.js";
@@ -18,7 +19,7 @@ describe.skipIf(!process.env.RUN_LIVE)("pinecone live", () => {
   it(
     "provisions, upserts, searches, fetches, and tears down an index",
     async () => {
-      const index = await provisionIndexImpl({
+      const index = await provisionIndexImpl(fakeCtx(), {
         name: indexName,
         dimension,
         metric: "cosine",
@@ -27,7 +28,7 @@ describe.skipIf(!process.env.RUN_LIVE)("pinecone live", () => {
       });
       expect(index.ready).toBe(true);
 
-      const upserted = await upsertVectorsImpl({
+      const upserted = await upsertVectorsImpl(fakeCtx(), {
         indexName,
         namespace: "live",
         vectors: [
@@ -37,10 +38,10 @@ describe.skipIf(!process.env.RUN_LIVE)("pinecone live", () => {
       });
       expect(upserted.upsertedCount).toBe(2);
 
-      const fetched = await fetchVectorsImpl({ indexName, namespace: "live", ids: ["a"] });
+      const fetched = await fetchVectorsImpl(fakeCtx(), { indexName, namespace: "live", ids: ["a"] });
       expect(Object.keys(fetched.vectors)).toContain("a");
 
-      const results = await searchImpl({
+      const results = await searchImpl(fakeCtx(), {
         indexName,
         namespace: "live",
         vector: vector(1),
@@ -49,8 +50,8 @@ describe.skipIf(!process.env.RUN_LIVE)("pinecone live", () => {
       });
       expect(results.matches.length).toBeGreaterThan(0);
 
-      await deleteVectorsImpl({ indexName, namespace: "live", deleteAll: true });
-      await deleteIndexImpl({ name: indexName });
+      await deleteVectorsImpl(fakeCtx(), { indexName, namespace: "live", deleteAll: true });
+      await deleteIndexImpl(fakeCtx(), { name: indexName });
     },
     30 * 60 * 1_000,
   );

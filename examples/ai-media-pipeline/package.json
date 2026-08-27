@@ -18,12 +18,13 @@
     "@render-lab/tasks-elevenlabs": "workspace:*",
     "@render-lab/tasks-replicate": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "0.6.0"
+    "@renderinc/sdk": "1.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
     "tsx": "^4.23.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "@render-lab/test-utils": "workspace:*"
   }
 }

@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import type { WebhookVerifyInput, WebhookVerifyResult } from "./types.js";
 
 /** No retry — verification is pure and deterministic. */
@@ -13,6 +13,7 @@ const NO_RETRY = { maxRetries: 0, waitDurationMs: 0 };
  * the provided `signature`. Returns `{ valid }`; never throws on a mismatch.
  */
 export async function webhookVerifyImpl(
+  ctx: TaskContext,
   input: WebhookVerifyInput,
 ): Promise<WebhookVerifyResult> {
   const algorithm = input.algorithm ?? "sha256";

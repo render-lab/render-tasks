@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type {
@@ -12,6 +12,7 @@ import type {
  * (ELEVENLABS_NO_RETRY): a replay would re-charge for generation.
  */
 export async function createSoundEffectImpl(
+  ctx: TaskContext,
   input: CreateSoundEffectInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<CreateSoundEffectResult> {

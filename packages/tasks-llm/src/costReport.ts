@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   defaultCostLedgerPort,
   ledgerKey,
@@ -18,6 +18,7 @@ export interface CostReportDeps {
  * and only priced for models known to the pricing table.
  */
 export async function costReportImpl(
+  ctx: TaskContext,
   input: CostReportInput,
   deps: CostReportDeps = {},
 ): Promise<CostReportResult> {

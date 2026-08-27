@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getFileImpl } from "../src/getFile.js";
 import { exportFrameImpl } from "../src/exportFrame.js";
@@ -57,6 +58,7 @@ describe("exportFrameImpl", () => {
     }));
 
     const res = await exportFrameImpl(
+      fakeCtx(),
       { fileKey: "abc", nodeId: "1:23" },
       fakeDeps({ exportImage }),
     );
@@ -75,6 +77,7 @@ describe("exportFrameImpl", () => {
     }));
 
     const res = await exportFrameImpl(
+      fakeCtx(),
       { fileKey: "abc", nodeId: "1:23", format: "svg", scale: 2 },
       fakeDeps({ exportImage }),
     );
@@ -92,7 +95,7 @@ describe("getFileImpl", () => {
   it("delegates to the port by fileKey", async () => {
     const getFile = vi.fn(async () => file);
 
-    const res = await getFileImpl({ fileKey: "abc" }, fakeDeps({ getFile }));
+    const res = await getFileImpl(fakeCtx(), { fileKey: "abc" }, fakeDeps({ getFile }));
 
     expect(getFile).toHaveBeenCalledWith("abc");
     expect(res).toEqual(file);
@@ -104,6 +107,7 @@ describe("listCommentsImpl", () => {
     const listComments = vi.fn(async () => [comment]);
 
     const res = await listCommentsImpl(
+      fakeCtx(),
       { fileKey: "abc" },
       fakeDeps({ listComments }),
     );
@@ -119,6 +123,7 @@ describe("postCommentImpl", () => {
     const clientMeta = { x: 12, y: 34 };
 
     const res = await postCommentImpl(
+      fakeCtx(),
       { fileKey: "abc", message: "Nudge this 4px left", clientMeta },
       fakeDeps({ postComment }),
     );
@@ -135,6 +140,7 @@ describe("postCommentImpl", () => {
     const postComment = vi.fn(async () => comment);
 
     await postCommentImpl(
+      fakeCtx(),
       { fileKey: "abc", message: "hi" },
       fakeDeps({ postComment }),
     );
@@ -151,6 +157,7 @@ describe("getFileNodesImpl", () => {
     const getFileNodes = vi.fn(async () => result);
 
     const res = await getFileNodesImpl(
+      fakeCtx(),
       { fileKey: "abc", ids: ["1:2"] },
       fakeDeps({ getFileNodes }),
     );
@@ -171,6 +178,7 @@ describe("getComponentsImpl", () => {
     const getComponents = vi.fn(async () => [component]);
 
     const res = await getComponentsImpl(
+      fakeCtx(),
       { fileKey: "abc" },
       fakeDeps({ getComponents }),
     );
@@ -189,7 +197,7 @@ describe("getStylesImpl", () => {
     };
     const getStyles = vi.fn(async () => [style]);
 
-    const res = await getStylesImpl({ fileKey: "abc" }, fakeDeps({ getStyles }));
+    const res = await getStylesImpl(fakeCtx(), { fileKey: "abc" }, fakeDeps({ getStyles }));
 
     expect(getStyles).toHaveBeenCalledWith("abc");
     expect(res).toEqual([style]);
@@ -207,6 +215,7 @@ describe("getVersionsImpl", () => {
     const getVersions = vi.fn(async () => [version]);
 
     const res = await getVersionsImpl(
+      fakeCtx(),
       { fileKey: "abc" },
       fakeDeps({ getVersions }),
     );

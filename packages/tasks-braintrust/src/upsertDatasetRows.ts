@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type {
@@ -13,6 +13,7 @@ import type {
  * caller can never lose or collide rows. Bounded to 1..1000 rows per call.
  */
 export async function upsertDatasetRowsImpl(
+  ctx: TaskContext,
   input: UpsertDatasetRowsInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<UpsertDatasetRowsResult> {

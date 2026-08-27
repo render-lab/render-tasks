@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { boundedBinary, boundedText } from "@render-lab/tasks-core";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_NO_RETRY } from "./retry.js";
@@ -26,6 +26,7 @@ const DEFAULT_TIMEOUT_MS = 60_000;
  * (all-or-nothing binary) with guidance to persist it in the sandbox instead.
  */
 export async function runCodeImpl(
+  ctx: TaskContext,
   input: RunCodeInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<RunCodeResult> {

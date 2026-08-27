@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { memoryImpl } from "../src/memory.js";
 import type { MemoryKvPort } from "../src/memory.js";
@@ -19,19 +20,20 @@ function fakeKv(seed: Record<string, string> = {}): MemoryKvPort & {
 describe("memoryImpl", () => {
   it("get returns { key, value } for a present key", async () => {
     const kv = fakeKv({ scratch: "remembered" });
-    const res = await memoryImpl({ op: "get", key: "scratch" }, { kv });
+    const res = await memoryImpl(fakeCtx(), { op: "get", key: "scratch" }, { kv });
     expect(res).toEqual({ key: "scratch", value: "remembered" });
   });
 
   it("get returns null value for a missing key", async () => {
     const kv = fakeKv();
-    const res = await memoryImpl({ op: "get", key: "nope" }, { kv });
+    const res = await memoryImpl(fakeCtx(), { op: "get", key: "nope" }, { kv });
     expect(res).toEqual({ key: "nope", value: null });
   });
 
   it("set writes the value and returns { key, ok: true }", async () => {
     const kv = fakeKv();
     const res = await memoryImpl(
+      fakeCtx(),
       { op: "set", key: "k", value: "v" },
       { kv },
     );
@@ -42,14 +44,14 @@ describe("memoryImpl", () => {
 
   it("throws a clear error when no kv is injected", async () => {
     await expect(
-      memoryImpl({ op: "get", key: "k" }, {}),
+      memoryImpl(fakeCtx(), { op: "get", key: "k" }, {}),
     ).rejects.toThrow(/no KV store configured — inject deps\.kv/);
   });
 
   it("throws when set is called without a value", async () => {
     const kv = fakeKv();
     await expect(
-      memoryImpl({ op: "set", key: "k" }, { kv }),
+      memoryImpl(fakeCtx(), { op: "set", key: "k" }, { kv }),
     ).rejects.toThrow(/requires a value/);
   });
 });

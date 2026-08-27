@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HubspotDeps } from "./client.js";
 import { HUBSPOT_RETRY } from "./retry.js";
 import type { GetContactInput, GetContactResult } from "./types.js";
 
 /** Raw implementation of hubspot.getContact. */
 export async function getContactImpl(
+  ctx: TaskContext,
   input: GetContactInput,
   deps: HubspotDeps = defaultDeps,
 ): Promise<GetContactResult> {

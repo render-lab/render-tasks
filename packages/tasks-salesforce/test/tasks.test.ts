@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getRecordImpl } from "../src/getRecord.js";
 import { queryRecordsImpl } from "../src/queryRecords.js";
@@ -78,6 +79,7 @@ describe("getRecordImpl", () => {
   it("passes object, ID, and field selection to the port", async () => {
     const getRecord = vi.fn(async () => record);
     const result = await getRecordImpl(
+      fakeCtx(),
       { object: "Account", recordId: "001", fields: ["Name"] },
       deps({ getRecord }),
     );
@@ -95,7 +97,7 @@ describe("queryRecordsImpl", () => {
       nextRecordsUrl: "/services/data/v67.0/query/01g-2000",
     };
     const queryRecords = vi.fn(async () => page);
-    const result = await queryRecordsImpl({ soql: "SELECT Id FROM Account" }, deps({ queryRecords }));
+    const result = await queryRecordsImpl(fakeCtx(), { soql: "SELECT Id FROM Account" }, deps({ queryRecords }));
     expect(result.records).toEqual([record]);
     expect(result.nextRecordsUrl).toBe("/services/data/v67.0/query/01g-2000");
   });
@@ -105,6 +107,7 @@ describe("createRecordImpl", () => {
   it("returns id, object, and created: true", async () => {
     const createRecord = vi.fn(async () => ({ id: "001" }));
     const result = await createRecordImpl(
+      fakeCtx(),
       { object: "Account", fields: { Name: "Acme" } },
       deps({ createRecord }),
     );
@@ -116,6 +119,7 @@ describe("updateRecordImpl", () => {
   it("returns the convergent update result", async () => {
     const updateRecord = vi.fn(async () => undefined);
     const result = await updateRecordImpl(
+      fakeCtx(),
       { object: "Account", recordId: "001", fields: { Name: "New" } },
       deps({ updateRecord }),
     );
@@ -127,6 +131,7 @@ describe("upsertRecordImpl", () => {
   it("preserves the port's created flag", async () => {
     const upsertRecord = vi.fn(async () => ({ id: "001", created: false }));
     const result = await upsertRecordImpl(
+      fakeCtx(),
       {
         object: "Account",
         externalIdField: "ExternalId__c",
@@ -143,6 +148,7 @@ describe("deleteRecordImpl", () => {
   it("treats a successful port call as deleted", async () => {
     const deleteRecord = vi.fn(async () => undefined);
     const result = await deleteRecordImpl(
+      fakeCtx(),
       { object: "Account", recordId: "001" },
       deps({ deleteRecord }),
     );
@@ -156,6 +162,7 @@ describe("submitBulkIngestImpl", () => {
     const submitBulkIngest = vi.fn(async () => bulkRef("UploadComplete"));
     await expect(
       submitBulkIngestImpl(
+        fakeCtx(),
         { object: "Account", operation: "upsert", csv: "Id\n001\n" },
         deps({ submitBulkIngest }),
       ),
@@ -166,6 +173,7 @@ describe("submitBulkIngestImpl", () => {
   it("returns a job ref for a valid ingest", async () => {
     const submitBulkIngest = vi.fn(async () => bulkRef("UploadComplete"));
     const result = await submitBulkIngestImpl(
+      fakeCtx(),
       { object: "Account", operation: "insert", csv: "Name\nAcme\n" },
       deps({ submitBulkIngest }),
     );
@@ -180,7 +188,7 @@ describe("submitBulkQueryImpl", () => {
       kind: "query" as const,
       state: "UploadComplete" as const,
     }));
-    await submitBulkQueryImpl({ soql: "SELECT Id FROM Account" }, deps({ submitBulkQuery }));
+    await submitBulkQueryImpl(fakeCtx(), { soql: "SELECT Id FROM Account" }, deps({ submitBulkQuery }));
     expect(submitBulkQuery).toHaveBeenCalledWith(
       expect.objectContaining({ operation: "query" }),
     );
@@ -190,7 +198,7 @@ describe("submitBulkQueryImpl", () => {
 describe("getBulkJobImpl", () => {
   it("preserves state and counters", async () => {
     const getBulkJob = vi.fn(async () => job("InProgress"));
-    const result = await getBulkJobImpl({ jobId: "750", kind: "query" }, deps({ getBulkJob }));
+    const result = await getBulkJobImpl(fakeCtx(), { jobId: "750", kind: "query" }, deps({ getBulkJob }));
     expect(result.state).toBe("InProgress");
     expect(result.processedRecords).toBe(2);
   });
@@ -203,10 +211,10 @@ describe("awaitBulkJobImpl", () => {
       .mockResolvedValueOnce(job("InProgress"))
       .mockResolvedValueOnce(job("JobComplete"));
     const d: SalesforceDeps = { salesforce: fakePort({ getBulkJob }) };
-    await expect(awaitBulkJobImpl({ jobId: "750", kind: "query" }, d)).rejects.toThrow(
+    await expect(awaitBulkJobImpl(fakeCtx(), { jobId: "750", kind: "query" }, d)).rejects.toThrow(
       "Salesforce bulk job 750 is InProgress",
     );
-    await expect(awaitBulkJobImpl({ jobId: "750", kind: "query" }, d)).resolves.toEqual(
+    await expect(awaitBulkJobImpl(fakeCtx(), { jobId: "750", kind: "query" }, d)).resolves.toEqual(
       job("JobComplete"),
     );
   });
@@ -215,7 +223,7 @@ describe("awaitBulkJobImpl", () => {
     for (const state of ["Open", "UploadComplete"] as const) {
       const getBulkJob = vi.fn(async () => job(state));
       await expect(
-        awaitBulkJobImpl({ jobId: "750", kind: "query" }, deps({ getBulkJob })),
+        awaitBulkJobImpl(fakeCtx(), { jobId: "750", kind: "query" }, deps({ getBulkJob })),
       ).rejects.toThrow(`Salesforce bulk job 750 is ${state}`);
     }
   });
@@ -224,7 +232,7 @@ describe("awaitBulkJobImpl", () => {
     for (const state of ["Aborted", "Failed"] as const) {
       const getBulkJob = vi.fn(async () => job(state));
       await expect(
-        awaitBulkJobImpl({ jobId: "750", kind: "query" }, deps({ getBulkJob })),
+        awaitBulkJobImpl(fakeCtx(), { jobId: "750", kind: "query" }, deps({ getBulkJob })),
       ).rejects.toThrow(/750 ended terminally with state/);
     }
   });
@@ -242,6 +250,7 @@ describe("getBulkResultsImpl", () => {
     };
     const getBulkResults = vi.fn(async () => results);
     await getBulkResultsImpl(
+      fakeCtx(),
       { jobId: "750", kind: "query", resultType: "query" },
       deps({ getBulkResults }),
     );
@@ -254,7 +263,7 @@ describe("getBulkResultsImpl", () => {
 describe("cancelBulkJobImpl", () => {
   it("returns Aborted", async () => {
     const cancelBulkJob = vi.fn(async () => bulkRef("Aborted"));
-    const result = await cancelBulkJobImpl({ jobId: "750", kind: "ingest" }, deps({ cancelBulkJob }));
+    const result = await cancelBulkJobImpl(fakeCtx(), { jobId: "750", kind: "ingest" }, deps({ cancelBulkJob }));
     expect(result.state).toBe("Aborted");
   });
 });

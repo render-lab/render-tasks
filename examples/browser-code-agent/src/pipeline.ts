@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   captureScreenshotImpl,
   closeSessionImpl,
@@ -85,17 +85,18 @@ export interface BrowserCodeAgentOps {
   killCodeSandbox(input: SandboxIdInput): Promise<SandboxLifecycleResult>;
 }
 
-const defaultOperations: BrowserCodeAgentOps = {
-  createBrowserSession: (input) => createSessionImpl(input),
-  runBrowserActions: (input) => runActionsImpl(input),
-  captureBrowserScreenshot: (input) => captureScreenshotImpl(input),
-  closeBrowserSession: (input) => closeSessionImpl(input),
-  createCodeSandbox: (input) => createSandboxImpl(input),
-  writeSandboxFiles: (input) => writeFilesImpl(input),
-  runSandboxCode: (input) => runCodeImpl(input),
-  readSandboxFile: (input) => readFileImpl(input),
-  killCodeSandbox: (input) => killSandboxImpl(input),
-};
+// A factory, not a constant: each impl now needs the calling task's context.
+const defaultOperations = (ctx: TaskContext): BrowserCodeAgentOps => ({
+  createBrowserSession: (input) => createSessionImpl(ctx, input),
+  runBrowserActions: (input) => runActionsImpl(ctx, input),
+  captureBrowserScreenshot: (input) => captureScreenshotImpl(ctx, input),
+  closeBrowserSession: (input) => closeSessionImpl(ctx, input),
+  createCodeSandbox: (input) => createSandboxImpl(ctx, input),
+  writeSandboxFiles: (input) => writeFilesImpl(ctx, input),
+  runSandboxCode: (input) => runCodeImpl(ctx, input),
+  readSandboxFile: (input) => readFileImpl(ctx, input),
+  killCodeSandbox: (input) => killSandboxImpl(ctx, input),
+});
 
 // Bounded-output budgets. Each keeps a task result well under the 4 MB workflow
 // argument/result cap; the total handoff stays under ~1 MiB.
@@ -125,8 +126,9 @@ const REPORT_MAX_BYTES = 262_144;
  * vendor resources are torn down.
  */
 export async function runPipeline(
+  ctx: TaskContext,
   input: BrowserCodeAgentInput = {},
-  ops: BrowserCodeAgentOps = defaultOperations,
+  ops: BrowserCodeAgentOps = defaultOperations(ctx),
 ): Promise<BrowserCodeAgentResult> {
   const config = loadConfig(input);
   const browserKey = `${config.idempotencyKey}:browser`;
@@ -270,5 +272,5 @@ export async function runPipeline(
  */
 export const run = task(
   { name: "browserCodeAgent.run" },
-  (input: BrowserCodeAgentInput = {}) => runPipeline(input),
+  (ctx: TaskContext, input: BrowserCodeAgentInput = {}) => runPipeline(ctx, input),
 );

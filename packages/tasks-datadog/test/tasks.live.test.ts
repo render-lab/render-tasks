@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { searchMonitorsImpl } from "../src/searchMonitors.js";
 
@@ -6,7 +7,7 @@ import { searchMonitorsImpl } from "../src/searchMonitors.js";
 // (and optionally DD_SITE) are set.
 describe.skipIf(!process.env.RUN_LIVE)("datadog live", () => {
   it("searches monitors through the default port", async () => {
-    const monitors = await searchMonitorsImpl({ perPage: 5 });
+    const monitors = await searchMonitorsImpl(fakeCtx(), { perPage: 5 });
     expect(Array.isArray(monitors)).toBe(true);
     for (const monitor of monitors) {
       expect(typeof monitor.id).toBe("number");

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { getDocument, patchDocument } from "@render-lab/tasks-sanity";
 import { summarize } from "@render-lab/tasks-llm";
 import { loadConfig, toPlainText, type EnrichInput } from "./config.js";
@@ -20,11 +20,11 @@ export interface EnrichSummary {
  */
 export const enrichDocument = task(
   { name: "cms.enrichDocument" },
-  async function enrichDocument(input: EnrichInput = {}): Promise<EnrichSummary> {
+  async function enrichDocument(ctx: TaskContext, input: EnrichInput = {}): Promise<EnrichSummary> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: fetch the document from Sanity.
-    const doc = await getDocument({ id: cfg.documentId });
+    const doc = await ctx.run(getDocument, { id: cfg.documentId });
     if (!doc) {
       throw new Error(`Sanity document ${cfg.documentId} not found.`);
     }
@@ -36,7 +36,7 @@ export const enrichDocument = task(
     }
 
     // 3) Chained run: summarize with the LLM pack.
-    const { summary } = await summarize({
+    const { summary } = await ctx.run(summarize, {
       text,
       instructions:
         "Write a concise SEO/social excerpt for this CMS article: plain prose, no hashtags.",
@@ -48,7 +48,7 @@ export const enrichDocument = task(
     if (cfg.dryRun) {
       return { documentId: cfg.documentId, summary, applied: false, dryRun: true };
     }
-    await patchDocument({ id: cfg.documentId, set: { [cfg.summaryField]: summary } });
+    await ctx.run(patchDocument, { id: cfg.documentId, set: { [cfg.summaryField]: summary } });
     return { documentId: cfg.documentId, summary, applied: true, dryRun: false };
   },
 );

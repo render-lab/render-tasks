@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_READ_RETRY } from "./retry.js";
 import type { SearchTicketsInput, TicketPage } from "./types.js";
@@ -9,6 +9,7 @@ import type { SearchTicketsInput, TicketPage } from "./types.js";
  * auto-paginates, so the caller walks `nextCursor` itself.
  */
 export async function searchTicketsImpl(
+  ctx: TaskContext,
   input: SearchTicketsInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<TicketPage> {

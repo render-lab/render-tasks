@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { classify } from "@render-lab/tasks-llm";
 import { createIssue, type IssueRef } from "@render-lab/tasks-linear";
 import { postMessage } from "@render-lab/tasks-slack";
@@ -25,11 +25,11 @@ function firstLine(text: string): string {
  */
 export const run = task(
   { name: "errorToLinear.run" },
-  async function run(input: ErrorInput = {}): Promise<ErrorTriageSummary> {
+  async function run(ctx: TaskContext, input: ErrorInput = {}): Promise<ErrorTriageSummary> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: classify the error text against the category taxonomy.
-    const classified = await classify({
+    const classified = await ctx.run(classify, {
       text: cfg.errorText,
       labels: cfg.labels,
       maxLabels: cfg.maxLabels,
@@ -53,7 +53,7 @@ export const run = task(
       .filter((l): l is string => l !== undefined)
       .join("\n");
 
-    const issue = await createIssue({
+    const issue = await ctx.run(createIssue, {
       teamId: cfg.teamId,
       title,
       description,
@@ -61,7 +61,7 @@ export const run = task(
     });
 
     // 3) Chained run: post a Slack alert linking the new issue.
-    const { delivered } = await postMessage({
+    const { delivered } = await ctx.run(postMessage, {
       text: `New Linear issue ${issue.identifier}: ${issue.title}`,
       title: "Error triaged to Linear",
       context: [

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { CreateExportInput, ExportRunDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateExportInput, ExportRunDTO } from "./types.js";
  * duplicate the (potentially expensive) work after an ambiguous timeout.
  */
 export async function createExportImpl(
+  ctx: TaskContext,
   input: CreateExportInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<ExportRunDTO> {

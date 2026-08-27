@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_RETRY } from "./retry.js";
 import type { EntryDTO, GetEntryInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { EntryDTO, GetEntryInput } from "./types.js";
  * replay under CONTENTFUL_RETRY is safe.
  */
 export async function getEntryImpl(
+  ctx: TaskContext,
   input: GetEntryInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<EntryDTO> {

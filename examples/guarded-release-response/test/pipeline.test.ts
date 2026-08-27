@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { loadConfig, type GuardedReleaseConfig } from "../src/config.js";
 import {
@@ -176,7 +177,7 @@ describe("guarded-release-response composition", () => {
       createApprovalRequest: createApprovalRequestFn,
     });
 
-    const result = await guardAndRespondImpl(config, deps);
+    const result = await guardAndRespondImpl(fakeCtx(), config, deps);
 
     expect(createIncidentFn).not.toHaveBeenCalled();
     expect(createApprovalRequestFn).not.toHaveBeenCalled();
@@ -203,7 +204,7 @@ describe("guarded-release-response composition", () => {
       applyApprovalRequest,
     });
 
-    const result = await guardAndRespondImpl(config, deps);
+    const result = await guardAndRespondImpl(fakeCtx(), config, deps);
 
     expect(createApprovalRequest).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -245,7 +246,7 @@ describe("guarded-release-response composition", () => {
       awaitMonitorRecovery,
     });
 
-    await expect(guardAndRespondImpl(config, deps)).rejects.toThrow(/still pending/);
+    await expect(guardAndRespondImpl(fakeCtx(), config, deps)).rejects.toThrow(/still pending/);
     expect(applyApprovalRequest).not.toHaveBeenCalled();
     expect(awaitMonitorRecovery).not.toHaveBeenCalled();
   });
@@ -263,7 +264,7 @@ describe("guarded-release-response composition", () => {
       applyApprovalRequest,
     });
 
-    await expect(guardAndRespondImpl(config, deps)).rejects.toThrow(/declined/);
+    await expect(guardAndRespondImpl(fakeCtx(), config, deps)).rejects.toThrow(/declined/);
     expect(applyApprovalRequest).not.toHaveBeenCalled();
   });
 });

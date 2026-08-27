@@ -95,14 +95,14 @@ pnpm website:test
 `triage.runTriage` is one small file ([`src/triage.ts`](examples/issue-triage/src/triage.ts)) — the composition is just these `await`s (the rest of the ~90-line task is the empty-issue branch, the digest string, and the result shape):
 
 ```ts
-const issues = await listNewIssues({ repo, limit });                    // chained run
-const results = await Promise.all(issues.map((i) => classify({ ... }))); // parallel fan-out
-if (!dryRun) await Promise.all(labeled.map((i) => applyLabels({ ... }))); // parallel
-const { summary } = await summarize({ text: digest });                   // chained run
-await postMessage({ text: summary });                                     // chained run
+const issues = await ctx.run(listNewIssues, { repo, limit });                    // chained run
+const results = await Promise.all(issues.map((i) => ctx.run(classify, { ... }))); // parallel fan-out
+if (!dryRun) await Promise.all(labeled.map((i) => ctx.run(applyLabels, { ... }))); // parallel
+const { summary } = await ctx.run(summarize, { text: digest });                   // chained run
+await ctx.run(postMessage, { text: summary });                                     // chained run
 ```
 
-Each `await` on a package task is a **separate durable run on its own instance**, with that package's retry policy, tracked in the dashboard. Three namespaces compose in one file; the parallel `classify` calls fan out into independent chained runs. You can't get that from a plain npm helper library.
+Each `ctx.run` on a package task is a **separate durable run on its own instance**, with that package's retry policy, tracked in the dashboard. `ctx` is the context the SDK passes your task as its first argument. Three namespaces compose in one file; the parallel `classify` calls fan out into independent chained runs. You can't get that from a plain npm helper library.
 
 ## Triggering
 
@@ -156,5 +156,5 @@ Three mechanisms, in order of depth (details in the [proposal](proposal.md#exten
 
 ## Notes
 
-- Built and verified against **`@renderinc/sdk@0.6.0`** (pinned exactly). Workflows is in beta; the SDK may introduce breaking changes.
+- Built and verified against **`@renderinc/sdk@1.0.0`** (pinned exactly). Workflows is in beta; the SDK may introduce breaking changes.
 - TypeScript-only for the POC. A generic `tasks-core` / `invokeRemote` helper is out of scope — though the trigger layer already dispatches cross-service via the SDK (the `invokeRemote` shape, papered over; see [ADR-0009](docs/adr/0009-trigger-layer.md)).

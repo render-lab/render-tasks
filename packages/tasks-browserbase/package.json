@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-browserbase",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,23 +14,28 @@
       "import": "./dist/*.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:live": "vitest run"
   },
-  "peerDependencies": { "@renderinc/sdk": "0.6.0" },
+  "peerDependencies": {
+    "@renderinc/sdk": "1.0.0"
+  },
   "dependencies": {
     "@browserbasehq/sdk": "^2.15.0",
     "@render-lab/tasks-core": "workspace:*",
     "playwright-core": "^1.61.1"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "@render-lab/test-utils": "workspace:*"
   }
 }

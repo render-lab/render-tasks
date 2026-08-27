@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PagerDutyDeps } from "./client.js";
 import { PD_RETRY } from "./retry.js";
 import type { AddNoteInput, AddNoteResult } from "./types.js";
 
 /** Raw implementation of pagerduty.addNote (REST `POST /incidents/{id}/notes`). */
 export async function addNoteImpl(
+  ctx: TaskContext,
   input: AddNoteInput,
   deps: PagerDutyDeps = defaultDeps,
 ): Promise<AddNoteResult> {

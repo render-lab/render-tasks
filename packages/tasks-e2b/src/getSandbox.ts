@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_READ_RETRY } from "./retry.js";
 import type { SandboxDTO, SandboxIdInput } from "./types.js";
@@ -8,6 +8,7 @@ import type { SandboxDTO, SandboxIdInput } from "./types.js";
  * maps the vendor `SandboxInfo` (with its `Date` fields) into the JSON DTO.
  */
 export async function getSandboxImpl(
+  ctx: TaskContext,
   input: SandboxIdInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<SandboxDTO> {

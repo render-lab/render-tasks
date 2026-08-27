@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_READ_RETRY } from "./retry.js";
 import type { GetRecordInput, SalesforceRecord } from "./types.js";
@@ -9,6 +9,7 @@ import type { GetRecordInput, SalesforceRecord } from "./types.js";
  * JSON-only record DTO.
  */
 export async function getRecordImpl(
+  ctx: TaskContext,
   input: GetRecordInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<SalesforceRecord> {

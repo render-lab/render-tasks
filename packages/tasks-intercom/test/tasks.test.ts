@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getConversationImpl } from "../src/getConversation.js";
 import { replyImpl } from "../src/reply.js";
@@ -49,6 +50,7 @@ describe("getConversationImpl", () => {
   it("delegates to the port and returns the flattened conversation DTO", async () => {
     const getConversation = vi.fn(async () => conversation);
     const res = await getConversationImpl(
+      fakeCtx(),
       { conversationId: "123" },
       { intercom: port({ getConversation }) },
     );
@@ -63,6 +65,7 @@ describe("replyImpl", () => {
   it("defaults the reply type to 'comment' and echoes the conversation id", async () => {
     const reply = vi.fn(async () => ({ id: "part_9" }));
     const res = await replyImpl(
+      fakeCtx(),
       { conversationId: "123", body: "On it" },
       { intercom: port({ reply }) },
     );
@@ -74,6 +77,7 @@ describe("replyImpl", () => {
   it("passes through an explicit 'note' type", async () => {
     const reply = vi.fn(async () => ({ id: "part_note" }));
     await replyImpl(
+      fakeCtx(),
       { conversationId: "123", body: "internal", type: "note" },
       { intercom: port({ reply }) },
     );
@@ -86,6 +90,7 @@ describe("tagUserImpl", () => {
   it("tags the contact and echoes contactId + tag", async () => {
     const tagContact = vi.fn(async () => {});
     const res = await tagUserImpl(
+      fakeCtx(),
       { contactId: "c_1", tag: "vip" },
       { intercom: port({ tagContact }) },
     );
@@ -99,6 +104,7 @@ describe("createTicketImpl", () => {
   it("delegates to the port and maps id to ticketId", async () => {
     const createTicket = vi.fn(async () => ({ id: "t_1" }));
     const res = await createTicketImpl(
+      fakeCtx(),
       { title: "Bug", description: "It broke", contactId: "c_1" },
       { intercom: port({ createTicket }) },
     );
@@ -116,6 +122,7 @@ describe("searchConversationsImpl", () => {
   it("passes the field query through and returns the conversation DTO[]", async () => {
     const searchConversations = vi.fn(async () => [conversation]);
     const res = await searchConversationsImpl(
+      fakeCtx(),
       { field: "state", operator: "=", value: "open" },
       { intercom: port({ searchConversations }) },
     );
@@ -133,6 +140,7 @@ describe("assignConversationImpl", () => {
   it("passes conversation, admin and assignee ids to the port", async () => {
     const assignConversation = vi.fn(async () => conversation);
     const res = await assignConversationImpl(
+      fakeCtx(),
       { conversationId: "123", adminId: "a_1", assigneeId: "a_2" },
       { intercom: port({ assignConversation }) },
     );
@@ -149,6 +157,7 @@ describe("closeConversationImpl", () => {
       state: "closed",
     }));
     const res = await closeConversationImpl(
+      fakeCtx(),
       { conversationId: "123", adminId: "a_1" },
       { intercom: port({ closeConversation }) },
     );
@@ -162,6 +171,7 @@ describe("getContactImpl", () => {
   it("delegates to the port and returns the contact DTO", async () => {
     const getContact = vi.fn(async () => contact);
     const res = await getContactImpl(
+      fakeCtx(),
       { contactId: "c_1" },
       { intercom: port({ getContact }) },
     );
@@ -178,6 +188,7 @@ describe("updateContactImpl", () => {
       name: "Ada Lovelace",
     }));
     const res = await updateContactImpl(
+      fakeCtx(),
       { contactId: "c_1", name: "Ada Lovelace" },
       { intercom: port({ updateContact }) },
     );
@@ -194,6 +205,7 @@ describe("addNoteImpl", () => {
   it("posts the note as the admin and echoes the conversation id + part id", async () => {
     const addNote = vi.fn(async () => ({ id: "note_1" }));
     const res = await addNoteImpl(
+      fakeCtx(),
       { conversationId: "123", adminId: "a_1", body: "internal context" },
       { intercom: port({ addNote }) },
     );

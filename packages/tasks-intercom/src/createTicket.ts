@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type IntercomDeps } from "./client.js";
 import { INTERCOM_RETRY } from "./retry.js";
 import type { CreateTicketInput, CreateTicketResult } from "./types.js";
 
 /** Raw implementation of intercom.createTicket. */
 export async function createTicketImpl(
+  ctx: TaskContext,
   input: CreateTicketInput,
   deps: IntercomDeps = defaultDeps,
 ): Promise<CreateTicketResult> {

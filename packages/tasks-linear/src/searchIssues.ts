@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LinearDeps } from "./client.js";
 import { LINEAR_RETRY } from "./retry.js";
 import type { IssueDetail, SearchIssuesInput } from "./types.js";
 
 /** Raw implementation of linear.searchIssues. */
 export async function searchIssuesImpl(
+  ctx: TaskContext,
   input: SearchIssuesInput,
   deps: LinearDeps = defaultDeps,
 ): Promise<IssueDetail[]> {

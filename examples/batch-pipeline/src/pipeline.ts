@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { migrate, upsert, query } from "@render-lab/tasks-render-postgres";
 import { lock, unlock, incr } from "@render-lab/tasks-render-kv";
 import { summarize } from "@render-lab/tasks-llm";
@@ -36,11 +36,11 @@ export interface BatchRunResult {
  */
 export const run = task(
   { name: "batch.run" },
-  async function run(input: BatchInput = {}): Promise<BatchRunResult> {
+  async function run(ctx: TaskContext, input: BatchInput = {}): Promise<BatchRunResult> {
     const cfg = loadConfig(input);
 
     // 1) Bootstrap the table — ledger-tracked, so re-runs are a no-op.
-    await migrate({
+    await ctx.run(migrate, {
       migrations: [
         {
           name: "001_documents",
@@ -57,20 +57,20 @@ export const run = task(
       cfg.items.map(async (item): Promise<ItemOutcome> => {
         const token = randomUUID();
         const key = `batch:lock:${item.id}`;
-        const { acquired } = await lock({ key, token, ttlSeconds: cfg.lockTtlSeconds });
+        const { acquired } = await ctx.run(lock, { key, token, ttlSeconds: cfg.lockTtlSeconds });
         if (!acquired) return { id: item.id, status: "skipped" };
 
         try {
-          const res = await fetchUrl({ url: item.url });
+          const res = await ctx.run(fetchUrl, { url: item.url });
           if (!res.ok) return { id: item.id, status: "failed" };
 
-          const { summary } = await summarize({
+          const { summary } = await ctx.run(summarize, {
             text: res.body.slice(0, 8_000),
             maxWords: cfg.maxWords,
             model: cfg.model,
           });
 
-          await upsert({
+          await ctx.run(upsert, {
             table: cfg.table,
             rows: [
               {
@@ -83,17 +83,17 @@ export const run = task(
             conflictColumns: ["id"],
             updateColumns: ["url", "summary", "words"],
           });
-          await incr({ key: "batch:processed" });
+          await ctx.run(incr, { key: "batch:processed" });
 
           return { id: item.id, status: "summarized" };
         } finally {
-          await unlock({ key, token });
+          await ctx.run(unlock, { key, token });
         }
       }),
     );
 
     // 3) Read the row count back — proof the writes landed.
-    const { rows } = await query({ sql: `SELECT count(*)::int AS n FROM ${cfg.table}` });
+    const { rows } = await ctx.run(query, { sql: `SELECT count(*)::int AS n FROM ${cfg.table}` });
     const total = Number((rows[0] as { n?: number } | undefined)?.n ?? 0);
 
     return {

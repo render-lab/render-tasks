@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GcalDeps } from "./client.js";
 import { GCAL_RETRY } from "./retry.js";
 import type { RespondInput, RespondResult } from "./types.js";
 
 /** Raw implementation of gcal.respond. */
 export async function respondImpl(
+  ctx: TaskContext,
   input: RespondInput,
   deps: GcalDeps = defaultDeps,
 ): Promise<RespondResult> {

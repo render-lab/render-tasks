@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { quoteIdent } from "./identifiers.js";
 import { PG_RETRY } from "./retry.js";
@@ -11,6 +11,7 @@ import type { DeleteVectorsInput, DeleteVectorsResult } from "./types.js";
  * affordance here (use postgres.execute with explicit SQL).
  */
 export async function deleteVectorsImpl(
+  ctx: TaskContext,
   input: DeleteVectorsInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<DeleteVectorsResult> {

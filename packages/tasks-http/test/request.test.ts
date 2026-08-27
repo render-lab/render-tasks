@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { requestImpl } from "../src/request.js";
 
@@ -10,6 +11,7 @@ describe("requestImpl", () => {
       text: async () => '{"a":1}',
     }));
     const res = await requestImpl(
+      fakeCtx(),
       { url: "https://x/y", query: { q: "1" } },
       { http: { fetch } } as any,
     );
@@ -28,7 +30,7 @@ describe("requestImpl", () => {
       headers: new Map([["content-type", "text/plain"]]),
       text: async () => "hello",
     }));
-    const res = await requestImpl({ url: "https://x" }, { http: { fetch } } as any);
+    const res = await requestImpl(fakeCtx(), { url: "https://x" }, { http: { fetch } } as any);
     expect(res.body).toBe("hello");
     expect(res.json).toBeUndefined();
   });
@@ -41,6 +43,7 @@ describe("requestImpl", () => {
       text: async () => "",
     }));
     await requestImpl(
+      fakeCtx(),
       { url: "https://x", method: "POST", body: { hi: "there" } },
       { http: { fetch } } as any,
     );
@@ -58,7 +61,7 @@ describe("requestImpl", () => {
       text: async () => "down",
     }));
     await expect(
-      requestImpl({ url: "https://x" }, { http: { fetch } } as any),
+      requestImpl(fakeCtx(), { url: "https://x" }, { http: { fetch } } as any),
     ).rejects.toThrow(/503/);
   });
 
@@ -69,7 +72,7 @@ describe("requestImpl", () => {
       headers: new Map(),
       text: async () => "nope",
     }));
-    const res = await requestImpl({ url: "https://x" }, { http: { fetch } } as any);
+    const res = await requestImpl(fakeCtx(), { url: "https://x" }, { http: { fetch } } as any);
     expect(res.status).toBe(404);
     expect(res.ok).toBe(false);
   });

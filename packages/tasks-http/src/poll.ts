@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, getJsonPath, type HttpDeps } from "./client.js";
 import { POLL_RETRY } from "./retry.js";
 import type { Json, PollInput, PollMatch, PollResult } from "./types.js";
@@ -29,6 +29,7 @@ export function matches(until: PollMatch, status: number, json: Json | undefined
  * `POLL_RETRY` policy re-runs it until the condition holds (or retries run out).
  */
 export async function pollImpl(
+  ctx: TaskContext,
   input: PollInput,
   deps: HttpDeps = defaultDeps,
 ): Promise<PollResult> {

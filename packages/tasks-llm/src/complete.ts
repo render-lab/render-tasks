@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 // skillCore registers no task, so this import keeps the subpath-isolation
@@ -9,6 +9,7 @@ import type { CompleteInput, CompleteResult } from "./types.js";
 
 /** Raw implementation of llm.complete — a single free-form completion. */
 export async function completeImpl(
+  ctx: TaskContext,
   input: CompleteInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<CompleteResult> {
@@ -16,7 +17,7 @@ export async function completeImpl(
   const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const res = await deps.chat({
     model,
-    system: await composeSystemWithSkills(input.skills, input.system, deps.skills),
+    system: await composeSystemWithSkills(ctx, input.skills, input.system, deps.skills),
     messages: [{ role: "user", content: input.prompt }],
     maxTokens: input.maxTokens ?? 1024,
   });

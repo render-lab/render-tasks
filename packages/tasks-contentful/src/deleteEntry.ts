@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_RETRY } from "./retry.js";
 import type { DeleteEntryInput } from "./types.js";
@@ -15,6 +15,7 @@ export interface DeleteEntryResult {
  * deleting a published entry) — use contentful.unpublishEntry beforehand.
  */
 export async function deleteEntryImpl(
+  ctx: TaskContext,
   input: DeleteEntryInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<DeleteEntryResult> {

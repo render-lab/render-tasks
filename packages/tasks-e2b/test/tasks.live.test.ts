@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { createSandboxImpl } from "../src/createSandbox.js";
 import { killSandboxImpl } from "../src/killSandbox.js";
@@ -16,33 +17,33 @@ describe.skipIf(!process.env.RUN_LIVE)("e2b live", () => {
     "creates a sandbox, round-trips a file, runs a command, and reads observability",
     async () => {
       const idempotencyKey = `wave-2-live-${Date.now()}`;
-      const created = await createSandboxImpl({ idempotencyKey });
+      const created = await createSandboxImpl(fakeCtx(), { idempotencyKey });
       const sandboxId = created.sandboxId;
       try {
         expect(created.created).toBe(true);
         expect(sandboxId.length).toBeGreaterThan(0);
 
-        const written = await writeFilesImpl({
+        const written = await writeFilesImpl(fakeCtx(), {
           sandboxId,
           files: [{ path: "/tmp/wave-2.txt", encoding: "utf8", content: "wave-2" }],
         });
         expect(written.files[0]!.byteCount).toBe(6);
 
-        const read = await readFileImpl({ sandboxId, path: "/tmp/wave-2.txt" });
+        const read = await readFileImpl(fakeCtx(), { sandboxId, path: "/tmp/wave-2.txt" });
         expect(read.content).toBe("wave-2");
         expect(read.truncated).toBe(false);
 
-        const command = await runCommandImpl({ sandboxId, command: "printf wave-2" });
+        const command = await runCommandImpl(fakeCtx(), { sandboxId, command: "printf wave-2" });
         expect(command.exitCode).toBe(0);
         expect(command.stdout.text).toContain("wave-2");
 
-        const metrics = await getSandboxMetricsImpl({ sandboxId });
+        const metrics = await getSandboxMetricsImpl(fakeCtx(), { sandboxId });
         expect(Array.isArray(metrics.metrics)).toBe(true);
 
-        const logs = await getSandboxLogsImpl({ sandboxId });
+        const logs = await getSandboxLogsImpl(fakeCtx(), { sandboxId });
         expect(Array.isArray(logs.logs)).toBe(true);
       } finally {
-        await killSandboxImpl({ sandboxId });
+        await killSandboxImpl(fakeCtx(), { sandboxId });
       }
     },
     120_000,

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type {
@@ -14,6 +14,7 @@ import type {
  * Bounded to at most 1000 ids per call.
  */
 export async function deleteDatasetRowsImpl(
+  ctx: TaskContext,
   input: DeleteDatasetRowsInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<DeleteDatasetRowsResult> {

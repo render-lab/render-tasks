@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { fetchUrlImpl } from "../src/fetch.js";
 import { extractImpl } from "../src/extract.js";
@@ -25,7 +26,7 @@ function portByUrl(bodies: Record<string, string>): ScrapePort {
 describe("fetchUrlImpl", () => {
   it("returns the result on a 2xx", async () => {
     const scrape: ScrapePort = { fetch: vi.fn(async () => result()) };
-    const res = await fetchUrlImpl({ url: "https://ex.com" }, { scrape });
+    const res = await fetchUrlImpl(fakeCtx(), { url: "https://ex.com" }, { scrape });
     expect(res.status).toBe(200);
     expect(scrape.fetch).toHaveBeenCalledWith("https://ex.com", undefined);
   });
@@ -33,7 +34,7 @@ describe("fetchUrlImpl", () => {
   it("throws on 5xx and 429 so the durable retry re-runs", async () => {
     for (const status of [500, 503, 429]) {
       const scrape: ScrapePort = { fetch: vi.fn(async () => result({ status, ok: false })) };
-      await expect(fetchUrlImpl({ url: "https://ex.com" }, { scrape })).rejects.toThrow(
+      await expect(fetchUrlImpl(fakeCtx(), { url: "https://ex.com" }, { scrape })).rejects.toThrow(
         String(status),
       );
     }
@@ -41,20 +42,20 @@ describe("fetchUrlImpl", () => {
 
   it("returns 4xx client errors without throwing", async () => {
     const scrape: ScrapePort = { fetch: vi.fn(async () => result({ status: 404, ok: false })) };
-    const res = await fetchUrlImpl({ url: "https://ex.com" }, { scrape });
+    const res = await fetchUrlImpl(fakeCtx(), { url: "https://ex.com" }, { scrape });
     expect(res.status).toBe(404);
   });
 
   it("passes custom headers through to the port", async () => {
     const scrape: ScrapePort = { fetch: vi.fn(async () => result()) };
-    await fetchUrlImpl({ url: "https://ex.com", headers: { "user-agent": "bot" } }, { scrape });
+    await fetchUrlImpl(fakeCtx(), { url: "https://ex.com", headers: { "user-agent": "bot" } }, { scrape });
     expect(scrape.fetch).toHaveBeenCalledWith("https://ex.com", { "user-agent": "bot" });
   });
 });
 
 describe("extractImpl", () => {
   it("extracts title, text, and links from HTML", async () => {
-    const res = await extractImpl({
+    const res = await extractImpl(fakeCtx(), {
       html: '<title>Doc</title><p>content</p><a href="/next">next</a>',
       baseUrl: "https://ex.com",
     });
@@ -67,13 +68,13 @@ describe("toMarkdownImpl", () => {
     const scrape: ScrapePort = {
       fetch: vi.fn(async () => result({ body: "<title>Doc</title><h1>Hi</h1><p>body</p>" })),
     };
-    const res = await toMarkdownImpl({ url: "https://ex.com" }, { scrape });
+    const res = await toMarkdownImpl(fakeCtx(), { url: "https://ex.com" }, { scrape });
     expect(res).toEqual({ url: "https://ex.com", title: "Doc", markdown: "# Hi\n\nbody" });
   });
 
   it("propagates a 5xx as a throw so the durable retry re-runs", async () => {
     const scrape: ScrapePort = { fetch: vi.fn(async () => result({ status: 503, ok: false })) };
-    await expect(toMarkdownImpl({ url: "https://ex.com" }, { scrape })).rejects.toThrow("503");
+    await expect(toMarkdownImpl(fakeCtx(), { url: "https://ex.com" }, { scrape })).rejects.toThrow("503");
   });
 });
 
@@ -84,7 +85,7 @@ describe("extractPageLinksImpl", () => {
         result({ url: "https://ex.com/dir/", body: '<a href="a">A</a><a href="/b">B</a>' }),
       ),
     };
-    const res = await extractPageLinksImpl({ url: "https://ex.com/dir/" }, { scrape });
+    const res = await extractPageLinksImpl(fakeCtx(), { url: "https://ex.com/dir/" }, { scrape });
     expect(res).toEqual({ url: "https://ex.com/dir/", links: ["https://ex.com/dir/a", "https://ex.com/b"] });
   });
 });
@@ -100,7 +101,7 @@ describe("extractPageMetadataImpl", () => {
         }),
       ),
     };
-    const res = await extractPageMetadataImpl({ url: "https://ex.com" }, { scrape });
+    const res = await extractPageMetadataImpl(fakeCtx(), { url: "https://ex.com" }, { scrape });
     expect(res).toEqual({ url: "https://ex.com", title: "T", description: "D", ogTitle: "OG" });
   });
 });
@@ -115,7 +116,7 @@ describe("sitemapImpl", () => {
         }),
       ),
     };
-    const res = await sitemapImpl({ url: "https://ex.com/sitemap.xml" }, { scrape });
+    const res = await sitemapImpl(fakeCtx(), { url: "https://ex.com/sitemap.xml" }, { scrape });
     expect(res).toEqual({ url: "https://ex.com", urls: ["https://ex.com/a", "https://ex.com/b"] });
   });
 });
@@ -127,7 +128,7 @@ describe("crawlImpl", () => {
       "https://ex.com/a": '<title>A</title><a href="/">Home</a>',
       "https://ex.com/b": "<title>B</title>",
     });
-    const res = await crawlImpl({ startUrl: "https://ex.com/" }, { scrape });
+    const res = await crawlImpl(fakeCtx(), { startUrl: "https://ex.com/" }, { scrape });
     expect(res.pages).toEqual([
       { url: "https://ex.com/", title: "Home" },
       { url: "https://ex.com/a", title: "A" },
@@ -143,7 +144,7 @@ describe("crawlImpl", () => {
       "https://ex.com/a": "<title>A</title>",
       "https://ex.com/b": "<title>B</title>",
     });
-    const res = await crawlImpl({ startUrl: "https://ex.com/", maxPages: 2 }, { scrape });
+    const res = await crawlImpl(fakeCtx(), { startUrl: "https://ex.com/", maxPages: 2 }, { scrape });
     expect(res.pages.map((p) => p.url)).toEqual(["https://ex.com/", "https://ex.com/a"]);
   });
 
@@ -152,7 +153,7 @@ describe("crawlImpl", () => {
       "https://ex.com/": '<title>Home</title><a href="https://other.com/x">X</a>',
       "https://other.com/x": "<title>X</title>",
     });
-    const res = await crawlImpl({ startUrl: "https://ex.com/", sameHost: false }, { scrape });
+    const res = await crawlImpl(fakeCtx(), { startUrl: "https://ex.com/", sameHost: false }, { scrape });
     expect(res.pages.map((p) => p.url)).toEqual(["https://ex.com/", "https://other.com/x"]);
   });
 });

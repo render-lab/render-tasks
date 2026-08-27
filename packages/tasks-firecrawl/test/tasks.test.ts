@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { scrapeImpl } from "../src/scrape.js";
 import { mapImpl } from "../src/map.js";
@@ -93,14 +94,14 @@ describe("synchronous tasks", () => {
       formats: ["markdown"] as const,
       maxContentChars: 200_000,
     };
-    await expect(scrapeImpl(input, d)).resolves.toEqual({ document: doc });
+    await expect(scrapeImpl(fakeCtx(), input, d)).resolves.toEqual({ document: doc });
     expect(d.firecrawl.scrape).toHaveBeenCalledWith(input);
   });
 
   it("mapImpl forwards the input and returns the links", async () => {
     const d = deps({ map: vi.fn(async () => ({ links: [{ url: "u", title: "t", description: "" }] })) });
     const input = { url: "https://example.com", limit: 10 };
-    await expect(mapImpl(input, d)).resolves.toEqual({
+    await expect(mapImpl(fakeCtx(), input, d)).resolves.toEqual({
       links: [{ url: "u", title: "t", description: "" }],
     });
     expect(d.firecrawl.map).toHaveBeenCalledWith(input);
@@ -109,7 +110,7 @@ describe("synchronous tasks", () => {
   it("searchImpl forwards query, limit, and maxContentChars", async () => {
     const d = deps();
     const input = { query: "render workflows", limit: 5, maxContentChars: 200_000 };
-    await expect(searchImpl(input, d)).resolves.toEqual({ hits: [] });
+    await expect(searchImpl(fakeCtx(), input, d)).resolves.toEqual({ hits: [] });
     expect(d.firecrawl.search).toHaveBeenCalledWith(input);
   });
 });
@@ -118,14 +119,14 @@ describe("crawl lifecycle tasks", () => {
   it("startCrawlImpl delegates once and returns kind crawl", async () => {
     const d = deps();
     const input = { url: "https://example.com", limit: 10 };
-    await expect(startCrawlImpl(input, d)).resolves.toMatchObject({ kind: "crawl" });
+    await expect(startCrawlImpl(fakeCtx(), input, d)).resolves.toMatchObject({ kind: "crawl" });
     expect(d.firecrawl.startCrawl).toHaveBeenCalledTimes(1);
     expect(d.firecrawl.startCrawl).toHaveBeenCalledWith(input);
   });
 
   it("awaitCrawlImpl returns a completed state", async () => {
     const d = deps({ getJobState: vi.fn(async () => jobState({ status: "completed" })) });
-    await expect(awaitCrawlImpl({ jobId: "crawl_1" }, d)).resolves.toMatchObject({
+    await expect(awaitCrawlImpl(fakeCtx(), { jobId: "crawl_1" }, d)).resolves.toMatchObject({
       status: "completed",
     });
     expect(d.firecrawl.getJobState).toHaveBeenCalledWith("crawl", "crawl_1");
@@ -133,7 +134,7 @@ describe("crawl lifecycle tasks", () => {
 
   it("awaitCrawlImpl throws a progress error while scraping", async () => {
     const d = deps({ getJobState: vi.fn(async () => jobState({ status: "scraping" })) });
-    await expect(awaitCrawlImpl({ jobId: "crawl_1" }, d)).rejects.toThrow(
+    await expect(awaitCrawlImpl(fakeCtx(), { jobId: "crawl_1" }, d)).rejects.toThrow(
       /Firecrawl crawl crawl_1 is still scraping/,
     );
   });
@@ -141,7 +142,7 @@ describe("crawl lifecycle tasks", () => {
   it("awaitCrawlImpl throws a terminal error for failed and cancelled", async () => {
     for (const status of ["failed", "cancelled"] as const) {
       const d = deps({ getJobState: vi.fn(async () => jobState({ status })) });
-      await expect(awaitCrawlImpl({ jobId: "crawl_1" }, d)).rejects.toThrow(
+      await expect(awaitCrawlImpl(fakeCtx(), { jobId: "crawl_1" }, d)).rejects.toThrow(
         new RegExp(`ended with status ${status}`),
       );
     }
@@ -149,7 +150,7 @@ describe("crawl lifecycle tasks", () => {
 
   it("cancelCrawlImpl delegates with kind crawl", async () => {
     const d = deps();
-    await expect(cancelCrawlImpl({ jobId: "crawl_1" }, d)).resolves.toEqual({
+    await expect(cancelCrawlImpl(fakeCtx(), { jobId: "crawl_1" }, d)).resolves.toEqual({
       jobId: "crawl_1",
       kind: "crawl",
       status: "cancelled",
@@ -162,14 +163,14 @@ describe("batch and results tasks", () => {
   it("startBatchScrapeImpl delegates and returns kind batch", async () => {
     const d = deps();
     const input = { urls: ["https://example.com"] };
-    await expect(startBatchScrapeImpl(input, d)).resolves.toMatchObject({ kind: "batch" });
+    await expect(startBatchScrapeImpl(fakeCtx(), input, d)).resolves.toMatchObject({ kind: "batch" });
     expect(d.firecrawl.startBatchScrape).toHaveBeenCalledWith(input);
   });
 
   it("awaitBatchScrapeImpl uses kind batch and returns a completed state", async () => {
     const getJobState = vi.fn(async () => jobState({ kind: "batch", status: "completed" }));
     const d = deps({ getJobState });
-    await expect(awaitBatchScrapeImpl({ jobId: "batch_1" }, d)).resolves.toMatchObject({
+    await expect(awaitBatchScrapeImpl(fakeCtx(), { jobId: "batch_1" }, d)).resolves.toMatchObject({
       status: "completed",
     });
     expect(getJobState).toHaveBeenCalledWith("batch", "batch_1");
@@ -177,18 +178,18 @@ describe("batch and results tasks", () => {
 
   it("awaitBatchScrapeImpl throws for scraping and terminal non-success", async () => {
     const scraping = deps({ getJobState: vi.fn(async () => jobState({ kind: "batch", status: "scraping" })) });
-    await expect(awaitBatchScrapeImpl({ jobId: "batch_1" }, scraping)).rejects.toThrow(
+    await expect(awaitBatchScrapeImpl(fakeCtx(), { jobId: "batch_1" }, scraping)).rejects.toThrow(
       /is still scraping/,
     );
     const failed = deps({ getJobState: vi.fn(async () => jobState({ kind: "batch", status: "failed" })) });
-    await expect(awaitBatchScrapeImpl({ jobId: "batch_1" }, failed)).rejects.toThrow(
+    await expect(awaitBatchScrapeImpl(fakeCtx(), { jobId: "batch_1" }, failed)).rejects.toThrow(
       /ended with status failed/,
     );
   });
 
   it("cancelBatchScrapeImpl delegates with kind batch", async () => {
     const d = deps();
-    await expect(cancelBatchScrapeImpl({ jobId: "batch_1" }, d)).resolves.toEqual({
+    await expect(cancelBatchScrapeImpl(fakeCtx(), { jobId: "batch_1" }, d)).resolves.toEqual({
       jobId: "batch_1",
       kind: "batch",
       status: "cancelled",
@@ -205,7 +206,7 @@ describe("batch and results tasks", () => {
       maxResults: 50,
       maxContentChars: 200_000,
     };
-    await getJobResultsImpl(input, d);
+    await getJobResultsImpl(fakeCtx(), input, d);
     expect(d.firecrawl.getJobResults).toHaveBeenCalledWith(input);
   });
 
@@ -219,6 +220,7 @@ describe("batch and results tasks", () => {
       })),
     });
     const page = await getJobResultsImpl(
+      fakeCtx(),
       { jobId: "crawl_1", kind: "crawl", maxResults: 50, maxContentChars: 200_000 },
       d,
     );
@@ -230,10 +232,10 @@ describe("batch and results tasks", () => {
 describe("extract lifecycle tasks", () => {
   it("startExtractImpl rejects an input with neither urls nor prompt before calling the port", async () => {
     const d = deps();
-    await expect(startExtractImpl({}, d)).rejects.toThrow(
+    await expect(startExtractImpl(fakeCtx(), {}, d)).rejects.toThrow(
       /requires at least one URL or a prompt/,
     );
-    await expect(startExtractImpl({ urls: [] }, d)).rejects.toThrow(
+    await expect(startExtractImpl(fakeCtx(), { urls: [] }, d)).rejects.toThrow(
       /requires at least one URL or a prompt/,
     );
     expect(d.firecrawl.startExtract).not.toHaveBeenCalled();
@@ -242,14 +244,14 @@ describe("extract lifecycle tasks", () => {
   it("startExtractImpl delegates a valid prompt-only request", async () => {
     const d = deps();
     const input = { prompt: "extract the pricing table" };
-    await expect(startExtractImpl(input, d)).resolves.toMatchObject({ jobId: "extract_1" });
+    await expect(startExtractImpl(fakeCtx(), input, d)).resolves.toMatchObject({ jobId: "extract_1" });
     expect(d.firecrawl.startExtract).toHaveBeenCalledWith(input);
   });
 
   it("awaitExtractImpl returns completed data", async () => {
     const d = deps();
     await expect(
-      awaitExtractImpl({ jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
+      awaitExtractImpl(fakeCtx(), { jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
     ).resolves.toMatchObject({ status: "completed", data: { ok: true } });
   });
 
@@ -258,7 +260,7 @@ describe("extract lifecycle tasks", () => {
       getExtract: vi.fn(async (jobId) => ({ jobId, status: "processing" as const })),
     });
     await expect(
-      awaitExtractImpl({ jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
+      awaitExtractImpl(fakeCtx(), { jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
     ).rejects.toThrow(/Firecrawl extract extract_1 is still processing/);
   });
 
@@ -268,7 +270,7 @@ describe("extract lifecycle tasks", () => {
         getExtract: vi.fn(async (jobId) => ({ jobId, status, error: "boom" })),
       });
       await expect(
-        awaitExtractImpl({ jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
+        awaitExtractImpl(fakeCtx(), { jobId: "extract_1", maxOutputBytes: 1_000_000 }, d),
       ).rejects.toThrow(new RegExp(`ended with status ${status}: boom`));
     }
   });
@@ -281,7 +283,7 @@ describe("extract lifecycle tasks", () => {
       expiresAt: "",
     }));
     const d = deps({ getExtract });
-    await awaitExtractImpl({ jobId: "extract_1", maxOutputBytes: 42 }, d);
+    await awaitExtractImpl(fakeCtx(), { jobId: "extract_1", maxOutputBytes: 42 }, d);
     expect(getExtract).toHaveBeenCalledWith("extract_1", 42);
   });
 });

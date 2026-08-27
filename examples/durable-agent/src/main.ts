@@ -10,10 +10,10 @@
 // The moat on a slide: agent.loop drives step -> tool -> step where each step
 // decision and each tool call is a durable subtask, so a crash mid-loop replays
 // completed subtasks from checkpoint on restart instead of starting over.
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import "./agent.js";
 
 // Zero-dep smoke task, handy for verifying the service is live.
-task({ name: "ping" }, function ping(): string {
+task({ name: "ping" }, function ping(ctx: TaskContext): string {
   return "pong";
 });

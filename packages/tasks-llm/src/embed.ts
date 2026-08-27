@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import {
   DEFAULT_EMBED_MODEL,
@@ -10,6 +10,7 @@ import type { EmbedInput, EmbedResult } from "./types.js";
 
 /** Raw implementation of llm.embed — batch text embeddings. */
 export async function embedImpl(
+  ctx: TaskContext,
   input: EmbedInput,
   deps: EmbedDeps = defaultEmbedDeps,
 ): Promise<EmbedResult> {

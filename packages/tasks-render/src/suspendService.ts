@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type { SuspendServiceInput, SuspendServiceResult } from "./types.js";
 
 /** Raw implementation of render.suspendService. */
 export async function suspendServiceImpl(
+  ctx: TaskContext,
   input: SuspendServiceInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<SuspendServiceResult> {

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-core",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Shared mechanism for Render task packages: a fetch-backed HTTP client, a retryable-status predicate, and poll-by-throwing helpers. Defines no tasks.",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,17 +15,19 @@
       "import": "./dist/*.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0"
+    "@renderinc/sdk": "1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0"

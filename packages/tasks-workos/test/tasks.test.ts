@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkOSDeps, WorkOSPort } from "../src/client.js";
 import type {
@@ -99,6 +100,7 @@ describe("organization impls", () => {
   it("createOrganizationImpl delegates once and returns the org", async () => {
     const createOrganization = vi.fn(async () => organization);
     const result = await createOrganizationImpl(
+      fakeCtx(),
       { name: "Acme" },
       fakeDeps({ createOrganization }),
     );
@@ -109,6 +111,7 @@ describe("organization impls", () => {
   it("updateOrganizationImpl passes an absolute patch", async () => {
     const updateOrganization = vi.fn(async () => organization);
     await updateOrganizationImpl(
+      fakeCtx(),
       { organizationId: "org_1", name: "Acme Inc" },
       fakeDeps({ updateOrganization }),
     );
@@ -122,6 +125,7 @@ describe("organization impls", () => {
     const updateOrganization = vi.fn(async () => organization);
     await expect(
       updateOrganizationImpl(
+        fakeCtx(),
         { organizationId: "org_1" },
         fakeDeps({ updateOrganization }),
       ),
@@ -134,6 +138,7 @@ describe("invitation impls", () => {
   it("createInvitationImpl delegates once and returns the invitation", async () => {
     const createInvitation = vi.fn(async () => invitation);
     const result = await createInvitationImpl(
+      fakeCtx(),
       { email: "user@acme.example" },
       fakeDeps({ createInvitation }),
     );
@@ -144,6 +149,7 @@ describe("invitation impls", () => {
   it("revokeInvitationImpl treats revoked as success", async () => {
     const revokeInvitation = vi.fn(async () => "revoked" as const);
     const result = await revokeInvitationImpl(
+      fakeCtx(),
       { invitationId: "invitation_1" },
       fakeDeps({ revokeInvitation }),
     );
@@ -153,6 +159,7 @@ describe("invitation impls", () => {
   it("revokeInvitationImpl treats an absent invitation as success", async () => {
     const revokeInvitation = vi.fn(async () => "absent" as const);
     const result = await revokeInvitationImpl(
+      fakeCtx(),
       { invitationId: "invitation_1" },
       fakeDeps({ revokeInvitation }),
     );
@@ -164,6 +171,7 @@ describe("portal impl", () => {
   it("createPortalLinkImpl returns the URL and expiry", async () => {
     const createPortalLink = vi.fn(async () => portalLink);
     const result = await createPortalLinkImpl(
+      fakeCtx(),
       { organizationId: "org_1", intent: "sso" },
       fakeDeps({ createPortalLink }),
     );
@@ -190,6 +198,7 @@ describe("directory read impls", () => {
       ),
     );
     const result = await listDirectoriesImpl(
+      fakeCtx(),
       { organizationId: "org_1", limit: 10 },
       fakeDeps({ listDirectories }),
     );
@@ -199,6 +208,7 @@ describe("directory read impls", () => {
   it("does not expose embedded DirectoryUser.groups", async () => {
     const getDirectoryUser = vi.fn(async () => directoryUser);
     const result = await getDirectoryUserImpl(
+      fakeCtx(),
       { directoryUserId: "directory_user_1" },
       fakeDeps({ getDirectoryUser }),
     );
@@ -209,6 +219,7 @@ describe("directory read impls", () => {
     const listDirectoryUsers = vi.fn(async () => page([directoryUser]));
     await expect(
       listDirectoryUsersImpl(
+        fakeCtx(),
         { directoryId: "directory_1", limit: 101 },
         fakeDeps({ listDirectoryUsers }),
       ),
@@ -220,6 +231,7 @@ describe("directory read impls", () => {
     const listDirectoryUsers = vi.fn(async () => page([directoryUser]));
     await expect(
       listDirectoryUsersImpl(
+        fakeCtx(),
         { directoryId: "directory_1", before: "b", after: "a" },
         fakeDeps({ listDirectoryUsers }),
       ),
@@ -239,6 +251,7 @@ describe("directory read impls", () => {
       ]),
     );
     const result = await listDirectoryGroupsImpl(
+      fakeCtx(),
       { directoryId: "directory_1" },
       fakeDeps({ listDirectoryGroups }),
     );
@@ -248,6 +261,7 @@ describe("directory read impls", () => {
   it("listGroupUsersImpl resolves members only through the group endpoint", async () => {
     const listGroupUsers = vi.fn(async () => page([directoryUser]));
     const result = await listGroupUsersImpl(
+      fakeCtx(),
       { directoryGroupId: "group_1" },
       fakeDeps({ listGroupUsers }),
     );
@@ -260,6 +274,7 @@ describe("events impls", () => {
   it("listEventsImpl returns one page and does not auto-paginate", async () => {
     const listEvents = vi.fn(async () => page([workosEvent], "cursor_next"));
     const result = await listEventsImpl(
+      fakeCtx(),
       { events: ["dsync.user.created"], order: "asc", limit: 100 },
       fakeDeps({ listEvents }),
     );
@@ -271,6 +286,7 @@ describe("events impls", () => {
     const listEvents = vi.fn(async () => page([workosEvent]));
     await expect(
       listEventsImpl(
+        fakeCtx(),
         { events: ["dsync.user.created"], after: "a", rangeStart: "2026-07-01T00:00:00Z" },
         fakeDeps({ listEvents }),
       ),
@@ -283,7 +299,7 @@ describe("awaitEventImpl", () => {
   it("throws an empty-types error before polling", async () => {
     const listEvents = vi.fn(async () => page([workosEvent]));
     await expect(
-      awaitEventImpl({ events: [] }, fakeDeps({ listEvents })),
+      awaitEventImpl(fakeCtx(), { events: [] }, fakeDeps({ listEvents })),
     ).rejects.toThrow(/at least one event type/);
     expect(listEvents).not.toHaveBeenCalled();
   });
@@ -292,6 +308,7 @@ describe("awaitEventImpl", () => {
     const listEvents = vi.fn(async () => page<WorkOSEventDTO>([]));
     await expect(
       awaitEventImpl(
+        fakeCtx(),
         { events: ["dsync.user.created"], after: "cursor_0" },
         fakeDeps({ listEvents }),
       ),
@@ -309,6 +326,7 @@ describe("awaitEventImpl", () => {
   it("returns the first matching event and its ID as the cursor", async () => {
     const listEvents = vi.fn(async () => page([workosEvent]));
     const result = await awaitEventImpl(
+      fakeCtx(),
       { events: ["dsync.user.created"] },
       fakeDeps({ listEvents }),
     );

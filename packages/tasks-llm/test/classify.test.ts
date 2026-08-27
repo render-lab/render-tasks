@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { classifyImpl } from "../src/classify.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -43,6 +44,7 @@ function memLedger() {
 describe("classifyImpl", () => {
   it("returns labels parsed from a clean JSON response", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "app crashes on launch", labels },
       { chat: reply('{"labels":["bug"],"reasoning":"crash on startup"}') },
     );
@@ -53,6 +55,7 @@ describe("classifyImpl", () => {
 
   it("parses JSON wrapped in code fences", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "add dark mode", labels },
       { chat: reply('```json\n{"labels":["feature"]}\n```') },
     );
@@ -61,6 +64,7 @@ describe("classifyImpl", () => {
 
   it("drops labels that are not in the allowed set", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "x", labels },
       { chat: reply('{"labels":["bug","totally-made-up"]}') },
     );
@@ -69,6 +73,7 @@ describe("classifyImpl", () => {
 
   it("caps the number of labels at maxLabels", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "x", labels, maxLabels: 1 },
       { chat: reply('{"labels":["bug","feature","docs"]}') },
     );
@@ -77,6 +82,7 @@ describe("classifyImpl", () => {
 
   it("de-duplicates repeated labels before capping", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "x", labels, maxLabels: 2 },
       { chat: reply('{"labels":["bug","bug","feature"]}') },
     );
@@ -85,6 +91,7 @@ describe("classifyImpl", () => {
 
   it("returns an empty array when the model returns non-JSON", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "x", labels },
       { chat: reply("I could not classify this.") },
     );
@@ -99,7 +106,7 @@ describe("classifyImpl", () => {
         provider: "openai",
       }),
     );
-    await classifyImpl({ text: "x", labels, model: "openai/gpt-4o" }, { chat: spy });
+    await classifyImpl(fakeCtx(), { text: "x", labels, model: "openai/gpt-4o" }, { chat: spy });
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({ model: "openai/gpt-4o" }),
     );
@@ -107,6 +114,7 @@ describe("classifyImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await classifyImpl(
+      fakeCtx(),
       { text: "t", labels, model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage('{"labels":["bug"]}') },
     );
@@ -120,6 +128,7 @@ describe("classifyImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await classifyImpl(
+      fakeCtx(),
       { text: "t", labels, model: "anthropic/claude-opus-4-8", ledger: "L1" },
       { chat: replyWithUsage('{"labels":["bug"]}'), costLedger: port },
     );

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_RETRY } from "./retry.js";
 import type { GetJobResultsInput, JobResultsPage } from "./types.js";
@@ -10,6 +10,7 @@ import type { GetJobResultsInput, JobResultsPage } from "./types.js";
  * opaque absolute URLs the port follows/forwards verbatim.
  */
 export async function getJobResultsImpl(
+  ctx: TaskContext,
   input: GetJobResultsInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<JobResultsPage> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { captureImpl } from "../src/capture.js";
 import { captureBatchImpl, MAX_BATCH_EVENTS } from "../src/captureBatch.js";
@@ -96,7 +97,7 @@ describe("ingestion tasks", () => {
       distinctId: "user-1",
       eventId: "evt-1",
     };
-    const result = await captureImpl(input, fakeDeps({ capture }));
+    const result = await captureImpl(fakeCtx(), input, fakeDeps({ capture }));
     expect(result).toEqual({ accepted: true, eventCount: 1 });
     expect(capture).toHaveBeenCalledTimes(1);
     expect(capture).toHaveBeenCalledWith(input);
@@ -110,19 +111,20 @@ describe("ingestion tasks", () => {
       distinctId: "u",
     }));
     await expect(
-      captureBatchImpl({ events }, fakeDeps()),
+      captureBatchImpl(fakeCtx(), { events }, fakeDeps()),
     ).rejects.toThrow(/events/);
   });
 
   it("captureBatch rejects an empty batch", async () => {
     await expect(
-      captureBatchImpl({ events: [] }, fakeDeps()),
+      captureBatchImpl(fakeCtx(), { events: [] }, fakeDeps()),
     ).rejects.toThrow(/events/);
   });
 
   it("captureBatch delegates once and counts events", async () => {
     const captureBatch = vi.fn(async () => undefined);
     const result = await captureBatchImpl(
+      fakeCtx(),
       { events: [{ event: "a", distinctId: "u" }, { event: "b", distinctId: "u" }] },
       fakeDeps({ captureBatch }),
     );
@@ -133,6 +135,7 @@ describe("ingestion tasks", () => {
   it("identify delegates once and acknowledges", async () => {
     const identify = vi.fn(async () => undefined);
     const result = await identifyImpl(
+      fakeCtx(),
       { distinctId: "u", properties: { plan: "pro" }, eventId: "evt-2" },
       fakeDeps({ identify }),
     );
@@ -144,6 +147,7 @@ describe("ingestion tasks", () => {
   it("groupIdentify delegates once and acknowledges", async () => {
     const groupIdentify = vi.fn(async () => undefined);
     const result = await groupIdentifyImpl(
+      fakeCtx(),
       { groupType: "company", groupKey: "acme", properties: { seats: 10 } },
       fakeDeps({ groupIdentify }),
     );
@@ -160,6 +164,7 @@ describe("flag tasks", () => {
       ],
     }));
     const result = await evaluateFlagsImpl(
+      fakeCtx(),
       { distinctId: "u" },
       fakeDeps({ evaluateFlags }),
     );
@@ -175,6 +180,7 @@ describe("flag tasks", () => {
   it("createFeatureFlag delegates once", async () => {
     const createFeatureFlag = vi.fn(async () => flag);
     const result = await createFeatureFlagImpl(
+      fakeCtx(),
       { key: "beta", name: "Beta", rolloutPercentage: 50 },
       fakeDeps({ createFeatureFlag }),
     );
@@ -185,6 +191,7 @@ describe("flag tasks", () => {
   it("createFeatureFlag rejects an out-of-range rollout", async () => {
     await expect(
       createFeatureFlagImpl(
+        fakeCtx(),
         { key: "beta", name: "Beta", rolloutPercentage: 150 },
         fakeDeps(),
       ),
@@ -193,13 +200,14 @@ describe("flag tasks", () => {
 
   it("updateFeatureFlag rejects an empty patch", async () => {
     await expect(
-      updateFeatureFlagImpl({ flagId: 7 }, fakeDeps()),
+      updateFeatureFlagImpl(fakeCtx(), { flagId: 7 }, fakeDeps()),
     ).rejects.toThrow(/at least one/);
   });
 
   it("updateFeatureFlag applies absolute values", async () => {
     const updateFeatureFlag = vi.fn(async () => ({ ...flag, active: false }));
     const result = await updateFeatureFlagImpl(
+      fakeCtx(),
       { flagId: 7, active: false },
       fakeDeps({ updateFeatureFlag }),
     );
@@ -210,6 +218,7 @@ describe("flag tasks", () => {
   it("updateFeatureFlag rejects an out-of-range rollout", async () => {
     await expect(
       updateFeatureFlagImpl(
+        fakeCtx(),
         { flagId: 7, rolloutPercentage: -1 },
         fakeDeps(),
       ),
@@ -221,6 +230,7 @@ describe("query lifecycle", () => {
   it("runQuery requires a nonempty clientQueryId", async () => {
     await expect(
       runQueryImpl(
+        fakeCtx(),
         { query: { kind: "HogQLQuery" }, clientQueryId: "  " },
         fakeDeps(),
       ),
@@ -235,6 +245,7 @@ describe("query lifecycle", () => {
       errorMessage: null,
     }));
     const result = await runQueryImpl(
+      fakeCtx(),
       { query: { kind: "HogQLQuery" }, clientQueryId: "c-1" },
       fakeDeps({ runQuery }),
     );
@@ -250,7 +261,7 @@ describe("query lifecycle", () => {
       errorMessage: null,
     }));
     await expect(
-      awaitQueryImpl({ queryId: "q-1" }, fakeDeps({ getQuery })),
+      awaitQueryImpl(fakeCtx(), { queryId: "q-1" }, fakeDeps({ getQuery })),
     ).rejects.toThrow(/still running/);
   });
 
@@ -262,7 +273,7 @@ describe("query lifecycle", () => {
       errorMessage: "bad HogQL",
     }));
     await expect(
-      awaitQueryImpl({ queryId: "q-1" }, fakeDeps({ getQuery })),
+      awaitQueryImpl(fakeCtx(), { queryId: "q-1" }, fakeDeps({ getQuery })),
     ).rejects.toThrow(/failed: bad HogQL/);
   });
 
@@ -277,6 +288,7 @@ describe("query lifecycle", () => {
     }));
     await expect(
       awaitQueryImpl(
+        fakeCtx(),
         { queryId: "q-1", maxResultBytes: 100 },
         fakeDeps({ getQuery }),
       ),
@@ -284,7 +296,7 @@ describe("query lifecycle", () => {
   });
 
   it("awaitQuery returns bounded results when complete", async () => {
-    const result = await awaitQueryImpl({ queryId: "q-1" }, fakeDeps());
+    const result = await awaitQueryImpl(fakeCtx(), { queryId: "q-1" }, fakeDeps());
     expect(result.complete).toBe(true);
     expect(result.results).toEqual([{ count: 1 }]);
     expect(result.byteCount).toBe(12);
@@ -294,10 +306,11 @@ describe("query lifecycle", () => {
 describe("export lifecycle", () => {
   it("createExport enforces exactly one source", async () => {
     await expect(
-      createExportImpl({ exportFormat: "csv" }, fakeDeps()),
+      createExportImpl(fakeCtx(), { exportFormat: "csv" }, fakeDeps()),
     ).rejects.toThrow(/exactly one/);
     await expect(
       createExportImpl(
+        fakeCtx(),
         { exportFormat: "csv", insightId: 1, dashboardId: 2 },
         fakeDeps(),
       ),
@@ -310,6 +323,7 @@ describe("export lifecycle", () => {
       status: "pending" as const,
     }));
     const result = await createExportImpl(
+      fakeCtx(),
       { exportFormat: "csv", insightId: 42 },
       fakeDeps({ createExport }),
     );
@@ -323,7 +337,7 @@ describe("export lifecycle", () => {
       status: "running" as const,
     }));
     await expect(
-      awaitExportImpl({ exportId: "e-1" }, fakeDeps({ getExport })),
+      awaitExportImpl(fakeCtx(), { exportId: "e-1" }, fakeDeps({ getExport })),
     ).rejects.toThrow(/still running/);
   });
 
@@ -333,12 +347,12 @@ describe("export lifecycle", () => {
       status: "failed" as const,
     }));
     await expect(
-      awaitExportImpl({ exportId: "e-1" }, fakeDeps({ getExport })),
+      awaitExportImpl(fakeCtx(), { exportId: "e-1" }, fakeDeps({ getExport })),
     ).rejects.toThrow(/failed/);
   });
 
   it("awaitExport returns only a download URL when complete", async () => {
-    const result = await awaitExportImpl({ exportId: "e-1" }, fakeDeps());
+    const result = await awaitExportImpl(fakeCtx(), { exportId: "e-1" }, fakeDeps());
     expect(result).toEqual({
       exportId: "e-1",
       status: "completed",
@@ -356,6 +370,7 @@ describe("annotation task", () => {
       scope: "project",
     }));
     const result = await createAnnotationImpl(
+      fakeCtx(),
       { content: "deploy v2" },
       fakeDeps({ createAnnotation }),
     );

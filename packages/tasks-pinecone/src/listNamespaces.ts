@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { ListNamespacesInput, ListNamespacesResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { ListNamespacesInput, ListNamespacesResult } from "./types.js";
  * the 4 MB task-result cap. Read-only, so PINECONE_RETRY is safe.
  */
 export async function listNamespacesImpl(
+  ctx: TaskContext,
   input: ListNamespacesInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<ListNamespacesResult> {

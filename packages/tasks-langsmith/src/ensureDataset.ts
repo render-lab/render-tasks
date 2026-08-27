@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type { DatasetDTO, EnsureDatasetInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { DatasetDTO, EnsureDatasetInput } from "./types.js";
  * creating duplicates.
  */
 export async function ensureDatasetImpl(
+  ctx: TaskContext,
   input: EnsureDatasetInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<DatasetDTO> {

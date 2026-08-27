@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, simplifyDatabase, type NotionDeps } from "./client.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { CreateDatabaseInput, CreateDatabaseResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { CreateDatabaseInput, CreateDatabaseResult } from "./types.js";
  * through to Notion unchanged and must include exactly one `title` column.
  */
 export async function createDatabaseImpl(
+  ctx: TaskContext,
   input: CreateDatabaseInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<CreateDatabaseResult> {

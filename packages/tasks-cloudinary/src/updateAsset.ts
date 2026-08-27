@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { AssetResult, UpdateAssetInput } from "./types.js";
@@ -8,6 +8,7 @@ import type { AssetResult, UpdateAssetInput } from "./types.js";
  * context, and moderation status — convergent, so retrying is safe.
  */
 export async function updateAssetImpl(
+  ctx: TaskContext,
   input: UpdateAssetInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<AssetResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_NO_RETRY } from "./retry.js";
 import type {
@@ -14,6 +14,7 @@ import type {
  * replay can enqueue and charge for duplicate transformation work.
  */
 export async function generateDerivativesImpl(
+  ctx: TaskContext,
   input: GenerateDerivativesInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<GenerateDerivativesResult> {

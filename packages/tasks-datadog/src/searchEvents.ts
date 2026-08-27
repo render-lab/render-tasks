@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_RETRY } from "./retry.js";
 import type { EventPage, SearchEventsInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { EventPage, SearchEventsInput } from "./types.js";
  * cursor for one requested page only and never auto-drains.
  */
 export async function searchEventsImpl(
+  ctx: TaskContext,
   input: SearchEventsInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<EventPage> {

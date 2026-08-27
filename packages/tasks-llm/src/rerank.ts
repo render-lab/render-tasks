@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
@@ -12,6 +12,7 @@ import type { RankedDocument, RerankInput, RerankResult } from "./types.js";
  * export rationale.
  */
 export async function rerankImpl(
+  ctx: TaskContext,
   input: RerankInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<RerankResult> {

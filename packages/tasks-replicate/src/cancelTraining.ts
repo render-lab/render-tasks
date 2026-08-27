@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_READ_RETRY } from "./retry.js";
 import type { CancelTrainingInput, CancelTrainingResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CancelTrainingInput, CancelTrainingResult } from "./types.js";
  * Transient-retryable (REPLICATE_READ_RETRY).
  */
 export async function cancelTrainingImpl(
+  ctx: TaskContext,
   input: CancelTrainingInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<CancelTrainingResult> {

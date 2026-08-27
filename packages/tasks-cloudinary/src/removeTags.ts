@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { RemoveTagsInput, TagAssetsResult } from "./types.js";
@@ -8,6 +8,7 @@ import type { RemoveTagsInput, TagAssetsResult } from "./types.js";
  * removing a tag that is already absent is a no-op, so a retry is safe.
  */
 export async function removeTagsImpl(
+  ctx: TaskContext,
   input: RemoveTagsInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<TagAssetsResult> {

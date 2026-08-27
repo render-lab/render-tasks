@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { migrateImpl, upsertImpl, queryImpl } from "@render-lab/tasks-render-postgres";
 import { lockImpl, unlockImpl, incrImpl } from "@render-lab/tasks-render-kv";
@@ -16,6 +17,7 @@ describe("batch-pipeline composition", () => {
     const dbQuery = vi.fn(async () => ({ rows: [], rowCount: 0 }));
     const dbBatch = vi.fn(async () => ({ rowCounts: [0, 1] }));
     const migrated = await migrateImpl(
+      fakeCtx(),
       { migrations: [{ name: "001_documents", sql: "CREATE TABLE IF NOT EXISTS documents ()" }] },
       { db: { query: dbQuery, batch: dbBatch } },
     );
@@ -24,6 +26,7 @@ describe("batch-pipeline composition", () => {
     // 2) Acquire the lock (SET NX EX).
     const setNx = vi.fn(async () => true);
     const acquired = await lockImpl(
+      fakeCtx(),
       { key: "batch:lock:doc-1", token: "t1", ttlSeconds: 300 },
       { kv: { setNx } as any },
     );
@@ -32,6 +35,7 @@ describe("batch-pipeline composition", () => {
 
     // 3) Fetch the URL through a fake scrape port.
     const fetched = await fetchUrlImpl(
+      fakeCtx(),
       { url: "https://example.com" },
       {
         scrape: {
@@ -49,6 +53,7 @@ describe("batch-pipeline composition", () => {
 
     // 4) Summarize with a fake LLM chat.
     const summarized = await summarizeImpl(
+      fakeCtx(),
       { text: fetched.body, maxWords: 80 },
       {
         chat: async () => ({
@@ -63,6 +68,7 @@ describe("batch-pipeline composition", () => {
     // 5) Upsert the row — the summary must reach the parameterized values.
     const upsertQuery = vi.fn(async () => ({ rows: [], rowCount: 1 }));
     const upserted = await upsertImpl(
+      fakeCtx(),
       {
         table: "documents",
         rows: [
@@ -86,18 +92,19 @@ describe("batch-pipeline composition", () => {
 
     // 6) Bump the processed counter, then release the lock.
     const incrBy = vi.fn(async () => 1);
-    expect(await incrImpl({ key: "batch:processed" }, { kv: { incrBy } as any })).toEqual({ value: 1 });
+    expect(await incrImpl(fakeCtx(), { key: "batch:processed" }, { kv: { incrBy } as any })).toEqual({ value: 1 });
     expect(incrBy).toHaveBeenCalledWith("batch:processed", 1);
 
     const delIfEquals = vi.fn(async () => true);
     expect(
-      await unlockImpl({ key: "batch:lock:doc-1", token: "t1" }, { kv: { delIfEquals } as any }),
+      await unlockImpl(fakeCtx(), { key: "batch:lock:doc-1", token: "t1" }, { kv: { delIfEquals } as any }),
     ).toEqual({ released: true });
     expect(delIfEquals).toHaveBeenCalledWith("batch:lock:doc-1", "t1");
   });
 
   it("skips an item when the lock is already held", async () => {
     const res = await lockImpl(
+      fakeCtx(),
       { key: "batch:lock:doc-1", token: "t2", ttlSeconds: 300 },
       { kv: { setNx: async () => false } as any },
     );
@@ -107,6 +114,7 @@ describe("batch-pipeline composition", () => {
   it("reads the row count back with a query", async () => {
     const dbQuery = vi.fn(async () => ({ rows: [{ n: 3 }], rowCount: 1 }));
     const res = await queryImpl(
+      fakeCtx(),
       { sql: "SELECT count(*)::int AS n FROM documents" },
       { db: { query: dbQuery, batch: async () => ({ rowCounts: [] }) } },
     );

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type {
@@ -28,6 +28,7 @@ function assertCompatible(existing: RepositoryDTO, input: EnsureOrganizationRepo
 
 /** Raw implementation of github.ensureOrganizationRepository. */
 export async function ensureOrganizationRepositoryImpl(
+  ctx: TaskContext,
   input: EnsureOrganizationRepositoryInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<EnsureOrganizationRepositoryResult> {

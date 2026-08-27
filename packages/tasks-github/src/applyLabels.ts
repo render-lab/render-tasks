@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { ApplyLabelsInput, ApplyLabelsResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { ApplyLabelsInput, ApplyLabelsResult } from "./types.js";
  * never surprises other consumers by silently no-op'ing on a global env flag.
  */
 export async function applyLabelsImpl(
+  ctx: TaskContext,
   input: ApplyLabelsInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<ApplyLabelsResult> {

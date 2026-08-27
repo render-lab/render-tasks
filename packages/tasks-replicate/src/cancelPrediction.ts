@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_READ_RETRY } from "./retry.js";
 import type { CancelPredictionInput, CancelPredictionResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CancelPredictionInput, CancelPredictionResult } from "./types.js";
  * Transient-retryable (REPLICATE_READ_RETRY).
  */
 export async function cancelPredictionImpl(
+  ctx: TaskContext,
   input: CancelPredictionInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<CancelPredictionResult> {

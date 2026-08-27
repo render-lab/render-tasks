@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { boundedText } from "@render-lab/tasks-core";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_NO_RETRY } from "./retry.js";
@@ -16,6 +16,7 @@ const DEFAULT_TIMEOUT_MS = 60_000;
  * task result budget. A non-zero exit is a normal result, not a task failure.
  */
 export async function runCommandImpl(
+  ctx: TaskContext,
   input: RunCommandInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<RunCommandResult> {

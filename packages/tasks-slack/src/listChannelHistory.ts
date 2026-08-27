@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { SLACK_RETRY } from "./retry.js";
 import type { ChannelMessage, ListChannelHistoryInput } from "./types.js";
 
 /** Raw implementation of slack.listChannelHistory. */
 export async function listChannelHistoryImpl(
+  ctx: TaskContext,
   input: ListChannelHistoryInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ChannelMessage[]> {

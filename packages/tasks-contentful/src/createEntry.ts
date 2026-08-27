@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_NO_RETRY } from "./retry.js";
 import type { CreateEntryInput, EntryDTO } from "./types.js";
@@ -11,6 +11,7 @@ import type { CreateEntryInput, EntryDTO } from "./types.js";
  * `entryId` and drive replays through update for at-most-once semantics.
  */
 export async function createEntryImpl(
+  ctx: TaskContext,
   input: CreateEntryInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<EntryDTO> {

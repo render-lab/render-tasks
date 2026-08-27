@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import {
   ensureDatasetImpl,
@@ -117,12 +118,12 @@ describe("retry constants", () => {
 describe("ensureDataset", () => {
   it("delegates to the port find-or-create and does not create twice", async () => {
     const d = deps();
-    const result = await ensureDatasetImpl({ name: "eval-set" }, d);
+    const result = await ensureDatasetImpl(fakeCtx(), { name: "eval-set" }, d);
     expect(result.id).toBe("ds_1");
     expect(d.langsmith.ensureDataset).toHaveBeenCalledTimes(1);
   });
   it("rejects a blank name", async () => {
-    await expect(ensureDatasetImpl({ name: "  " }, deps())).rejects.toThrow(
+    await expect(ensureDatasetImpl(fakeCtx(), { name: "  " }, deps())).rejects.toThrow(
       /non-blank name/,
     );
   });
@@ -136,12 +137,13 @@ describe("upsertExamples", () => {
       { id: "ex_1", inputs: { q: "a" } },
       { id: "ex_2", inputs: { q: "b" } },
     ];
-    const result = await upsertExamplesImpl({ datasetId: "ds_1", examples }, deps());
+    const result = await upsertExamplesImpl(fakeCtx(), { datasetId: "ds_1", examples }, deps());
     expect(result.exampleIds).toEqual(["ex_1", "ex_2"]);
   });
   it("rejects a blank id", async () => {
     await expect(
       upsertExamplesImpl(
+        fakeCtx(),
         { datasetId: "ds_1", examples: [{ id: "", inputs: {} }] },
         deps(),
       ),
@@ -150,6 +152,7 @@ describe("upsertExamples", () => {
   it("rejects a duplicate id", async () => {
     await expect(
       upsertExamplesImpl(
+        fakeCtx(),
         {
           datasetId: "ds_1",
           examples: [
@@ -163,14 +166,14 @@ describe("upsertExamples", () => {
   });
   it("rejects an empty or oversized batch", async () => {
     await expect(
-      upsertExamplesImpl({ datasetId: "ds_1", examples: [] }, deps()),
+      upsertExamplesImpl(fakeCtx(), { datasetId: "ds_1", examples: [] }, deps()),
     ).rejects.toThrow(/1 to 1000/);
     const tooMany = Array.from({ length: 1001 }, (_, i) => ({
       id: `ex_${i}`,
       inputs: {},
     }));
     await expect(
-      upsertExamplesImpl({ datasetId: "ds_1", examples: tooMany }, deps()),
+      upsertExamplesImpl(fakeCtx(), { datasetId: "ds_1", examples: tooMany }, deps()),
     ).rejects.toThrow(/1 to 1000/);
   });
 });
@@ -187,13 +190,13 @@ describe("listExamples", () => {
         nextOffset: 10,
       })),
     });
-    const result = await listExamplesImpl({ datasetId: "ds_1", limit: 10 }, d);
+    const result = await listExamplesImpl(fakeCtx(), { datasetId: "ds_1", limit: 10 }, d);
     expect(result.examples).toHaveLength(1);
     expect(result.nextOffset).toBe(10);
   });
   it("rejects limit > 1000", async () => {
     await expect(
-      listExamplesImpl({ datasetId: "ds_1", limit: 1001 }, deps()),
+      listExamplesImpl(fakeCtx(), { datasetId: "ds_1", limit: 1001 }, deps()),
     ).rejects.toThrow(/between 1 and 1000/);
   });
 });
@@ -203,6 +206,7 @@ describe("listExamples", () => {
 describe("ensureExperiment", () => {
   it("finds or creates by exact name", async () => {
     const result = await ensureExperimentImpl(
+      fakeCtx(),
       { name: "run-42", referenceDatasetId: "ds_1" },
       deps(),
     );
@@ -215,12 +219,12 @@ describe("ensureExperiment", () => {
       }),
     });
     await expect(
-      ensureExperimentImpl({ name: "run-42", referenceDatasetId: "ds_1" }, d),
+      ensureExperimentImpl(fakeCtx(), { name: "run-42", referenceDatasetId: "ds_1" }, d),
     ).rejects.toThrow(/reference dataset/);
   });
   it("rejects a blank referenceDatasetId", async () => {
     await expect(
-      ensureExperimentImpl({ name: "run-42", referenceDatasetId: " " }, deps()),
+      ensureExperimentImpl(fakeCtx(), { name: "run-42", referenceDatasetId: " " }, deps()),
     ).rejects.toThrow(/referenceDatasetId/);
   });
 });
@@ -230,6 +234,7 @@ describe("ensureExperiment", () => {
 describe("logExperimentRuns", () => {
   it("logs stable run IDs", async () => {
     const result = await logExperimentRunsImpl(
+      fakeCtx(),
       { experimentId: "pr_1", runs: [run(), run({ id: "run_2", traceId: "trace_2" })] },
       deps(),
     );
@@ -238,6 +243,7 @@ describe("logExperimentRuns", () => {
   it("rejects a duplicate run id", async () => {
     await expect(
       logExperimentRunsImpl(
+        fakeCtx(),
         { experimentId: "pr_1", runs: [run(), run()] },
         deps(),
       ),
@@ -246,6 +252,7 @@ describe("logExperimentRuns", () => {
   it("rejects an end time before the start time", async () => {
     await expect(
       logExperimentRunsImpl(
+        fakeCtx(),
         {
           experimentId: "pr_1",
           runs: [
@@ -259,6 +266,7 @@ describe("logExperimentRuns", () => {
   it("rejects a blank traceId", async () => {
     await expect(
       logExperimentRunsImpl(
+        fakeCtx(),
         { experimentId: "pr_1", runs: [run({ traceId: "" })] },
         deps(),
       ),
@@ -272,10 +280,12 @@ describe("closeExperiment", () => {
   it("returns a deterministic end time and converges on repeat", async () => {
     const d = deps();
     const a = await closeExperimentImpl(
+      fakeCtx(),
       { experimentId: "pr_1", endTime: "2026-07-13T12:00:00Z" },
       d,
     );
     const b = await closeExperimentImpl(
+      fakeCtx(),
       { experimentId: "pr_1", endTime: "2026-07-13T12:00:00Z" },
       d,
     );
@@ -291,7 +301,7 @@ describe("getExperimentStats", () => {
     const d = deps({
       getExperimentStats: vi.fn(async () => stats({ latencyP99: null, totalCost: null })),
     });
-    const result = await getExperimentStatsImpl({ experimentId: "pr_1" }, d);
+    const result = await getExperimentStatsImpl(fakeCtx(), { experimentId: "pr_1" }, d);
     expect(result.latencyP99).toBeNull();
     expect(result.totalCost).toBeNull();
     expect(result.runCount).toBe(10);
@@ -309,6 +319,7 @@ describe("gateExperiment", () => {
   it("returns passed with stats when every threshold is met", async () => {
     const d = deps({ getExperimentStats: vi.fn(async () => passing) });
     const result = await gateExperimentImpl(
+      fakeCtx(),
       {
         experimentId: "pr_1",
         thresholds: {
@@ -330,6 +341,7 @@ describe("gateExperiment", () => {
       ),
     });
     const err = await gateExperimentImpl(
+      fakeCtx(),
       { experimentId: "pr_1", thresholds: { minimumScores: { correctness: 0.8 } } },
       d,
     ).catch((e: Error) => e);
@@ -343,6 +355,7 @@ describe("gateExperiment", () => {
   it("reports actual null for a missing score", async () => {
     const d = deps({ getExperimentStats: vi.fn(async () => stats({ feedback: {} })) });
     const err = await gateExperimentImpl(
+      fakeCtx(),
       { experimentId: "pr_1", thresholds: { minimumScores: { correctness: 0.8 } } },
       d,
     ).catch((e: Error) => e);
@@ -353,6 +366,7 @@ describe("gateExperiment", () => {
   it("throws on a high error rate", async () => {
     const d = deps({ getExperimentStats: vi.fn(async () => stats({ errorRate: 0.5 })) });
     const err = await gateExperimentImpl(
+      fakeCtx(),
       { experimentId: "pr_1", thresholds: { maximumErrorRate: 0.05 } },
       d,
     ).catch((e: Error) => e);
@@ -374,6 +388,7 @@ describe("gateExperiment", () => {
       ),
     });
     const err = await gateExperimentImpl(
+      fakeCtx(),
       {
         experimentId: "pr_1",
         thresholds: {
@@ -392,6 +407,7 @@ describe("gateExperiment", () => {
   it("rejects minimumReviewed without minimumScores", async () => {
     await expect(
       gateExperimentImpl(
+        fakeCtx(),
         { experimentId: "pr_1", thresholds: { minimumReviewed: 5 } },
         deps(),
       ),
@@ -405,6 +421,7 @@ describe("addFeedback", () => {
   it("applies a score with the caller feedback ID", async () => {
     const d = deps();
     const result = await addFeedbackImpl(
+      fakeCtx(),
       { feedbackId: "fb_1", runId: "run_1", key: "correctness", score: 1 },
       d,
     );
@@ -414,6 +431,7 @@ describe("addFeedback", () => {
   it("rejects a score outside [0, 1]", async () => {
     await expect(
       addFeedbackImpl(
+        fakeCtx(),
         { feedbackId: "fb_1", runId: "run_1", key: "k", score: 1.5 },
         deps(),
       ),
@@ -421,7 +439,7 @@ describe("addFeedback", () => {
   });
   it("rejects a payload with neither score nor value", async () => {
     await expect(
-      addFeedbackImpl({ feedbackId: "fb_1", runId: "run_1", key: "k" }, deps()),
+      addFeedbackImpl(fakeCtx(), { feedbackId: "fb_1", runId: "run_1", key: "k" }, deps()),
     ).rejects.toThrow(/score or a value/);
   });
 });
@@ -431,6 +449,7 @@ describe("addFeedback", () => {
 describe("createComparison", () => {
   it("uses the caller comparison and experiment IDs", async () => {
     const result = await createComparisonImpl(
+      fakeCtx(),
       {
         comparisonId: "cmp_1",
         name: "A vs B",
@@ -444,6 +463,7 @@ describe("createComparison", () => {
   it("requires at least two unique experiments", async () => {
     await expect(
       createComparisonImpl(
+        fakeCtx(),
         {
           comparisonId: "cmp_1",
           name: "A vs A",
@@ -462,6 +482,7 @@ describe("startReview", () => {
   it("ensures the queue and assigns unique run IDs (convergent)", async () => {
     const d = deps();
     const result = await startReviewImpl(
+      fakeCtx(),
       { queueName: "reviews", runIds: ["run_1", "run_2", "run_1"], feedbackKeys: ["correctness"] },
       d,
     );
@@ -474,12 +495,12 @@ describe("startReview", () => {
   });
   it("rejects an empty run-ID list", async () => {
     await expect(
-      startReviewImpl({ queueName: "reviews", runIds: [], feedbackKeys: ["k"] }, deps()),
+      startReviewImpl(fakeCtx(), { queueName: "reviews", runIds: [], feedbackKeys: ["k"] }, deps()),
     ).rejects.toThrow(/1 to 1000/);
   });
   it("rejects no feedback keys", async () => {
     await expect(
-      startReviewImpl({ queueName: "reviews", runIds: ["run_1"], feedbackKeys: [] }, deps()),
+      startReviewImpl(fakeCtx(), { queueName: "reviews", runIds: ["run_1"], feedbackKeys: [] }, deps()),
     ).rejects.toThrow(/at least one feedback key/);
   });
 });
@@ -497,6 +518,7 @@ describe("awaitReview", () => {
       })),
     });
     const result = await awaitReviewImpl(
+      fakeCtx(),
       { queueId: "q_1", runIds: ["run_1"], feedbackKeys: ["correctness"] },
       d,
     );
@@ -513,7 +535,7 @@ describe("awaitReview", () => {
       })),
     });
     await expect(
-      awaitReviewImpl({ queueId: "q_1", runIds: ["run_1"], feedbackKeys: ["k"] }, d),
+      awaitReviewImpl(fakeCtx(), { queueId: "q_1", runIds: ["run_1"], feedbackKeys: ["k"] }, d),
     ).rejects.toThrow(/still pending/);
   });
 });

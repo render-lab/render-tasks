@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_NO_RETRY } from "./retry.js";
 import type { ReplyToTicketInput, ReplyToTicketResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { ReplyToTicketInput, ReplyToTicketResult } from "./types.js";
  * duplicate reply. The durable task fails fast instead.
  */
 export async function replyToTicketImpl(
+  ctx: TaskContext,
   input: ReplyToTicketInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<ReplyToTicketResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_AWAIT_DUBBING_RETRY } from "./retry.js";
 import type { AwaitDubbingInput, AwaitDubbingResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitDubbingInput, AwaitDubbingResult } from "./types.js";
  * handling is exhaustive over DubbingStatus.
  */
 export async function awaitDubbingImpl(
+  ctx: TaskContext,
   input: AwaitDubbingInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<AwaitDubbingResult> {

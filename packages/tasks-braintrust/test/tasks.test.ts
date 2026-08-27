@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ensureDatasetImpl } from "../src/ensureDataset.js";
 import { upsertDatasetRowsImpl } from "../src/upsertDatasetRows.js";
@@ -101,7 +102,7 @@ describe("dataset tasks", () => {
   it("ensureDatasetImpl delegates once and returns the dataset", async () => {
     const d = deps();
     const input = { projectId: "p1", name: "d1" };
-    await expect(ensureDatasetImpl(input, d)).resolves.toEqual(dataset);
+    await expect(ensureDatasetImpl(fakeCtx(), input, d)).resolves.toEqual(dataset);
     expect(d.braintrust.ensureDataset).toHaveBeenCalledTimes(1);
     expect(d.braintrust.ensureDataset).toHaveBeenCalledWith(input);
   });
@@ -109,10 +110,10 @@ describe("dataset tasks", () => {
   it("ensureDatasetImpl rejects a blank project or name identity", async () => {
     const d = deps();
     await expect(
-      ensureDatasetImpl({ projectId: " ", name: "d1" }, d),
+      ensureDatasetImpl(fakeCtx(), { projectId: " ", name: "d1" }, d),
     ).rejects.toThrow(/projectId/);
     await expect(
-      ensureDatasetImpl({ projectId: "p1", name: "" }, d),
+      ensureDatasetImpl(fakeCtx(), { projectId: "p1", name: "" }, d),
     ).rejects.toThrow(/name/);
     expect(d.braintrust.ensureDataset).not.toHaveBeenCalled();
   });
@@ -121,6 +122,7 @@ describe("dataset tasks", () => {
     const d = deps();
     await expect(
       upsertDatasetRowsImpl(
+        fakeCtx(),
         {
           datasetId: "ds_1",
           rows: [
@@ -137,12 +139,14 @@ describe("dataset tasks", () => {
     const d = deps();
     await expect(
       upsertDatasetRowsImpl(
+        fakeCtx(),
         { datasetId: "ds_1", rows: [{ id: " ", input: 1 }] },
         d,
       ),
     ).rejects.toThrow(/stable non-blank id/);
     await expect(
       upsertDatasetRowsImpl(
+        fakeCtx(),
         {
           datasetId: "ds_1",
           rows: [
@@ -159,14 +163,14 @@ describe("dataset tasks", () => {
   it("upsertDatasetRowsImpl rejects an empty or oversized batch", async () => {
     const d = deps();
     await expect(
-      upsertDatasetRowsImpl({ datasetId: "ds_1", rows: [] }, d),
+      upsertDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", rows: [] }, d),
     ).rejects.toThrow(/1 to 1000 rows/);
     const rows = Array.from({ length: 1001 }, (_, i) => ({
       id: `r${i}`,
       input: i,
     }));
     await expect(
-      upsertDatasetRowsImpl({ datasetId: "ds_1", rows }, d),
+      upsertDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", rows }, d),
     ).rejects.toThrow(/1 to 1000 rows/);
   });
 
@@ -178,7 +182,7 @@ describe("dataset tasks", () => {
       })),
     });
     await expect(
-      listDatasetRowsImpl({ datasetId: "ds_1", limit: 10 }, d),
+      listDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", limit: 10 }, d),
     ).resolves.toEqual({
       rows: [{ id: "r1", input: { q: "a" }, expected: 1 }],
       nextCursor: "c2",
@@ -188,7 +192,7 @@ describe("dataset tasks", () => {
   it("listDatasetRowsImpl rejects a limit above 1000", async () => {
     const d = deps();
     await expect(
-      listDatasetRowsImpl({ datasetId: "ds_1", limit: 1001 }, d),
+      listDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", limit: 1001 }, d),
     ).rejects.toThrow(/between 1 and 1000/);
     expect(d.braintrust.listDatasetRows).not.toHaveBeenCalled();
   });
@@ -196,7 +200,7 @@ describe("dataset tasks", () => {
   it("deleteDatasetRowsImpl returns all requested ids", async () => {
     const d = deps();
     await expect(
-      deleteDatasetRowsImpl({ datasetId: "ds_1", rowIds: ["r1", "r2"] }, d),
+      deleteDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", rowIds: ["r1", "r2"] }, d),
     ).resolves.toEqual({ deletedRowIds: ["r1", "r2"] });
     expect(d.braintrust.deleteDatasetRows).toHaveBeenCalledTimes(1);
   });
@@ -204,7 +208,7 @@ describe("dataset tasks", () => {
   it("deleteDatasetRowsImpl treats an empty id list as an idempotent no-op", async () => {
     const d = deps();
     await expect(
-      deleteDatasetRowsImpl({ datasetId: "ds_1", rowIds: [] }, d),
+      deleteDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", rowIds: [] }, d),
     ).resolves.toEqual({ deletedRowIds: [] });
     expect(d.braintrust.deleteDatasetRows).not.toHaveBeenCalled();
   });
@@ -213,7 +217,7 @@ describe("dataset tasks", () => {
     const d = deps();
     const rowIds = Array.from({ length: 1001 }, (_, i) => `r${i}`);
     await expect(
-      deleteDatasetRowsImpl({ datasetId: "ds_1", rowIds }, d),
+      deleteDatasetRowsImpl(fakeCtx(), { datasetId: "ds_1", rowIds }, d),
     ).rejects.toThrow(/at most 1000 ids/);
   });
 });
@@ -227,7 +231,7 @@ describe("evaluation and experiment tasks", () => {
       task: { functionId: "fn_task", version: "v1" },
       scores: [{ functionId: "fn_score" }],
     };
-    await expect(runEvalImpl(input, d)).resolves.toEqual(summary());
+    await expect(runEvalImpl(fakeCtx(), input, d)).resolves.toEqual(summary());
     expect(d.braintrust.runEval).toHaveBeenCalledWith(input);
   });
 
@@ -235,6 +239,7 @@ describe("evaluation and experiment tasks", () => {
     const d = deps();
     await expect(
       runEvalImpl(
+        fakeCtx(),
         {
           projectId: "p1",
           datasetId: "ds_1",
@@ -258,7 +263,7 @@ describe("evaluation and experiment tasks", () => {
   it("ensureExperimentImpl finds by project/name and returns it", async () => {
     const d = deps();
     await expect(
-      ensureExperimentImpl({ projectId: "p1", name: "exp" }, d),
+      ensureExperimentImpl(fakeCtx(), { projectId: "p1", name: "exp" }, d),
     ).resolves.toEqual(experiment);
     expect(d.braintrust.ensureExperiment).toHaveBeenCalledTimes(1);
   });
@@ -272,6 +277,7 @@ describe("evaluation and experiment tasks", () => {
     });
     await expect(
       ensureExperimentImpl(
+        fakeCtx(),
         { projectId: "p1", name: "exp", baseExperimentId: "base_b" },
         d,
       ),
@@ -282,6 +288,7 @@ describe("evaluation and experiment tasks", () => {
     const d = deps();
     await expect(
       logExperimentResultsImpl(
+        fakeCtx(),
         {
           experimentId: "e1",
           rows: [
@@ -298,6 +305,7 @@ describe("evaluation and experiment tasks", () => {
     const d = deps();
     await expect(
       logExperimentResultsImpl(
+        fakeCtx(),
         {
           experimentId: "e1",
           rows: [{ id: "r1", input: 1, output: 1, scores: { qa: 1.5 } }],
@@ -311,7 +319,7 @@ describe("evaluation and experiment tasks", () => {
   it("summarizeExperimentImpl forwards an optional comparison experiment", async () => {
     const d = deps();
     const input = { experimentId: "e1", comparisonExperimentId: "e0" };
-    await expect(summarizeExperimentImpl(input, d)).resolves.toEqual(summary());
+    await expect(summarizeExperimentImpl(fakeCtx(), input, d)).resolves.toEqual(summary());
     expect(d.braintrust.summarizeExperiment).toHaveBeenCalledWith(input);
   });
 });
@@ -321,6 +329,7 @@ describe("gateExperiment", () => {
     const d = deps();
     await expect(
       gateExperimentImpl(
+        fakeCtx(),
         {
           experimentId: "e1",
           thresholds: { minimumScores: { accuracy: 0.8 }, maximumErrorRate: 0.05 },
@@ -342,6 +351,7 @@ describe("gateExperiment", () => {
     });
     await expect(
       gateExperimentImpl(
+        fakeCtx(),
         {
           experimentId: "e1",
           reviewScoreKey: "qa",
@@ -358,6 +368,7 @@ describe("gateExperiment", () => {
     let thrown: Error | undefined;
     try {
       await gateExperimentImpl(
+        fakeCtx(),
         {
           experimentId: "e1",
           reviewScoreKey: "qa",
@@ -387,6 +398,7 @@ describe("gateExperiment", () => {
     let thrown: Error | undefined;
     try {
       await gateExperimentImpl(
+        fakeCtx(),
         { experimentId: "e1", thresholds: { minimumScores: { accuracy: 0.8 } } },
         d,
       );
@@ -403,6 +415,7 @@ describe("gateExperiment", () => {
     const d = deps();
     await expect(
       gateExperimentImpl(
+        fakeCtx(),
         { experimentId: "e1", thresholds: { minimumReviewed: 5 } },
         d,
       ),
@@ -420,7 +433,7 @@ describe("feedback and review tasks", () => {
       scores: { quality: 1 },
       comment: "good",
     };
-    await expect(addFeedbackImpl(input, d)).resolves.toEqual({
+    await expect(addFeedbackImpl(fakeCtx(), input, d)).resolves.toEqual({
       experimentId: "e1",
       rowId: "r1",
       applied: true,
@@ -431,7 +444,7 @@ describe("feedback and review tasks", () => {
   it("addFeedbackImpl rejects an empty feedback payload", async () => {
     const d = deps();
     await expect(
-      addFeedbackImpl({ experimentId: "e1", rowId: "r1", scores: {} }, d),
+      addFeedbackImpl(fakeCtx(), { experimentId: "e1", rowId: "r1", scores: {} }, d),
     ).rejects.toThrow(/at least one score or a comment/);
     expect(d.braintrust.addFeedback).not.toHaveBeenCalled();
   });
@@ -443,7 +456,7 @@ describe("feedback and review tasks", () => {
       ),
     });
     await expect(
-      getReviewProgressImpl({ experimentId: "e1", scoreKey: "qa" }, d),
+      getReviewProgressImpl(fakeCtx(), { experimentId: "e1", scoreKey: "qa" }, d),
     ).resolves.toEqual({
       experimentId: "e1",
       scoreKey: "qa",
@@ -461,6 +474,7 @@ describe("feedback and review tasks", () => {
       ),
     });
     const result = await getReviewProgressImpl(
+      fakeCtx(),
       { experimentId: "e1", scoreKey: "qa" },
       d,
     );
@@ -472,7 +486,7 @@ describe("feedback and review tasks", () => {
       getReviewProgress: vi.fn(async () => progress({ reviewed: 5, total: 5 })),
     });
     await expect(
-      awaitReviewImpl({ experimentId: "e1", scoreKey: "qa", minimumReviewed: 3 }, d),
+      awaitReviewImpl(fakeCtx(), { experimentId: "e1", scoreKey: "qa", minimumReviewed: 3 }, d),
     ).resolves.toEqual(progress({ reviewed: 5, total: 5 }));
   });
 
@@ -483,7 +497,7 @@ describe("feedback and review tasks", () => {
       ),
     });
     await expect(
-      awaitReviewImpl({ experimentId: "e1", scoreKey: "qa" }, d),
+      awaitReviewImpl(fakeCtx(), { experimentId: "e1", scoreKey: "qa" }, d),
     ).rejects.toThrow(/still pending/);
   });
 
@@ -493,6 +507,7 @@ describe("feedback and review tasks", () => {
     });
     await expect(
       awaitReviewImpl(
+        fakeCtx(),
         { experimentId: "e1", scoreKey: "qa", minimumReviewed: 10 },
         d,
       ),
@@ -516,7 +531,11 @@ describe("package surface", () => {
       getReviewProgress,
       awaitReview,
     ]) {
-      expect(typeof t).toBe("function");
+      // SDK 1.0 returns a TaskDefinition, not a callable: it carries the
+      // registered name and the undecorated body used to run it in-process.
+      expect(typeof t).toBe("object");
+      expect(typeof t.name).toBe("string");
+      expect(typeof t.func).toBe("function");
     }
   });
 

@@ -57,6 +57,7 @@ on:
           - "@render-lab/tasks-twilio"
           - "@render-lab/tasks-workos"
           - "@render-lab/tasks-zendesk"
+          - "@render-lab/test-utils"
           - "@render-lab/triggers"
 
 permissions:

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type { DatasetDTO, EnsureDatasetInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { DatasetDTO, EnsureDatasetInput } from "./types.js";
  * that identity is present before delegating.
  */
 export async function ensureDatasetImpl(
+  ctx: TaskContext,
   input: EnsureDatasetInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<DatasetDTO> {

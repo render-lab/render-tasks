@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DriveDeps } from "./client.js";
 import { GDRIVE_RETRY } from "./retry.js";
 import type { UploadInput, UploadResult } from "./types.js";
 
 /** Raw implementation of gdrive.upload. */
 export async function uploadImpl(
+  ctx: TaskContext,
   input: UploadInput,
   deps: DriveDeps = defaultDeps,
 ): Promise<UploadResult> {

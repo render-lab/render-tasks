@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_NO_RETRY } from "./retry.js";
 import type { EventDTO, PostEventInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { EventDTO, PostEventInput } from "./types.js";
  * that need coalescing pass an `aggregationKey`.
  */
 export async function postEventImpl(
+  ctx: TaskContext,
   input: PostEventInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<EventDTO> {

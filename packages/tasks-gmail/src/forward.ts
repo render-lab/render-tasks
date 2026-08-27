@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GmailDeps } from "./client.js";
 import { GMAIL_RETRY } from "./retry.js";
 import type { ForwardInput, ThreadReplyResult } from "./types.js";
 
 /** Raw implementation of gmail.forward. */
 export async function forwardImpl(
+  ctx: TaskContext,
   input: ForwardInput,
   deps: GmailDeps = defaultDeps,
 ): Promise<ThreadReplyResult> {

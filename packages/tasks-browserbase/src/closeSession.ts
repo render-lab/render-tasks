@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_CONVERGENT_RETRY } from "./retry.js";
 import type {
@@ -20,6 +20,7 @@ const TERMINAL_STATES: readonly SessionStatus[] = [
  * returns `changed: false` rather than releasing twice.
  */
 export async function closeSessionImpl(
+  ctx: TaskContext,
   input: SessionIdInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<CloseSessionResult> {

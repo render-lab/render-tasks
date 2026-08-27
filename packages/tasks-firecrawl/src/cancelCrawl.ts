@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_CANCEL_RETRY } from "./retry.js";
 import type { CancelJobInput, CancelJobResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CancelJobInput, CancelJobResult } from "./types.js";
  * retry policy is safe to re-run.
  */
 export async function cancelCrawlImpl(
+  ctx: TaskContext,
   input: CancelJobInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<CancelJobResult> {

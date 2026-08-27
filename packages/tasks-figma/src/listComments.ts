@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FigmaDeps } from "./client.js";
 import { FIGMA_RETRY } from "./retry.js";
 import type { FigmaComment, ListCommentsInput } from "./types.js";
 
 /** Raw implementation of figma.listComments. */
 export async function listCommentsImpl(
+  ctx: TaskContext,
   input: ListCommentsInput,
   deps: FigmaDeps = defaultDeps,
 ): Promise<FigmaComment[]> {

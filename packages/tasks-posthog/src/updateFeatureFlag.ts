@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_RETRY } from "./retry.js";
 import type { FeatureFlagDTO, UpdateFeatureFlagInput } from "./types.js";
@@ -15,6 +15,7 @@ export { assertRollout, MIN_ROLLOUT, MAX_ROLLOUT } from "./rollout.js";
  * under transient retry: replaying it lands the same final state.
  */
 export async function updateFeatureFlagImpl(
+  ctx: TaskContext,
   input: UpdateFeatureFlagInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { ExecuteInput, ExecuteResult } from "./types.js";
 
 /** Raw implementation of postgres.execute — a parameterized write (INSERT/UPDATE/DELETE/DDL). */
 export async function executeImpl(
+  ctx: TaskContext,
   input: ExecuteInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<ExecuteResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_NO_RETRY } from "./retry.js";
 import type { TransformVoiceInput, TransformVoiceResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { TransformVoiceInput, TransformVoiceResult } from "./types.js";
  * Zero durable retries (ELEVENLABS_NO_RETRY): a replay would re-charge.
  */
 export async function transformVoiceImpl(
+  ctx: TaskContext,
   input: TransformVoiceInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<TransformVoiceResult> {

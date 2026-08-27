@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DiscordDeps } from "./client.js";
 import { DISCORD_RETRY } from "./retry.js";
 import type { MessageRef, PostMessageInput } from "./types.js";
 
 /** Raw implementation of discord.postMessage. */
 export async function postMessageImpl(
+  ctx: TaskContext,
   input: PostMessageInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<MessageRef> {

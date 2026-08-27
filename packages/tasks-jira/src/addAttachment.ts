@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type JiraDeps } from "./client.js";
 import { JIRA_RETRY } from "./retry.js";
 import type { AddAttachmentInput, AddAttachmentResult } from "./types.js";
 
 /** Raw implementation of jira.addAttachment. */
 export async function addAttachmentImpl(
+  ctx: TaskContext,
   input: AddAttachmentInput,
   deps: JiraDeps = defaultDeps,
 ): Promise<AddAttachmentResult> {

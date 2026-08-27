@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type { EnsureExperimentInput, ExperimentDTO } from "./types.js";
@@ -11,6 +11,7 @@ import type { EnsureExperimentInput, ExperimentDTO } from "./types.js";
  * identity: throw rather than silently ignore the mismatch.
  */
 export async function ensureExperimentImpl(
+  ctx: TaskContext,
   input: EnsureExperimentInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<ExperimentDTO> {

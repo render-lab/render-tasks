@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type JiraDeps } from "./client.js";
 import { JIRA_RETRY } from "./retry.js";
 import type { ListTransitionsInput, JiraTransition } from "./types.js";
 
 /** Raw implementation of jira.listTransitions. */
 export async function listTransitionsImpl(
+  ctx: TaskContext,
   input: ListTransitionsInput,
   deps: JiraDeps = defaultDeps,
 ): Promise<JiraTransition[]> {

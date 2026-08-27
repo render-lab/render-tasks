@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { sendImpl } from "../src/send.js";
 import { resendPort } from "../src/client.js";
@@ -6,6 +7,7 @@ describe("sendImpl", () => {
   it("delegates to the port and reports delivered", async () => {
     const send = vi.fn(async () => ({ id: "re_1", delivered: true }));
     const res = await sendImpl(
+      fakeCtx(),
       { to: "a@b.co", from: "me@x.co", subject: "Hi", text: "yo" },
       { email: { send } },
     );
@@ -17,6 +19,7 @@ describe("sendImpl", () => {
 
   it("reports delivered=false on the console fallback", async () => {
     const res = await sendImpl(
+      fakeCtx(),
       { to: "a@b.co", from: "me@x.co", subject: "Hi" },
       { email: { send: async () => ({ id: null, delivered: false }) } },
     );

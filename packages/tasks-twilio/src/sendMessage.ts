@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type TwilioDeps } from "./client.js";
 import { TWILIO_NO_RETRY } from "./retry.js";
 import type { SendMessageInput, TwilioMessage } from "./types.js";
@@ -10,6 +10,7 @@ import type { SendMessageInput, TwilioMessage } from "./types.js";
  * must never silently send a second SMS.
  */
 export async function sendMessageImpl(
+  ctx: TaskContext,
   input: SendMessageInput,
   deps: TwilioDeps = defaultDeps,
 ): Promise<TwilioMessage> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_RETRY } from "./retry.js";
 import type { IncidentTodoDTO, UpdateIncidentTodoInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { IncidentTodoDTO, UpdateIncidentTodoInput } from "./types.js";
  * before the port is called.
  */
 export async function updateIncidentTodoImpl(
+  ctx: TaskContext,
   input: UpdateIncidentTodoInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<IncidentTodoDTO> {

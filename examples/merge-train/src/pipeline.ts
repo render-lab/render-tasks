@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   listMergeRequests,
   getMergeRequest,
@@ -49,27 +49,31 @@ export interface MergeTrainRunResult {
  * distinct error on failing checks), then comment + notify Slack on success. The
  * lock is always released in a `finally`, even when mergeWhenGreen throws.
  */
-async function attemptMerge(cfg: MergeTrainConfig, iid: number): Promise<MergeOutcome> {
+async function attemptMerge(
+  ctx: TaskContext,
+  cfg: MergeTrainConfig,
+  iid: number,
+): Promise<MergeOutcome> {
   const token = randomUUID();
   const key = `mergeTrain:${cfg.project}:${iid}`;
-  const { acquired } = await lock({ key, token, ttlSeconds: cfg.lockTtlSeconds });
+  const { acquired } = await ctx.run(lock, { key, token, ttlSeconds: cfg.lockTtlSeconds });
   if (!acquired) return { iid, status: "skipped", webUrl: "" };
 
   try {
-    const mr = await getMergeRequest({ project: cfg.project, iid });
+    const mr = await ctx.run(getMergeRequest, { project: cfg.project, iid });
     // Someone merged/closed it out from under us between listing and locking.
     if (mr.state !== "opened") return { iid, status: "skipped", webUrl: mr.webUrl };
 
     // Durable wait: throws to re-poll while pending, throws distinctly on failing.
-    const result = await mergeWhenGreen({ project: cfg.project, iid });
+    const result = await ctx.run(mergeWhenGreen, { project: cfg.project, iid });
 
-    await comment({
+    await ctx.run(comment, {
       project: cfg.project,
       kind: "merge_request",
       iid,
       body: "merged by merge-train",
     });
-    await slackPost({
+    await ctx.run(slackPost, {
       text: `Merged !${iid} — ${mr.title}`,
       title: "Merge train",
       context: [`Project: ${cfg.project}`, `MR: !${iid}`, `Branch: ${mr.sourceBranch} → ${mr.targetBranch}`],
@@ -79,7 +83,7 @@ async function attemptMerge(cfg: MergeTrainConfig, iid: number): Promise<MergeOu
 
     return { iid, status: "merged", webUrl: mr.webUrl, state: result.state };
   } finally {
-    await unlock({ key, token });
+    await ctx.run(unlock, { key, token });
   }
 }
 
@@ -96,18 +100,18 @@ async function attemptMerge(cfg: MergeTrainConfig, iid: number): Promise<MergeOu
  */
 export const run = task(
   { name: "mergeTrain.run" },
-  async function run(input: MergeTrainInput = {}): Promise<MergeTrainRunResult> {
+  async function run(ctx: TaskContext, input: MergeTrainInput = {}): Promise<MergeTrainRunResult> {
     const cfg = loadConfig(input);
 
     const targets =
       cfg.mrIid !== undefined
         ? [cfg.mrIid]
-        : (await listMergeRequests({ project: cfg.project, state: "opened" })).map((mr) => mr.iid);
+        : (await ctx.run(listMergeRequests, { project: cfg.project, state: "opened" })).map((mr) => mr.iid);
 
     const details: MergeOutcome[] = [];
     for (const iid of targets) {
       try {
-        details.push(await attemptMerge(cfg, iid));
+        details.push(await attemptMerge(ctx, cfg, iid));
       } catch (err) {
         // mergeWhenGreen threw: "checks pending" (durable re-poll) or "checks failing".
         // For an explicit single target, propagate so the durable retry re-polls

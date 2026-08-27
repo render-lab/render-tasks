@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_APPROVAL_RETRY } from "./retry.js";
 import type { AwaitApprovalInput, AwaitApprovalResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { AwaitApprovalInput, AwaitApprovalResult } from "./types.js";
  * status switch is exhaustive.
  */
 export async function awaitApprovalImpl(
+  ctx: TaskContext,
   input: AwaitApprovalInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<AwaitApprovalResult> {

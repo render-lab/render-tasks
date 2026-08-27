@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { runRagReleaseGateImpl } from "../src/pipeline.js";
 
@@ -25,7 +26,7 @@ describe.skipIf(!process.env.RUN_LIVE)("rag-release-gate live", () => {
         "a stable run identifier for dedupe across replays",
       );
 
-      const result = await runRagReleaseGateImpl({
+      const result = await runRagReleaseGateImpl(fakeCtx(), {
         query,
         queryVector,
         runId,

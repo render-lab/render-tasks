@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-stripe",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Stripe tasks for Render Workflows: stripe.getFailedInvoice/retryCharge/dunningStep/refund.",
   "type": "module",
   "main": "./dist/index.js",
@@ -32,15 +32,16 @@
     "stripe": "^17.0.0"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@render-lab/triggers": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",
-    "@render-lab/triggers": "workspace:*"
+    "@render-lab/triggers": "workspace:*",
+    "@render-lab/test-utils": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {

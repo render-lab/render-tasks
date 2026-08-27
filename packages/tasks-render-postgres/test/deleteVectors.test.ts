@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { deleteVectorsImpl } from "../src/deleteVectors.js";
 import type { PostgresDeps, PostgresPort } from "../src/client.js";
@@ -18,6 +19,7 @@ describe("deleteVectorsImpl", () => {
   it("deletes by ids", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 2 }));
     const res = await deleteVectorsImpl(
+      fakeCtx(),
       { table: "docs", ids: ["a", "b"] },
       fakeDeps({ query }),
     );
@@ -30,6 +32,7 @@ describe("deleteVectorsImpl", () => {
   it("deletes by filter", async () => {
     const query = vi.fn(async () => ({ rows: [], rowCount: 7 }));
     const res = await deleteVectorsImpl(
+      fakeCtx(),
       { table: "docs", filter: { source: "old" } },
       fakeDeps({ query }),
     );
@@ -48,7 +51,7 @@ describe("deleteVectorsImpl", () => {
   ])("throws on invalid selector %j without querying", async (input) => {
     const query = vi.fn();
     await expect(
-      deleteVectorsImpl(input as never, fakeDeps({ query })),
+      deleteVectorsImpl(fakeCtx(), input as never, fakeDeps({ query })),
     ).rejects.toThrow(/exactly one|non-empty|defined value/i);
     expect(query).not.toHaveBeenCalled();
   });

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_TRIGGER_RETRY } from "./retry.js";
 import type { FirecrawlJobRef, StartBatchScrapeInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { FirecrawlJobRef, StartBatchScrapeInput } from "./types.js";
  * retried start would spawn a second job.
  */
 export async function startBatchScrapeImpl(
+  ctx: TaskContext,
   input: StartBatchScrapeInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<FirecrawlJobRef> {

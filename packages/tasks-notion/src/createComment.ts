@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, simplifyComment, type NotionDeps } from "./client.js";
 import { NOTION_NO_RETRY } from "./retry.js";
 import type { CreateCommentInput, CommentDTO, NotionRichTextInput } from "./types.js";
@@ -9,6 +9,7 @@ function textToRichText(text: string): NotionRichTextInput[] {
 
 /** Raw implementation of notion.createComment. */
 export async function createCommentImpl(
+  ctx: TaskContext,
   input: CreateCommentInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<CommentDTO> {

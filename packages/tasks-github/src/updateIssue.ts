@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { IssueDTO, UpdateIssueInput } from "./types.js";
@@ -8,6 +8,7 @@ import type { IssueDTO, UpdateIssueInput } from "./types.js";
  * assignees, and/or labels; only the provided fields are changed.
  */
 export async function updateIssueImpl(
+  ctx: TaskContext,
   input: UpdateIssueInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<IssueDTO> {

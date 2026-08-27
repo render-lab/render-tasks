@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_NO_RETRY } from "./retry.js";
 import type { BulkJobRef, SubmitBulkQueryInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { BulkJobRef, SubmitBulkQueryInput } from "./types.js";
  * runs under {@link SALESFORCE_NO_RETRY}: a retry would create a second job.
  */
 export async function submitBulkQueryImpl(
+  ctx: TaskContext,
   input: SubmitBulkQueryInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<BulkJobRef> {

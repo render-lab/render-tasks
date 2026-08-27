@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LinearDeps } from "./client.js";
 import { LINEAR_RETRY } from "./retry.js";
 import type { AddLabelInput, IssueDetail } from "./types.js";
 
 /** Raw implementation of linear.addLabel. */
 export async function addLabelImpl(
+  ctx: TaskContext,
   input: AddLabelInput,
   deps: LinearDeps = defaultDeps,
 ): Promise<IssueDetail> {

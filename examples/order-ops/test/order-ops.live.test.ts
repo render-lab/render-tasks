@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.js";
 import { runOrderOps } from "../src/pipeline.js";
@@ -10,7 +11,7 @@ import { runOrderOps } from "../src/pipeline.js";
 describe.skipIf(!process.env.RUN_LIVE)("order-ops (live)", () => {
   it("fulfills a real order end to end via the default steps", async () => {
     const cfg = loadConfig();
-    const result = await runOrderOps(cfg);
+    const result = await runOrderOps(fakeCtx(), cfg);
 
     expect(result.orderId).toBe(cfg.orderId);
     expect(result.fulfilled).toBe(true);

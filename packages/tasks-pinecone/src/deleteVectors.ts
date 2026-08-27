@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { DeleteVectorsInput, DeleteVectorsResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { DeleteVectorsInput, DeleteVectorsResult } from "./types.js";
  * namespace to success, so PINECONE_RETRY is safe.
  */
 export async function deleteVectorsImpl(
+  ctx: TaskContext,
   input: DeleteVectorsInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<DeleteVectorsResult> {

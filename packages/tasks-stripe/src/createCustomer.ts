@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { CreateCustomerInput, CustomerDTO } from "./types.js";
@@ -8,6 +8,7 @@ import type { CreateCustomerInput, CustomerDTO } from "./types.js";
  * it as a JSON-serializable DTO.
  */
 export async function createCustomerImpl(
+  ctx: TaskContext,
   input: CreateCustomerInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<CustomerDTO> {

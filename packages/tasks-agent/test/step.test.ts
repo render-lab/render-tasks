@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { stepImpl } from "../src/step.js";
 
@@ -16,6 +17,7 @@ describe("stepImpl", () => {
       model: "anthropic/x",
     }));
     const res = await stepImpl(
+      fakeCtx(),
       { goal: "find cats", history: [], tools },
       { complete } as any,
     );
@@ -31,6 +33,7 @@ describe("stepImpl", () => {
       model: "anthropic/x",
     }));
     const res = await stepImpl(
+      fakeCtx(),
       { goal: "x", history: [], tools },
       { complete } as any,
     );
@@ -43,6 +46,7 @@ describe("stepImpl", () => {
       model: "m",
     }));
     const res = await stepImpl(
+      fakeCtx(),
       { goal: "x", history: [], tools },
       { complete } as any,
     );
@@ -52,7 +56,7 @@ describe("stepImpl", () => {
   it("throws when the model output is not a valid action so the retry fires", async () => {
     const complete = vi.fn(async () => ({ text: "no json here", model: "m" }));
     await expect(
-      stepImpl({ goal: "x", history: [], tools }, { complete } as any),
+      stepImpl(fakeCtx(), { goal: "x", history: [], tools }, { complete } as any),
     ).rejects.toThrow(/could not parse/);
   });
 
@@ -62,6 +66,7 @@ describe("stepImpl", () => {
       model: "m",
     }));
     await stepImpl(
+      fakeCtx(),
       { goal: "g", history: [], tools: [], ledger: "L1" },
       { complete } as any,
     );

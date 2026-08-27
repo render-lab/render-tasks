@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getServiceImpl } from "../src/getService.js";
 import { triggerDeployImpl } from "../src/triggerDeploy.js";
@@ -70,7 +71,7 @@ describe("getServiceImpl", () => {
       dashboardUrl: null,
     };
     const getService = vi.fn(async () => svc);
-    const res = await getServiceImpl({ serviceId: "srv_1" }, fakeDeps({ getService }));
+    const res = await getServiceImpl(fakeCtx(), { serviceId: "srv_1" }, fakeDeps({ getService }));
     expect(getService).toHaveBeenCalledWith("srv_1");
     expect(res).toEqual(svc);
   });
@@ -85,6 +86,7 @@ describe("triggerDeployImpl", () => {
       commitId: "abc",
     }));
     const res = await triggerDeployImpl(
+      fakeCtx(),
       { serviceId: "srv_1", clearCache: true },
       fakeDeps({ triggerDeploy }),
     );
@@ -102,6 +104,7 @@ describe("awaitDeployImpl", () => {
       commitId: null,
     }));
     const res = await awaitDeployImpl(
+      fakeCtx(),
       { serviceId: "srv_1", deployId: "dep_1" },
       fakeDeps({ getDeploy }),
     );
@@ -116,7 +119,7 @@ describe("awaitDeployImpl", () => {
       commitId: null,
     }));
     await expect(
-      awaitDeployImpl({ serviceId: "srv_1", deployId: "dep_1" }, fakeDeps({ getDeploy })),
+      awaitDeployImpl(fakeCtx(), { serviceId: "srv_1", deployId: "dep_1" }, fakeDeps({ getDeploy })),
     ).rejects.toThrow(/still in progress/);
   });
 
@@ -128,7 +131,7 @@ describe("awaitDeployImpl", () => {
       commitId: null,
     }));
     await expect(
-      awaitDeployImpl({ serviceId: "srv_1", deployId: "dep_1" }, fakeDeps({ getDeploy })),
+      awaitDeployImpl(fakeCtx(), { serviceId: "srv_1", deployId: "dep_1" }, fakeDeps({ getDeploy })),
     ).rejects.toThrow(/failed/);
   });
 });
@@ -137,6 +140,7 @@ describe("scaleServiceImpl", () => {
   it("passes numInstances and plan through and echoes the applied values", async () => {
     const scaleService = vi.fn(async () => ({ numInstances: 3, plan: "standard" }));
     const res = await scaleServiceImpl(
+      fakeCtx(),
       { serviceId: "srv_1", numInstances: 3, plan: "standard" },
       fakeDeps({ scaleService }),
     );
@@ -149,7 +153,7 @@ describe("scaleServiceImpl", () => {
   });
 
   it("rejects when neither numInstances nor plan is given", async () => {
-    await expect(scaleServiceImpl({ serviceId: "srv_1" }, fakeDeps({}))).rejects.toThrow(
+    await expect(scaleServiceImpl(fakeCtx(), { serviceId: "srv_1" }, fakeDeps({}))).rejects.toThrow(
       /at least one/,
     );
   });
@@ -158,13 +162,13 @@ describe("scaleServiceImpl", () => {
 describe("suspend / resume", () => {
   it("suspends", async () => {
     const setSuspended = vi.fn(async () => {});
-    const res = await suspendServiceImpl({ serviceId: "srv_1" }, fakeDeps({ setSuspended }));
+    const res = await suspendServiceImpl(fakeCtx(), { serviceId: "srv_1" }, fakeDeps({ setSuspended }));
     expect(setSuspended).toHaveBeenCalledWith("srv_1", true);
     expect(res).toEqual({ serviceId: "srv_1", suspended: true });
   });
   it("resumes", async () => {
     const setSuspended = vi.fn(async () => {});
-    const res = await resumeServiceImpl({ serviceId: "srv_1" }, fakeDeps({ setSuspended }));
+    const res = await resumeServiceImpl(fakeCtx(), { serviceId: "srv_1" }, fakeDeps({ setSuspended }));
     expect(setSuspended).toHaveBeenCalledWith("srv_1", false);
     expect(res).toEqual({ serviceId: "srv_1", suspended: false });
   });
@@ -174,7 +178,7 @@ describe("provisionPostgresImpl", () => {
   it("returns the DTO once available", async () => {
     const pg = { id: "pg_1", name: "db", status: "available" as const, plan: "basic", region: "oregon" };
     const ensurePostgres = vi.fn(async () => pg);
-    const res = await provisionPostgresImpl({ name: "db" }, fakeDeps({ ensurePostgres }));
+    const res = await provisionPostgresImpl(fakeCtx(), { name: "db" }, fakeDeps({ ensurePostgres }));
     expect(res).toEqual(pg);
   });
 
@@ -187,7 +191,7 @@ describe("provisionPostgresImpl", () => {
       region: null,
     }));
     await expect(
-      provisionPostgresImpl({ name: "db" }, fakeDeps({ ensurePostgres })),
+      provisionPostgresImpl(fakeCtx(), { name: "db" }, fakeDeps({ ensurePostgres })),
     ).rejects.toThrow(/still provisioning/);
     // idempotent find-or-create: only one ensure call per poll invocation.
     expect(ensurePostgres).toHaveBeenCalledTimes(1);
@@ -202,7 +206,7 @@ describe("provisionPostgresImpl", () => {
       region: null,
     }));
     await expect(
-      provisionPostgresImpl({ name: "db" }, fakeDeps({ ensurePostgres })),
+      provisionPostgresImpl(fakeCtx(), { name: "db" }, fakeDeps({ ensurePostgres })),
     ).rejects.toThrow(/provisioning failed/);
   });
 });
@@ -211,7 +215,7 @@ describe("provisionKeyValueImpl", () => {
   it("returns the DTO once available", async () => {
     const kv = { id: "kv_1", name: "cache", status: "available" as const, plan: "starter", region: "oregon" };
     const ensureKeyValue = vi.fn(async () => kv);
-    const res = await provisionKeyValueImpl({ name: "cache" }, fakeDeps({ ensureKeyValue }));
+    const res = await provisionKeyValueImpl(fakeCtx(), { name: "cache" }, fakeDeps({ ensureKeyValue }));
     expect(res).toEqual(kv);
   });
 });
@@ -219,7 +223,7 @@ describe("provisionKeyValueImpl", () => {
 describe("createPrivateServiceImpl", () => {
   it("requires a source", async () => {
     await expect(
-      createPrivateServiceImpl({ name: "worker" }, fakeDeps({})),
+      createPrivateServiceImpl(fakeCtx(), { name: "worker" }, fakeDeps({})),
     ).rejects.toThrow(/requires a source/);
   });
 
@@ -242,6 +246,7 @@ describe("createPrivateServiceImpl", () => {
       commitId: null,
     }));
     const res = await createPrivateServiceImpl(
+      fakeCtx(),
       { name: "worker", image: "ghcr.io/acme/worker:latest" },
       fakeDeps({ ensurePrivateService, getDeploy }),
     );
@@ -268,6 +273,7 @@ describe("createPrivateServiceImpl", () => {
     }));
     await expect(
       createPrivateServiceImpl(
+        fakeCtx(),
         { name: "worker", repo: "https://github.com/acme/worker" },
         fakeDeps({ ensurePrivateService }),
       ),
@@ -318,7 +324,7 @@ function provisionDeps(opts: {
 describe("ensureServiceImpl (render.ensureService subtask)", () => {
   it("delegates the find-or-create to the port and returns {service, deployId, created}", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: "dep_1", created: false }));
-    const res = await ensureServiceImpl(webInput, fakeDeps({ ensureService }));
+    const res = await ensureServiceImpl(fakeCtx(), webInput, fakeDeps({ ensureService }));
     expect(ensureService).toHaveBeenCalledWith(webInput);
     expect(res).toEqual({ service: webService, deployId: "dep_1", created: false });
   });
@@ -334,7 +340,7 @@ describe("provisionServiceImpl", () => {
       commitId: "abc",
     }));
 
-    const res = await provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy }));
+    const res = await provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy }));
 
     // Phase 1 goes through the ensureService collaborator (the subtask), not a
     // direct port list.
@@ -369,9 +375,9 @@ describe("provisionServiceImpl", () => {
     const deps = provisionDeps({ ensureService, getDeploy });
 
     // Poll 1 (durable dispatch): deploy still building -> throw to re-poll.
-    await expect(provisionServiceImpl(webInput, deps)).rejects.toThrow(/still deploying/);
+    await expect(provisionServiceImpl(fakeCtx(), webInput, deps)).rejects.toThrow(/still deploying/);
     // Poll 2 (durable re-dispatch): deploy live -> return.
-    const res = await provisionServiceImpl(webInput, deps);
+    const res = await provisionServiceImpl(fakeCtx(), webInput, deps);
 
     expect(res.live).toBe(true);
     // The storm fix: /services is listed exactly once for the whole provision…
@@ -388,6 +394,7 @@ describe("provisionServiceImpl", () => {
     });
     await expect(
       provisionServiceImpl(
+        fakeCtx(),
         {
           type: "background_worker",
           name: "api",
@@ -410,7 +417,7 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
 
-    const res = await provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy }));
+    const res = await provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy }));
 
     // A doomed deploy is a RETURN (live:false) so repair-on-failure callers act
     // promptly, not a throw that re-polls for the full ~20-min window.
@@ -432,7 +439,7 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
     await expect(
-      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/still deploying/);
   });
 
@@ -445,14 +452,14 @@ describe("provisionServiceImpl", () => {
       commitId: null,
     }));
     await expect(
-      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/still deploying/);
   });
 
   it("throws (re-poll) when the service has no deploy yet", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
     await expect(
-      provisionServiceImpl(webInput, provisionDeps({ ensureService })),
+      provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService })),
     ).rejects.toThrow(/still deploying/);
   });
 
@@ -462,7 +469,7 @@ describe("provisionServiceImpl", () => {
       throw new Error("Render API /services/srv_web/deploys/dep_1 failed: 429 rate limited");
     });
     await expect(
-      provisionServiceImpl(webInput, provisionDeps({ ensureService, getDeploy })),
+      provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
     ).rejects.toThrow(/429/);
   });
 });
@@ -471,6 +478,7 @@ describe("deleteResourceImpl", () => {
   it("dispatches service deletion and preserves convergent missing state", async () => {
     const deleteService = vi.fn(async () => ({ alreadyMissing: true }));
     const res = await deleteResourceImpl(
+      fakeCtx(),
       { kind: "service", id: "srv_1" },
       fakeDeps({ deleteService }),
     );
@@ -482,9 +490,9 @@ describe("deleteResourceImpl", () => {
     const deletePostgres = vi.fn(async () => ({ alreadyMissing: false }));
     const deleteKeyValue = vi.fn(async () => ({ alreadyMissing: false }));
     const deleteDisk = vi.fn(async () => ({ alreadyMissing: false }));
-    await deleteResourceImpl({ kind: "postgres", id: "pg_1" }, fakeDeps({ deletePostgres }));
-    await deleteResourceImpl({ kind: "keyValue", id: "kv_1" }, fakeDeps({ deleteKeyValue }));
-    await deleteResourceImpl({ kind: "disk", id: "disk_1" }, fakeDeps({ deleteDisk }));
+    await deleteResourceImpl(fakeCtx(), { kind: "postgres", id: "pg_1" }, fakeDeps({ deletePostgres }));
+    await deleteResourceImpl(fakeCtx(), { kind: "keyValue", id: "kv_1" }, fakeDeps({ deleteKeyValue }));
+    await deleteResourceImpl(fakeCtx(), { kind: "disk", id: "disk_1" }, fakeDeps({ deleteDisk }));
     expect(deletePostgres).toHaveBeenCalledWith("pg_1");
     expect(deleteKeyValue).toHaveBeenCalledWith("kv_1");
     expect(deleteDisk).toHaveBeenCalledWith("disk_1");
@@ -498,6 +506,7 @@ describe("createProjectImpl", () => {
       environmentId: "evm_1",
     }));
     const res = await createProjectImpl(
+      fakeCtx(),
       { name: "acme-pr-42", ownerId: "tea-1" },
       fakeDeps({ ensureProject }),
     );
@@ -509,7 +518,7 @@ describe("createProjectImpl", () => {
 describe("deleteProjectImpl", () => {
   it("dispatches project deletion and preserves convergent missing state", async () => {
     const deleteProject = vi.fn(async () => ({ alreadyMissing: true }));
-    const res = await deleteProjectImpl({ projectId: "prj_1" }, fakeDeps({ deleteProject }));
+    const res = await deleteProjectImpl(fakeCtx(), { projectId: "prj_1" }, fakeDeps({ deleteProject }));
     expect(deleteProject).toHaveBeenCalledWith("prj_1");
     expect(res).toEqual({ projectId: "prj_1", deleted: true, alreadyMissing: true });
   });
@@ -542,6 +551,7 @@ describe("getDeployDiagnosticsImpl", () => {
     }));
 
     const res = await getDeployDiagnosticsImpl(
+      fakeCtx(),
       { serviceId: "srv_1", deployId: "dep_1", ownerId: "tea-owner", maxBytes: 10_000, maxLines: 50 },
       fakeDeps({ getDeploy, listLogs }),
     );

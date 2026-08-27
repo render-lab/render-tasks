@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import type { StatementRef, SubmitStatementInput } from "./types.js";
@@ -11,6 +11,7 @@ import type { StatementRef, SubmitStatementInput } from "./types.js";
  * Replay-safe: the caller UUID plus retry=true dedupes a resent submission.
  */
 export async function submitStatementImpl(
+  ctx: TaskContext,
   input: SubmitStatementInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<StatementRef> {

@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { moderateImpl } from "../src/moderate.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -36,6 +37,7 @@ function memLedger() {
 describe("moderateImpl", () => {
   it("flags text when the model returns a matching category", async () => {
     const res = await moderateImpl(
+      fakeCtx(),
       { text: "some abusive message" },
       { chat: reply('{"categories":["harassment"],"reasoning":"targets a person"}') },
     );
@@ -47,6 +49,7 @@ describe("moderateImpl", () => {
 
   it("is not flagged when no category matches", async () => {
     const res = await moderateImpl(
+      fakeCtx(),
       { text: "hello there" },
       { chat: reply('{"categories":[]}') },
     );
@@ -56,6 +59,7 @@ describe("moderateImpl", () => {
 
   it("drops categories outside the requested set", async () => {
     const res = await moderateImpl(
+      fakeCtx(),
       { text: "x", categories: ["spam"] },
       { chat: reply('{"categories":["spam","made-up"]}') },
     );
@@ -65,6 +69,7 @@ describe("moderateImpl", () => {
   it("carries the custom categories into the prompt", async () => {
     let seen = "";
     await moderateImpl(
+      fakeCtx(),
       { text: "body", categories: ["phishing", "malware"] },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -79,6 +84,7 @@ describe("moderateImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await moderateImpl(
+      fakeCtx(),
       { text: "t", model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage('{"categories":[]}') },
     );
@@ -92,6 +98,7 @@ describe("moderateImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await moderateImpl(
+      fakeCtx(),
       { text: "t", model: "anthropic/claude-opus-4-8", ledger: "L1" },
       { chat: replyWithUsage('{"categories":[]}'), costLedger: port },
     );

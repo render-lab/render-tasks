@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { CreateNamespaceInput, NamespaceDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateNamespaceInput, NamespaceDTO } from "./types.js";
  * NamespaceDTO instead of failing.
  */
 export async function createNamespaceImpl(
+  ctx: TaskContext,
   input: CreateNamespaceInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<NamespaceDTO> {

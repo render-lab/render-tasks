@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getConversationImpl } from "@render-lab/tasks-intercom";
 import type { Conversation } from "@render-lab/tasks-intercom";
@@ -34,6 +35,7 @@ describe("support-to-crm composition", () => {
     };
     const getConversation = vi.fn(async () => conversation);
     const conv = await getConversationImpl(
+      fakeCtx(),
       { conversationId: "conv_1" },
       { intercom: { getConversation } } as any,
     );
@@ -44,6 +46,7 @@ describe("support-to-crm composition", () => {
     // 2) Summarize the conversation parts with a fake LLM chat port.
     const transcript = conv.parts.map((p) => `${p.author}: ${p.body}`).join("\n");
     const { summary } = await summarizeImpl(
+      fakeCtx(),
       { text: transcript, maxWords: 60 },
       { chat: chatReturning(summaryText) },
     );
@@ -55,6 +58,7 @@ describe("support-to-crm composition", () => {
     const hubspot = { upsertContact, logActivity, createDeal: vi.fn() };
 
     const { contactId, created } = await upsertContactImpl(
+      fakeCtx(),
       { email: "jane@acme.com" },
       { hubspot } as any,
     );
@@ -64,6 +68,7 @@ describe("support-to-crm composition", () => {
     expect(created).toBe(true);
 
     const activity = await logActivityImpl(
+      fakeCtx(),
       { contactId, note: summary },
       { hubspot } as any,
     );
@@ -77,6 +82,7 @@ describe("support-to-crm composition", () => {
     // 4) Alert Slack with a fake webhook port; the summary + contact id must reach it.
     const post = vi.fn(async () => true);
     const { delivered } = await postMessageImpl(
+      fakeCtx(),
       {
         text: `Support summary logged to HubSpot contact ${contactId}`,
         markdown: summary,

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_RETRY } from "./retry.js";
 import type { CancelDowntimeInput, CancelDowntimeResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CancelDowntimeInput, CancelDowntimeResult } from "./types.js";
  * delete is safe under the general retry.
  */
 export async function cancelDowntimeImpl(
+  ctx: TaskContext,
   input: CancelDowntimeInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<CancelDowntimeResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { classify, summarize } from "@render-lab/tasks-llm";
 import { listNewIssues, applyLabels } from "@render-lab/tasks-github";
 import { postMessage } from "@render-lab/tasks-slack";
@@ -20,18 +20,18 @@ export interface TriageSummary {
  */
 export const runTriage = task(
   { name: "triage.runTriage" },
-  async function runTriage(input: TriageInput = {}): Promise<TriageSummary> {
+  async function runTriage(ctx: TaskContext, input: TriageInput = {}): Promise<TriageSummary> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: pull open issues from GitHub.
-    const issues = await listNewIssues({
+    const issues = await ctx.run(listNewIssues, {
       repo: cfg.repo,
       sinceISO: cfg.sinceISO,
       limit: cfg.maxIssues,
     });
 
     if (issues.length === 0) {
-      const { delivered } = await postMessage({
+      const { delivered } = await ctx.run(postMessage, {
         text: `No new issues to triage in ${cfg.repo}.`,
         channel: cfg.slackChannel,
       });
@@ -48,7 +48,7 @@ export const runTriage = task(
     // 2) Fan-out: classify every issue in parallel — one chained run each.
     const classifications = await Promise.all(
       issues.map((issue) =>
-        classify({
+        ctx.run(classify, {
           text: `${issue.title}\n\n${issue.body}`,
           labels: cfg.labels,
           maxLabels: cfg.maxLabelsPerIssue,
@@ -70,7 +70,7 @@ export const runTriage = task(
         perIssue
           .filter((item) => item.labels.length > 0)
           .map((item) =>
-            applyLabels({
+            ctx.run(applyLabels, {
               repo: cfg.repo,
               issueNumber: item.number,
               labels: item.labels,
@@ -86,7 +86,7 @@ export const runTriage = task(
     const digestInput = perIssue
       .map((it) => `#${it.number} ${it.title} -> [${it.labels.join(", ") || "unlabeled"}]`)
       .join("\n");
-    const { summary } = await summarize({
+    const { summary } = await ctx.run(summarize, {
       text: digestInput,
       instructions: `Write a short triage digest for ${cfg.repo}. Group by theme and call out anything urgent.`,
       maxWords: 150,
@@ -94,7 +94,7 @@ export const runTriage = task(
     });
 
     const issueLabel = `${issues.length} issue${issues.length === 1 ? "" : "s"}`;
-    const { delivered } = await postMessage({
+    const { delivered } = await ctx.run(postMessage, {
       text: `Issue triage - ${cfg.repo} (${issueLabel}${cfg.dryRun ? ", dry-run" : ""})`,
       title: "Issue triage",
       context: [

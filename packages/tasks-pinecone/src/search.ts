@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { SearchInput, SearchResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { SearchInput, SearchResult } from "./types.js";
  * cap. Read-only, so PINECONE_RETRY is safe.
  */
 export async function searchImpl(
+  ctx: TaskContext,
   input: SearchInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<SearchResult> {

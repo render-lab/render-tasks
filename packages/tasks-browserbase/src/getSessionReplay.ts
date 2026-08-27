@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BrowserbaseDeps } from "./client.js";
 import { BROWSERBASE_READ_RETRY } from "./retry.js";
 import type {
@@ -15,6 +15,7 @@ const MAX_LIMIT = 100;
  * maps timestamps to ISO strings; this task pages the result.
  */
 export async function getSessionReplayImpl(
+  ctx: TaskContext,
   input: GetSessionReplayInput,
   deps: BrowserbaseDeps = defaultDeps,
 ): Promise<GetSessionReplayResult> {

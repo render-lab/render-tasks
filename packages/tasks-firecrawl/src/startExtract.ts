@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type FirecrawlDeps } from "./client.js";
 import { FIRECRAWL_TRIGGER_RETRY } from "./retry.js";
 import type { ExtractJobRef, StartExtractInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { ExtractJobRef, StartExtractInput } from "./types.js";
  * would spawn a second job.
  */
 export async function startExtractImpl(
+  ctx: TaskContext,
   input: StartExtractInput,
   deps: FirecrawlDeps = defaultDeps,
 ): Promise<ExtractJobRef> {

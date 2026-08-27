@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_NO_RETRY } from "./retry.js";
 import type { CaptureBatchInput, IngestionResult } from "./types.js";
@@ -15,6 +15,7 @@ export const MAX_BATCH_BODY_BYTES = 3_500_000;
  * for the same replay-safety reason as `capture`.
  */
 export async function captureBatchImpl(
+  ctx: TaskContext,
   input: CaptureBatchInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<IngestionResult> {

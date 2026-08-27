@@ -93,10 +93,10 @@ Use a minimal `package.json` like this:
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "0.6.0"
+    "@renderinc/sdk": "1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0"
@@ -116,7 +116,7 @@ For each task, follow this sequence:
 3. Read credentials lazily at first use.
 4. Disable vendor SDK retries.
 5. Add vendor-appropriate durable retry policies in `retry.ts`.
-6. Implement `<taskName>Impl(input, deps = defaultDeps)`.
+6. Implement `<taskName>Impl(ctx, input, deps = defaultDeps)`. The context comes first (SDK 1.0); a leaf task ignores it.
 7. Wrap the implementation with `task({ name: "namespace.taskName", retry }, taskNameImpl)`.
 8. Export both symbols from `src/index.ts`.
 
@@ -135,12 +135,13 @@ export const ACME_RETRY: Retry = {
 Then implement the task in its own file:
 
 ```ts
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type AcmeDeps } from "./client.js";
 import { ACME_RETRY } from "./retry.js";
 import type { CreateThingInput, ThingDto } from "./types.js";
 
 export async function createThingImpl(
+  ctx: TaskContext,
   input: CreateThingInput,
   deps: AcmeDeps = defaultDeps,
 ): Promise<ThingDto> {

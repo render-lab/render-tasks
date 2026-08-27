@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DriveDeps } from "./client.js";
 import { GDRIVE_RETRY } from "./retry.js";
 import type { CreateFolderInput, DriveFile } from "./types.js";
 
 /** Raw implementation of gdrive.createFolder. */
 export async function createFolderImpl(
+  ctx: TaskContext,
   input: CreateFolderInput,
   deps: DriveDeps = defaultDeps,
 ): Promise<DriveFile> {

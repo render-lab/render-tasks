@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { TaskRegistry, type Retry } from "@renderinc/sdk/workflows";
 import type { PineconeDeps, PineconePort } from "../src/client.js";
@@ -87,6 +88,7 @@ const deps = (overrides: Partial<PineconePort> = {}): PineconeDeps => ({
 describe("provisionIndex", () => {
   it("returns a ready IndexDTO once provisioning finishes", async () => {
     const dto = await provisionIndexImpl(
+      fakeCtx(),
       { name: "docs", dimension: 1536, metric: "cosine", cloud: "aws", region: "us-east-1" },
       deps(),
     );
@@ -96,6 +98,7 @@ describe("provisionIndex", () => {
   it("throws a polling message while the index is still initializing", async () => {
     await expect(
       provisionIndexImpl(
+        fakeCtx(),
         { name: "docs", dimension: 1536, metric: "cosine", cloud: "aws", region: "us-east-1" },
         deps({ ensureIndex: vi.fn(async () => indexDTO({ status: "Initializing", ready: false })) }),
       ),
@@ -105,6 +108,7 @@ describe("provisionIndex", () => {
   it("propagates an immutable-mismatch error from the port", async () => {
     await expect(
       provisionIndexImpl(
+        fakeCtx(),
         { name: "docs", dimension: 1536, metric: "cosine", cloud: "aws", region: "us-east-1" },
         deps({
           ensureIndex: vi.fn(async () => {
@@ -122,7 +126,7 @@ describe("provisionIndex", () => {
 
 describe("deleteIndex", () => {
   it("returns { name, deleted: true }", async () => {
-    expect(await deleteIndexImpl({ name: "docs" }, deps())).toEqual({
+    expect(await deleteIndexImpl(fakeCtx(), { name: "docs" }, deps())).toEqual({
       name: "docs",
       deleted: true,
     });
@@ -130,7 +134,7 @@ describe("deleteIndex", () => {
 
   it("treats a missing index (port-normalized) as success", async () => {
     const port = stubPort({ deleteIndex: vi.fn(async () => undefined) });
-    expect(await deleteIndexImpl({ name: "gone" }, { pinecone: port })).toEqual({
+    expect(await deleteIndexImpl(fakeCtx(), { name: "gone" }, { pinecone: port })).toEqual({
       name: "gone",
       deleted: true,
     });
@@ -145,14 +149,14 @@ describe("createNamespace", () => {
     const port = stubPort({
       createNamespace: vi.fn(async () => ({ name: "ns1", recordCount: 7, schema: null })),
     });
-    expect(await createNamespaceImpl({ indexName: "docs", name: "ns1" }, { pinecone: port })).toEqual(
+    expect(await createNamespaceImpl(fakeCtx(), { indexName: "docs", name: "ns1" }, { pinecone: port })).toEqual(
       { name: "ns1", recordCount: 7, schema: null },
     );
   });
 
   it("rejects an empty namespace name", async () => {
     await expect(
-      createNamespaceImpl({ indexName: "docs", name: "  " }, deps()),
+      createNamespaceImpl(fakeCtx(), { indexName: "docs", name: "  " }, deps()),
     ).rejects.toThrow(/nonempty namespace name/);
   });
 });
@@ -168,7 +172,7 @@ describe("listNamespaces", () => {
         totalCount: 5,
       })),
     });
-    expect(await listNamespacesImpl({ indexName: "docs" }, { pinecone: port })).toEqual({
+    expect(await listNamespacesImpl(fakeCtx(), { indexName: "docs" }, { pinecone: port })).toEqual({
       namespaces: [{ name: "ns1", recordCount: 3, schema: null }],
       nextPaginationToken: "tok_2",
       totalCount: 5,
@@ -177,7 +181,7 @@ describe("listNamespaces", () => {
 
   it("rejects a limit above 1,000", async () => {
     await expect(
-      listNamespacesImpl({ indexName: "docs", limit: 1_001 }, deps()),
+      listNamespacesImpl(fakeCtx(), { indexName: "docs", limit: 1_001 }, deps()),
     ).rejects.toThrow(/1,000-item maximum/);
   });
 });
@@ -186,7 +190,7 @@ describe("listNamespaces", () => {
 
 describe("deleteNamespace", () => {
   it("returns a normalized delete result", async () => {
-    expect(await deleteNamespaceImpl({ indexName: "docs", name: "ns1" }, deps())).toEqual({
+    expect(await deleteNamespaceImpl(fakeCtx(), { indexName: "docs", name: "ns1" }, deps())).toEqual({
       indexName: "docs",
       name: "ns1",
       deleted: true,
@@ -200,6 +204,7 @@ describe("upsertVectors", () => {
   it("returns the port's upserted count", async () => {
     const port = stubPort({ upsertVectors: vi.fn(async () => 2) });
     const result = await upsertVectorsImpl(
+      fakeCtx(),
       {
         indexName: "docs",
         vectors: [
@@ -215,6 +220,7 @@ describe("upsertVectors", () => {
   it("rejects duplicate vector IDs", async () => {
     await expect(
       upsertVectorsImpl(
+        fakeCtx(),
         {
           indexName: "docs",
           vectors: [
@@ -230,6 +236,7 @@ describe("upsertVectors", () => {
   it("rejects dimension-inconsistent vectors", async () => {
     await expect(
       upsertVectorsImpl(
+        fakeCtx(),
         {
           indexName: "docs",
           vectors: [
@@ -245,7 +252,7 @@ describe("upsertVectors", () => {
   it("rejects more than 1,000 vectors", async () => {
     const vectors = Array.from({ length: 1_001 }, (_, i) => ({ id: `v${i}`, values: [0.1] }));
     await expect(
-      upsertVectorsImpl({ indexName: "docs", vectors }, deps()),
+      upsertVectorsImpl(fakeCtx(), { indexName: "docs", vectors }, deps()),
     ).rejects.toThrow(/at most 1,000 vectors/);
   });
 });
@@ -261,6 +268,7 @@ describe("fetchVectors", () => {
       })),
     });
     const result = await fetchVectorsImpl(
+      fakeCtx(),
       { indexName: "docs", namespace: "ns", ids: ["a"] },
       { pinecone: port },
     );
@@ -269,7 +277,7 @@ describe("fetchVectors", () => {
 
   it("rejects more than 1,000 IDs", async () => {
     const ids = Array.from({ length: 1_001 }, (_, i) => `v${i}`);
-    await expect(fetchVectorsImpl({ indexName: "docs", ids }, deps())).rejects.toThrow(
+    await expect(fetchVectorsImpl(fakeCtx(), { indexName: "docs", ids }, deps())).rejects.toThrow(
       /at most 1,000 ids/,
     );
   });
@@ -281,6 +289,7 @@ describe("deleteVectors", () => {
   it("passes a single discriminated mode to the port", async () => {
     const port = stubPort();
     const result = await deleteVectorsImpl(
+      fakeCtx(),
       { indexName: "docs", namespace: "ns", ids: ["a", "b"] },
       { pinecone: port },
     );
@@ -295,14 +304,14 @@ describe("deleteVectors", () => {
   it("rejects zero delete modes", async () => {
     await expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      deleteVectorsImpl({ indexName: "docs" } as any, deps()),
+      deleteVectorsImpl(fakeCtx(), { indexName: "docs" } as any, deps()),
     ).rejects.toThrow(/exactly one of ids, deleteAll, or filter/);
   });
 
   it("rejects multiple delete modes", async () => {
     await expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      deleteVectorsImpl({ indexName: "docs", ids: ["a"], deleteAll: true } as any, deps()),
+      deleteVectorsImpl(fakeCtx(), { indexName: "docs", ids: ["a"], deleteAll: true } as any, deps()),
     ).rejects.toThrow(/exactly one of ids, deleteAll, or filter/);
   });
 });
@@ -317,6 +326,7 @@ describe("search", () => {
     };
     const port = stubPort({ search: vi.fn(async () => mapped) });
     const result = await searchImpl(
+      fakeCtx(),
       { indexName: "docs", namespace: "ns", vector: [0.1], topK: 5, includeMetadata: true },
       { pinecone: port },
     );
@@ -326,20 +336,20 @@ describe("search", () => {
   it("rejects both id and vector selectors", async () => {
     await expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      searchImpl({ indexName: "docs", id: "a", vector: [0.1], topK: 5 } as any, deps()),
+      searchImpl(fakeCtx(), { indexName: "docs", id: "a", vector: [0.1], topK: 5 } as any, deps()),
     ).rejects.toThrow(/exactly one of vector or id/);
   });
 
   it("rejects neither selector", async () => {
     await expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      searchImpl({ indexName: "docs", topK: 5 } as any, deps()),
+      searchImpl(fakeCtx(), { indexName: "docs", topK: 5 } as any, deps()),
     ).rejects.toThrow(/exactly one of vector or id/);
   });
 
   it("rejects topK above 1,000", async () => {
     await expect(
-      searchImpl({ indexName: "docs", vector: [0.1], topK: 1_001 }, deps()),
+      searchImpl(fakeCtx(), { indexName: "docs", vector: [0.1], topK: 1_001 }, deps()),
     ).rejects.toThrow(/topK 1001 must be between 1 and 1,000/);
   });
 });
@@ -348,7 +358,7 @@ describe("search", () => {
 
 describe("startImport", () => {
   it("returns the import identity and pending status", async () => {
-    const dto = await startImportImpl({ indexName: "docs", uri: "s3://bucket/dir" }, deps());
+    const dto = await startImportImpl(fakeCtx(), { indexName: "docs", uri: "s3://bucket/dir" }, deps());
     expect(dto.id).toBe("imp_1");
     expect(dto.status).toBe("Pending");
   });
@@ -358,13 +368,14 @@ describe("startImport", () => {
 
 describe("awaitImport", () => {
   it("returns the completed import", async () => {
-    const dto = await awaitImportImpl({ indexName: "docs", importId: "imp_1" }, deps());
+    const dto = await awaitImportImpl(fakeCtx(), { indexName: "docs", importId: "imp_1" }, deps());
     expect(dto.status).toBe("Completed");
   });
 
   it("throws an in-progress message while running", async () => {
     await expect(
       awaitImportImpl(
+        fakeCtx(),
         { indexName: "docs", importId: "imp_1" },
         deps({ getImport: vi.fn(async () => importDTO({ status: "InProgress", percentComplete: 40 })) }),
       ),
@@ -374,6 +385,7 @@ describe("awaitImport", () => {
   it("throws a distinct terminal error for a failed import", async () => {
     await expect(
       awaitImportImpl(
+        fakeCtx(),
         { indexName: "docs", importId: "imp_1" },
         deps({ getImport: vi.fn(async () => importDTO({ status: "Failed", error: "bad file" })) }),
       ),
@@ -383,6 +395,7 @@ describe("awaitImport", () => {
   it("throws a distinct terminal error for a cancelled import", async () => {
     await expect(
       awaitImportImpl(
+        fakeCtx(),
         { indexName: "docs", importId: "imp_1" },
         deps({ getImport: vi.fn(async () => importDTO({ status: "Cancelled" })) }),
       ),
@@ -395,7 +408,7 @@ describe("awaitImport", () => {
 describe("cancelImport", () => {
   it("returns a normalized cancellation", async () => {
     expect(
-      await cancelImportImpl({ indexName: "docs", importId: "imp_1" }, deps()),
+      await cancelImportImpl(fakeCtx(), { indexName: "docs", importId: "imp_1" }, deps()),
     ).toEqual({ indexName: "docs", importId: "imp_1", cancelled: true });
   });
 });

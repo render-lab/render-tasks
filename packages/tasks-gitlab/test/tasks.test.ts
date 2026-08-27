@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { listMergeRequestsImpl } from "../src/listMergeRequests.js";
 import { mergeWhenGreenImpl } from "../src/mergeWhenGreen.js";
@@ -61,6 +62,7 @@ describe("listMergeRequestsImpl", () => {
     const listMergeRequests = vi.fn(async () => [mr]);
 
     const res = await listMergeRequestsImpl(
+      fakeCtx(),
       { project: "acme/app", state: "opened", limit: 10 },
       fakeDeps({ listMergeRequests }),
     );
@@ -73,6 +75,7 @@ describe("listMergeRequestsImpl", () => {
     const listMergeRequests = vi.fn(async () => []);
 
     await listMergeRequestsImpl(
+      fakeCtx(),
       { project: "acme/app" },
       fakeDeps({ listMergeRequests }),
     );
@@ -87,6 +90,7 @@ describe("mergeWhenGreenImpl", () => {
     const mergeMr = vi.fn();
     await expect(
       mergeWhenGreenImpl(
+        fakeCtx(),
         { project: "acme/app", iid: 7 },
         fakeDeps({ getMrChecksState, mergeMr: mergeMr as any }),
       ),
@@ -99,6 +103,7 @@ describe("mergeWhenGreenImpl", () => {
     const mergeMr = vi.fn();
     await expect(
       mergeWhenGreenImpl(
+        fakeCtx(),
         { project: "acme/app", iid: 7 },
         fakeDeps({ getMrChecksState, mergeMr: mergeMr as any }),
       ),
@@ -111,6 +116,7 @@ describe("mergeWhenGreenImpl", () => {
     const mergeMr = vi.fn(async () => ({ iid: 7, merged: true, state: "merged" }));
 
     const res = await mergeWhenGreenImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 7 },
       fakeDeps({ getMrChecksState, mergeMr }),
     );
@@ -129,6 +135,7 @@ describe("createIssueImpl", () => {
     }));
 
     const res = await createIssueImpl(
+      fakeCtx(),
       { project: "acme/app", title: "Bug", description: "It broke", labels: ["bug"] },
       fakeDeps({ createIssue }),
     );
@@ -150,6 +157,7 @@ describe("commentImpl", () => {
     const comment = vi.fn(async () => ({ id: 99 }));
 
     const res = await commentImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 42, body: "thanks" },
       fakeDeps({ comment }),
     );
@@ -162,6 +170,7 @@ describe("commentImpl", () => {
     const comment = vi.fn(async () => ({ id: 100 }));
 
     const res = await commentImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 7, body: "LGTM", kind: "merge_request" },
       fakeDeps({ comment }),
     );
@@ -176,6 +185,7 @@ describe("createMergeRequestImpl", () => {
     const createMergeRequest = vi.fn(async () => mr);
 
     const res = await createMergeRequestImpl(
+      fakeCtx(),
       {
         project: "acme/app",
         sourceBranch: "feature/widget",
@@ -199,6 +209,7 @@ describe("createMergeRequestImpl", () => {
     const createMergeRequest = vi.fn(async () => mr);
 
     await createMergeRequestImpl(
+      fakeCtx(),
       {
         project: "acme/app",
         sourceBranch: "feature/widget",
@@ -222,6 +233,7 @@ describe("getMergeRequestImpl", () => {
     const getMergeRequest = vi.fn(async () => mr);
 
     const res = await getMergeRequestImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 7 },
       fakeDeps({ getMergeRequest }),
     );
@@ -236,6 +248,7 @@ describe("triggerPipelineImpl", () => {
     const triggerPipeline = vi.fn(async () => pipeline);
 
     const res = await triggerPipelineImpl(
+      fakeCtx(),
       { project: "acme/app", ref: "main" },
       fakeDeps({ triggerPipeline }),
     );
@@ -250,6 +263,7 @@ describe("getPipelineStatusImpl", () => {
     const getPipelineStatus = vi.fn(async () => ({ ...pipeline, status: "success" }));
 
     const res = await getPipelineStatusImpl(
+      fakeCtx(),
       { project: "acme/app", id: 501 },
       fakeDeps({ getPipelineStatus }),
     );
@@ -264,6 +278,7 @@ describe("getIssueImpl", () => {
     const getIssue = vi.fn(async () => issue);
 
     const res = await getIssueImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 42 },
       fakeDeps({ getIssue }),
     );
@@ -278,6 +293,7 @@ describe("closeIssueImpl", () => {
     const closeIssue = vi.fn(async () => ({ iid: 42, state: "closed" }));
 
     const res = await closeIssueImpl(
+      fakeCtx(),
       { project: "acme/app", iid: 42 },
       fakeDeps({ closeIssue }),
     );

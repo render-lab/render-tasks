@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_AWAIT_RETRY } from "./retry.js";
 import type { AwaitEventInput, AwaitEventResult } from "./types.js";
@@ -11,6 +11,7 @@ import type { AwaitEventInput, AwaitEventResult } from "./types.js";
  * ID after processing so the next wait resumes from exactly-once progress.
  */
 export async function awaitEventImpl(
+  ctx: TaskContext,
   input: AwaitEventInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<AwaitEventResult> {

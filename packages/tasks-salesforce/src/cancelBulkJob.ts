@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SalesforceDeps } from "./client.js";
 import { SALESFORCE_SAFE_WRITE_RETRY } from "./retry.js";
 import type { CancelBulkJobInput, CancelBulkJobResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CancelBulkJobInput, CancelBulkJobResult } from "./types.js";
  * an `Aborted` ref — so it runs under {@link SALESFORCE_SAFE_WRITE_RETRY}.
  */
 export async function cancelBulkJobImpl(
+  ctx: TaskContext,
   input: CancelBulkJobInput,
   deps: SalesforceDeps = defaultDeps,
 ): Promise<CancelBulkJobResult> {

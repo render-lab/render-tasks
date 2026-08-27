@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { summarizeImpl } from "../src/summarize.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -28,6 +29,7 @@ function memLedger() {
 describe("summarizeImpl", () => {
   it("trims and returns the model summary", async () => {
     const res = await summarizeImpl(
+      fakeCtx(),
       { text: "a long body of text" },
       {
         chat: async (): Promise<ChatResult> => ({
@@ -44,6 +46,7 @@ describe("summarizeImpl", () => {
   it("includes custom instructions and the word target in the prompt", async () => {
     let seen = "";
     await summarizeImpl(
+      fakeCtx(),
       { text: "body", instructions: "focus on risks", maxWords: 30 },
       {
         chat: async (req: ChatRequest): Promise<ChatResult> => {
@@ -58,6 +61,7 @@ describe("summarizeImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await summarizeImpl(
+      fakeCtx(),
       { text: "t", model: "anthropic/claude-opus-4-8" },
       { chat: replyWithUsage("a summary") },
     );
@@ -71,6 +75,7 @@ describe("summarizeImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await summarizeImpl(
+      fakeCtx(),
       { text: "t", model: "anthropic/claude-opus-4-8", ledger: "L1" },
       { chat: replyWithUsage("a summary"), costLedger: port },
     );

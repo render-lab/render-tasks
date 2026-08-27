@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { quoteIdent } from "./identifiers.js";
 import { PG_RETRY } from "./retry.js";
@@ -14,6 +14,7 @@ const INDEX_SUFFIX = "_embedding_idx";
  * locked-down instance Postgres's own permission error propagates untouched.
  */
 export async function setupVectorStoreImpl(
+  ctx: TaskContext,
   input: SetupVectorStoreInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<SetupVectorStoreResult> {

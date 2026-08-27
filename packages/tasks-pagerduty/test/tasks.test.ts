@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { triggerImpl } from "../src/trigger.js";
 import { acknowledgeImpl } from "../src/acknowledge.js";
@@ -72,6 +73,7 @@ describe("triggerImpl", () => {
     const { deps, enqueue } = fakeDeps();
 
     const res = await triggerImpl(
+      fakeCtx(),
       { summary: "DB down", source: "sentry", dedupKey: "err-42" },
       deps,
     );
@@ -92,6 +94,7 @@ describe("triggerImpl", () => {
     const { deps, enqueue } = fakeDeps();
 
     await triggerImpl(
+      fakeCtx(),
       {
         summary: "High latency",
         source: "sentry",
@@ -115,7 +118,7 @@ describe("acknowledgeImpl", () => {
   it("enqueues an acknowledge for the dedupKey", async () => {
     const { deps, enqueue } = fakeDeps();
 
-    const res = await acknowledgeImpl({ dedupKey: "err-42" }, deps);
+    const res = await acknowledgeImpl(fakeCtx(), { dedupKey: "err-42" }, deps);
 
     expect(enqueue).toHaveBeenCalledWith("acknowledge", { dedupKey: "err-42" });
     expect(res).toEqual({ dedupKey: "err-42", status: "success" });
@@ -126,7 +129,7 @@ describe("resolveImpl", () => {
   it("enqueues a resolve for the dedupKey", async () => {
     const { deps, enqueue } = fakeDeps();
 
-    const res = await resolveImpl({ dedupKey: "err-42" }, deps);
+    const res = await resolveImpl(fakeCtx(), { dedupKey: "err-42" }, deps);
 
     expect(enqueue).toHaveBeenCalledWith("resolve", { dedupKey: "err-42" });
     expect(res).toEqual({ dedupKey: "err-42", status: "success" });
@@ -138,6 +141,7 @@ describe("addNoteImpl", () => {
     const { deps, addNote } = fakeDeps();
 
     const res = await addNoteImpl(
+      fakeCtx(),
       { incidentId: "PINC1", note: "Investigating" },
       deps,
     );
@@ -152,6 +156,7 @@ describe("listIncidentsImpl", () => {
     const { deps, listIncidents } = fakeDeps();
 
     const res = await listIncidentsImpl(
+      fakeCtx(),
       { statuses: ["triggered", "acknowledged"], urgency: "high", limit: 25 },
       deps,
     );
@@ -169,7 +174,7 @@ describe("getIncidentImpl", () => {
   it("delegates to the REST port and returns the incident DTO", async () => {
     const { deps, getIncident } = fakeDeps();
 
-    const res = await getIncidentImpl({ incidentId: "PINC1" }, deps);
+    const res = await getIncidentImpl(fakeCtx(), { incidentId: "PINC1" }, deps);
 
     expect(getIncident).toHaveBeenCalledWith("PINC1");
     expect(res).toEqual(INCIDENT);
@@ -181,6 +186,7 @@ describe("assignIncidentImpl", () => {
     const { deps, assignIncident } = fakeDeps();
 
     const res = await assignIncidentImpl(
+      fakeCtx(),
       { incidentId: "PINC1", assigneeId: "PU1" },
       deps,
     );
@@ -194,7 +200,7 @@ describe("listOnCallImpl", () => {
   it("forwards the schedule/limit filter and returns on-call DTOs", async () => {
     const { deps, listOnCall } = fakeDeps();
 
-    const res = await listOnCallImpl({ scheduleIds: ["PS1"], limit: 10 }, deps);
+    const res = await listOnCallImpl(fakeCtx(), { scheduleIds: ["PS1"], limit: 10 }, deps);
 
     expect(listOnCall).toHaveBeenCalledWith({ scheduleIds: ["PS1"], limit: 10 });
     expect(res).toEqual([ONCALL]);
@@ -205,7 +211,7 @@ describe("snoozeImpl", () => {
   it("snoozes the incident for the given duration in seconds", async () => {
     const { deps, snooze } = fakeDeps();
 
-    const res = await snoozeImpl({ incidentId: "PINC1", duration: 3600 }, deps);
+    const res = await snoozeImpl(fakeCtx(), { incidentId: "PINC1", duration: 3600 }, deps);
 
     expect(snooze).toHaveBeenCalledWith("PINC1", 3600);
     expect(res).toEqual(INCIDENT);

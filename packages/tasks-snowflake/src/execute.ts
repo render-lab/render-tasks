@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SnowflakeDeps } from "./client.js";
 import { SNOWFLAKE_REQUEST_RETRY } from "./retry.js";
 import { affectedRowsFrom } from "./sql.js";
@@ -13,6 +13,7 @@ import type { ExecuteInput, ExecuteResult } from "./types.js";
  * caller UUID plus retry=true means Snowflake dedupes a resent submission.
  */
 export async function executeImpl(
+  ctx: TaskContext,
   input: ExecuteInput,
   deps: SnowflakeDeps = defaultDeps,
 ): Promise<ExecuteResult> {

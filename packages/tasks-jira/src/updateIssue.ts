@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type JiraDeps } from "./client.js";
 import { JIRA_RETRY } from "./retry.js";
 import type { UpdateIssueInput, UpdateIssueResult } from "./types.js";
 
 /** Raw implementation of jira.updateIssue. */
 export async function updateIssueImpl(
+  ctx: TaskContext,
   input: UpdateIssueInput,
   deps: JiraDeps = defaultDeps,
 ): Promise<UpdateIssueResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { CancelImportInput, CancelImportResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { CancelImportInput, CancelImportResult } from "./types.js";
  * PINECONE_RETRY always returns the same `{ indexName, importId, cancelled: true }`.
  */
 export async function cancelImportImpl(
+  ctx: TaskContext,
   input: CancelImportInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<CancelImportResult> {

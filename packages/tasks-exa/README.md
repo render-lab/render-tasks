@@ -40,7 +40,7 @@ import {
 | `exa.createWebsetMonitor` | `CreateWebsetMonitorInput` | `WebsetMonitorDTO` | create (0 retries) |
 | `exa.deleteWebset` | `DeleteWebsetInput` | `DeleteWebsetResult` | cancel (3× backoff) |
 
-`exa.startAgent` and `exa.createWebsetMonitor` get **zero retries**: neither an agent run nor a monitor has a stable recoverable identity, so a retried create would silently spawn a second one. You resume an agent run via `exa.awaitAgent` using the returned `runId`. The `await*` tasks are **durable waits** — SDK 0.6.0 has no native sleep, so they poll by throwing: still queued/running (or a non-idle Webset) → throw a progress error the fixed-interval retry re-runs; terminal failure → throw a terminal error so a failure is never retried as ordinary progress; completed/idle → return. `cancel*` and `deleteWebset` are idempotent — an already-terminal or missing resource (404/409) normalizes to success.
+`exa.startAgent` and `exa.createWebsetMonitor` get **zero retries**: neither an agent run nor a monitor has a stable recoverable identity, so a retried create would silently spawn a second one. You resume an agent run via `exa.awaitAgent` using the returned `runId`. The `await*` tasks are **durable waits** — SDK 1.0 has no native sleep, so they poll by throwing: still queued/running (or a non-idle Webset) → throw a progress error the fixed-interval retry re-runs; terminal failure → throw a terminal error so a failure is never retried as ordinary progress; completed/idle → return. `cancel*` and `deleteWebset` are idempotent — an already-terminal or missing resource (404/409) normalizes to success.
 
 ## Agent example
 

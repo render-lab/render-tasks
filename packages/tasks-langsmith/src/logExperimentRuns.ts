@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LangSmithDeps } from "./client.js";
 import { LANGSMITH_RETRY } from "./retry.js";
 import type {
@@ -14,6 +14,7 @@ import type {
  * start. Bounded to 1..1000 runs per call.
  */
 export async function logExperimentRunsImpl(
+  ctx: TaskContext,
   input: LogExperimentRunsInput,
   deps: LangSmithDeps = defaultDeps,
 ): Promise<LogExperimentRunsResult> {

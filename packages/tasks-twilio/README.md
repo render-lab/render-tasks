@@ -26,7 +26,7 @@ instance escapes, and every `Date` is mapped to an ISO 8601 string.
 pnpm add @render-lab/tasks-twilio
 ```
 
-`@renderinc/sdk` is a peer dependency (pinned to `0.6.0`). `@render-lab/triggers`
+`@renderinc/sdk` is a peer dependency (pinned to `1.0.0`). `@render-lab/triggers`
 is an optional peer, needed only if you wire the webhook adapter into the trigger
 server.
 

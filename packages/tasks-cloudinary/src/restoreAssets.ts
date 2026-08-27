@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { RestoreAssetsInput, RestoreAssetsResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { RestoreAssetsInput, RestoreAssetsResult } from "./types.js";
  * retry is safe.
  */
 export async function restoreAssetsImpl(
+  ctx: TaskContext,
   input: RestoreAssetsInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<RestoreAssetsResult> {

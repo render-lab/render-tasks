@@ -12,7 +12,7 @@ This pack wraps the official `@pinecone-database/pinecone` SDK, but constructs i
 pnpm add @render-lab/tasks-pinecone
 ```
 
-`@renderinc/sdk` is a **peer dependency** pinned to exact `0.6.0` — install it once in your workflow service so every pack registers against the same `TaskRegistry` (ADR-0001). `@pinecone-database/pinecone` is a regular dependency, fully encapsulated inside the tasks.
+`@renderinc/sdk` is a **peer dependency** pinned to exact `1.0.0` — install it once in your workflow service so every pack registers against the same `TaskRegistry` (ADR-0001). `@pinecone-database/pinecone` is a regular dependency, fully encapsulated inside the tasks.
 
 ```ts
 import {
@@ -48,7 +48,7 @@ import {
 | `pinecone.awaitImport` | `AwaitImportInput` | `ImportDTO` | import poll (every 30s up to 24h) | one `describeImport` per attempt |
 | `pinecone.cancelImport` | `CancelImportInput` | `CancelImportResult` | general (3× backoff) | absent or already-terminal is success |
 
-Reads, deterministic upserts (stable vector IDs overwrite the same records), find-or-create, convergent updates, deletes, and cancels use the general policy because replay converges. `startImport` gets **zero retries**: it has no stable recoverable identity, so a retried start could launch a second import — resume with `awaitImport` on the returned id instead. The `provisionIndex` and `awaitImport` polls are **durable waits**: SDK 0.6.0 has no native sleep, so they poll by throwing — still working → throw a progress error the fixed-interval retry re-runs; terminal failure (`Terminating` for an index, `Failed`/`Cancelled` for an import) → throw a distinct terminal error so a failure is never retried as ordinary progress; done → return.
+Reads, deterministic upserts (stable vector IDs overwrite the same records), find-or-create, convergent updates, deletes, and cancels use the general policy because replay converges. `startImport` gets **zero retries**: it has no stable recoverable identity, so a retried start could launch a second import — resume with `awaitImport` on the returned id instead. The `provisionIndex` and `awaitImport` polls are **durable waits**: SDK 1.0 has no native sleep, so they poll by throwing — still working → throw a progress error the fixed-interval retry re-runs; terminal failure (`Terminating` for an index, `Failed`/`Cancelled` for an import) → throw a distinct terminal error so a failure is never retried as ordinary progress; done → return.
 
 ## Serverless-only namespaces
 

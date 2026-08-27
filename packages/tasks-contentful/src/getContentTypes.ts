@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ContentfulDeps } from "./client.js";
 import { CONTENTFUL_RETRY } from "./retry.js";
 import type { ContentTypeCollection, GetContentTypesInput } from "./types.js";
@@ -10,6 +10,7 @@ import type { ContentTypeCollection, GetContentTypesInput } from "./types.js";
  * CONTENTFUL_RETRY is safe.
  */
 export async function getContentTypesImpl(
+  ctx: TaskContext,
   input: GetContentTypesInput,
   deps: ContentfulDeps = defaultDeps,
 ): Promise<ContentTypeCollection> {

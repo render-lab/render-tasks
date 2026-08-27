@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { ListEventsInput, Page, WorkOSEventDTO } from "./types.js";
@@ -10,6 +10,7 @@ import { validateListEventsInput } from "./validate.js";
  * the cursor themselves so reconciliation stays observable per durable run.
  */
 export async function listEventsImpl(
+  ctx: TaskContext,
   input: ListEventsInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<Page<WorkOSEventDTO>> {

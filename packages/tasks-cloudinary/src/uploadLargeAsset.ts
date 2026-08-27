@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { AssetResult, UploadLargeAssetInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { AssetResult, UploadLargeAssetInput } from "./types.js";
  * duplicates the asset.
  */
 export async function uploadLargeAssetImpl(
+  ctx: TaskContext,
   input: UploadLargeAssetInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<AssetResult> {

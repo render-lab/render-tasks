@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   completeImpl,
   extractJson,
@@ -14,9 +14,13 @@ export interface ReflectDeps {
   complete: (input: CompleteInput) => Promise<CompleteResult>;
 }
 
-export const reflectDefaultDeps: ReflectDeps = {
-  complete: (input) => completeImpl(input),
-};
+/**
+ * Production deps for reflect. A factory rather than a constant: dispatching a
+ * chained run needs the calling task's context, which only exists per run.
+ */
+export const reflectDefaultDeps = (ctx: TaskContext): ReflectDeps => ({
+  complete: (input) => completeImpl(ctx, input),
+});
 
 /**
  * Raw implementation of agent.reflect — judge whether the goal is met and give a
@@ -24,8 +28,9 @@ export const reflectDefaultDeps: ReflectDeps = {
  * "not done" with an empty critique rather than throwing.
  */
 export async function reflectImpl(
+  ctx: TaskContext,
   input: ReflectInput,
-  deps: ReflectDeps = reflectDefaultDeps,
+  deps: ReflectDeps = reflectDefaultDeps(ctx),
 ): Promise<ReflectResult> {
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const { system, prompt } = buildReflectPrompt(input);

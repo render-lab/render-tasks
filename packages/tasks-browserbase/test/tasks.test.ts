@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { createContextImpl } from "../src/createContext.js";
 import { deleteContextImpl } from "../src/deleteContext.js";
@@ -82,6 +83,7 @@ describe("context lifecycle", () => {
   it("createContext uses zero retries and returns only contextId", async () => {
     expect(BROWSERBASE_NO_RETRY.maxRetries).toBe(0);
     const result = await createContextImpl(
+      fakeCtx(),
       { projectId: "proj_1" },
       fakeDeps({ createContext: vi.fn(async () => ({ contextId: "ctx_9" })) }),
     );
@@ -90,12 +92,14 @@ describe("context lifecycle", () => {
 
   it("deleteContext reports deleted:false on a repeated (404) delete", async () => {
     const gone = await deleteContextImpl(
+      fakeCtx(),
       { contextId: "ctx_1" },
       fakeDeps({ deleteContext: vi.fn(async () => false) }),
     );
     expect(gone).toEqual({ contextId: "ctx_1", deleted: false });
 
     const first = await deleteContextImpl(
+      fakeCtx(),
       { contextId: "ctx_1" },
       fakeDeps({ deleteContext: vi.fn(async () => true) }),
     );
@@ -106,7 +110,7 @@ describe("context lifecycle", () => {
 describe("session lifecycle", () => {
   it("createSession rejects a blank idempotency key", async () => {
     await expect(
-      createSessionImpl({ idempotencyKey: "   " }, fakeDeps()),
+      createSessionImpl(fakeCtx(), { idempotencyKey: "   " }, fakeDeps()),
     ).rejects.toThrow(/idempotencyKey/);
   });
 
@@ -114,6 +118,7 @@ describe("session lifecycle", () => {
     const existing = session({ sessionId: "sess_match" });
     const createSession = vi.fn();
     const result = await createSessionImpl(
+      fakeCtx(),
       { idempotencyKey: "browser-job-42" },
       fakeDeps({ findSession: async () => existing, createSession }),
     );
@@ -125,6 +130,7 @@ describe("session lifecycle", () => {
     const terminal = session({ sessionId: "sess_1", status: "COMPLETED" });
     const createSession = vi.fn();
     const result = await createSessionImpl(
+      fakeCtx(),
       { idempotencyKey: "browser-job-42" },
       fakeDeps({ findSession: async () => terminal, createSession }),
     );
@@ -135,6 +141,7 @@ describe("session lifecycle", () => {
   it("creates with the trimmed key and preserved metadata, returning created:true", async () => {
     const createSession = vi.fn(async () => session({ sessionId: "sess_new" }));
     const result = await createSessionImpl(
+      fakeCtx(),
       {
         idempotencyKey: " browser-job-42 ",
         userMetadata: { team: "growth" },
@@ -154,6 +161,7 @@ describe("session lifecycle", () => {
     const findSession = vi.fn();
     await expect(
       createSessionImpl(
+        fakeCtx(),
         { idempotencyKey: "job", timeoutSeconds: 30 },
         fakeDeps({ findSession }),
       ),
@@ -164,6 +172,7 @@ describe("session lifecycle", () => {
   it("getSession returns the mapped DTO under read retry", async () => {
     expect(BROWSERBASE_READ_RETRY.maxRetries).toBe(3);
     const result = await getSessionImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({ getSession: async () => session({ sessionId: "sess_1" }) }),
     );
@@ -173,6 +182,7 @@ describe("session lifecycle", () => {
   it("closeSession returns unchanged for a terminal session", async () => {
     const closeSession = vi.fn();
     const result = await closeSessionImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({
         getSession: async () => session({ status: "COMPLETED" }),
@@ -190,6 +200,7 @@ describe("session lifecycle", () => {
   it("closeSession releases an active session exactly once", async () => {
     const closeSession = vi.fn(async () => session({ status: "COMPLETED" }));
     const result = await closeSessionImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({
         getSession: async () => session({ status: "RUNNING" }),
@@ -220,6 +231,7 @@ describe("browser actions", () => {
       },
     ]);
     const result = await runActionsImpl(
+      fakeCtx(),
       {
         sessionId: "sess_1",
         actions: [{ type: "goto", url: "https://example.com" }],
@@ -235,20 +247,21 @@ describe("browser actions", () => {
 
   it("rejects an empty or oversized action list", async () => {
     await expect(
-      runActionsImpl({ sessionId: "s", actions: [] }, fakeDeps()),
+      runActionsImpl(fakeCtx(), { sessionId: "s", actions: [] }, fakeDeps()),
     ).rejects.toThrow(/1 to 50/);
     const many = Array.from({ length: 51 }, () => ({
       type: "click" as const,
       selector: "a",
     }));
     await expect(
-      runActionsImpl({ sessionId: "s", actions: many }, fakeDeps()),
+      runActionsImpl(fakeCtx(), { sessionId: "s", actions: many }, fakeDeps()),
     ).rejects.toThrow(/1 to 50/);
   });
 
   it("rejects an out-of-range action timeout", async () => {
     await expect(
       runActionsImpl(
+        fakeCtx(),
         {
           sessionId: "s",
           actions: [{ type: "click", selector: "a" }],
@@ -264,6 +277,7 @@ describe("screenshot capture", () => {
   it("returns bounded base64 for a screenshot under the cap", async () => {
     const bytes = new Uint8Array(100).fill(7);
     const result = await captureScreenshotImpl(
+      fakeCtx(),
       { sessionId: "sess_1", format: "png", maxBytes: 128 },
       fakeDeps({ captureScreenshot: async () => bytes }),
     );
@@ -277,6 +291,7 @@ describe("screenshot capture", () => {
     const bytes = new Uint8Array(200);
     await expect(
       captureScreenshotImpl(
+        fakeCtx(),
         { sessionId: "sess_1", maxBytes: 128 },
         fakeDeps({ captureScreenshot: async () => bytes }),
       ),
@@ -286,12 +301,14 @@ describe("screenshot capture", () => {
   it("allows quality only for jpeg and only in 0..100", async () => {
     await expect(
       captureScreenshotImpl(
+        fakeCtx(),
         { sessionId: "sess_1", format: "png", quality: 80 },
         fakeDeps(),
       ),
     ).rejects.toThrow(/quality is only valid for jpeg/);
     await expect(
       captureScreenshotImpl(
+        fakeCtx(),
         { sessionId: "sess_1", format: "jpeg", quality: 150 },
         fakeDeps(),
       ),
@@ -303,6 +320,7 @@ describe("file transfer", () => {
   it("validates base64 and reports decoded byte counts", async () => {
     const uploadFiles = vi.fn(async () => undefined);
     const result = await uploadFilesImpl(
+      fakeCtx(),
       {
         sessionId: "sess_1",
         files: [{ name: "hi.txt", contentType: "text/plain", base64: "aGk=" }],
@@ -318,6 +336,7 @@ describe("file transfer", () => {
   it("rejects invalid base64", async () => {
     await expect(
       uploadFilesImpl(
+        fakeCtx(),
         {
           sessionId: "sess_1",
           files: [{ name: "bad", contentType: "text/plain", base64: "!!not!!" }],
@@ -331,6 +350,7 @@ describe("file transfer", () => {
     const uploadFiles = vi.fn();
     await expect(
       uploadFilesImpl(
+        fakeCtx(),
         {
           sessionId: "sess_1",
           maxTotalBytes: 4,
@@ -349,6 +369,7 @@ describe("file transfer", () => {
       download({ downloadId: `dl_${i}`, filename: `f${i}.pdf` }),
     );
     const capped = await listDownloadsImpl(
+      fakeCtx(),
       { sessionId: "sess_1", limit: 500 },
       fakeDeps({ listDownloads: async () => downloads }),
     );
@@ -357,6 +378,7 @@ describe("file transfer", () => {
     expect(capped.downloads[0]).not.toHaveProperty("content");
 
     const dflt = await listDownloadsImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({ listDownloads: async () => downloads }),
     );
@@ -367,6 +389,7 @@ describe("file transfer", () => {
     const getDownloadContent = vi.fn();
     await expect(
       getDownloadImpl(
+        fakeCtx(),
         { downloadId: "dl_1", maxBytes: 8 },
         fakeDeps({
           getDownloadMetadata: async () => download({ byteCount: 9 }),
@@ -379,6 +402,7 @@ describe("file transfer", () => {
 
   it("getDownload returns bounded content when within the cap", async () => {
     const result = await getDownloadImpl(
+      fakeCtx(),
       { downloadId: "dl_1", maxBytes: 1024 },
       fakeDeps({
         getDownloadMetadata: async () =>
@@ -410,6 +434,7 @@ describe("session observability", () => {
       },
     ];
     const result = await getSessionLogsImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({ getSessionLogs: async () => raw }),
     );
@@ -444,6 +469,7 @@ describe("session observability", () => {
       },
     ];
     const result = await getSessionLogsImpl(
+      fakeCtx(),
       { sessionId: "sess_1", maxBytes: 10 },
       fakeDeps({ getSessionLogs: async () => raw }),
     );
@@ -464,6 +490,7 @@ describe("session observability", () => {
       },
     ];
     const capped = await getSessionReplayImpl(
+      fakeCtx(),
       { sessionId: "sess_1", limit: 500 },
       fakeDeps({ getSessionReplay: async () => pages }),
     );
@@ -473,6 +500,7 @@ describe("session observability", () => {
     );
 
     const dflt = await getSessionReplayImpl(
+      fakeCtx(),
       { sessionId: "sess_1" },
       fakeDeps({ getSessionReplay: async () => pages }),
     );

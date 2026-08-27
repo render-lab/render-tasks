@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostHogDeps } from "./client.js";
 import { POSTHOG_RETRY } from "./retry.js";
 import type { EvaluateFlagsInput, EvaluateFlagsResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { EvaluateFlagsInput, EvaluateFlagsResult } from "./types.js";
  * delegation; the port maps the raw flag envelope into a stable DTO list.
  */
 export async function evaluateFlagsImpl(
+  ctx: TaskContext,
   input: EvaluateFlagsInput,
   deps: PostHogDeps = defaultDeps,
 ): Promise<EvaluateFlagsResult> {

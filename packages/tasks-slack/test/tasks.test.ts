@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { postMessageImpl } from "../src/postMessage.js";
 
@@ -6,6 +7,7 @@ describe("postMessageImpl", () => {
     const post = vi.fn(async () => true);
 
     const res = await postMessageImpl(
+      fakeCtx(),
       { text: "hello", channel: "#triage" },
       { slack: { post } },
     );
@@ -23,6 +25,7 @@ describe("postMessageImpl", () => {
     const webPostMessage = vi.fn(async () => ({ channel: "C123", ts: "1700000000.000100" }));
 
     const res = await postMessageImpl(
+      fakeCtx(),
       { text: "hello", channel: "C123" },
       { slack: { post }, web: { postMessage: webPostMessage } as never },
     );
@@ -34,7 +37,7 @@ describe("postMessageImpl", () => {
 
   it("uses the webhook (no ts) when no web port is configured", async () => {
     const post = vi.fn(async () => true);
-    const res = await postMessageImpl({ text: "hi", channel: "C1" }, { slack: { post } });
+    const res = await postMessageImpl(fakeCtx(), { text: "hi", channel: "C1" }, { slack: { post } });
     expect(post).toHaveBeenCalled();
     expect(res.ts).toBeUndefined();
   });
@@ -43,6 +46,7 @@ describe("postMessageImpl", () => {
     const post = vi.fn(async () => true);
 
     await postMessageImpl(
+      fakeCtx(),
       {
         text: "fallback",
         blocks: [{ type: "section", text: { type: "mrkdwn", text: "*Hello*" } }],
@@ -64,6 +68,7 @@ describe("postMessageImpl", () => {
     const post = vi.fn(async () => true);
 
     await postMessageImpl(
+      fakeCtx(),
       {
         text: "Issue triage fallback",
         title: "Issue triage",
@@ -103,6 +108,7 @@ describe("postMessageImpl", () => {
 
   it("reports delivered=false when the port falls back to console", async () => {
     const res = await postMessageImpl(
+      fakeCtx(),
       { text: "hi" },
       { slack: { post: async () => false } },
     );

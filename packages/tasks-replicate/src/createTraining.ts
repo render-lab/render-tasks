@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ReplicateDeps } from "./client.js";
 import { REPLICATE_NO_RETRY } from "./retry.js";
 import type { CreateTrainingInput, CreateTrainingResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateTrainingInput, CreateTrainingResult } from "./types.js";
  * getTraining/awaitTraining instead.
  */
 export async function createTrainingImpl(
+  ctx: TaskContext,
   input: CreateTrainingInput,
   deps: ReplicateDeps = defaultDeps,
 ): Promise<CreateTrainingResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PostgresDeps } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { UpsertInput, UpsertResult } from "./types.js";
@@ -12,6 +12,7 @@ import type { UpsertInput, UpsertResult } from "./types.js";
  * under the durable retry.
  */
 export async function upsertImpl(
+  ctx: TaskContext,
   input: UpsertInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<UpsertResult> {

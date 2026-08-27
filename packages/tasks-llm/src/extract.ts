@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { extractJson } from "./json.js";
@@ -11,6 +11,7 @@ import type { ExtractInput, ExtractResult } from "./types.js";
  * See classifyImpl for the export rationale.
  */
 export async function extractImpl(
+  ctx: TaskContext,
   input: ExtractInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<ExtractResult> {

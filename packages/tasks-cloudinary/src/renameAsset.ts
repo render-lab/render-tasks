@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type CloudinaryDeps } from "./client.js";
 import { CLOUDINARY_SAFE_RETRY } from "./retry.js";
 import type { RenameAssetInput, RenameAssetResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { RenameAssetInput, RenameAssetResult } from "./types.js";
  * already-renamed success, so a retry is safe.
  */
 export async function renameAssetImpl(
+  ctx: TaskContext,
   input: RenameAssetInput,
   deps: CloudinaryDeps = defaultDeps,
 ): Promise<RenameAssetResult> {

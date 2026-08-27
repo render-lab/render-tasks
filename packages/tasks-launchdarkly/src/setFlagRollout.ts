@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type LaunchDarklyDeps } from "./client.js";
 import { LAUNCHDARKLY_RETRY } from "./retry.js";
 import type { SetFlagRolloutInput, FeatureFlagDTO } from "./types.js";
@@ -38,6 +38,7 @@ export function validateRollout(
  * never compounds.
  */
 export async function setFlagRolloutImpl(
+  ctx: TaskContext,
   input: SetFlagRolloutInput,
   deps: LaunchDarklyDeps = defaultDeps,
 ): Promise<FeatureFlagDTO> {

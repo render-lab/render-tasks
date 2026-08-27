@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_LIFECYCLE_RETRY } from "./retry.js";
 import type { SandboxIdInput, SandboxLifecycleResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { SandboxIdInput, SandboxLifecycleResult } from "./types.js";
  * therefore safe.
  */
 export async function killSandboxImpl(
+  ctx: TaskContext,
   input: SandboxIdInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<SandboxLifecycleResult> {

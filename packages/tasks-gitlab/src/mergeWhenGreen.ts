@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type GitLabDeps } from "./client.js";
 import { GITLAB_RETRY } from "./retry.js";
@@ -13,6 +13,7 @@ import type { MergeResult, MergeWhenGreenInput } from "./types.js";
  * human is alerted rather than the MR silently merging or retrying forever.
  */
 export async function mergeWhenGreenImpl(
+  ctx: TaskContext,
   input: MergeWhenGreenInput,
   deps: GitLabDeps = defaultDeps,
 ): Promise<MergeResult> {

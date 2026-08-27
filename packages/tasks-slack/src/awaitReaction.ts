@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollUntil } from "@render-lab/tasks-core";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
 import { AWAIT_RETRY } from "./retry.js";
@@ -12,6 +12,7 @@ import type { AwaitReactionInput, ReactionResult } from "./types.js";
  * policy re-runs it until a human reacts (or the retries are exhausted).
  */
 export async function awaitReactionImpl(
+  ctx: TaskContext,
   input: AwaitReactionInput,
   deps: SlackDeps = defaultDeps,
 ): Promise<ReactionResult> {

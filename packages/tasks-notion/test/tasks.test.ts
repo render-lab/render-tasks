@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { appendBlockImpl } from "../src/appendBlock.js";
 import { archivePageImpl } from "../src/archivePage.js";
@@ -58,7 +59,7 @@ function fakePort(over: Partial<NotionPort> = {}): NotionPort {
 describe("queryDatabaseImpl", () => {
   it("delegates with the default limit and simplifies the pages", async () => {
     const queryDatabase = vi.fn(async () => [rawPage]);
-    const res = await queryDatabaseImpl({ databaseId: "db_1" }, { notion: fakePort({ queryDatabase }) });
+    const res = await queryDatabaseImpl(fakeCtx(), { databaseId: "db_1" }, { notion: fakePort({ queryDatabase }) });
     expect(queryDatabase).toHaveBeenCalledWith("db_1", undefined, undefined, 50);
     expect(res).toEqual([expect.objectContaining({ id: "page_1", title: "Hello" })]);
   });
@@ -75,6 +76,7 @@ describe("queryDataSourceImpl", () => {
     }));
 
     const res = await queryDataSourceImpl(
+      fakeCtx(),
       {
         dataSourceId: "ds_1",
         filter,
@@ -103,10 +105,10 @@ describe("queryDataSourceImpl", () => {
 
   it("rejects invalid page sizes and limits", async () => {
     await expect(
-      queryDataSourceImpl({ dataSourceId: "ds_1", pageSize: 101 }),
+      queryDataSourceImpl(fakeCtx(), { dataSourceId: "ds_1", pageSize: 101 }),
     ).rejects.toThrow(/pageSize/);
     await expect(
-      queryDataSourceImpl({ dataSourceId: "ds_1", limit: 0 }),
+      queryDataSourceImpl(fakeCtx(), { dataSourceId: "ds_1", limit: 0 }),
     ).rejects.toThrow(/limit/);
   });
 });
@@ -117,6 +119,7 @@ describe("upsertPageImpl", () => {
     const notion = fakePort({ queryDatabase: vi.fn(async () => []), createPage });
 
     const res = await upsertPageImpl(
+      fakeCtx(),
       { databaseId: "db_1", title: "Hello", properties: { Priority: "P1" }, markdown: "# Hi\nbody" },
       { notion },
     );
@@ -150,6 +153,7 @@ describe("upsertPageImpl", () => {
     });
 
     await upsertPageImpl(
+      fakeCtx(),
       { databaseId: "db_1", title: "Hello", markdown: "should be ignored" },
       { notion },
     );
@@ -166,7 +170,7 @@ describe("upsertPageImpl", () => {
     const notion = fakePort({ queryDatabase: vi.fn(async () => []), createPage, appendChildren });
 
     const markdown = Array.from({ length: 150 }, (_, i) => `line ${i}`).join("\n");
-    await upsertPageImpl({ databaseId: "db_1", title: "Long", markdown }, { notion });
+    await upsertPageImpl(fakeCtx(), { databaseId: "db_1", title: "Long", markdown }, { notion });
 
     expect((createPage.mock.calls[0]![2] as unknown[]).length).toBe(100);
     expect(appendChildren).toHaveBeenCalledTimes(1);
@@ -177,7 +181,7 @@ describe("upsertPageImpl", () => {
 
   it("honors a custom titleProperty", async () => {
     const notion = fakePort();
-    await upsertPageImpl({ databaseId: "db_1", title: "T", titleProperty: "Task" }, { notion });
+    await upsertPageImpl(fakeCtx(), { databaseId: "db_1", title: "T", titleProperty: "Task" }, { notion });
     expect(notion.queryDatabase).toHaveBeenCalledWith(
       "db_1",
       { property: "Task", title: { equals: "T" } },
@@ -192,7 +196,7 @@ describe("appendBlockImpl", () => {
     const appendChildren = vi.fn(async () => 2);
     const notion = fakePort({ appendChildren });
 
-    const res = await appendBlockImpl({ pageId: "page_1", markdown: "# H\n- item" }, { notion });
+    const res = await appendBlockImpl(fakeCtx(), { pageId: "page_1", markdown: "# H\n- item" }, { notion });
 
     const [pageId, blocks] = appendChildren.mock.calls[0]!;
     expect(pageId).toBe("page_1");
@@ -208,7 +212,7 @@ describe("appendBlockImpl", () => {
     const notion = fakePort({ appendChildren });
 
     const markdown = Array.from({ length: 250 }, (_, i) => `line ${i}`).join("\n");
-    const res = await appendBlockImpl({ pageId: "page_1", markdown }, { notion });
+    const res = await appendBlockImpl(fakeCtx(), { pageId: "page_1", markdown }, { notion });
 
     expect(appendChildren).toHaveBeenCalledTimes(3);
     expect(appendChildren.mock.calls.map((c) => (c[1] as unknown[]).length)).toEqual([
@@ -228,7 +232,7 @@ describe("pageToMarkdownImpl", () => {
       ]),
     });
 
-    const res = await pageToMarkdownImpl({ pageId: "page_1" }, { notion });
+    const res = await pageToMarkdownImpl(fakeCtx(), { pageId: "page_1" }, { notion });
     expect(res).toEqual({ markdown: "# Title\nbody", blocks: 2 });
   });
 });
@@ -236,7 +240,7 @@ describe("pageToMarkdownImpl", () => {
 describe("getPageImpl", () => {
   it("retrieves and simplifies the page", async () => {
     const retrievePage = vi.fn(async () => rawPage);
-    const res = await getPageImpl({ pageId: "page_1" }, { notion: fakePort({ retrievePage }) });
+    const res = await getPageImpl(fakeCtx(), { pageId: "page_1" }, { notion: fakePort({ retrievePage }) });
     expect(retrievePage).toHaveBeenCalledWith("page_1");
     expect(res).toEqual(expect.objectContaining({ id: "page_1", title: "Hello" }));
   });
@@ -259,6 +263,7 @@ describe("searchImpl", () => {
       },
     ]);
     const res = await searchImpl(
+      fakeCtx(),
       { query: "hello", filter: { property: "object", value: "page" } },
       { notion: fakePort({ search }) },
     );
@@ -275,6 +280,7 @@ describe("updatePropertiesImpl", () => {
     const updatePage = vi.fn(async () => rawPage);
     const notion = fakePort({ updatePage });
     const res = await updatePropertiesImpl(
+      fakeCtx(),
       { pageId: "page_1", properties: { Priority: "P1", Done: true, Skip: null } },
       { notion },
     );
@@ -292,6 +298,7 @@ describe("createDatabaseImpl", () => {
     const notion = fakePort({ createDatabase });
     const schema = { Name: { title: {} }, Done: { checkbox: {} } };
     const res = await createDatabaseImpl(
+      fakeCtx(),
       { parentPageId: "page_1", title: "Tracker", properties: schema },
       { notion },
     );
@@ -315,6 +322,7 @@ describe("createCommentImpl", () => {
     }));
 
     const res = await createCommentImpl(
+      fakeCtx(),
       {
         parent: { type: "page_id", pageId: "page_1" },
         text: "Hello",
@@ -338,14 +346,14 @@ describe("createCommentImpl", () => {
 
   it("rejects ambiguous or empty comment content", async () => {
     await expect(
-      createCommentImpl({
+      createCommentImpl(fakeCtx(), {
         parent: { type: "block_id", blockId: "block_1" },
         text: "Hello",
         richText: [{ type: "text", text: { content: "Hello" } }],
       }),
     ).rejects.toThrow(/either text or richText/);
     await expect(
-      createCommentImpl({ parent: { type: "block_id", blockId: "block_1" } }),
+      createCommentImpl(fakeCtx(), { parent: { type: "block_id", blockId: "block_1" } }),
     ).rejects.toThrow(/either text or richText/);
   });
 });
@@ -366,6 +374,7 @@ describe("listCommentsImpl", () => {
     }));
 
     const res = await listCommentsImpl(
+      fakeCtx(),
       { blockId: "block_1", pageSize: 10, startCursor: "cursor_1", limit: 10 },
       { notion: fakePort({ listComments }) },
     );
@@ -388,7 +397,7 @@ describe("archivePageImpl", () => {
   it("archives the page and echoes the id", async () => {
     const archivePage = vi.fn(async () => rawPage);
     const notion = fakePort({ archivePage });
-    const res = await archivePageImpl({ pageId: "page_1" }, { notion });
+    const res = await archivePageImpl(fakeCtx(), { pageId: "page_1" }, { notion });
     expect(archivePage).toHaveBeenCalledWith("page_1");
     expect(res).toEqual({ id: "page_1", archived: true });
   });
@@ -400,7 +409,7 @@ describe("listUsersImpl", () => {
       { id: "u1", name: "Ada", type: "person" },
       { id: "u2", name: null, type: "bot" },
     ]);
-    const res = await listUsersImpl({}, { notion: fakePort({ listUsers }) });
+    const res = await listUsersImpl(fakeCtx(), {}, { notion: fakePort({ listUsers }) });
     expect(listUsers).toHaveBeenCalledWith(100);
     expect(res).toEqual([
       { id: "u1", name: "Ada", type: "person" },

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { UpdateInput, WriteResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { UpdateInput, WriteResult } from "./types.js";
  * replay under STRAPI_RETRY converges.
  */
 export async function updateImpl(
+  ctx: TaskContext,
   input: UpdateInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<WriteResult> {

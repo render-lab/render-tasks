@@ -99,9 +99,13 @@ preferences; violating them breaks durability, registration, or upgrades.
 
 4. **Export both the wrapped task and the raw `*Impl`** for every operation:
    ```ts
-   export async function classifyImpl(input, deps = defaultDeps) { /* logic */ }
+   export async function classifyImpl(ctx: TaskContext, input, deps = defaultDeps) { /* logic */ }
    export const classify = task({ name: "llm.classify", retry: LLM_RETRY }, classifyImpl);
    ```
+   Every task function takes the run's `TaskContext` first (SDK 1.0). Impls in this
+   repo are leaf tasks that never chain, so they ignore it — but it has to be in the
+   signature, and it is how an impl would dispatch a chained run if it ever needed to.
+   ([ADR-0029](docs/adr/0029-sdk-1.0-task-context.md))
    The impl takes injected deps (default to real ones) so callers can wrap it, re-register
    it under their own name/retry, or unit-test it with a fake.
    ([ADR-0004](docs/adr/0004-export-wrapped-task-and-raw-impl.md))

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, enforceResultBytes, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { QueryInput, QueryResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { QueryInput, QueryResult } from "./types.js";
  * replay under SANITY_RETRY is safe.
  */
 export async function queryImpl(
+  ctx: TaskContext,
   input: QueryInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<QueryResult> {

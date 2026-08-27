@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { webApiPort } from "../src/client.js";
 import { openThreadImpl } from "../src/openThread.js";
@@ -16,6 +17,7 @@ describe("openThreadImpl", () => {
     const web = { postThreaded } as any;
 
     const res = await openThreadImpl(
+      fakeCtx(),
       { channel: "C1", text: "Deploy?" },
       { slack: { post: async () => true }, web },
     );
@@ -31,6 +33,7 @@ describe("updateMessageImpl", () => {
     const web = { update } as any;
 
     const res = await updateMessageImpl(
+      fakeCtx(),
       { channel: "C1", ts: "1.1", text: "Approved" },
       { slack: { post: async () => true }, web },
     );
@@ -52,6 +55,7 @@ describe("awaitReactionImpl", () => {
     } as any;
     await expect(
       awaitReactionImpl(
+        fakeCtx(),
         { channel: "C1", ts: "1.1", emoji: "white_check_mark" },
         { slack: { post: async () => true }, web },
       ),
@@ -65,6 +69,7 @@ describe("awaitReactionImpl", () => {
       ]),
     } as any;
     const res = await awaitReactionImpl(
+      fakeCtx(),
       { channel: "C1", ts: "1.1", emoji: "white_check_mark" },
       { slack: { post: async () => true }, web },
     );
@@ -81,6 +86,7 @@ describe("awaitReactionImpl", () => {
       getReactions: vi.fn(async () => [{ name: "eyes", users: ["U2"] }]),
     } as any;
     const res = await awaitReactionImpl(
+      fakeCtx(),
       { channel: "C1", ts: "1.1" },
       { slack: { post: async () => true }, web },
     );
@@ -98,6 +104,7 @@ describe("uploadFileImpl", () => {
     const web = { uploadFile } as any;
 
     const res = await uploadFileImpl(
+      fakeCtx(),
       { channel: "C1", filename: "log.txt", content: "boom", title: "Crash" },
       { slack: { post: async () => true }, web },
     );
@@ -124,6 +131,7 @@ describe("awaitReplyImpl", () => {
     } as any;
     await expect(
       awaitReplyImpl(
+        fakeCtx(),
         { channel: "C1", threadTs: "1.1" },
         { slack: { post: async () => true }, web },
       ),
@@ -137,6 +145,7 @@ describe("awaitReplyImpl", () => {
       ]),
     } as any;
     const res = await awaitReplyImpl(
+      fakeCtx(),
       { channel: "C1", threadTs: "1.1" },
       { slack: { post: async () => true }, web },
     );
@@ -157,6 +166,7 @@ describe("addReactionImpl", () => {
     const web = { addReaction } as any;
 
     const res = await addReactionImpl(
+      fakeCtx(),
       { channel: "C1", ts: "1.1", emoji: "white_check_mark" },
       { slack: { post: async () => true }, web },
     );
@@ -180,6 +190,7 @@ describe("scheduleMessageImpl", () => {
     const web = { scheduleMessage } as any;
 
     const res = await scheduleMessageImpl(
+      fakeCtx(),
       { channel: "C1", text: "reminder", postAt: 1_800_000_000 },
       { slack: { post: async () => true }, web },
     );
@@ -205,6 +216,7 @@ describe("listChannelHistoryImpl", () => {
     const web = { getChannelHistory } as any;
 
     const res = await listChannelHistoryImpl(
+      fakeCtx(),
       { channel: "C1", limit: 5 },
       { slack: { post: async () => true }, web },
     );
@@ -222,6 +234,7 @@ describe("getPermalinkImpl", () => {
     const web = { getPermalink } as any;
 
     const res = await getPermalinkImpl(
+      fakeCtx(),
       { channel: "C1", ts: "1.1" },
       { slack: { post: async () => true }, web },
     );

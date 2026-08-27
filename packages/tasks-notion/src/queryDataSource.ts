@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, simplifyPage, type NotionDeps } from "./client.js";
 import { NOTION_RETRY } from "./retry.js";
 import type { QueryDataSourceInput, QueryDataSourceResult } from "./types.js";
@@ -14,6 +14,7 @@ function validatePageWindow(pageSize: number | undefined, limit: number): void {
 
 /** Raw implementation of notion.queryDataSource. */
 export async function queryDataSourceImpl(
+  ctx: TaskContext,
   input: QueryDataSourceInput,
   deps: NotionDeps = defaultDeps,
 ): Promise<QueryDataSourceResult> {

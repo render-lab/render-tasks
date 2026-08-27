@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_NO_RETRY } from "./retry.js";
 import type { ExperimentSummaryDTO, RunEvalInput } from "./types.js";
@@ -11,6 +11,7 @@ import type { ExperimentSummaryDTO, RunEvalInput } from "./types.js";
  * empty scorer list, since an eval with no scorers produces no gate signal.
  */
 export async function runEvalImpl(
+  ctx: TaskContext,
   input: RunEvalInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<ExperimentSummaryDTO> {

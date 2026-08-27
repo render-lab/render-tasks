@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-twilio",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Twilio Messaging, Conversations, Verify, and webhook tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
@@ -19,7 +19,9 @@
       "import": "./dist/webhooks/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -28,7 +30,7 @@
   },
   "peerDependencies": {
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "0.6.0"
+    "@renderinc/sdk": "1.0.0"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {
@@ -41,9 +43,10 @@
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "0.6.0",
+    "@renderinc/sdk": "1.0.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "@render-lab/test-utils": "workspace:*"
   }
 }

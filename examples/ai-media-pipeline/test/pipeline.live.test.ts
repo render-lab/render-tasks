@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { runAiMediaPipelineImpl } from "../src/pipeline.js";
 
@@ -12,7 +13,7 @@ describe.skipIf(!LIVE)("ai-media-pipeline live", () => {
   it(
     "runs the full generate-and-persist pipeline end to end",
     async () => {
-      const result = await runAiMediaPipelineImpl({
+      const result = await runAiMediaPipelineImpl(fakeCtx(), {
         prompt: "A lunar greenhouse at dawn, cinematic lighting",
         narration: "A greenhouse on the Moon.",
       });

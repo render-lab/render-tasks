@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StripeDeps } from "./client.js";
 import { STRIPE_RETRY } from "./retry.js";
 import type { CreateInvoiceInput, InvoiceDTO } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateInvoiceInput, InvoiceDTO } from "./types.js";
  * Stripe finalize and attempt collection on its own schedule.
  */
 export async function createInvoiceImpl(
+  ctx: TaskContext,
   input: CreateInvoiceInput,
   deps: StripeDeps = defaultDeps,
 ): Promise<InvoiceDTO> {

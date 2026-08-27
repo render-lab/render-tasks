@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type StrapiDeps } from "./client.js";
 import { STRAPI_RETRY } from "./retry.js";
 import type { DeleteMediaInput, MediaFile } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteMediaInput, MediaFile } from "./types.js";
  * file 404s, which the durable retry surfaces once — treat missing as done.
  */
 export async function deleteMediaImpl(
+  ctx: TaskContext,
   input: DeleteMediaInput,
   deps: StrapiDeps = defaultDeps,
 ): Promise<MediaFile> {

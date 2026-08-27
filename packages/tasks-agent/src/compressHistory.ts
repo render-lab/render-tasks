@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import {
   completeImpl,
   DEFAULT_MODEL,
@@ -16,9 +16,13 @@ export interface CompressHistoryDeps {
   complete: (input: CompleteInput) => Promise<CompleteResult>;
 }
 
-export const compressHistoryDefaultDeps: CompressHistoryDeps = {
-  complete: (input) => completeImpl(input),
-};
+/**
+ * Production deps for compressHistory. A factory rather than a constant: dispatching a
+ * chained run needs the calling task's context, which only exists per run.
+ */
+export const compressHistoryDefaultDeps = (ctx: TaskContext): CompressHistoryDeps => ({
+  complete: (input) => completeImpl(ctx, input),
+});
 
 /**
  * Raw implementation of agent.compressHistory — summarize a long trace so it fits
@@ -28,8 +32,9 @@ export const compressHistoryDefaultDeps: CompressHistoryDeps = {
  * summary without calling the model.
  */
 export async function compressHistoryImpl(
+  ctx: TaskContext,
   input: CompressHistoryInput,
-  deps: CompressHistoryDeps = compressHistoryDefaultDeps,
+  deps: CompressHistoryDeps = compressHistoryDefaultDeps(ctx),
 ): Promise<CompressHistoryResult> {
   if (input.history.length === 0) return { summary: "" };
 

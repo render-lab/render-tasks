@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { LLM_RETRY } from "./retry.js";
 import type { CostLedger } from "./types.js";
 
@@ -8,7 +8,7 @@ import type { CostLedger } from "./types.js";
  * It is a task (not a helper) so the id is memoized by the durable checkpoint
  * cache: a workflow replay reuses the same id instead of minting a new one.
  */
-export async function openCostLedgerImpl(): Promise<CostLedger> {
+export async function openCostLedgerImpl(ctx: TaskContext): Promise<CostLedger> {
   return { ledgerId: randomUUID() };
 }
 

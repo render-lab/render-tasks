@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it } from "vitest";
 import { chatTurnImpl } from "../src/chatTurn.js";
 import type { ChatRequest, ChatResult } from "../src/chat.js";
@@ -29,6 +30,7 @@ describe("chatTurnImpl", () => {
   it("passes the conversation, system, and maxTokens through and returns the reply", async () => {
     let captured: ChatRequest | undefined;
     const res = await chatTurnImpl(
+      fakeCtx(),
       {
         messages: [
           { role: "user", content: "hi" },
@@ -55,6 +57,7 @@ describe("chatTurnImpl", () => {
 
   it("returns usage from the provider", async () => {
     const res = await chatTurnImpl(
+      fakeCtx(),
       {
         messages: [{ role: "user", content: "hi" }],
         model: "anthropic/claude-opus-4-8",
@@ -71,6 +74,7 @@ describe("chatTurnImpl", () => {
   it("appends a ledger record when input.ledger is set", async () => {
     const { port, pushed } = memLedger();
     await chatTurnImpl(
+      fakeCtx(),
       {
         messages: [{ role: "user", content: "hi" }],
         model: "anthropic/claude-opus-4-8",
@@ -88,6 +92,7 @@ describe("chatTurnImpl", () => {
   it("injects skills before the caller system prompt", async () => {
     let captured: ChatRequest | undefined;
     await chatTurnImpl(
+      fakeCtx(),
       {
         messages: [{ role: "user", content: "hi" }],
         system: "caller rules",

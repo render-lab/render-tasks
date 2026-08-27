@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { DirectoryUserDTO, GetDirectoryUserInput } from "./types.js";
@@ -9,6 +9,7 @@ import type { DirectoryUserDTO, GetDirectoryUserInput } from "./types.js";
  * only through listGroupUsers.
  */
 export async function getDirectoryUserImpl(
+  ctx: TaskContext,
   input: GetDirectoryUserInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<DirectoryUserDTO> {

@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DiscordDeps } from "./client.js";
 import { DISCORD_RETRY } from "./retry.js";
 import type { EditMessageInput, EditMessageResult } from "./types.js";
 
 /** Raw implementation of discord.editMessage. */
 export async function editMessageImpl(
+  ctx: TaskContext,
   input: EditMessageInput,
   deps: DiscordDeps = defaultDeps,
 ): Promise<EditMessageResult> {

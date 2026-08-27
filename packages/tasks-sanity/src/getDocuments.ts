@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, enforceResultBytes, type SanityDeps } from "./client.js";
 import { SANITY_RETRY } from "./retry.js";
 import type { GetDocumentsInput, GetDocumentsResult } from "./types.js";
@@ -12,6 +12,7 @@ const MAX_IDS = 1_000;
  * under SANITY_RETRY is safe.
  */
 export async function getDocumentsImpl(
+  ctx: TaskContext,
   input: GetDocumentsInput,
   deps: SanityDeps = defaultDeps,
 ): Promise<GetDocumentsResult> {

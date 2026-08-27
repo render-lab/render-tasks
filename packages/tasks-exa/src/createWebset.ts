@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ExaDeps } from "./client.js";
 import { EXA_IDEMPOTENT_WRITE_RETRY } from "./retry.js";
 import type { CreateWebsetInput, WebsetDTO } from "./types.js";
@@ -10,6 +10,7 @@ import type { CreateWebsetInput, WebsetDTO } from "./types.js";
  * reading that external ID back rather than failing.
  */
 export async function createWebsetImpl(
+  ctx: TaskContext,
   input: CreateWebsetInput,
   deps: ExaDeps = defaultDeps,
 ): Promise<WebsetDTO> {

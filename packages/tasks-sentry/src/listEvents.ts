@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SentryDeps } from "./client.js";
 import { SENTRY_RETRY } from "./retry.js";
 import type { ListEventsInput, SentryEvent } from "./types.js";
 
 /** Raw implementation of sentry.listEvents. */
 export async function listEventsImpl(
+  ctx: TaskContext,
   input: ListEventsInput,
   deps: SentryDeps = defaultDeps,
 ): Promise<SentryEvent[]> {

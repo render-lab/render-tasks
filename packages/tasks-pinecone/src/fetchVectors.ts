@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_RETRY } from "./retry.js";
 import type { FetchVectorsInput, FetchVectorsResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { FetchVectorsInput, FetchVectorsResult } from "./types.js";
  * against the 4 MB cap. Read-only, so PINECONE_RETRY is safe.
  */
 export async function fetchVectorsImpl(
+  ctx: TaskContext,
   input: FetchVectorsInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<FetchVectorsResult> {

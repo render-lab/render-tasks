@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type E2BDeps } from "./client.js";
 import { E2B_LIFECYCLE_RETRY } from "./retry.js";
 import type { PauseSandboxInput, SandboxLifecycleResult } from "./types.js";
@@ -10,6 +10,7 @@ import type { PauseSandboxInput, SandboxLifecycleResult } from "./types.js";
  * true so a resumed sandbox keeps its process state.
  */
 export async function pauseSandboxImpl(
+  ctx: TaskContext,
   input: PauseSandboxInput,
   deps: E2BDeps = defaultDeps,
 ): Promise<SandboxLifecycleResult> {

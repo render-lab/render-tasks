@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type DatadogDeps } from "./client.js";
 import { DATADOG_NO_RETRY } from "./retry.js";
 import type { CreateIncidentTodoInput, IncidentTodoDTO } from "./types.js";
@@ -9,6 +9,7 @@ import type { CreateIncidentTodoInput, IncidentTodoDTO } from "./types.js";
  * retries.
  */
 export async function createIncidentTodoImpl(
+  ctx: TaskContext,
   input: CreateIncidentTodoInput,
   deps: DatadogDeps = defaultDeps,
 ): Promise<IncidentTodoDTO> {

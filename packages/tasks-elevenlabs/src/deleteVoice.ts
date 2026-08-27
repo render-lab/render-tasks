@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ElevenLabsDeps } from "./client.js";
 import { ELEVENLABS_READ_RETRY } from "./retry.js";
 import type { DeleteVoiceInput, DeleteVoiceResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { DeleteVoiceInput, DeleteVoiceResult } from "./types.js";
  * than failing on a replay.
  */
 export async function deleteVoiceImpl(
+  ctx: TaskContext,
   input: DeleteVoiceInput,
   deps: ElevenLabsDeps = defaultDeps,
 ): Promise<DeleteVoiceResult> {

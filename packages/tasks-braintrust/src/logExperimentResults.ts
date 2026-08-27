@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type BraintrustDeps } from "./client.js";
 import { BRAINTRUST_RETRY } from "./retry.js";
 import type {
@@ -13,6 +13,7 @@ import type {
  * outside `[0, 1]`. Bounded to 1..1000 rows per call.
  */
 export async function logExperimentResultsImpl(
+  ctx: TaskContext,
   input: LogExperimentResultsInput,
   deps: BraintrustDeps = defaultDeps,
 ): Promise<LogExperimentResultsResult> {

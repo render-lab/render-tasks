@@ -1,10 +1,11 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { UpdateRepositoryInput, UpdateRepositoryResult } from "./types.js";
 
 /** Raw implementation of github.updateRepository. */
 export async function updateRepositoryImpl(
+  ctx: TaskContext,
   input: UpdateRepositoryInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<UpdateRepositoryResult> {

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type ZendeskDeps } from "./client.js";
 import { ZENDESK_READ_RETRY } from "./retry.js";
 import type { GetJobStatusInput, ZendeskJob } from "./types.js";
@@ -8,6 +8,7 @@ import type { GetJobStatusInput, ZendeskJob } from "./types.js";
  * job's current state. Use zendesk.awaitJob to block until terminal.
  */
 export async function getJobStatusImpl(
+  ctx: TaskContext,
   input: GetJobStatusInput,
   deps: ZendeskDeps = defaultDeps,
 ): Promise<ZendeskJob> {

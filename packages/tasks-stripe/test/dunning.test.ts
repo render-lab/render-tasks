@@ -1,3 +1,4 @@
+import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { dunningStepImpl } from "../src/dunningStep.js";
 
@@ -19,6 +20,7 @@ describe("dunningStepImpl", () => {
       createRefund: vi.fn(),
     };
     const res = await dunningStepImpl(
+      fakeCtx(),
       { invoiceId: "in_1" },
       { stripe: port } as any,
     );
@@ -33,6 +35,7 @@ describe("dunningStepImpl", () => {
       createRefund: vi.fn(),
     };
     const res = await dunningStepImpl(
+      fakeCtx(),
       { invoiceId: "in_1", maxAttempts: 4 },
       { stripe: port } as any,
     );
@@ -46,6 +49,7 @@ describe("dunningStepImpl", () => {
       createRefund: vi.fn(),
     };
     const res = await dunningStepImpl(
+      fakeCtx(),
       { invoiceId: "in_1", maxAttempts: 4 },
       { stripe: port } as any,
     );

@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { ListPRsInput, PullRequestDTO } from "./types.js";
@@ -8,6 +8,7 @@ import type { ListPRsInput, PullRequestDTO } from "./types.js";
  * (scoped to the repo owner), which is how you find the PR a branch opened.
  */
 export async function listPRsImpl(
+  ctx: TaskContext,
   input: ListPRsInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<PullRequestDTO[]> {

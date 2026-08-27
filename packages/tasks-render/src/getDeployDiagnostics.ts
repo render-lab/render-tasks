@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type RenderDeps } from "./client.js";
 import { RENDER_RETRY } from "./retry.js";
 import type {
@@ -8,6 +8,7 @@ import type {
 
 /** Raw implementation of render.getDeployDiagnostics. */
 export async function getDeployDiagnosticsImpl(
+  ctx: TaskContext,
   input: GetDeployDiagnosticsInput,
   deps: RenderDeps = defaultDeps,
 ): Promise<DeployDiagnosticsResult> {

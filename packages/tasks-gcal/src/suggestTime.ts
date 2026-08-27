@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, firstFreeSlot, type GcalDeps } from "./client.js";
 import { GCAL_RETRY } from "./retry.js";
 import type { SuggestTimeInput, SuggestTimeResult } from "./types.js";
@@ -9,6 +9,7 @@ import type { SuggestTimeInput, SuggestTimeResult } from "./types.js";
  * helper. Throws (so the durable retry can surface it) when no slot fits.
  */
 export async function suggestTimeImpl(
+  ctx: TaskContext,
   input: SuggestTimeInput,
   deps: GcalDeps = defaultDeps,
 ): Promise<SuggestTimeResult> {

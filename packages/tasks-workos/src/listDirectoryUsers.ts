@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type WorkOSDeps } from "./client.js";
 import { WORKOS_RETRY } from "./retry.js";
 import type { DirectoryUserDTO, ListDirectoryUsersInput, Page } from "./types.js";
@@ -9,6 +9,7 @@ import { validatePageInput } from "./validate.js";
  * users (each with the deprecated `groups` field stripped); never auto-drains.
  */
 export async function listDirectoryUsersImpl(
+  ctx: TaskContext,
   input: ListDirectoryUsersInput,
   deps: WorkOSDeps = defaultDeps,
 ): Promise<Page<DirectoryUserDTO>> {

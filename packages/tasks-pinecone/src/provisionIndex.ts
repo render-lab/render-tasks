@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { pollGate } from "@render-lab/tasks-core";
 import { defaultDeps, type PineconeDeps } from "./client.js";
 import { PINECONE_PROVISION_RETRY, classifyIndex } from "./retry.js";
@@ -13,6 +13,7 @@ import type { IndexDTO, ProvisionIndexInput } from "./types.js";
  * `Terminating`, and returns the ready DTO once provisioning finishes.
  */
 export async function provisionIndexImpl(
+  ctx: TaskContext,
   input: ProvisionIndexInput,
   deps: PineconeDeps = defaultDeps,
 ): Promise<IndexDTO> {

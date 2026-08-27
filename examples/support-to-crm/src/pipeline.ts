@@ -1,4 +1,4 @@
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { getConversation } from "@render-lab/tasks-intercom";
 import { summarize } from "@render-lab/tasks-llm";
 import { upsertContact, logActivity } from "@render-lab/tasks-hubspot";
@@ -25,11 +25,11 @@ export interface SupportSummary {
  */
 export const run = task(
   { name: "support.run" },
-  async function run(input: SupportInput = {}): Promise<SupportSummary> {
+  async function run(ctx: TaskContext, input: SupportInput = {}): Promise<SupportSummary> {
     const cfg = loadConfig(input);
 
     // 1) Chained run: read the Intercom conversation with its parts flattened.
-    const conversation = await getConversation({
+    const conversation = await ctx.run(getConversation, {
       conversationId: cfg.conversationId,
     });
 
@@ -37,7 +37,7 @@ export const run = task(
     const transcript = conversation.parts
       .map((p) => `${p.author}: ${p.body}`)
       .join("\n");
-    const { summary } = await summarize({
+    const { summary } = await ctx.run(summarize, {
       text: transcript || "(empty conversation)",
       instructions:
         "Summarize this support conversation for a CRM activity log: the customer's " +
@@ -48,11 +48,11 @@ export const run = task(
 
     // 3) Chained runs: find-or-create the HubSpot contact, then log the summary
     //    as a NOTE engagement against it.
-    const { contactId, created } = await upsertContact({ email: cfg.email });
-    await logActivity({ contactId, note: summary });
+    const { contactId, created } = await ctx.run(upsertContact, { email: cfg.email });
+    await ctx.run(logActivity, { contactId, note: summary });
 
     // 4) Chained run: post a Slack notification with the summary + contact id.
-    const { delivered } = await postMessage({
+    const { delivered } = await ctx.run(postMessage, {
       text: `Support summary synced to HubSpot contact ${contactId}`,
       title: "Support → CRM",
       context: [
