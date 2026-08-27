@@ -61,8 +61,15 @@ Do not add `NPM_TOKEN` or `NODE_AUTH_TOKEN` to the workflow.
 
 ## Bootstrapping a new package
 
-npm can configure a Trusted Publisher only after the package name exists in the
-registry. A maintainer must therefore publish the first version locally.
+A new package name has no Trusted Publisher, so the first release needs one
+manual step that later releases do not.
+
+In practice a Trusted Publisher has been configured for a name with no published
+versions (`@render-lab/test-utils`, before its first release), so the ordering
+below is more cautious than npm strictly requires. Try step 7 before step 6: if
+`npm trust github` succeeds, the GitHub Actions flow can publish the first
+version too and no local publish is needed. Fall back to publishing locally only
+if npm rejects configuring trust for a name that does not yet exist.
 
 1. Complete the implementation and verification steps in
    [Build a Task Pack](build-a-task-pack.md).
@@ -103,6 +110,30 @@ registry. A maintainer must therefore publish the first version locally.
    ```
 
 9. Use the GitHub Actions flow for every later version.
+
+## Publishing a wave
+
+A coordinated change across packages (an SDK bump, for example) means one
+dispatch and one environment approval per package. `scripts/publish-all.mjs`
+does both:
+
+```bash
+node scripts/publish-all.mjs --dry-run   # print the plan, publish nothing
+node scripts/publish-all.mjs             # publish everything not already up to date
+```
+
+It publishes in dependency order, because intra-repo dependencies are pinned to
+exact versions: a dependent published before its dependency leaves `npm install`
+broken until the dependency lands. Packages within a dependency level publish
+concurrently (`--concurrency=`, default 6), each level waits for the one before
+it, and every package is verified as fetchable from npm before the run moves on.
+
+Already-published versions are skipped, so a failed wave is resumable by
+re-running it, or with `--from=<package>`.
+
+A green workflow run is not proof a version is installable. Check the registry
+with `--prefer-online`; both the npm cache and the registry packument are cached,
+so a version published seconds ago can read as missing.
 
 Use the actual package name for packages that do not follow the
 `@render-lab/tasks-<name>` pattern, such as `@render-lab/media-contract` and
