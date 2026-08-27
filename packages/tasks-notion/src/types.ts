@@ -203,3 +203,43 @@ export interface ListCommentsResult {
   hasMore: boolean;
   nextCursor: string | null;
 }
+
+/**
+ * Upsert a row matched on an arbitrary property.
+ *
+ * `notion.upsertPage` matches on the title column only, which does not work when
+ * the natural key is a field like a Gmail thread id and the title is a
+ * human-readable summary. Notion has no native upsert, so this queries, then
+ * updates or creates.
+ */
+export interface UpsertByPropertyInput {
+  /** Data source to query. Notion API 2025-09-03 queries data sources, not databases. */
+  dataSourceId: string;
+  /** Database to create the row in when nothing matches. */
+  databaseId: string;
+  /** Property holding the natural key, e.g. "Thread ID". */
+  matchProperty: string;
+  matchValue: string;
+  /**
+   * Filter condition to match with, which must suit the property's Notion type.
+   * Defaults to `rich_text`.
+   */
+  matchType?: "rich_text" | "title" | "url" | "email" | "number";
+  /** Title for the row. Used only on create. */
+  title?: string;
+  /** Title column name. Defaults to "Name". */
+  titleProperty?: string;
+  /** Row fields to write, on both create and update. */
+  properties?: SimpleProperties;
+  /** Body markdown, written only on create, so a rerun never appends it twice. */
+  markdown?: string;
+}
+
+export interface UpsertByPropertyResult extends PageDTO {
+  /** True when a new row was created rather than an existing one updated. */
+  created: boolean;
+  /** How many rows matched the key. Above 1 means duplicates exist. */
+  matched: number;
+  /** True when a duplicate this call created was archived to resolve a race. */
+  deduped: boolean;
+}

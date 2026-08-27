@@ -47,6 +47,7 @@ export { NOTION_RETRY, NOTION_NO_RETRY } from "./retry.js";
 export { queryDatabase, queryDatabaseImpl } from "./queryDatabase.js";
 export { queryDataSource, queryDataSourceImpl } from "./queryDataSource.js";
 export { upsertPage, upsertPageImpl } from "./upsertPage.js";
+export { upsertByProperty, upsertByPropertyImpl } from "./upsertByProperty.js";
 export { appendBlock, appendBlockImpl } from "./appendBlock.js";
 export { pageToMarkdown, pageToMarkdownImpl } from "./pageToMarkdown.js";
 export { getPage, getPageImpl } from "./getPage.js";
