@@ -91,8 +91,14 @@ export interface HttpClientOptions {
   /**
    * Lazy auth-header builder, invoked per call. Read the credential here (never
    * at import) so a missing secret fails close on first use, per ADR-0007.
+   *
+   * May return a promise, which is what lets a port mint a short-lived token
+   * (an OAuth refresh exchange, say) instead of only reading one from the
+   * environment. A synchronous builder still satisfies this.
    */
-  auth?: () => Record<string, string>;
+  auth?: () =>
+    | Record<string, string>
+    | Promise<Record<string, string>>;
   /** Vendor + purpose prefix for error messages, e.g. `"GitLab API"`. */
   label?: string;
   /** Injectable fetch for tests; defaults to the global `fetch`. */
@@ -172,11 +178,14 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
             ? JSON.stringify(init.body)
             : undefined;
       const url = `${resolveBase()}${path}`;
+      // Awaited before the headers are assembled, so an auth builder is free to
+      // be asynchronous.
+      const authHeaders = (await opts.auth?.()) ?? {};
       const request = {
         method: init?.method ?? "GET",
         headers: {
           "content-type": "application/json",
-          ...(opts.auth?.() ?? {}),
+          ...authHeaders,
           ...(init?.headers ?? {}),
         },
         ...(body !== undefined ? { body } : {}),

@@ -27,6 +27,7 @@ import {
 | `notion.queryDatabase`    | `{ databaseId, filter?, sorts?, limit? }`                      | `PageDTO[]`              |
 | `notion.queryDataSource`  | `{ dataSourceId, filter?, sorts?, pageSize?, startCursor?, limit? }` | `{ pages, hasMore, nextCursor }` |
 | `notion.upsertPage`       | `{ databaseId, title, titleProperty?, properties?, markdown? }` | `PageDTO`               |
+| `notion.upsertByProperty` | `{ dataSourceId, databaseId, matchProperty, matchValue, matchType?, title?, properties?, markdown? }` | `UpsertByPropertyResult` |
 | `notion.appendBlock`      | `{ pageId, markdown }`                                          | `{ pageId, appended }`   |
 | `notion.pageToMarkdown`   | `{ pageId }`                                                    | `{ markdown, blocks }`   |
 | `notion.getPage`          | `{ pageId }`                                                    | `PageDTO`                |
@@ -109,3 +110,21 @@ await upsertPageImpl({ databaseId: "db", title: "Hi" }, { notion });
 ```
 
 The pure transforms (`simplifyPage`, `buildProperties`, `markdownToBlocks`, `blocksToMarkdown`) are exported too. Run the tests with `pnpm -C packages/tasks-notion test`.
+
+## Upserting on a key that is not the title
+
+`notion.upsertPage` matches on the title column, which does not work when the
+natural key is a field like a Gmail thread id and the title is a human-readable
+summary. `notion.upsertByProperty` queries the data source filtered on any
+property, then updates or creates. `markdown` is written only on create, so a
+rerun never appends the body twice.
+
+Notion has no native upsert, so two concurrent runs can both pass the query and
+both create a row. The task re-reads after creating and, when it finds it lost
+the race, applies the properties to the older row and archives the duplicate it
+made itself. Whichever run loses cleans up after itself, so the key converges on
+one row. `matched` reports how many rows carried the key and `deduped` whether
+that cleanup ran, so a caller can alert on duplicates it did not cause.
+
+Pass `matchType` to suit the column: the default `rich_text` filter will not
+match a `url`, `email`, `number` or `title` property.

@@ -27,3 +27,7 @@ export {
   type BoundedBinary,
   type BoundedCollection,
 } from "./bounded.js";
+export {
+  googleAccessToken,
+  type GoogleAccessTokenOptions,
+} from "./googleAuth.js";

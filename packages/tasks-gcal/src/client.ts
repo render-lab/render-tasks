@@ -1,4 +1,8 @@
-import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
+import {
+  createHttpClient,
+  googleAccessToken,
+  type FetchLike,
+} from "@render-lab/tasks-core";
 import type {
   CalEvent,
   CreateEventInput,
@@ -116,22 +120,23 @@ export function gcalFetchPort(
 ): GcalPort {
   const env = opts.env ?? process.env;
 
-  const token = (): string => {
-    const t = env.GOOGLE_ACCESS_TOKEN;
-    if (!t) {
-      throw new Error(
-        "GOOGLE_ACCESS_TOKEN is required for the gcal.* tasks.",
-      );
-    }
-    return t;
-  };
+  /**
+   * Access token for the gcal.* tasks.
+   *
+   * GOOGLE_ACCESS_TOKEN still takes precedence, so an existing deployment is
+   * unaffected. Otherwise a token is minted from
+   * GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REFRESH_TOKEN and cached until
+   * shortly before it expires - a pre-issued token lasts about an hour, which
+   * does not survive a scheduled workflow.
+   */
+  const token = googleAccessToken({ env, fetchImpl: opts.fetchImpl });
 
   const cal = (given?: string): string =>
     encodeURIComponent(given ?? env.GCAL_CALENDAR_ID ?? "primary");
 
   const { call } = createHttpClient({
     baseUrl: BASE,
-    auth: () => ({ authorization: `Bearer ${token()}` }),
+    auth: async () => ({ authorization: `Bearer ${await token()}` }),
     label: "Google Calendar API",
     fetchImpl: opts.fetchImpl,
   });

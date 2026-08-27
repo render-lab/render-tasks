@@ -1,4 +1,8 @@
-import { createHttpClient, type FetchLike } from "@render-lab/tasks-core";
+import {
+  createHttpClient,
+  googleAccessToken,
+  type FetchLike,
+} from "@render-lab/tasks-core";
 import type {
   GmailFullMessage,
   GmailMessage,
@@ -33,7 +37,25 @@ export interface GmailPort {
     note?: string,
   ): Promise<{ id: string; threadId: string }>;
   modifyLabels(id: string, add: string[], remove: string[]): Promise<void>;
+  /** Same as modifyLabels, but across every message in a thread. */
+  modifyThreadLabels(
+    threadId: string,
+    add: string[],
+    remove: string[],
+  ): Promise<void>;
   createLabel(name: string): Promise<{ id: string; name: string }>;
+  /** Every label on the account, so a name can be resolved to the id modify needs. */
+  listLabels(): Promise<{ id: string; name: string }[]>;
+  /**
+   * Create a draft that threads into an existing conversation. Derives the
+   * threading headers from `messageId`, or from the thread's newest inbound
+   * message when it is omitted.
+   */
+  createDraftInThread(
+    threadId: string,
+    body: string,
+    messageId?: string,
+  ): Promise<{ id: string; threadId: string; messageId?: string }>;
   archive(id: string): Promise<{ id: string }>;
   trash(id: string): Promise<{ id: string }>;
   /**
@@ -169,6 +191,30 @@ export function buildRawMessage(
 }
 
 /**
+ * Threading headers for a reply to `orig`, per RFC 2822.
+ *
+ * Gmail only threads a message when the Subject matches the thread's, so the
+ * `Re:` prefix is added once and never stacked: a reply to "Re: Sponsorship"
+ * stays "Re: Sponsorship" rather than becoming "Re: Re: Sponsorship".
+ */
+export function replyHeaders(orig: RawGmailMessage): {
+  to: string;
+  subject: string;
+  headers: Record<string, string>;
+} {
+  const subject = header(orig, "Subject");
+  const messageIdHeader = header(orig, "Message-ID");
+  const references = [header(orig, "References"), messageIdHeader]
+    .filter(Boolean)
+    .join(" ");
+  return {
+    to: header(orig, "From"),
+    subject: /^re:/i.test(subject) ? subject : `Re: ${subject}`,
+    headers: { "In-Reply-To": messageIdHeader, References: references },
+  };
+}
+
+/**
  * Default Gmail port backed by the REST API
  * (`https://gmail.googleapis.com/gmail/v1/users/me`).
  *
@@ -182,22 +228,37 @@ export function gmailFetchPort(
 ): GmailPort {
   const env = opts.env ?? process.env;
 
-  const token = (): string => {
-    const t = env.GOOGLE_ACCESS_TOKEN;
-    if (!t) {
-      throw new Error(
-        "GOOGLE_ACCESS_TOKEN is required for the gmail.* tasks.",
-      );
-    }
-    return t;
-  };
+  /**
+   * Access token for the gmail.* tasks.
+   *
+   * GOOGLE_ACCESS_TOKEN still takes precedence, so an existing deployment is
+   * unaffected. Otherwise a token is minted from
+   * GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REFRESH_TOKEN and cached until
+   * shortly before it expires - a pre-issued token lasts about an hour, which
+   * does not survive a scheduled workflow.
+   */
+  const token = googleAccessToken({ env, fetchImpl: opts.fetchImpl });
 
   const { call } = createHttpClient({
     baseUrl: "https://gmail.googleapis.com/gmail/v1/users/me",
-    auth: () => ({ authorization: `Bearer ${token()}` }),
+    auth: async () => ({ authorization: `Bearer ${await token()}` }),
     label: "Gmail API",
     fetchImpl: opts.fetchImpl,
   });
+
+  /**
+   * The account's own address, cached for the port's lifetime.
+   *
+   * Needed to tell an inbound message from one we sent: drafting a reply to our
+   * own last message would address the draft to ourselves.
+   */
+  let selfAddress: string | null = null;
+  const self = async (): Promise<string> => {
+    if (selfAddress !== null) return selfAddress;
+    const profile = await call(`/profile`);
+    selfAddress = String(profile?.emailAddress ?? "").toLowerCase();
+    return selfAddress;
+  };
 
   return {
     async search(query, limit) {
@@ -270,17 +331,8 @@ export function gmailFetchPort(
       const orig: RawGmailMessage = await call(
         `/messages/${messageId}?${params.toString()}`,
       );
-      const subject = header(orig, "Subject");
-      const messageIdHeader = header(orig, "Message-ID");
-      const references = [header(orig, "References"), messageIdHeader]
-        .filter(Boolean)
-        .join(" ");
-      const raw = buildRawMessage(
-        header(orig, "From"),
-        /^re:/i.test(subject) ? subject : `Re: ${subject}`,
-        body,
-        { "In-Reply-To": messageIdHeader, References: references },
-      );
+      const { to, subject, headers } = replyHeaders(orig);
+      const raw = buildRawMessage(to, subject, body, headers);
       const data = await call(`/messages/send`, {
         method: "POST",
         body: { raw, threadId: orig.threadId },
@@ -321,6 +373,62 @@ export function gmailFetchPort(
         method: "POST",
         body: { addLabelIds: add, removeLabelIds: remove },
       });
+    },
+
+    async modifyThreadLabels(threadId, add, remove) {
+      await call(`/threads/${threadId}/modify`, {
+        method: "POST",
+        body: { addLabelIds: add, removeLabelIds: remove },
+      });
+    },
+
+    async listLabels() {
+      const data = await call(`/labels`);
+      const raw: { id?: string; name?: string }[] = Array.isArray(data?.labels)
+        ? data.labels
+        : [];
+      return raw.map((l) => ({ id: l.id ?? "", name: l.name ?? "" }));
+    },
+
+    async createDraftInThread(threadId, body, messageId) {
+      // Resolve which message the reply answers, and read its headers.
+      let orig: RawGmailMessage;
+      if (messageId) {
+        const params = new URLSearchParams({ format: "metadata" });
+        for (const h of ["From", "Subject", "Message-ID", "References"]) {
+          params.append("metadataHeaders", h);
+        }
+        orig = await call(`/messages/${messageId}?${params.toString()}`);
+      } else {
+        const thread = await call(`/threads/${threadId}`);
+        const msgs: RawGmailMessage[] = Array.isArray(thread?.messages)
+          ? thread.messages
+          : [];
+        if (msgs.length === 0) {
+          throw new Error(`Gmail API: thread ${threadId} has no messages.`);
+        }
+        const me = await self();
+        // Newest first, preferring a message we did not send. Falling back to
+        // the newest keeps a thread of only our own messages workable.
+        orig =
+          [...msgs]
+            .reverse()
+            .find(
+              (m) => me === "" || !header(m, "From").toLowerCase().includes(me),
+            ) ?? msgs[msgs.length - 1]!;
+      }
+
+      const { to, subject, headers } = replyHeaders(orig);
+      const raw = buildRawMessage(to, subject, body, headers);
+      const data = await call(`/drafts`, {
+        method: "POST",
+        body: { message: { threadId, raw } },
+      });
+      return {
+        id: data?.id ?? "",
+        threadId: data?.message?.threadId ?? threadId,
+        messageId: data?.message?.id,
+      };
     },
 
     async createLabel(name) {

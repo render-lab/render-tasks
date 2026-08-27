@@ -16,6 +16,7 @@ Nine namespaced tasks:
 | `llm.summarize` | `{ text, instructions?, maxWords? }`                   | `{ summary, model }`                                |
 | `llm.complete`  | `{ prompt, system?, maxTokens? }`                      | `{ text, model, stopReason? }`                      |
 | `llm.extract`   | `{ text, schema, instructions?, maxTokens? }`          | `{ data, model }`                                   |
+| `llm.extractStrict` | `{ text, schema, instructions?, maxTokens?, toolName? }` | `{ data, model }` |
 | `llm.chat`      | `{ messages: {role, content}[], system?, maxTokens? }` | `{ text, model, stopReason? }`                      |
 | `llm.rerank`    | `{ query, documents: string[], topN? }`                | `{ ranked: {index, score}[], model }`               |
 | `llm.moderate`  | `{ text, categories? }`                                | `{ flagged, categories: string[], reasoning?, model }` |
@@ -189,3 +190,17 @@ const res = await classifyImpl(
 ```
 
 Run the package tests with `pnpm -C packages/tasks-llm test`.
+
+## Schema-enforced extraction
+
+`llm.extract` serializes the requested shape into the prompt and parses whatever
+comes back. That is fine for advisory output and not fine for a value a workflow
+branches on: a malformed or invented field changes a decision rather than
+degrading a summary.
+
+`llm.extractStrict` sends a real JSON Schema as a forced tool's `input_schema`,
+so the provider constrains generation and the model cannot return a shape that
+does not fit. Both Anthropic and OpenAI paths are supported, and the result is
+the tool input - no JSON parsing is involved.
+
+Validate the values anyway. A schema constrains shape, not truth.

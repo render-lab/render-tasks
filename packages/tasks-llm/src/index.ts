@@ -16,6 +16,7 @@ export {
   normalizeAnthropicStop,
   normalizeOpenAiStop,
   defaultDeps,
+  structured,
   DEFAULT_MODEL,
   type StopReason,
   type ChatFn,
@@ -50,6 +51,7 @@ export { summarize, summarizeImpl } from "./summarize.js";
 export { complete, completeImpl } from "./complete.js";
 export { embed, embedImpl } from "./embed.js";
 export { extract, extractImpl } from "./extract.js";
+export { extractStrict, extractStrictImpl } from "./extractStrict.js";
 export { chatTurn, chatTurnImpl } from "./chatTurn.js";
 export { rerank, rerankImpl } from "./rerank.js";
 export { moderate, moderateImpl, DEFAULT_MODERATION_CATEGORIES } from "./moderate.js";
