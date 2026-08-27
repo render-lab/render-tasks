@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# One run per ref. A superseded push has nothing worth finishing.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: build, typecheck, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          # Matches publish.yml, so CI exercises the same Node that builds the
+          # artifacts we actually ship.
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Must run before the build. A split SDK breaks task registration
+      # silently, so it would otherwise show up as green here and dead in prod.
+      - name: Assert a single @renderinc/sdk copy
+        run: node scripts/check-single-sdk.mjs .
+
+      - name: Build
+        run: pnpm -r build
+
+      - name: Typecheck
+        run: pnpm -r --if-present typecheck
+
+      # Live tests hit real vendor APIs and stay gated behind RUN_LIVE=1, which
+      # is deliberately not set here.
+      - name: Test
+        run: pnpm -r --if-present test
