@@ -147,3 +147,81 @@ export interface AwaitReplyInput {
   /** Only consider messages after this epoch time (milliseconds). */
   afterEpoch?: number;
 }
+
+/**
+ * POST /drafts — draft a reply *inside* an existing thread.
+ *
+ * Gmail threads a draft only when three things hold together: the `threadId` is
+ * on the draft's message, `References`/`In-Reply-To` are RFC 2822 compliant, and
+ * the `Subject` matches the thread's. The task handles all three.
+ */
+export interface DraftReplyInput {
+  /** Thread to draft into. */
+  threadId: string;
+  body: string;
+  /**
+   * Reply to this specific message instead of the thread's newest inbound one.
+   * Use it when a thread has several inbound messages and the newest is not the
+   * one being answered.
+   */
+  messageId?: string;
+}
+
+export interface DraftReplyResult {
+  draftId: string;
+  threadId: string;
+  /** The draft message's id, when the API returns one. */
+  messageId?: string;
+}
+
+/** A Gmail label. `modifyLabels` takes ids, so a name has to be resolved first. */
+export interface GmailLabel {
+  id: string;
+  name: string;
+}
+
+/** GET /labels — list every label on the account. Takes no input. */
+export interface ListLabelsResult {
+  labels: GmailLabel[];
+}
+
+/**
+ * POST /threads/{id}/modify — add/remove label ids across a whole thread.
+ *
+ * Thread scope, unlike `gmail.label`, which is message-scoped: applying a label
+ * to every message in a thread is what makes a "this thread is handled" marker
+ * reliable.
+ */
+export interface LabelThreadInput {
+  threadId: string;
+  /** Label **ids**, not names. Resolve names with `gmail.listLabels`. */
+  addLabels?: string[];
+  removeLabels?: string[];
+}
+
+export interface LabelThreadResult {
+  threadId: string;
+}
+
+/**
+ * GET /threads/{id} plus a full read per message — a thread with decoded bodies.
+ *
+ * `gmail.getThread` returns metadata only, so reading a conversation meant N+1
+ * calls at every call site. Bounded on purpose: a task's arguments and result
+ * are capped at 4 MB, and a long thread of quoted replies can approach that.
+ */
+export interface GetFullThreadInput {
+  id: string;
+  /** Newest messages to read bodies for. Default 20. */
+  maxMessages?: number;
+  /** Truncate each body to this many characters. Default 20000. */
+  maxBodyChars?: number;
+}
+
+export interface GmailFullThread {
+  id: string;
+  /** Oldest first, matching Gmail's own thread order. */
+  messages: GmailFullMessage[];
+  /** True when the caps dropped messages or shortened a body. */
+  truncated: boolean;
+}

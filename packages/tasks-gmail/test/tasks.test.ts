@@ -47,6 +47,11 @@ function fakeDeps(port: Partial<GmailPort>): GmailDeps {
       reply: port.reply ?? (notCalled("reply") as any),
       forward: port.forward ?? (notCalled("forward") as any),
       modifyLabels: port.modifyLabels ?? (notCalled("modifyLabels") as any),
+      modifyThreadLabels:
+        port.modifyThreadLabels ?? (notCalled("modifyThreadLabels") as any),
+      listLabels: port.listLabels ?? (notCalled("listLabels") as any),
+      createDraftInThread:
+        port.createDraftInThread ?? (notCalled("createDraftInThread") as any),
       createLabel: port.createLabel ?? (notCalled("createLabel") as any),
       archive: port.archive ?? (notCalled("archive") as any),
       trash: port.trash ?? (notCalled("trash") as any),
