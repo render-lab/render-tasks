@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-sentry",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Sentry tasks for Render Workflows: sentry.listNewErrors/getIssue/resolveIssue/assignIssue.",
   "type": "module",
   "main": "./dist/index.js",

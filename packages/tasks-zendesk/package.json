@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-zendesk",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Zendesk ticket, bulk job, incremental export, and webhook tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",

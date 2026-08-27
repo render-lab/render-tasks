@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Durable ReAct agent tasks for Render Workflows: agent.plan, agent.step, agent.reflect, agent.loop (tools are durable subtasks).",
   "type": "module",
   "main": "./dist/index.js",

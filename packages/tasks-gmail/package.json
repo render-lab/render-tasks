@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gmail",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Gmail tasks for Render Workflows: gmail.search/draft/label/send.",
   "type": "module",
   "main": "./dist/index.js",

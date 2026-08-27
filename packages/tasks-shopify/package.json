@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-shopify",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Shopify tasks for Render Workflows: shopify.getOrder/listOrders/fulfillOrder/updateInventory.",
   "type": "module",
   "main": "./dist/index.js",

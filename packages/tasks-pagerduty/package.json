@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-pagerduty",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable PagerDuty tasks for Render Workflows: pagerduty.trigger/acknowledge/resolve/addNote.",
   "type": "module",
   "main": "./dist/index.js",

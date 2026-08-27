@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-stripe",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Stripe tasks for Render Workflows: stripe.getFailedInvoice/retryCharge/dunningStep/refund.",
   "type": "module",
   "main": "./dist/index.js",

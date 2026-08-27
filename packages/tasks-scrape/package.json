@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-scrape",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable web-scrape tasks for Render Workflows: scrape.fetch, scrape.extract.",
   "type": "module",
   "main": "./dist/index.js",

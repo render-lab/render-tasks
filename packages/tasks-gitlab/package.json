@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gitlab",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable GitLab tasks for Render Workflows: gitlab.listMergeRequests/mergeWhenGreen/createIssue/comment.",
   "type": "module",
   "main": "./dist/index.js",

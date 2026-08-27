@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gdrive",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Google Drive tasks for Render Workflows: gdrive.upload/search/export.",
   "type": "module",
   "main": "./dist/index.js",

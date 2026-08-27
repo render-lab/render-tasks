@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-cloudinary",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Durable Cloudinary asset lifecycle tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
