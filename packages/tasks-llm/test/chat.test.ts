@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveProvider } from "../src/chat.js";
+import { outputTokensFrom, resolveProvider } from "../src/chat.js";
 
 describe("resolveProvider", () => {
   it("routes an anthropic/ prefix to the Anthropic provider", () => {
@@ -86,5 +86,40 @@ describe("resolveProvider", () => {
 
   it("throws on an unknown provider prefix", () => {
     expect(() => resolveProvider("cohere/command", {})).toThrow(/Unknown model provider/);
+  });
+});
+
+describe("outputTokensFrom", () => {
+  it("counts reasoning the provider billed but did not itemize", () => {
+    // Real numbers from a gemini-3.7-flash call: 308 tokens of thinking that
+    // completion_tokens alone would have hidden from the ledger.
+    expect(
+      outputTokensFrom({ prompt_tokens: 15, completion_tokens: 54, total_tokens: 377 }),
+    ).toBe(362);
+  });
+
+  it("leaves a non-thinking model's count alone", () => {
+    expect(
+      outputTokensFrom({ prompt_tokens: 10, completion_tokens: 40, total_tokens: 50 }),
+    ).toBe(40);
+  });
+
+  it("never returns less than completion_tokens", () => {
+    // A provider whose total is inconsistent must not shrink the output count.
+    expect(
+      outputTokensFrom({ prompt_tokens: 10, completion_tokens: 40, total_tokens: 20 }),
+    ).toBe(40);
+  });
+
+  it("falls back to completion_tokens when total is missing", () => {
+    expect(outputTokensFrom({ prompt_tokens: 10, completion_tokens: 40 })).toBe(40);
+  });
+
+  it("falls back when prompt_tokens is missing", () => {
+    expect(outputTokensFrom({ completion_tokens: 40, total_tokens: 100 })).toBe(40);
+  });
+
+  it("is undefined when there is no usage at all", () => {
+    expect(outputTokensFrom(undefined)).toBeUndefined();
   });
 });

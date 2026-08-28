@@ -73,6 +73,11 @@ correctly rather than to OpenAI. Its key is read only from `GEMINI_API_KEY` or
 `GOOGLE_GENERATIVE_AI_API_KEY`: falling back to `OPENAI_API_KEY` would send the
 wrong key and fail confusingly.
 
+Gemini 3.x thinks by default and spends those tokens from the same budget, so a
+`maxTokens` under about 256 comes back as empty text with `stopReason: "length"`.
+Give it room. Usage counts include the reasoning, because that is what Google
+bills, so output tokens will look large next to the visible text.
+
 `llm.extractStrict` works on all three. Anthropic gets forced tool use, and the
 OpenAI-compatible path (direct OpenAI, Gemini, and gateways) gets the equivalent
 `tool_choice: {type: "function"}`.
