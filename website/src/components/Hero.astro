@@ -1,6 +1,6 @@
 <section class="hero">
   <p class="eyebrow">The workflow stdlib</p>
-  <h1>Install a task.<br />Skip the boilerplate.</h1>
+  <h1>Install a task.<br /><em>Skip the boilerplate.</em></h1>
   <p class="summary">
     Compose namespaced task packs for Render Workflows. Each call becomes a
     separate child run with its own retry policy and dashboard lineage.
@@ -17,23 +17,35 @@
     padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 6vw, 4.5rem);
   }
 
+  /* Mono overline: Medium, ~2% tracking, neutral — never purple (brand §3). */
   .eyebrow {
-    color: var(--sl-color-accent);
+    color: var(--text-overline);
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: 0.02em;
     margin: 0 0 1.25rem;
     text-transform: uppercase;
   }
 
+  /* Display Light at size is the Render signature — never bold a big heading. */
   h1 {
+    font-family: var(--font-brand);
     font-size: clamp(2.6rem, 7vw, 5rem);
-    font-weight: 650;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
     margin: 0;
-    max-width: 12ch;
+    max-width: 14ch;
+  }
+
+  /*
+   * The one accent phrase on the page. Heading emphasis is a marketing device
+   * for the single most pertinent headline, not a per-section habit (brand §7).
+   */
+  h1 em {
+    color: var(--accent-display);
+    font-style: normal;
   }
 
   .summary {
@@ -51,23 +63,42 @@
     margin-top: 2rem;
   }
 
+  /* Buttons read at the same weight as the links beside them (brand §3). */
   .actions a {
-    font-weight: 650;
+    font-weight: 400;
     padding: 0.7rem 1rem;
     text-decoration: none;
+    transition:
+      background-color var(--brand-duration-ui) var(--brand-ease),
+      border-color var(--brand-duration-ui) var(--brand-ease),
+      color var(--brand-duration-ui) var(--brand-ease);
   }
 
+  /*
+   * Primary is neutral at rest and turns purple only on hover — the button does
+   * not shout solid-purple by default (brand §2).
+   */
   .primary-action {
-    background: var(--color-accent-action);
-    color: white;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .primary-action:hover {
+    background: var(--accent);
+    color: #ffffff;
   }
 
   .secondary-action {
-    border: 1px solid var(--sl-color-hairline-light);
-    color: var(--sl-color-text);
+    border: 1px solid var(--text);
+    color: var(--text);
   }
 
+  /*
+   * Hover steps to --accent-strong, the legible foreground purple. Purple-600
+   * as small text on a dark ground is too low-contrast (brand §2).
+   */
   .secondary-action:hover {
-    border-color: var(--sl-color-gray-3);
+    border-color: var(--accent-strong);
+    color: var(--accent-strong);
   }
 </style>

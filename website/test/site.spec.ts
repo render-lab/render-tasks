@@ -323,3 +323,106 @@ test.describe("without JavaScript", () => {
     ).toHaveAttribute("href", /github\.com\/render-lab\/render-tasks\/tree\/main/);
   });
 });
+
+/*
+ * Starlight paints the header's bottom rule and the sidebar's trailing rule
+ * with --sl-color-hairline-shade, which falls back to --sl-color-black in dark.
+ * Aliasing the brand palette onto Starlight's variables without also aliasing
+ * -shade left both borders the exact colour of the page background.
+ */
+for (const theme of ["light", "dark"] as const) {
+  test(`structural borders stay visible against their surface in ${theme}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem("starlight-theme", t);
+    }, theme);
+    await page.goto("/");
+
+    const measured = await page.evaluate(() => {
+      const read = (selector: string, side: "Bottom" | "InlineEnd") => {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        return {
+          border:
+            side === "Bottom"
+              ? style.borderBottomColor
+              : style.borderInlineEndColor,
+          background: style.backgroundColor,
+        };
+      };
+      return {
+        header: read("header.header", "Bottom"),
+        sidebar: read("#starlight__sidebar", "InlineEnd"),
+      };
+    });
+
+    expect(measured.header).not.toBeNull();
+    expect(measured.header!.border).not.toBe(measured.header!.background);
+    expect(measured.sidebar).not.toBeNull();
+    expect(measured.sidebar!.border).not.toBe(measured.sidebar!.background);
+  });
+}
+
+/*
+ * A rule sharing a line with a WIDER rule shows through as a step where the
+ * narrower one begins. Starlight's ContentPanel separator landed on the
+ * header's border-bottom (full width vs content width), and nested code
+ * containers each drew their own frame. Both were invisible while the dark
+ * hairline matched the page background.
+ *
+ * Pairs with identical spans are excluded — that is Starlight's deliberate
+ * stacking for the mobile ToC, and it reads as a single line.
+ */
+for (const path of ["/", "/principles/"]) {
+  test(`no doubled horizontal rules on ${path}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("starlight-theme", "dark");
+    });
+    await page.goto(path);
+
+    const doubled = await page.evaluate(() => {
+      const describe = (el: Element) =>
+        el.tagName.toLowerCase() +
+        (el.id ? `#${el.id}` : "") +
+        (typeof el.className === "string" && el.className.trim()
+          ? `.${el.className.trim().split(/\s+/)[0]}`
+          : "");
+
+      const rules: Array<{ el: string; y: number; x0: number; x1: number }> = [];
+      for (const el of document.querySelectorAll("*")) {
+        const style = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        if (box.width < 200) continue;
+        if (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none")
+          rules.push({ el: describe(el), y: Math.round(box.top), x0: box.left, x1: box.right });
+        if (parseFloat(style.borderBottomWidth) > 0 && style.borderBottomStyle !== "none")
+          rules.push({ el: describe(el), y: Math.round(box.bottom), x0: box.left, x1: box.right });
+      }
+
+      const pairs: string[] = [];
+      for (let i = 0; i < rules.length; i++) {
+        for (let j = i + 1; j < rules.length; j++) {
+          const a = rules[i]!;
+          const b = rules[j]!;
+          const overlap = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+          if (Math.abs(a.y - b.y) > 1 || overlap <= 20) continue;
+          // Two rules sharing a line with IDENTICAL spans are the deliberate
+          // stacking Starlight uses (MobileTableOfContents' .dropdown pulls
+          // itself up by its own border width) — they paint over each other
+          // and read as one line. The defect is a pair whose spans DIFFER:
+          // the wider rule shows through as a step where the narrower begins.
+          const stepped =
+            Math.abs(a.x0 - b.x0) > 20 || Math.abs(a.x1 - b.x1) > 20;
+          if (stepped) {
+            pairs.push(`${a.el}@y${a.y} steps against ${b.el}@y${b.y}`);
+          }
+        }
+      }
+      return pairs;
+    });
+
+    expect(doubled).toEqual([]);
+  });
+}

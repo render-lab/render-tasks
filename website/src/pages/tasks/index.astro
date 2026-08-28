@@ -119,13 +119,14 @@ const groups = categoryOrder
   }
 
   .category-nav a:hover {
-    border-color: var(--sl-color-accent);
+    border-color: var(--sl-color-gray-3);
     color: var(--sl-color-text);
   }
 
+  /* Selection state is neutral — purple is reserved for links (brand §2). */
   .category-nav a.is-active {
-    background: var(--sl-color-accent-low);
-    border-color: var(--sl-color-accent);
+    background: var(--sl-color-gray-6);
+    border-color: var(--sl-color-text);
     color: var(--sl-color-text);
   }
 
@@ -141,13 +142,13 @@ const groups = categoryOrder
 
   .catalog-group-title {
     align-items: center;
-    color: var(--sl-color-accent);
+    color: var(--text-overline);
     display: flex;
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
-    font-weight: 700;
+    font-weight: 500;
     gap: 0.4rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.02em;
     margin: 0;
     text-transform: uppercase;
   }
