@@ -45,6 +45,7 @@ pnpm add @render-lab/tasks-llm @renderinc/sdk
 | ------------------- | ------------------------------- | ----------------------------------------------------------------------- |
 | `ANTHROPIC_API_KEY` | for `anthropic/*` models        | Anthropic API key (read by the Anthropic SDK).                          |
 | `OPENAI_API_KEY`    | for `openai/*` models           | OpenAI API key (read by the OpenAI SDK).                                 |
+| `GEMINI_API_KEY`    | for `google/*` models           | Gemini API key. `GOOGLE_GENERATIVE_AI_API_KEY` also works. Never falls back to `OPENAI_API_KEY`. |
 | `LLM_BASE_URL`      | optional                        | Route **all** calls through an OpenAI-compatible gateway (OpenRouter, LiteLLM proxy, self-hosted). |
 | `LLM_API_KEY`       | optional                        | Key for the gateway when `LLM_BASE_URL` is set (falls back to `OPENAI_API_KEY`). |
 | `LLM_MODEL`         | optional                        | Default model when a call doesn't pass one. Defaults to `anthropic/claude-opus-4-8`. |
@@ -60,9 +61,21 @@ The model is a **provider-prefixed string**, so the same `llm.*` task names work
 ```ts
 await classify({ text, labels, model: "anthropic/claude-opus-4-8" }); // Anthropic SDK
 await classify({ text, labels, model: "openai/gpt-4o" });             // OpenAI SDK
+await classify({ text, labels, model: "google/gemini-2.5-pro" });     // Gemini
 // With LLM_BASE_URL set, the full string is passed through to the gateway:
 await classify({ text, labels, model: "anthropic/claude-3.5-sonnet" }); // via OpenRouter, etc.
 ```
+
+`google/*` (or `gemini/*`) is reached through Gemini's OpenAI-compatible endpoint,
+so it travels over the OpenAI client with a different base URL and key. Results
+still report `provider: "google"`, so the cost ledger and any logging attribute it
+correctly rather than to OpenAI. Its key is read only from `GEMINI_API_KEY` or
+`GOOGLE_GENERATIVE_AI_API_KEY`: falling back to `OPENAI_API_KEY` would send the
+wrong key and fail confusingly.
+
+`llm.extractStrict` works on all three. Anthropic gets forced tool use, and the
+OpenAI-compatible path (direct OpenAI, Gemini, and gateways) gets the equivalent
+`tool_choice: {type: "function"}`.
 
 Agnosticism lives in the task signature, not the caller — the impl can swap providers without breaking the task names your other workflows depend on.
 

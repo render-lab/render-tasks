@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-llm",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete, llm.loadSkill.",
   "type": "module",
   "main": "./dist/index.js",

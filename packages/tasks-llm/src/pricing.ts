@@ -17,6 +17,10 @@ export const DEFAULT_PRICING: Record<string, ModelPricing> = {
   "anthropic/claude-sonnet-5": { inputUsdPerMTok: 3, outputUsdPerMTok: 15 },
   "anthropic/claude-sonnet-4-6": { inputUsdPerMTok: 3, outputUsdPerMTok: 15 },
   "anthropic/claude-haiku-4-5": { inputUsdPerMTok: 1, outputUsdPerMTok: 5 },
+  // Gemini, reached through its OpenAI-compatible endpoint. Long-context tiers
+  // are priced higher above 200k input tokens; these are the base rates.
+  "google/gemini-2.5-pro": { inputUsdPerMTok: 1.25, outputUsdPerMTok: 10 },
+  "google/gemini-2.5-flash": { inputUsdPerMTok: 0.3, outputUsdPerMTok: 2.5 },
   "openai/gpt-4o": { inputUsdPerMTok: 2.5, outputUsdPerMTok: 10 },
   "openai/gpt-4o-mini": { inputUsdPerMTok: 0.15, outputUsdPerMTok: 0.6 },
   "openai/text-embedding-3-small": { inputUsdPerMTok: 0.02 },

@@ -1,7 +1,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 
-export type ChatProvider = "anthropic" | "openai";
+/**
+ * Who served the request, as reported back to callers and the cost ledger.
+ *
+ * Distinct from the transport that speaks to them: Google is reached through its
+ * OpenAI-compatible endpoint, so the client is the OpenAI one, but reporting
+ * "openai" would misattribute the spend and the model.
+ */
+export type ChatProvider = "anthropic" | "openai" | "google";
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -93,10 +100,36 @@ export interface LlmDeps {
 export const DEFAULT_MODEL = "anthropic/claude-opus-4-8";
 
 interface Resolved {
+  /** Reported to callers. */
   provider: ChatProvider;
+  /** Which SDK client actually speaks to it. */
+  transport: "anthropic" | "openai";
   /** Model id to send to the provider. Kept whole when routing via a gateway. */
   model: string;
   baseURL?: string;
+  /**
+   * Env vars to read the key from, in order.
+   *
+   * Per-provider because a Gemini call must not be handed OPENAI_API_KEY just
+   * because it travels over the OpenAI client.
+   */
+  apiKeyEnv: readonly string[];
+}
+
+/** Gemini's OpenAI-compatible endpoint. */
+const GOOGLE_OPENAI_BASE_URL =
+  "https://generativelanguage.googleapis.com/v1beta/openai/";
+
+/** First of these that is set, or undefined. */
+function keyFrom(
+  names: readonly string[],
+  env: NodeJS.ProcessEnv,
+): string | undefined {
+  for (const n of names) {
+    const v = env[n];
+    if (v) return v;
+  }
+  return undefined;
 }
 
 /**
@@ -109,28 +142,66 @@ interface Resolved {
  *   and the LiteLLM proxy expect the "anthropic/claude-..." form).
  * - "anthropic/<model>" -> Anthropic SDK with "<model>".
  * - "openai/<model>"    -> OpenAI SDK with "<model>".
+ * - "google/<model>"    -> OpenAI SDK pointed at Gemini's OpenAI-compatible
+ *   endpoint, keyed by GEMINI_API_KEY. Reported as provider "google" so the
+ *   ledger attributes it correctly.
  */
 export function resolveProvider(
   model: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Resolved {
   const baseURL = env.LLM_BASE_URL;
-  if (baseURL) return { provider: "openai", model, baseURL };
+  if (baseURL) {
+    return {
+      provider: "openai",
+      transport: "openai",
+      model,
+      baseURL,
+      apiKeyEnv: ["LLM_API_KEY", "OPENAI_API_KEY"],
+    };
+  }
 
   const slash = model.indexOf("/");
   if (slash === -1) {
     throw new Error(
       `Model "${model}" is missing a provider prefix. Use "anthropic/${model}" or ` +
-        `"openai/${model}", or set LLM_BASE_URL to route through an OpenAI-compatible gateway.`,
+        `"openai/${model}", "google/${model}", or set LLM_BASE_URL to route ` +
+        `through an OpenAI-compatible gateway.`,
     );
   }
   const prefix = model.slice(0, slash);
   const rest = model.slice(slash + 1);
-  if (prefix === "anthropic") return { provider: "anthropic", model: rest };
-  if (prefix === "openai") return { provider: "openai", model: rest };
+  if (prefix === "anthropic") {
+    return {
+      provider: "anthropic",
+      transport: "anthropic",
+      model: rest,
+      apiKeyEnv: ["ANTHROPIC_API_KEY"],
+    };
+  }
+  if (prefix === "openai") {
+    return {
+      provider: "openai",
+      transport: "openai",
+      model: rest,
+      apiKeyEnv: ["LLM_API_KEY", "OPENAI_API_KEY"],
+    };
+  }
+  if (prefix === "google" || prefix === "gemini") {
+    // Deliberately does not fall back to LLM_API_KEY or OPENAI_API_KEY: sending
+    // an OpenAI key to Google fails in a confusing way, and silently picking up
+    // an unrelated key is worse than a clear "not set".
+    return {
+      provider: "google",
+      transport: "openai",
+      model: rest,
+      baseURL: GOOGLE_OPENAI_BASE_URL,
+      apiKeyEnv: ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY"],
+    };
+  }
   throw new Error(
     `Unknown model provider "${prefix}" in "${model}". Supported prefixes: ` +
-      `"anthropic/", "openai/". For other gateways set LLM_BASE_URL.`,
+      `"anthropic/", "openai/", "google/". For other gateways set LLM_BASE_URL.`,
   );
 }
 
@@ -156,10 +227,10 @@ export function normalizeOpenAiStop(reason: string | null | undefined): StopReas
  * run in the dashboard.
  */
 export const chat: ChatFn = async (req) => {
-  const { provider, model, baseURL } = resolveProvider(req.model);
+  const { provider, transport, model, baseURL, apiKeyEnv } = resolveProvider(req.model);
   const maxTokens = req.maxTokens ?? 1024;
 
-  if (provider === "anthropic") {
+  if (transport === "anthropic") {
     const client = new Anthropic({ maxRetries: 0 });
     // Stream + finalMessage instead of a blocking create: the Anthropic SDK
     // rejects non-streaming requests whose max_tokens could push generation past
@@ -191,8 +262,9 @@ export const chat: ChatFn = async (req) => {
     };
   }
 
-  // openai, plus any OpenAI-compatible gateway reached via LLM_BASE_URL
-  const apiKey = process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY;
+  // Everything that speaks OpenAI: direct OpenAI, Gemini via its compatible
+  // endpoint, and any gateway reached through LLM_BASE_URL.
+  const apiKey = keyFrom(apiKeyEnv, process.env);
   const client = new OpenAI({
     maxRetries: 0,
     ...(baseURL ? { baseURL } : {}),
@@ -204,9 +276,10 @@ export const chat: ChatFn = async (req) => {
 
   // Direct OpenAI: newer models (gpt-5 family, o-series) reject the legacy
   // `max_tokens` and require `max_completion_tokens`, which older chat models
-  // also accept. Gateways (LLM_BASE_URL) still get `max_tokens` — that is the
-  // parameter OpenAI-compatible proxies universally understand, and they
-  // normalize it per upstream model themselves.
+  // also accept. Anything with a baseURL — a gateway, or Gemini's compatible
+  // endpoint — gets `max_tokens`, the parameter OpenAI-compatible servers
+  // universally understand and normalize per upstream model themselves. The
+  // presence of baseURL is the right test for that, not the provider name.
   // Stream + finalChatCompletion for the same reason as the Anthropic branch:
   // large-output non-streaming requests risk client/gateway HTTP timeouts. The
   // helper assembles the same ChatCompletion (content, finish_reason, usage).
@@ -237,13 +310,13 @@ export const chat: ChatFn = async (req) => {
  * involved: there is no prose to parse.
  */
 export const structured: StructuredFn = async (req) => {
-  const { provider, model, baseURL } = resolveProvider(req.model);
+  const { provider, transport, model, baseURL, apiKeyEnv } = resolveProvider(req.model);
   const maxTokens = req.maxTokens ?? 1024;
   const toolName = req.toolName ?? "emit";
   const toolDescription =
     req.toolDescription ?? "Return the extracted fields. Call this tool exactly once.";
 
-  if (provider === "anthropic") {
+  if (transport === "anthropic") {
     const client = new Anthropic({ maxRetries: 0 });
     // Streaming for the same reason as `chat`: the SDK rejects non-streaming
     // requests whose budget could exceed the 10-minute ceiling.
@@ -283,7 +356,7 @@ export const structured: StructuredFn = async (req) => {
     };
   }
 
-  const apiKey = process.env.LLM_API_KEY ?? process.env.OPENAI_API_KEY;
+  const apiKey = keyFrom(apiKeyEnv, process.env);
   const client = new OpenAI({
     maxRetries: 0,
     ...(baseURL ? { baseURL } : {}),
