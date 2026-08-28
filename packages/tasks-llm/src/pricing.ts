@@ -17,6 +17,14 @@ export const DEFAULT_PRICING: Record<string, ModelPricing> = {
   "anthropic/claude-sonnet-5": { inputUsdPerMTok: 3, outputUsdPerMTok: 15 },
   "anthropic/claude-sonnet-4-6": { inputUsdPerMTok: 3, outputUsdPerMTok: 15 },
   "anthropic/claude-haiku-4-5": { inputUsdPerMTok: 1, outputUsdPerMTok: 5 },
+  // Gemini, reached through its OpenAI-compatible endpoint.
+  //
+  // 3.1 Pro is tiered by context: these are the <=200k rates, and prompts over
+  // 200k tokens cost $4 in / $18 out. The ledger cannot see the split, so a
+  // long-context run under-reports. 3.7 Flash is uniform, but the $0.75/$3.75
+  // shown here is promotional and doubles on 2027-01-01.
+  "google/gemini-3.1-pro-preview": { inputUsdPerMTok: 2, outputUsdPerMTok: 12 },
+  "google/gemini-3.7-flash": { inputUsdPerMTok: 0.75, outputUsdPerMTok: 3.75 },
   "openai/gpt-4o": { inputUsdPerMTok: 2.5, outputUsdPerMTok: 10 },
   "openai/gpt-4o-mini": { inputUsdPerMTok: 0.15, outputUsdPerMTok: 0.6 },
   "openai/text-embedding-3-small": { inputUsdPerMTok: 0.02 },
