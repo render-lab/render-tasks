@@ -287,6 +287,9 @@ export const chat: ChatFn = async (req) => {
     .stream({
       model,
       ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
+      // Required, or a streaming response carries no usage at all and every
+      // OpenAI-path call reports zero tokens to the cost ledger.
+      stream_options: { include_usage: true },
       messages,
     })
     .finalChatCompletion();
@@ -297,7 +300,7 @@ export const chat: ChatFn = async (req) => {
     stopReason: normalizeOpenAiStop(resp.choices[0]?.finish_reason),
     usage: {
       inputTokens: resp.usage?.prompt_tokens,
-      outputTokens: resp.usage?.completion_tokens,
+      outputTokens: outputTokensFrom(resp.usage),
     },
   };
 };
@@ -370,6 +373,9 @@ export const structured: StructuredFn = async (req) => {
     .stream({
       model,
       ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
+      // Required, or a streaming response carries no usage at all and every
+      // OpenAI-path call reports zero tokens to the cost ledger.
+      stream_options: { include_usage: true },
       messages,
       tools: [
         {
@@ -393,10 +399,36 @@ export const structured: StructuredFn = async (req) => {
     provider,
     usage: {
       inputTokens: resp.usage?.prompt_tokens,
-      outputTokens: resp.usage?.completion_tokens,
+      outputTokens: outputTokensFrom(resp.usage),
     },
   };
 };
+
+
+/**
+ * Output tokens, counting reasoning the provider billed but did not itemize.
+ *
+ * Thinking models report `completion_tokens` as visible text only, while
+ * `total_tokens` includes the reasoning they charge for. Gemini 3.x showed
+ * prompt=15, completion=54, total=377 on one call: 308 billed tokens that
+ * `completion_tokens` alone would have hidden.
+ *
+ * Falls back to `completion_tokens` when the arithmetic does not exceed it, so
+ * non-thinking models are unaffected.
+ */
+export function outputTokensFrom(usage: {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+} | undefined): number | undefined {
+  if (!usage) return undefined;
+  const { prompt_tokens, completion_tokens, total_tokens } = usage;
+  if (typeof total_tokens === "number" && typeof prompt_tokens === "number") {
+    const derived = total_tokens - prompt_tokens;
+    if (derived > (completion_tokens ?? 0)) return derived;
+  }
+  return completion_tokens;
+}
 
 /** Default deps used by the wrapped tasks in production. */
 export const defaultDeps: LlmDeps = { chat, structured };
