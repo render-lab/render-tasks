@@ -61,7 +61,7 @@ The model is a **provider-prefixed string**, so the same `llm.*` task names work
 ```ts
 await classify({ text, labels, model: "anthropic/claude-opus-4-8" }); // Anthropic SDK
 await classify({ text, labels, model: "openai/gpt-4o" });             // OpenAI SDK
-await classify({ text, labels, model: "google/gemini-2.5-pro" });     // Gemini
+await classify({ text, labels, model: "google/gemini-3.7-flash" });    // Gemini
 // With LLM_BASE_URL set, the full string is passed through to the gateway:
 await classify({ text, labels, model: "anthropic/claude-3.5-sonnet" }); // via OpenRouter, etc.
 ```
