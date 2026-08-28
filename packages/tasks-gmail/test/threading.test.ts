@@ -137,6 +137,16 @@ describe("buildRawMessage", () => {
     expect(text).toContain("Grüße 🎉 — naïve");
   });
 
+  it("emits a From header when given, for sending as an alias", () => {
+    const text = decodeRaw(
+      buildRawMessage("a@b.com", "Re: Hi", "body", {
+        "In-Reply-To": "<m1@x>",
+        From: "DevRel <devrel@example.com>",
+      }),
+    );
+    expect(text).toContain("From: DevRel <devrel@example.com>");
+  });
+
   it("separates headers from the body with a blank line", () => {
     const text = decodeRaw(buildRawMessage("a@b.com", "Hi", "the body"));
     expect(text).toMatch(/\r\n\r\nthe body$/);
@@ -157,7 +167,7 @@ describe("draftReplyImpl", () => {
       fakeDeps({ createDraftInThread }),
     );
 
-    expect(createDraftInThread).toHaveBeenCalledWith("t-9", "thanks!", undefined);
+    expect(createDraftInThread).toHaveBeenCalledWith("t-9", "thanks!", undefined, undefined);
     expect(res).toEqual({ draftId: "draft-1", threadId: "t-9", messageId: "m-9" });
   });
 
@@ -170,7 +180,36 @@ describe("draftReplyImpl", () => {
       fakeDeps({ createDraftInThread }),
     );
 
-    expect(createDraftInThread).toHaveBeenCalledWith("t-9", "b", "m-3");
+    expect(createDraftInThread).toHaveBeenCalledWith("t-9", "b", "m-3", undefined);
+  });
+
+  it("passes a send-as address through when one is given", async () => {
+    const createDraftInThread = vi.fn(async () => ({ id: "d", threadId: "t-9" }));
+
+    await draftReplyImpl(
+      fakeCtx(),
+      { threadId: "t-9", body: "b", from: "DevRel <devrel@example.com>" },
+      fakeDeps({ createDraftInThread }),
+    );
+
+    expect(createDraftInThread).toHaveBeenCalledWith(
+      "t-9",
+      "b",
+      undefined,
+      "DevRel <devrel@example.com>",
+    );
+  });
+
+  it("omits the sender when none is given, so Gmail uses the default", async () => {
+    const createDraftInThread = vi.fn(async () => ({ id: "d", threadId: "t-9" }));
+
+    await draftReplyImpl(
+      fakeCtx(),
+      { threadId: "t-9", body: "b" },
+      fakeDeps({ createDraftInThread }),
+    );
+
+    expect(createDraftInThread).toHaveBeenCalledWith("t-9", "b", undefined, undefined);
   });
 
   it("never sends: only the draft port method is touched", async () => {

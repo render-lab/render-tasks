@@ -165,6 +165,18 @@ export interface DraftReplyInput {
    * one being answered.
    */
   messageId?: string;
+  /**
+   * Address to send as, e.g. `devrel@example.com` or `DevRel <devrel@example.com>`.
+   *
+   * Without it Gmail uses the mailbox's default sending address, which is wrong
+   * whenever the mail arrived at an alias: a reply to something addressed to the
+   * alias would go out under the mailbox owner's own address, and the person
+   * sending the draft has to notice and change it.
+   *
+   * Must be a verified send-as address on the mailbox. Gmail rejects anything
+   * else rather than silently substituting the default.
+   */
+  from?: string;
 }
 
 export interface DraftReplyResult {

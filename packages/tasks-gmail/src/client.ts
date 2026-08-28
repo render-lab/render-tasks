@@ -55,6 +55,7 @@ export interface GmailPort {
     threadId: string,
     body: string,
     messageId?: string,
+    from?: string,
   ): Promise<{ id: string; threadId: string; messageId?: string }>;
   archive(id: string): Promise<{ id: string }>;
   trash(id: string): Promise<{ id: string }>;
@@ -390,7 +391,7 @@ export function gmailFetchPort(
       return raw.map((l) => ({ id: l.id ?? "", name: l.name ?? "" }));
     },
 
-    async createDraftInThread(threadId, body, messageId) {
+    async createDraftInThread(threadId, body, messageId, from) {
       // Resolve which message the reply answers, and read its headers.
       let orig: RawGmailMessage;
       if (messageId) {
@@ -419,7 +420,13 @@ export function gmailFetchPort(
       }
 
       const { to, subject, headers } = replyHeaders(orig);
-      const raw = buildRawMessage(to, subject, body, headers);
+      // From goes in the raw MIME: Gmail honors it when the address is a
+      // verified send-as on the mailbox, and falls back to the default when the
+      // header is absent.
+      const raw = buildRawMessage(to, subject, body, {
+        ...headers,
+        ...(from ? { From: from } : {}),
+      });
       const data = await call(`/drafts`, {
         method: "POST",
         body: { message: { threadId, raw } },
