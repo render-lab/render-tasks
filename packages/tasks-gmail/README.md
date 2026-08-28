@@ -15,7 +15,7 @@ import { search, getMessage, draft, send, reply } from "@render-lab/tasks-gmail"
 | `gmail.getThread`   | `{ id }`                                      | `GmailThread`       |
 | `gmail.getFullThread` | `{ id, maxMessages?, maxBodyChars? }`      | `GmailFullThread`   |
 | `gmail.draft`       | `{ to, subject, body }`                      | `DraftResult`       |
-| `gmail.draftReply`  | `{ threadId, body, messageId? }`             | `DraftReplyResult`  |
+| `gmail.draftReply`  | `{ threadId, body, messageId?, from? }`      | `DraftReplyResult`  |
 | `gmail.send`        | `{ to, subject, body }`                      | `SendResult`        |
 | `gmail.reply`       | `{ messageId, body }`                        | `ThreadReplyResult` |
 | `gmail.forward`     | `{ messageId, to, note? }`                   | `ThreadReplyResult` |
@@ -42,6 +42,13 @@ matches the thread's. That last one is the subtle one - the `Re:` prefix is adde
 once and never stacked, since `Re: Re: x` no longer matches and silently starts a
 new thread. Omit `messageId` and the newest message that is not from this account
 is answered, which is why the port reads the account address once.
+
+Pass `from` when the mail arrived at an **alias**. Gmail otherwise uses the
+mailbox's default sending address, so a reply to something addressed to
+`devrel@example.com` goes out under the mailbox owner's own address and whoever
+sends the draft has to notice and change it. The address must be a verified
+send-as on the mailbox; Gmail rejects anything else rather than quietly
+substituting the default.
 
 `gmail.labelThread` applies label ids across every message in a thread, unlike
 message-scoped `gmail.label`. That is what makes a "this conversation is handled"

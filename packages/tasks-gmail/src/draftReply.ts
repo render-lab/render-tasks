@@ -11,6 +11,10 @@ import type { DraftReplyInput, DraftReplyResult } from "./types.js";
  * draft only when the threadId is on the message, References/In-Reply-To are RFC
  * 2822 compliant, and the Subject matches - the port builds all three from the
  * message being answered.
+ *
+ * Pass `from` when the mail arrived at an alias. Without it the draft goes out
+ * under the mailbox's default address, which is the wrong sender for anything
+ * addressed to a shared intake alias.
  */
 export async function draftReplyImpl(
   ctx: TaskContext,
@@ -21,6 +25,7 @@ export async function draftReplyImpl(
     input.threadId,
     input.body,
     input.messageId,
+    input.from,
   );
   return { draftId: id, threadId, messageId };
 }
