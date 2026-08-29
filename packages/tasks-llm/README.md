@@ -80,7 +80,11 @@ bills, so output tokens will look large next to the visible text.
 
 `llm.extractStrict` works on all three. Anthropic gets forced tool use, and the
 OpenAI-compatible path (direct OpenAI, Gemini, and gateways) gets the equivalent
-`tool_choice: {type: "function"}`.
+`tool_choice: {type: "function"}`. That path is deliberately not streamed:
+Gemini emits the tool-call delta but reports `finish_reason: "stop"` rather than
+`"tool_calls"`, and the SDK's stream aggregator drops the call when the reason
+does not match. A forced tool call returns one schema-bounded JSON object, so
+blocking costs nothing and is the only form every compatible server agrees on.
 
 Agnosticism lives in the task signature, not the caller — the impl can swap providers without breaking the task names your other workflows depend on.
 
