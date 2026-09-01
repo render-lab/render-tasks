@@ -4,14 +4,14 @@ A durable **deep-research agent** as a Render Workflow — and the proof that a 
 package is reusable across demos. It composes three packages:
 
 ```ts
-const fetched   = await Promise.all(urls.map((url) => fetchUrl({ url })));      // scrape.fetch  (fan-out)
-const extracted = await Promise.all(ok.map((p) => extractContent({ html }))); // scrape.extract (fan-out)
-const summaries = await Promise.all(sources.map((s) => summarize({ ... })));   // llm.summarize (fan-out)
-const { text: report } = await complete({ system, prompt });                   // llm.complete
-await upsertPage({ databaseId, title: `Research: ${topic}`, markdown: report });// notion.upsertPage
+const fetched   = await Promise.all(urls.map((url) => ctx.run(fetchUrl, { url })));      // scrape.fetch  (fan-out)
+const extracted = await Promise.all(ok.map((p) => ctx.run(extractContent, { html }))); // scrape.extract (fan-out)
+const summaries = await Promise.all(sources.map((s) => ctx.run(summarize, { ... })));   // llm.summarize (fan-out)
+const { text: report } = await ctx.run(complete, { system, prompt });                   // llm.complete
+await ctx.run(upsertPage, { databaseId, title: `Research: ${topic}`, markdown: report });// notion.upsertPage
 ```
 
-Each `await` on a package task is a **separate durable run on its own instance**, with
+Each `ctx.run` on a package task is a **separate durable run on its own instance**, with
 that package's retry policy, tracked in the dashboard. The fetch → extract → summarize
 stages **fan out** across sources, so a run shows one parent with N independent chained
 runs per stage.

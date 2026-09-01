@@ -11,7 +11,7 @@ approval.runApproval(input)
 ```
 
 The whole workflow lives in one small file, [`src/approval.ts`](src/approval.ts) — the
-composition is three `await`s. Every `await` on a package task is a durable run on its
+composition is three `await`s. Every `ctx.run` on a package task is a durable run on its
 own instance with that package's retry policy, visible in the dashboard.
 
 ## The durable wait, made concrete

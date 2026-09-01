@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: meeting prep composing @render-lab/tasks-gmail + tasks-llm + tasks-gdrive + tasks-gcal.",
+  "description": "Turn recent email threads into a meeting brief and a calendar hold.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

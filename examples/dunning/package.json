@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: dunning recovery composing @render-lab/tasks-stripe + tasks-slack.",
+  "description": "Read a failed Stripe invoice, run a payment-recovery turn, and alert Slack with severity that tracks the outcome.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

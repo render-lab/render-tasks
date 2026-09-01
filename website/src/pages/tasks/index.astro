@@ -29,6 +29,11 @@ function categorySlug(category: string): string {
     .replace(/(^-|-$)/g, "");
 }
 
+const taskTotal = typedCatalog.packages.reduce(
+  (total, entry) => total + entry.tasks.length,
+  0,
+);
+
 const groups = categoryOrder
   .map((category) => ({
     category,
@@ -47,8 +52,9 @@ const groups = categoryOrder
 >
   <div class="not-prose">
   <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
-    Find a task pack, inspect its registered task names, and open its source.
-    Every package call runs as its own child run.
+    {typedCatalog.packages.length} packs, {taskTotal} tasks. Open one to see the
+    names it registers, the input and output types of each task, and the source
+    behind it.
   </p>
 
   <nav class="category-nav" aria-label="Task categories">

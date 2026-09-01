@@ -22,6 +22,8 @@ import {
 } from "@render-lab/tasks-notion";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 | Task                      | Input                                                           | Output                   |
 | ------------------------- | -------------------------------------------------------------- | ------------------------ |
 | `notion.queryDatabase`    | `{ databaseId, filter?, sorts?, limit? }`                      | `PageDTO[]`              |
@@ -73,7 +75,7 @@ pnpm add @render-lab/tasks-notion @renderinc/sdk
 `upsertPage` converts the `properties` map by JS type: `string → rich_text`, `number → number`, `boolean → checkbox`, `string[] → multi_select`. For anything else (select, date, status, relation…), pass an **already-formed Notion property value** and it's used as-is:
 
 ```ts
-await upsertPage({
+await ctx.run(upsertPage, {
   databaseId,
   title: "Ship tasks-notion",
   properties: {

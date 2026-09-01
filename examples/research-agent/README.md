@@ -15,7 +15,7 @@ research.run(input)
 ```
 
 The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts).
-Every `await` on a package task is a durable run on its own instance with that
+Every `ctx.run` on a package task is a durable run on its own instance with that
 package's retry policy, visible in the dashboard. Firecrawl's start → await →
 results split keeps each poll and each result page observable, and the pagination
 loop advances by the opaque `nextCursor` Firecrawl returns (it rejects a repeated

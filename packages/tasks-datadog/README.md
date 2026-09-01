@@ -23,6 +23,8 @@ import {
 } from "@render-lab/tasks-datadog";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Install
 
 ```bash
@@ -73,21 +75,21 @@ Every payload and result stays under the 4 MB Render Workflows limit. `searchMon
 Open an incident, track work, and mute noisy alerts during response:
 
 ```ts
-const incident = await createIncident({
+const incident = await ctx.run(createIncident, {
   title: "Checkout latency spike",
   customerImpactScope: "checkout",
   severity: "SEV-2",
 });
-await createIncidentTodo({ incidentId: incident.id, content: "Page infra on-call" });
+await ctx.run(createIncidentTodo, { incidentId: incident.id, content: "Page infra on-call" });
 
 // Mute the monitor while you deploy the mitigation.
-const downtime = await scheduleDowntime({ scope: "service:checkout", monitorId: 7 });
+const downtime = await ctx.run(scheduleDowntime, { scope: "service:checkout", monitorId: 7 });
 
 // Wait for the monitor to recover (durable poll), then resolve and unmute.
-await awaitMonitorRecovery({ monitorId: 7 });
-await updateIncident({ incidentId: incident.id, status: "resolved" });
-await cancelDowntime({ downtimeId: downtime.id });
-await postEvent({ title: "Incident resolved", text: incident.title, tags: ["team:checkout"] });
+await ctx.run(awaitMonitorRecovery, { monitorId: 7 });
+await ctx.run(updateIncident, { incidentId: incident.id, status: "resolved" });
+await ctx.run(cancelDowntime, { downtimeId: downtime.id });
+await ctx.run(postEvent, { title: "Incident resolved", text: incident.title, tags: ["team:checkout"] });
 ```
 
 ## Extending and testing

@@ -4,42 +4,71 @@ description: Install a task pack and compose your first workflow.
 tableOfContents: false
 ---
 
-Render Tasks is a proof of concept for Render Workflows, which is currently in beta.
+Render Tasks is a proof of concept, and Render Workflows is in public beta. Pin exact
+versions and expect breaking changes.
 
-The packages are not published yet. Clone this repository to try the examples:
+## Install a pack
+
+Install the packs you need plus the SDK they register against:
 
 ```bash
-git clone https://github.com/render-lab/render-tasks.git
-cd render-tasks
-pnpm install
-pnpm -r build
+pnpm add @render-lab/tasks-github @render-lab/tasks-llm @renderinc/sdk@1.0.0
 ```
 
-Import task packs and compose them with ordinary `await` calls:
+`@renderinc/sdk` is a peer dependency pinned to an exact version. A second copy of the
+SDK creates a second task registry, and tasks registered in the wrong one never run.
+
+## Compose the tasks
+
+Task packs are called from inside your own task. Each `ctx.run` dispatches a separate
+durable child run carrying that pack's retry policy:
 
 ```ts
-import { listNewIssues } from "@render-lab/tasks-github";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
+import { applyLabels, listNewIssues } from "@render-lab/tasks-github";
 import { classify } from "@render-lab/tasks-llm";
 
-const issues = await listNewIssues({ repo: "render/render" });
-const labels = await Promise.all(
-  issues.map((issue) =>
-    classify({
-      text: issue.body,
-      labels: [
-        { name: "bug" },
-        { name: "feature" },
-        { name: "question" },
-      ],
-    }),
-  ),
+export const triage = task(
+  { name: "acme.triage" },
+  async function triage(ctx: TaskContext, input: { repo: string }) {
+    const issues = await ctx.run(listNewIssues, { repo: input.repo, limit: 20 });
+
+    // One child run per issue, each retried on its own.
+    const classifications = await Promise.all(
+      issues.map((issue) =>
+        ctx.run(classify, {
+          text: `${issue.title}\n\n${issue.body}`,
+          labels: [{ name: "bug" }, { name: "feature" }, { name: "question" }],
+        }),
+      ),
+    );
+
+    await Promise.all(
+      issues.map((issue, i) =>
+        ctx.run(applyLabels, {
+          repo: input.repo,
+          issueNumber: issue.number,
+          labels: classifications[i].labels,
+        }),
+      ),
+    );
+
+    return { issuesProcessed: issues.length };
+  },
 );
 ```
 
-Next, [browse task packs](/tasks/) or open a complete
-[workflow example](/examples/).
+Registration is a side effect of the import, so `render workflows tasks list --local`
+shows `github.listNewIssues`, `llm.classify`, and `github.applyLabels` alongside your
+own `acme.triage`.
 
-For local Workflow development and deployment, use the
+## Set the credentials
+
+Each pack reads its own environment variables, lazily, on the first call that needs
+them. This workflow needs `ANTHROPIC_API_KEY` for `llm.classify` and `GITHUB_TOKEN` for
+`applyLabels`. Reads of public repositories work without a token. Every pack documents
+its variables in its README.
+
+Next, [browse the task packs](/tasks/) or read a complete
+[workflow example](/examples/). For local development and deployment, see the
 [Render Workflows documentation](https://render.com/docs/workflows).
-
-Each package task runs as a separate child run with its own retry policy.

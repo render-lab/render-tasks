@@ -264,7 +264,7 @@ test("example rows stack at 412px without horizontal overflow", async ({
   await page.goto("/examples/");
 
   const row = page.locator("[data-example-row]").filter({
-    hasText: "durable AI media pipeline",
+    hasText: "ai-media-pipeline",
   });
   const identity = row.locator("[data-example-identity]");
   const packs = row.locator("[data-example-packs]");

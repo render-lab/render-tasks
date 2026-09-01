@@ -32,6 +32,8 @@ Importing the package registers all `posthog.*` tasks with the Workflows
 import "@render-lab/tasks-posthog";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Or import a specific task to compose it:
 
 ```ts
@@ -86,14 +88,14 @@ JSON result. Start a query, then await it:
 ```ts
 import { runQuery, awaitQuery } from "@render-lab/tasks-posthog";
 
-const { queryId } = await runQuery({
+const { queryId } = await ctx.run(runQuery, {
   query: { kind: "HogQLQuery", query: "select count() from events" },
   clientQueryId: `weekly-active-${runId}`,
 });
 
 // Poll-by-throwing until the query completes; rejects if the result exceeds the
 // byte budget rather than crossing the 4 MB task boundary.
-const result = await awaitQuery({ queryId, maxResultBytes: 1_000_000 });
+const result = await ctx.run(awaitQuery, { queryId, maxResultBytes: 1_000_000 });
 console.log(result.results, result.byteCount);
 ```
 
@@ -105,8 +107,8 @@ only the content redirect to capture the final HTTPS URL:
 ```ts
 import { createExport, awaitExport } from "@render-lab/tasks-posthog";
 
-const { exportId } = await createExport({ exportFormat: "csv", insightId: 42 });
-const { downloadUrl } = await awaitExport({ exportId });
+const { exportId } = await ctx.run(createExport, { exportFormat: "csv", insightId: 42 });
+const { downloadUrl } = await ctx.run(awaitExport, { exportId });
 // Hand downloadUrl to a downstream fetch/storage task; the bytes never cross here.
 ```
 
@@ -115,8 +117,8 @@ const { downloadUrl } = await awaitExport({ exportId });
 ```ts
 import { updateFeatureFlag, createAnnotation } from "@render-lab/tasks-posthog";
 
-await updateFeatureFlag({ flagId: 7, rolloutPercentage: 25 });
-await createAnnotation({ content: "Rolled beta to 25%", scope: "project" });
+await ctx.run(updateFeatureFlag, { flagId: 7, rolloutPercentage: 25 });
+await ctx.run(createAnnotation, { content: "Rolled beta to 25%", scope: "project" });
 ```
 
 ## Payload limits

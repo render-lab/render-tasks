@@ -41,13 +41,14 @@ Grounded in the actual SDK (`@renderinc/sdk` 1.0.0, pinned exactly): `task({ nam
 ### Inside `@render-lab/tasks-github`
 
 ```ts
-import { task } from "@renderinc/sdk/workflows";
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, parseRepo, type GitHubDeps } from "./client.js";
 import { GITHUB_RETRY } from "./retry.js";
 import type { IssueDTO, ListNewIssuesInput } from "./types.js";
 
 /** Raw implementation of github.listNewIssues. */
 export async function listNewIssuesImpl(
+  ctx: TaskContext,
   input: ListNewIssuesInput,
   deps: GitHubDeps = defaultDeps,
 ): Promise<IssueDTO[]> {
@@ -67,24 +68,24 @@ Vendor-appropriate retry ships with the task (`GITHUB_RETRY`), JSON-serializable
 ### The user's workflow, composing them
 
 ```ts
-// examples/issue-triage/src/triage.ts (condensed; full file is ~40 lines of glue)
-import { task } from "@renderinc/sdk/workflows";
+// examples/issue-triage/src/triage.ts (condensed; the file is ~120 lines, six of them ctx.run)
+import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { classify, summarize } from "@render-lab/tasks-llm";
 import { listNewIssues, applyLabels } from "@render-lab/tasks-github";
 import { postMessage } from "@render-lab/tasks-slack";
 
 export const runTriage = task(
   { name: "triage.runTriage" },
-  async function runTriage(input: TriageInput = {}) {
+  async function runTriage(ctx: TaskContext, input: TriageInput = {}) {
     const cfg = loadConfig(input);
 
     // 1) Chained run: pull open issues from GitHub.
-    const issues = await listNewIssues({ repo: cfg.repo, sinceISO: cfg.sinceISO, limit: cfg.maxIssues });
+    const issues = await ctx.run(listNewIssues, { repo: cfg.repo, sinceISO: cfg.sinceISO, limit: cfg.maxIssues });
 
     // 2) Fan-out: classify every issue in parallel — one chained run each.
     const classifications = await Promise.all(
       issues.map((issue) =>
-        classify({ text: `${issue.title}\n\n${issue.body}`, labels: cfg.labels, maxLabels: cfg.maxLabelsPerIssue }),
+        ctx.run(classify, { text: `${issue.title}\n\n${issue.body}`, labels: cfg.labels, maxLabels: cfg.maxLabelsPerIssue }),
       ),
     );
     const perIssue = issues.map((issue, i) => ({ number: issue.number, title: issue.title, labels: classifications[i]!.labels }));
@@ -94,16 +95,16 @@ export const runTriage = task(
       await Promise.all(
         perIssue
           .filter((it) => it.labels.length > 0)
-          .map((it) => applyLabels({ repo: cfg.repo, issueNumber: it.number, labels: it.labels })),
+          .map((it) => ctx.run(applyLabels, { repo: cfg.repo, issueNumber: it.number, labels: it.labels })),
       );
     }
 
     // 4) Summarize the triage into a digest, then post it to Slack.
-    const { summary } = await summarize({
+    const { summary } = await ctx.run(summarize, {
       text: perIssue.map((it) => `#${it.number} ${it.title} -> [${it.labels.join(", ")}]`).join("\n"),
       instructions: `Write a short triage digest for ${cfg.repo}. Group by theme and call out anything urgent.`,
     });
-    await postMessage({ text: `Issue triage - ${cfg.repo}`, markdown: summary, channel: cfg.slackChannel });
+    await ctx.run(postMessage, { text: `Issue triage - ${cfg.repo}`, markdown: summary, channel: cfg.slackChannel });
 
     return { repo: cfg.repo, issuesProcessed: issues.length, perIssue };
   },
@@ -145,9 +146,9 @@ import { retryCharge } from '@render/tasks-stripe'
 
 export const retryWithGrace = task(
   { name: 'acme.retryWithGrace' },
-  async function retryWithGrace(invoiceId: string) {
-    if (await isVIP(invoiceId)) await extendGracePeriod(invoiceId) // plain fn, inline
-    const result = await retryCharge(invoiceId)                    // pack task, chained run
+  async function retryWithGrace(ctx: TaskContext, invoiceId: string) {
+    if (await isVIP(invoiceId)) await extendGracePeriod(invoiceId)  // plain fn, inline
+    const result = await ctx.run(retryCharge, invoiceId)            // pack task, chained run
     await recordOutcome(invoiceId, result)
     return result
   }

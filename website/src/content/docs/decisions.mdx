@@ -4,8 +4,9 @@ description: The decisions behind Render Tasks package boundaries and convention
 tableOfContents: false
 ---
 
-Architecture Decision Records explain why Render Tasks uses its current package
-contract. The repository remains the canonical source:
+Every rule in the package contract exists because of a decision someone had to argue
+for. Those arguments live as Architecture Decision Records in the repository, which
+stays the canonical source.
 
 - [Shared SDK registry](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0001-sdk-peer-dependency-shared-registry.md)
 - [Namespaced task names](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0002-namespaced-task-names.md)
@@ -14,7 +15,10 @@ contract. The repository remains the canonical source:
 - [Retry ownership](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0005-baked-in-retry-vendor-retries-off.md)
 - [Vendor-first package shape](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0013-vendor-first-package-shape.md)
 - [Shared core mechanism](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0014-shared-task-core-mechanism-library.md)
+- [Vendor packs own their webhook adapters](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0017-vendor-packs-own-webhook-adapters.md)
+- [Bounded media handoff](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0022-bounded-media-handoff.md)
 - [Node.js runtime baseline](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0021-node-22-12-baseline.md)
+- [Task context comes first (SDK 1.0)](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0029-sdk-1.0-task-context.md)
 
-Browse the [complete ADR index](https://github.com/render-lab/render-tasks/tree/main/docs/adr)
-for every accepted decision.
+The [full ADR index](https://github.com/render-lab/render-tasks/tree/main/docs/adr) has
+every accepted decision, including the ones that were later superseded.

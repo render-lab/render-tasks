@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: a GitLab merge train that merges green MRs one at a time under a KV lock — composing @render-lab/tasks-gitlab + tasks-render-kv + tasks-slack + @render-lab/triggers.",
+  "description": "Merge green GitLab merge requests one at a time behind a Key Value lock, announcing each merge.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

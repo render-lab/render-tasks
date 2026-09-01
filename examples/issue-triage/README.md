@@ -11,7 +11,7 @@ triage.runTriage(input)
   └─ slack.postMessage            chained run — posts the digest
 ```
 
-The whole workflow lives in one small file, [`src/triage.ts`](src/triage.ts) — the composition is a handful of `await`s (the rest is the empty-issue branch and result shaping). Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/triage.ts`](src/triage.ts) — the composition is a handful of `await`s (the rest is the empty-issue branch and result shaping). Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 ## Run it locally
 
@@ -23,7 +23,7 @@ cp examples/issue-triage/.env.example examples/issue-triage/.env   # then fill i
 # from the repo root:
 render workflows dev -- pnpm -C examples/issue-triage dev
 # in another terminal:
-render workflows tasks list --local                                # shows all 8 tasks
+render workflows tasks list --local                                # shows all 51 registered tasks
 render workflows start triage.runTriage --local --input='[{}]'     # config from .env
 render workflows start ping --local --input='[]'                   # -> "pong"
 ```

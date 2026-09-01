@@ -23,11 +23,21 @@ const featuredExampleSlugs = new Set([
 const featuredExamples = examples.filter((entry) =>
   featuredExampleSlugs.has(entry.slug),
 );
-const compositionCode = `const issues = await listNewIssues({ repo });
-const labels = await Promise.all(
-  issues.map((issue) => classify({ text: issue.body })),
+const compositionCode = `const issues = await ctx.run(listNewIssues, { repo });
+
+const triaged = await Promise.all(
+  issues.map((issue) => ctx.run(classify, { text: issue.body, labels })),
 );
-await applyLabels({ issues, labels });`;
+
+await Promise.all(
+  issues.map((issue, i) =>
+    ctx.run(applyLabels, {
+      repo,
+      issueNumber: issue.number,
+      labels: triaged[i].labels,
+    }),
+  ),
+);`;
 ---
 
 <StarlightPage
@@ -43,8 +53,8 @@ await applyLabels({ issues, labels });`;
 
   <section class="composition" aria-labelledby="composition-title">
     <div class="section-heading">
-      <p class="section-label">A small orchestration surface</p>
-      <h2 id="composition-title">Workflow code stays focused on composition.</h2>
+      <p class="section-label">Composition</p>
+      <h2 id="composition-title">Three vendors, one file of glue.</h2>
     </div>
     <div class="composition-grid">
       <div
@@ -58,9 +68,9 @@ await applyLabels({ issues, labels });`;
       <div class="durability-note">
         <p class="run-label">Independent child runs</p>
         <p>
-          Each <code>await</code> is a separate child run. Task packs keep
-          retries and vendor-specific failure handling at that boundary, with
-          lineage visible in the Render dashboard.
+          Every <code>ctx.run</code> dispatches its own durable child run, so the
+          fan-out above is one run per issue, each retried on the schedule its
+          pack chose. The lineage shows up in the Render dashboard.
         </p>
       </div>
     </div>
@@ -79,8 +89,8 @@ await applyLabels({ issues, labels });`;
 
   <section aria-labelledby="examples-title">
     <div class="section-heading">
-      <p class="section-label">Working compositions</p>
-      <h2 id="examples-title">See complete workflows.</h2>
+      <p class="section-label">Examples</p>
+      <h2 id="examples-title">Read a whole workflow.</h2>
     </div>
     <div class="example-directory" data-example-directory>
       {featuredExamples.map((example) => <ExampleRow example={example} />)}
@@ -92,9 +102,10 @@ await applyLabels({ issues, labels });`;
     <p class="section-label">Project status</p>
     <h2 id="status-title">A proof of concept for a beta platform.</h2>
     <p>
-      Render Tasks is a proof of concept. Render Workflows is currently in
-      beta. Check the <a href="/status/">verification status</a> before
-      production use.
+      The packs are published at <code>0.x</code> for testing, and Render
+      Workflows is in public beta. Pin exact versions, and check what has
+      actually been <a href="/status/">verified against a real service</a>
+      before you rely on a task.
     </p>
   </aside>
   </div>

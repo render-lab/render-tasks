@@ -29,6 +29,8 @@ import {
 } from "@render-lab/tasks-replicate";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -87,14 +89,14 @@ download URLs, are time-limited by Replicate. Persist anything you need to keep
 ## Prediction lifecycle example
 
 ```ts
-const { prediction } = await createPrediction({
+const { prediction } = await ctx.run(createPrediction, {
   version: "stability-ai/sdxl:<version-id>",
   input: {
     prompt: "an astronaut riding a horse",
     image: { kind: "url", url: "https://example.com/ref.png" },
   },
 });
-const done = await awaitPrediction({ predictionId: prediction.predictionId });
+const done = await ctx.run(awaitPrediction, { predictionId: prediction.predictionId });
 for (const media of done.prediction.outputMedia) {
   // media.url is a temporary HTTPS URL — persist it downstream.
 }
@@ -103,19 +105,19 @@ for (const media of done.prediction.outputMedia) {
 ## Training lifecycle example
 
 ```ts
-const upload = await uploadFile({
+const upload = await ctx.run(uploadFile, {
   source: { kind: "url", url: "https://example.com/training-data.zip" },
   name: "training-data.zip",
   maxSourceBytes: 50_000_000,
 });
-const { training } = await createTraining({
+const { training } = await ctx.run(createTraining, {
   owner: "acme",
   model: "flux-lora",
   versionId: "<base-version-id>",
   destination: "acme/flux-lora-out",
   input: { input_images: upload.file.url },
 });
-const trained = await awaitTraining({ trainingId: training.trainingId });
+const trained = await ctx.run(awaitTraining, { trainingId: training.trainingId });
 ```
 
 ## Environment contract

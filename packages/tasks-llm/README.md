@@ -8,6 +8,8 @@ Durable, provider-agnostic LLM tasks for [Render Workflows](https://render.com/d
 import { classify, summarize, complete, extract, embed } from "@render-lab/tasks-llm";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Nine namespaced tasks:
 
 | Task            | Input                                                  | Output                                              |
@@ -59,11 +61,11 @@ pnpm add @render-lab/tasks-llm @renderinc/sdk
 The model is a **provider-prefixed string**, so the same `llm.*` task names work across vendors without changing your workflow:
 
 ```ts
-await classify({ text, labels, model: "anthropic/claude-opus-4-8" }); // Anthropic SDK
-await classify({ text, labels, model: "openai/gpt-4o" });             // OpenAI SDK
-await classify({ text, labels, model: "google/gemini-3.7-flash" });    // Gemini
+await ctx.run(classify, { text, labels, model: "anthropic/claude-opus-4-8" }); // Anthropic SDK
+await ctx.run(classify, { text, labels, model: "openai/gpt-4o" });             // OpenAI SDK
+await ctx.run(classify, { text, labels, model: "google/gemini-3.7-flash" });    // Gemini
 // With LLM_BASE_URL set, the full string is passed through to the gateway:
-await classify({ text, labels, model: "anthropic/claude-3.5-sonnet" }); // via OpenRouter, etc.
+await ctx.run(classify, { text, labels, model: "anthropic/claude-3.5-sonnet" }); // via OpenRouter, etc.
 ```
 
 `google/*` (or `gemini/*`) is reached through Gemini's OpenAI-compatible endpoint,
@@ -94,7 +96,7 @@ An [Agent Skill](https://code.claude.com/docs/en/skills) is a `SKILL.md` instruc
 
 ```ts
 // Inline on the free-form tasks:
-await complete({
+await ctx.run(complete, {
   prompt: "Edit this draft:\n\n" + draft,
   system: "House rules that win on conflict.",   // appended AFTER the skill text
   skills: [
@@ -106,8 +108,8 @@ await complete({
 });
 
 // Or standalone, to compose with anything else:
-const skill = await loadSkill({ source: "github:anthropics/skills@<sha>#writing/humanize/SKILL.md" });
-await extract({ text, schema, instructions: skill.text.slice(0, 2000) });
+const skill = await ctx.run(loadSkill, { source: "github:anthropics/skills@<sha>#writing/humanize/SKILL.md" });
+await ctx.run(extract, { text, schema, instructions: skill.text.slice(0, 2000) });
 ```
 
 The bare-name form plugs into the [skills CLI](https://skills.sh) ecosystem — install once, commit, reference by name:

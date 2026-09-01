@@ -23,6 +23,8 @@ import {
 } from "@render-lab/tasks-firecrawl";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -47,12 +49,12 @@ The `start*` tasks get **zero retries**: a retried start would spawn a second re
 `start` returns a `jobId`; `await` blocks on it; `getJobResults` reads bounded pages, storing the opaque `nextCursor` between calls:
 
 ```ts
-const ref = await startCrawl({ url: "https://example.com/docs", limit: 100 });
-await awaitCrawl({ jobId: ref.jobId });
+const ref = await ctx.run(startCrawl, { url: "https://example.com/docs", limit: 100 });
+await ctx.run(awaitCrawl, { jobId: ref.jobId });
 
 let cursor: string | undefined = undefined;
 do {
-  const page = await getJobResults({
+  const page = await ctx.run(getJobResults, {
     jobId: ref.jobId,
     kind: "crawl",
     cursor,
@@ -67,12 +69,12 @@ do {
 ## Extraction example
 
 ```ts
-const ref = await startExtract({
+const ref = await ctx.run(startExtract, {
   urls: ["https://example.com/pricing"],
   prompt: "Extract the pricing tiers as { name, priceUSD }[].",
   schema: { type: "object" },
 });
-const result = await awaitExtract({ jobId: ref.jobId, maxOutputBytes: 1_000_000 });
+const result = await ctx.run(awaitExtract, { jobId: ref.jobId, maxOutputBytes: 1_000_000 });
 console.log(result.data); // JSON-serializable extraction
 ```
 

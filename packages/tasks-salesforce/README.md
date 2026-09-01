@@ -29,6 +29,8 @@ import {
 } from "@render-lab/tasks-salesforce";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Importing any symbol registers all 12 `salesforce.*` tasks with the Workflows `TaskRegistry`.
 
 ## Tasks
@@ -68,7 +70,7 @@ Both variables are **required** and read **lazily on the first task call** (neve
 Prefer `upsertRecord` over `createRecord` in workflows. Keyed on an external ID field, an upsert converges on the same record no matter how many times it replays, so it retries safely where a create cannot. The port maps the HTTP status: **201** means the record was created, **204** means it was updated — that flag rides back on `RecordMutationResult.created`.
 
 ```ts
-const result = await upsertRecord({
+const result = await ctx.run(upsertRecord, {
   object: "Account",
   externalIdField: "ExternalId__c",
   externalId: "acme-42",
@@ -82,10 +84,10 @@ const result = await upsertRecord({
 `queryRecords` takes **exactly one** of `soql` (first page) or `nextRecordsUrl` (later pages). Salesforce returns an opaque relative `nextRecordsUrl` while `done` is `false`; follow it until it is `null`:
 
 ```ts
-let page = await queryRecords({ soql: "SELECT Id, Name FROM Account" });
+let page = await ctx.run(queryRecords, { soql: "SELECT Id, Name FROM Account" });
 handle(page.records);
 while (!page.done && page.nextRecordsUrl) {
-  page = await queryRecords({ nextRecordsUrl: page.nextRecordsUrl });
+  page = await ctx.run(queryRecords, { nextRecordsUrl: page.nextRecordsUrl });
   handle(page.records);
 }
 ```
@@ -95,7 +97,7 @@ while (!page.done && page.nextRecordsUrl) {
 `submitBulkIngest` performs the full create → upload CSV → close (`state: "UploadComplete"`) sequence in one task and returns a `BulkJobRef`. `awaitBulkJob` blocks until the job reaches a terminal state, then you fetch each result category and, if needed, abort:
 
 ```ts
-const ref = await submitBulkIngest({
+const ref = await ctx.run(submitBulkIngest, {
   object: "Contact",
   operation: "upsert",
   externalIdFieldName: "ExternalId__c", // required only for upsert
@@ -103,16 +105,16 @@ const ref = await submitBulkIngest({
 });
 
 // Blocks (poll-by-throwing) until JobComplete; throws terminally on Aborted/Failed.
-const job = await awaitBulkJob({ jobId: ref.id, kind: "ingest" });
+const job = await ctx.run(awaitBulkJob, { jobId: ref.id, kind: "ingest" });
 
 for (const resultType of ["successful", "failed", "unprocessed"] as const) {
-  const results = await getBulkResults({ jobId: ref.id, kind: "ingest", resultType });
+  const results = await ctx.run(getBulkResults, { jobId: ref.id, kind: "ingest", resultType });
   handleCsv(results.csv);
 }
 
 // Recovery: if submitBulkIngest throws after creating the job, its message
 // carries the job ID so you can inspect or abort it:
-await cancelBulkJob({ jobId: ref.id, kind: "ingest" });
+await ctx.run(cancelBulkJob, { jobId: ref.id, kind: "ingest" });
 ```
 
 `submitBulkIngest` rejects a UTF-8 CSV payload larger than 4 MB before any network I/O — split it into smaller batches.
@@ -122,12 +124,12 @@ await cancelBulkJob({ jobId: ref.id, kind: "ingest" });
 `submitBulkQuery` submits the job (operation defaults to `"query"`; use `"queryAll"` to include archived/deleted rows). Await it, then fetch **bounded** CSV pages using the opaque locator:
 
 ```ts
-const ref = await submitBulkQuery({ soql: "SELECT Id, Name FROM Account" });
-await awaitBulkJob({ jobId: ref.id, kind: "query" });
+const ref = await ctx.run(submitBulkQuery, { soql: "SELECT Id, Name FROM Account" });
+await ctx.run(awaitBulkJob, { jobId: ref.id, kind: "query" });
 
 let locator: string | undefined = undefined;
 do {
-  const results = await getBulkResults({
+  const results = await ctx.run(getBulkResults, {
     jobId: ref.id,
     kind: "query",
     resultType: "query",

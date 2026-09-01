@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: research agent composing tasks-exa, tasks-firecrawl, tasks-llm, and tasks-notion.",
+  "description": "Search for sources, crawl them, summarize what they say, and file the report.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

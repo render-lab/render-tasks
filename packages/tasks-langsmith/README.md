@@ -32,6 +32,8 @@ import {
 } from "@render-lab/tasks-langsmith";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 `@renderinc/sdk` is a peer dependency pinned to `1.0.0`; install it alongside this pack in your workflow service. `@render-lab/triggers` is an optional peer dependency needed only for the `./webhooks` subpath.
 
 ## Tasks
@@ -79,15 +81,15 @@ Threshold mapping (`GateThresholds`):
 
 ```ts
 // 1. Seed the dataset (stable example IDs).
-const dataset = await ensureDataset({ name: "qa-eval-set" });
-await upsertExamples({
+const dataset = await ctx.run(ensureDataset, { name: "qa-eval-set" });
+await ctx.run(upsertExamples, {
   datasetId: dataset.id,
   examples: [{ id: "ex-1", inputs: { q: "What is Render?" }, outputs: { a: "A cloud platform." } }],
 });
 
 // 2. Open an experiment and log runs under stable run/trace IDs.
-const experiment = await ensureExperiment({ name: "release-2026-07-13", referenceDatasetId: dataset.id });
-await logExperimentRuns({
+const experiment = await ctx.run(ensureExperiment, { name: "release-2026-07-13", referenceDatasetId: dataset.id });
+await ctx.run(logExperimentRuns, {
   experimentId: experiment.id,
   runs: [{
     id: "run-1", traceId: "run-1", name: "answer", runType: "chain",
@@ -97,15 +99,15 @@ await logExperimentRuns({
 });
 
 // 3. Close, then gate on quality.
-await closeExperiment({ experimentId: experiment.id });
-await gateExperiment({
+await ctx.run(closeExperiment, { experimentId: experiment.id });
+await ctx.run(gateExperiment, {
   experimentId: experiment.id,
   thresholds: { minimumScores: { correctness: 0.8 }, maximumErrorRate: 0.05 },
 });
 
 // 4. Optional human review, durably awaited.
-const review = await startReview({ queueName: "release-review", runIds: ["run-1"], feedbackKeys: ["correctness"] });
-await awaitReview({ queueId: review.queueId, runIds: review.runIds, feedbackKeys: review.feedbackKeys });
+const review = await ctx.run(startReview, { queueName: "release-review", runIds: ["run-1"], feedbackKeys: ["correctness"] });
+await ctx.run(awaitReview, { queueId: review.queueId, runIds: review.runIds, feedbackKeys: review.feedbackKeys });
 ```
 
 ## Payload limits and the 4 MB cap

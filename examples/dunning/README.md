@@ -9,7 +9,7 @@ dunning.runDunning(input)
   └─ slack.postMessage            chained run — alert, severity tracks the outcome
 ```
 
-The whole workflow lives in one small file, [`src/dunning.ts`](src/dunning.ts) — the composition is three `await`s plus result shaping. Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard. `stripe.dunningStep` classifies each turn as `recovered`, `retrying`, or `exhausted`; the Slack alert escalates from an FYI (recovered) to a rotating-light callout (exhausted).
+The whole workflow lives in one small file, [`src/dunning.ts`](src/dunning.ts) — the composition is three `await`s plus result shaping. Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard. `stripe.dunningStep` classifies each turn as `recovered`, `retrying`, or `exhausted`; the Slack alert escalates from an FYI (recovered) to a rotating-light callout (exhausted).
 
 ## Run it locally
 

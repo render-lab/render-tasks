@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: durable deep-research agent composing tasks-scrape, tasks-llm, and tasks-notion.",
+  "description": "Fan out to fetch and summarize sources, then assemble the findings into a Notion report.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

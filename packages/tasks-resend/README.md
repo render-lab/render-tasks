@@ -36,7 +36,7 @@ import { send } from "@render-lab/tasks-resend";
 
 ### Durable human-in-the-loop: `resend.awaitReply`
 
-`awaitReply` is a **poll-with-retry** task. SDK 1.0 has no native sleep/await, so the task throws when no matching reply is present yet, and the durable `AWAIT_REPLY_RETRY` policy (poll ~every 15s for up to ~1h) re-runs it until a human replies. The run parks on this task across restarts — the durable wait, made concrete.
+`awaitReply` is a **poll-with-retry** task. SDK 1.0 has no native sleep/await, so the task throws when no matching reply is present yet, and the durable `AWAIT_REPLY_RETRY` policy (poll ~every 15s for up to ~1h) re-runs it until a human replies. The run parks on this task across restarts.
 
 > **POC limitation:** there is no default inbox provider. `awaitReply` requires an injected `deps.inbox` (an `InboxPort`) and throws a clear "no inbox configured" error until one is supplied. Wire your IMAP/webhook/provider inbox to the `InboxPort.findReply` seam.
 

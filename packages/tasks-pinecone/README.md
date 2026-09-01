@@ -31,6 +31,8 @@ import {
 } from "@render-lab/tasks-pinecone";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry | Idempotency |
@@ -70,7 +72,7 @@ Pinecone index "docs" exists with incompatible immutable settings: dimension 768
 Once the index (existing or newly created) is `Ready`, the ready `IndexDTO` is returned.
 
 ```ts
-const index = await provisionIndex({
+const index = await ctx.run(provisionIndex, {
   name: "docs",
   dimension: 1536,
   metric: "cosine",
@@ -83,13 +85,13 @@ const index = await provisionIndex({
 
 ```ts
 // 1. Trigger — zero retries; the returned id is your handle.
-const started = await startImport({ indexName: "docs", uri: "s3://my-bucket/vectors/" });
+const started = await ctx.run(startImport, { indexName: "docs", uri: "s3://my-bucket/vectors/" });
 
 // 2. Await — a durable poll every 30s for up to 24h; throws until Completed.
-const done = await awaitImport({ indexName: "docs", importId: started.id });
+const done = await ctx.run(awaitImport, { indexName: "docs", importId: started.id });
 
 // 3. Cancel — idempotent; an absent or already-terminal import is success.
-await cancelImport({ indexName: "docs", importId: started.id });
+await ctx.run(cancelImport, { indexName: "docs", importId: started.id });
 ```
 
 ## Limits: 1,000 items and 4 MB

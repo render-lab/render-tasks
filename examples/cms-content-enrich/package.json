@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: enrich a just-published Sanity document with an LLM-generated summary (tasks-sanity + tasks-llm).",
+  "description": "When a Sanity document is published, write an LLM-generated summary back onto it.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

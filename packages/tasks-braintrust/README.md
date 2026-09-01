@@ -44,6 +44,8 @@ import {
 } from "@render-lab/tasks-braintrust";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -103,7 +105,7 @@ followed by the JSON-serialized `GateViolation[]`; on success it returns
 
 ```ts
 // Fail the deploy unless quality holds and reviewers signed off.
-await gateExperiment({
+await ctx.run(gateExperiment, {
   experimentId,
   reviewScoreKey: "human_quality",
   thresholds: {
@@ -129,14 +131,14 @@ set, at least that many rows are reviewed.
 
 ```ts
 // Human-in-the-loop review lifecycle.
-await addFeedback({
+await ctx.run(addFeedback, {
   experimentId,
   rowId: "row-42",
   scores: { human_quality: 1 },
   comment: "looks good",
   source: "api",
 });
-const progress = await awaitReview({
+const progress = await ctx.run(awaitReview, {
   experimentId,
   scoreKey: "human_quality",
   minimumReviewed: 50,

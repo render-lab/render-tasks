@@ -30,6 +30,8 @@ import {
 } from "@render-lab/tasks-zendesk";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Importing the package registers all eleven `zendesk.*` tasks. The `./webhooks` subpath is registration-free and imported separately (see below).
 
 ## Tasks
@@ -69,14 +71,14 @@ Credentials are read lazily on the first API call, never at import (ADR-0007), s
 
 ```ts
 try {
-  const { ticket } = await updateTicket({
+  const { ticket } = await ctx.run(updateTicket, {
     ticketId: 42,
     updatedAt: current.updatedAt,
     patch: { status: "pending", assigneeId: 900 },
   });
 } catch (err) {
   if (err instanceof ZendeskUpdateConflictError) {
-    const fresh = await getTicket({ ticketId: err.ticketId });
+    const fresh = await ctx.run(getTicket, { ticketId: err.ticketId });
     // reconcile against `fresh` and retry with fresh.updatedAt
   }
 }
@@ -89,7 +91,7 @@ try {
 ```ts
 let cursor: string | undefined = undefined;
 do {
-  const page = await searchTickets({ query: "status:open", pageSize: 100, afterCursor: cursor });
+  const page = await ctx.run(searchTickets, { query: "status:open", pageSize: 100, afterCursor: cursor });
   handle(page.tickets);
   cursor = page.nextCursor ?? undefined;
 } while (cursor);
@@ -102,11 +104,11 @@ do {
 `incrementalExportTickets` reads the cursor-based export. The **first** call passes `startTime` (a Unix epoch second); every **later** call passes only the opaque `cursor` from the previous page. Completion is driven by `endOfStream`, not the ticket count. Note Zendesk's one-minute exclusion window: the export excludes tickets updated in the last 60 seconds, so a page can be empty while `endOfStream` is `false` — keep following the cursor.
 
 ```ts
-let page = await incrementalExportTickets({ startTime: 1_700_000_000 });
+let page = await ctx.run(incrementalExportTickets, { startTime: 1_700_000_000 });
 while (true) {
   handle(page.tickets);
   if (page.endOfStream) break;
-  page = await incrementalExportTickets({ cursor: page.nextCursor });
+  page = await ctx.run(incrementalExportTickets, { cursor: page.nextCursor });
 }
 ```
 
@@ -115,13 +117,13 @@ while (true) {
 `startBulkUpdate` submits an `update_many` job over up to 100 tickets (each carrying its own `updatedAt` for a safe update) and returns a `ZendeskJobRef`. Poll it with `awaitJob`, which blocks by throwing:
 
 ```ts
-const ref = await startBulkUpdate({
+const ref = await ctx.run(startBulkUpdate, {
   tickets: [
     { id: 1, updatedAt: t1, patch: { status: "solved" } },
     { id: 2, updatedAt: t2, patch: { tags: ["triaged"] } },
   ],
 });
-const job = await awaitJob({ jobId: ref.id }); // queued/working → re-poll; failed/killed → throw; completed → return
+const job = await ctx.run(awaitJob, { jobId: ref.id }); // queued/working → re-poll; failed/killed → throw; completed → return
 handle(job.results);
 ```
 

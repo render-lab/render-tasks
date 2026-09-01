@@ -33,6 +33,8 @@ import {
 } from "@render-lab/tasks-elevenlabs";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Importing the package root registers all 12 `elevenlabs.*` tasks with the Workflows `TaskRegistry` as a side effect. The `./webhooks` subpath is registration-free and is **not** re-exported here (ADR-0017).
 
 ## Tasks
@@ -65,15 +67,15 @@ There is no ElevenLabs cancel endpoint in this surface. Cleanup uses `deleteDubb
 `createDubbing` triggers the job; `awaitDubbing` blocks on it; `exportDubbing` pulls the finished track; `deleteDubbing` cleans up:
 
 ```ts
-const { dubbingId } = await createDubbing({
+const { dubbingId } = await ctx.run(createDubbing, {
   source: { kind: "url", url: "https://cdn.example.com/clip.mp4" },
   targetLanguage: "es",
   name: "launch-clip",
 });
 
-await awaitDubbing({ dubbingId });
+await ctx.run(awaitDubbing, { dubbingId });
 
-const { media } = await exportDubbing({
+const { media } = await ctx.run(exportDubbing, {
   dubbingId,
   targetLanguage: "es",
   destination: {
@@ -85,7 +87,7 @@ const { media } = await exportDubbing({
 });
 // media.kind === "uploaded", media.reference === "dubs/launch-clip-es.mp3"
 
-await deleteDubbing({ dubbingId });
+await ctx.run(deleteDubbing, { dubbingId });
 ```
 
 ## Media handoff example
@@ -94,7 +96,7 @@ Every generated-media task (`createSpeech`, `transformVoice`, `createSoundEffect
 
 ```ts
 // Large output → stream straight to a signed PUT destination, get back a reference.
-const { media } = await createSpeech({
+const { media } = await ctx.run(createSpeech, {
   text: longScript,
   voiceId,
   destination: {
@@ -107,7 +109,7 @@ const { media } = await createSpeech({
 // { kind: "uploaded", reference: "narration/chapter-1.mp3", metadata: { ... } }
 
 // Small output, no destination → bounded base64 inline.
-const { media: clip } = await createSpeech({
+const { media: clip } = await ctx.run(createSpeech, {
   text: "Welcome back.",
   voiceId,
   maxInlineBytes: 262_144,

@@ -9,6 +9,8 @@ vendor SDK — everything runs on the built-in `fetch`.
 import { request, poll, graphql, paginate, download, webhookVerify } from "@render-lab/tasks-http";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 | Task                 | Input                                                        | Output                                      | Notes                    |
 | -------------------- | ----------------------------------------------------------- | ------------------------------------------- | ------------------------ |
 | `http.request`       | `{ method?, url, headers?, query?, body?, timeoutMs? }`      | `{ status, ok, headers, body, json? }`      | throws on 5xx to retry   |
@@ -32,13 +34,13 @@ network error or `status >= 500`** so the durable `HTTP_RETRY` policy (backoff
 so the task does one fetch per attempt and **throws when the `until` predicate is
 not yet satisfied**; the durable `POLL_RETRY` policy (poll ~every 5s for up to
 ~30m) re-runs it until the condition holds. The run parks on this task across
-restarts — the durable wait, made concrete.
+restarts.
 
 `until` is a declarative, JSON-serializable predicate:
 
 ```ts
-await poll({ url: "https://api/job/123", until: { status: 200 } });
-await poll({
+await ctx.run(poll, { url: "https://api/job/123", until: { status: 200 } });
+await ctx.run(poll, {
   url: "https://api/job/123",
   until: { jsonEquals: { path: "job.state", value: "done" } },
 });
@@ -56,7 +58,7 @@ GraphQL-level `errors` in a 2xx response are returned to the caller (they are no
 transient) — inspect `errors` before trusting `data`.
 
 ```ts
-const { data, errors } = await graphql({
+const { data, errors } = await ctx.run(graphql, {
   url: "https://api.github.com/graphql",
   query: "query($login:String!){ user(login:$login){ name } }",
   variables: { login: "raph" },
@@ -74,7 +76,7 @@ It stops when there is no `next` link, and **throws on a network error or
 `status >= 500`** so `HTTP_RETRY` fires.
 
 ```ts
-const { items } = await paginate({
+const { items } = await ctx.run(paginate, {
   url: "https://api.github.com/repos/render-lab/render-tasks/issues",
   headers: { authorization: `bearer ${token}` },
   maxPages: 5,
@@ -93,7 +95,7 @@ stream the body into a future `tasks-storage` task (e.g. an S3/R2 put). The
 re-encoded — exact for text payloads.
 
 ```ts
-const file = await download({ url: "https://example.com/report.csv" });
+const file = await ctx.run(download, { url: "https://example.com/report.csv" });
 // file.base64, file.contentType, file.bytes → hand off to storage
 ```
 

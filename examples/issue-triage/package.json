@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: cron-triggered GitHub issue triage composing @render-lab/tasks-* packages.",
+  "description": "Pull open GitHub issues on a cron, classify each in parallel, label them, and post a digest to Slack.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

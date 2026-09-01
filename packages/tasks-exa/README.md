@@ -23,6 +23,8 @@ import {
 } from "@render-lab/tasks-exa";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -47,11 +49,11 @@ import {
 `startAgent` returns a `runId`; `awaitAgent` blocks on it; `cancelAgent` stops it. `awaitAgent` requires `maxOutputBytes` so the completed result stays under the platform cap:
 
 ```ts
-const run = await startAgent({ query: "Summarize durable workflow patterns.", effort: "high" });
-const result = await awaitAgent({ runId: run.runId, maxOutputBytes: 1_000_000 });
+const run = await ctx.run(startAgent, { query: "Summarize durable workflow patterns.", effort: "high" });
+const result = await ctx.run(awaitAgent, { runId: run.runId, maxOutputBytes: 1_000_000 });
 console.log(result.text, result.grounding);
 // If you need to abort:
-await cancelAgent({ runId: run.runId });
+await ctx.run(cancelAgent, { runId: run.runId });
 ```
 
 ## Webset example
@@ -59,17 +61,17 @@ await cancelAgent({ runId: run.runId });
 `createWebset` **requires** an `externalId` — the pack uses it to recover a duplicate create (a `409` reads the existing Webset back), which is what makes the idempotent-write retry safe. Await it to idle, page its items by the opaque `nextCursor`, schedule refreshes with a monitor, then cancel or delete:
 
 ```ts
-const ws = await createWebset({
+const ws = await ctx.run(createWebset, {
   externalId: "competitors-2026-q3",
   query: "Series B developer tooling startups",
   count: 25,
   enrichments: [{ description: "employee headcount", format: "number" }],
 });
-await awaitWebset({ websetId: ws.id });
+await ctx.run(awaitWebset, { websetId: ws.id });
 
 let cursor: string | undefined = undefined;
 do {
-  const page = await listWebsetItems({
+  const page = await ctx.run(listWebsetItems, {
     websetId: ws.id,
     cursor,
     limit: 20,
@@ -81,15 +83,15 @@ do {
 
 // Refresh weekly (a five-field Unix cron; timezone defaults to "Etc/UTC",
 // behavior defaults to "append"):
-await createWebsetMonitor({
+await ctx.run(createWebsetMonitor, {
   websetId: ws.id,
   cron: "0 9 * * 1",
   query: "Series B developer tooling startups",
   count: 25,
 });
 
-await cancelWebset({ websetId: ws.id }); // stop running searches (idempotent to idle)
-await deleteWebset({ websetId: ws.id }); // remove it (idempotent to already-gone)
+await ctx.run(cancelWebset, { websetId: ws.id }); // stop running searches (idempotent to idle)
+await ctx.run(deleteWebset, { websetId: ws.id }); // remove it (idempotent to already-gone)
 ```
 
 ## Webhook adapter

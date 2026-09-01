@@ -14,7 +14,7 @@ Sanity publish webhook  ─▶  cms.enrichDocument
                               3. sanity.patchDocument  (write it back, unless DRY_RUN)
 ```
 
-Each `await` on a package task is a durable, independently-retried chained run — the whole workflow is ~30 lines of glue in [`src/enrich.ts`](src/enrich.ts).
+Each `ctx.run` on a package task is a durable, independently-retried chained run — the whole workflow is ~30 lines of glue in [`src/enrich.ts`](src/enrich.ts).
 
 ## Run it
 
