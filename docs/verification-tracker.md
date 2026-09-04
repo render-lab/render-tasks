@@ -1,5 +1,10 @@
 # Verification Tracker
 
+Open work: [live-testing backlog](https://github.com/render-lab/render-tasks/issues/26) contains per-task checklists, missing
+accounts/credentials, test resources, and completion criteria. See also the
+[sister-repo backlog](https://github.com/render-lab/render-tasks-python/issues/1). Jira and Cloudflare live checks are deferred
+until test accounts are available; no account setup is required now.
+
 Tracks how far each task has been *proven to work*, beyond the code compiling.
 
 Three independent levels — a task can have the first two and still not be trusted
