@@ -149,6 +149,8 @@ export function simplifyProperty(prop: RawProperty): PropertyValue {
       return (prop.date as { start?: string } | null)?.start ?? null;
     case "people":
       return ((prop.people as Array<{ id: string }>) ?? []).map((p) => p.id);
+    case "relation":
+      return ((prop.relation as Array<{ id: string }>) ?? []).map((r) => r.id);
     default:
       return null;
   }

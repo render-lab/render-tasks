@@ -41,6 +41,9 @@ import {
 
 `PageDTO` is a flattened page: `{ id, url, title, properties, createdTime, lastEditedTime }`, where `properties` maps each column name to a simplified value (`string | number | boolean | string[] | null`). `SearchResultDTO` is `{ id, title, url, object }` (`object` is `"page"` or `"database"`). `UserDTO` is `{ id, name, type }`. `CommentDTO` is `{ id, parentType, parentId, text, createdTime, lastEditedTime }`.
 
+A `relation` column reads as an array of related page ids. Query the related database
+separately to get their fields.
+
 - **Notion API version.** The package uses Notion API `2025-09-03`, which introduces data sources as the target for database-style rows. New code should call `queryDataSource` with a data-source ID. `queryDatabase` remains for compatibility: it resolves the database's first data source and then queries that data source.
 - **`queryDataSource`** returns pages from one data source. `filter` and `sorts` are passed through to Notion unchanged, supports `startCursor`, and returns `hasMore`/`nextCursor` for caller-controlled pagination.
 - **`queryDatabase`** is the legacy database-ID wrapper. It is useful during migration, but it can only query the database's first data source.

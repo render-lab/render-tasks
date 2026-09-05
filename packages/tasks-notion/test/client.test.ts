@@ -24,11 +24,15 @@ describe("simplifyProperty", () => {
     expect(simplifyProperty({ type: "url", url: "https://x" })).toBe("https://x");
     expect(simplifyProperty({ type: "date", date: { start: "2026-07-01" } })).toBe("2026-07-01");
     expect(simplifyProperty({ type: "people", people: [{ id: "u1" }] })).toEqual(["u1"]);
+    expect(
+      simplifyProperty({ type: "relation", relation: [{ id: "p1" }, { id: "p2" }] }),
+    ).toEqual(["p1", "p2"]);
+    expect(simplifyProperty({ type: "relation", relation: [] })).toEqual([]);
   });
 
   it("returns null for empty and unmodeled properties", () => {
     expect(simplifyProperty({ type: "select", select: null })).toBeNull();
-    expect(simplifyProperty({ type: "relation", relation: [] })).toBeNull();
+    expect(simplifyProperty({ type: "rollup", rollup: { type: "number", number: 3 } })).toBeNull();
   });
 });
 
@@ -51,6 +55,20 @@ describe("simplifyPage", () => {
       properties: { Name: "Research: X", Priority: "P1" },
       createdTime: "2026-07-01T00:00:00Z",
       lastEditedTime: "2026-07-02T00:00:00Z",
+    });
+  });
+
+  it("carries a relation column through as page ids", () => {
+    const raw: RawPage = {
+      id: "link_1",
+      properties: {
+        Name: { type: "title", title: [{ plain_text: "grouplink" }] },
+        Person: { type: "relation", relation: [{ id: "person_1" }] },
+      },
+    };
+    expect(simplifyPage(raw).properties).toEqual({
+      Name: "grouplink",
+      Person: ["person_1"],
     });
   });
 
