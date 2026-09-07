@@ -178,7 +178,7 @@ function implementationType(
     );
   }
   return {
-    inputType: declaration.parameters[0]?.type?.getText(declaringSource) ?? "unknown",
+    inputType: declaration.parameters[1]?.type?.getText(declaringSource) ?? "void",
     outputType: textOfType(declaration.type),
   };
 }
