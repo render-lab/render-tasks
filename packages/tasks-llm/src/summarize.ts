@@ -40,7 +40,7 @@ export async function summarizeImpl(
   return { summary: res.text.trim(), model: res.model, usage };
 }
 
-/** Retry-tuned summarization. */
+/** Summarize text with optional instructions and a target word count. */
 export const summarize = task(
   { name: "llm.summarize", retry: LLM_RETRY },
   summarizeImpl,

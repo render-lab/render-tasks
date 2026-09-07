@@ -1,18 +1,19 @@
 ---
 title: Quickstart
-description: Install a task pack and compose your first workflow.
+description: Install TypeScript task packs and compose your first workflow.
 tableOfContents: false
 ---
 
-Render Tasks is a proof of concept, and Render Workflows is in public beta. Pin exact
-versions and expect breaking changes.
+This guide uses TypeScript. For Python, follow the [Python setup guide](/python/).
+Render Tasks is experimental; pin exact versions and expect breaking changes.
+Use Node.js 22.12 or later.
 
 ## Install a pack
 
 Install the packs you need plus the SDK they register against:
 
 ```bash
-pnpm add @render-lab/tasks-github @render-lab/tasks-llm @renderinc/sdk@1.0.0
+pnpm add --save-exact @render-lab/tasks-github@0.8.0 @render-lab/tasks-llm@0.8.1 @renderinc/sdk@1.0.0
 ```
 
 `@renderinc/sdk` is a peer dependency pinned to an exact version. A second copy of the
@@ -58,8 +59,8 @@ export const triage = task(
 );
 ```
 
-Registration is a side effect of the import, so `render workflows tasks list --local`
-shows `github.listNewIssues`, `llm.classify`, and `github.applyLabels` alongside your
+After you start a local task server that imports this module,
+`render workflows tasks list --local` shows `github.listNewIssues`, `llm.classify`, and `github.applyLabels` alongside your
 own `acme.triage`.
 
 ## Set the credentials
@@ -69,6 +70,6 @@ them. This workflow needs `ANTHROPIC_API_KEY` for `llm.classify` and `GITHUB_TOK
 `applyLabels`. Reads of public repositories work without a token. Every pack documents
 its variables in its README.
 
-Next, [browse the task packs](/tasks/) or read a complete
-[workflow example](/examples/). For local development and deployment, see the
+Read a complete [workflow example](/examples/) for the startup script and
+environment setup. For local development and deployment, see the
 [Render Workflows documentation](https://render.com/docs/workflows).

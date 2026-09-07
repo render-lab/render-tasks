@@ -71,5 +71,5 @@ export async function rerankImpl(
   return { ranked: ranked.slice(0, topN), model: res.model, usage };
 }
 
-/** Retry-tuned relevance reranking. */
+/** Rank supplied documents by their relevance to a query. */
 export const rerank = task({ name: "llm.rerank", retry: LLM_RETRY }, rerankImpl);

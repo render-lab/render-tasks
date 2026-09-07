@@ -54,7 +54,7 @@ await Promise.all(
   <section class="composition" aria-labelledby="composition-title">
     <div class="section-heading">
       <p class="section-label">Composition</p>
-      <h2 id="composition-title">Three vendors, one file of glue.</h2>
+      <h2 id="composition-title">Read issues, classify them, apply labels.</h2>
     </div>
     <div class="composition-grid">
       <div
@@ -69,8 +69,9 @@ await Promise.all(
         <p class="run-label">Independent child runs</p>
         <p>
           Every <code>ctx.run</code> dispatches its own durable child run, so the
-          fan-out above is one run per issue, each retried on the schedule its
-          pack chose. The lineage shows up in the Render dashboard.
+          example starts a classification run and a labeling run for each issue.
+          Each uses its pack’s retry policy. The Render dashboard shows these
+          runs beneath their parent.
         </p>
       </div>
     </div>
@@ -100,11 +101,10 @@ await Promise.all(
 
   <aside class="project-status" aria-labelledby="status-title">
     <p class="section-label">Project status</p>
-    <h2 id="status-title">A proof of concept for a beta platform.</h2>
+    <h2 id="status-title">Experimental packages for Render Workflows.</h2>
     <p>
-      The packs are published at <code>0.x</code> for testing, and Render
-      Workflows is in public beta. Pin exact versions, and check what has
-      actually been <a href="/status/">verified against a real service</a>
+      TypeScript packs are on npm; <a href="/python/">Python releases</a>
+      are being published to PyPI. Pin exact versions and check what has been <a href="/status/">verified against a real service</a>
       before you rely on a task.
     </p>
   </aside>

@@ -48,7 +48,7 @@ export async function extractStrictImpl(
   return { data: res.data, model: res.model, usage };
 }
 
-/** Schema-enforced extraction: the provider constrains the output shape. */
+/** Extract fields using a JSON schema passed to the provider as a tool definition. */
 export const extractStrict = task(
   { name: "llm.extractStrict", retry: LLM_RETRY },
   extractStrictImpl,

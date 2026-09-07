@@ -3,16 +3,17 @@ title: Design Principles
 description: The rules that keep Render task packs composable and replaceable.
 ---
 
-Every task pack follows one contract. These seven rules are what let packs written at
-different times, by different people, register into the same workflow service and stay
-upgradable.
+Task packs share conventions for registration, data, retries, and credentials.
+The examples below use TypeScript. The [Python guide](/python/) covers its imports
+and app registration.
 
 ## Share one task registry
 
-Every pack declares `@renderinc/sdk` as an exact peer dependency. Vendor SDKs stay
+Every TypeScript pack declares `@renderinc/sdk` as an exact peer dependency. Vendor SDKs stay
 regular dependencies, encapsulated inside the task functions. A second physical copy of
 the Render SDK creates a second registry, and tasks in the wrong one fail silently:
-they never appear in `render workflows tasks list`.
+they never appear in `render workflows tasks list`. Python packs pin `render==1.0.1`
+and combine their apps with `Workflows.from_workflows`.
 
 ## Use namespaced task names
 
@@ -24,33 +25,37 @@ existing pack name is a collision. When you extend or eject a task, rename it.
 
 Only JSON-serializable data crosses a task boundary, in and out. Packs map vendor
 objects to plain DTOs in the implementation, so a `Stripe.Invoice` or an Octokit
-response never reaches your workflow. Media travels as a URL or a signed upload
-destination, never as a `Buffer` or a stream.
+response never reaches your workflow. Media normally travels as a URL or a signed
+upload destination. Inline media is capped at 1 MiB of decoded bytes. Buffers and
+streams stay inside the task.
 
 ## Export the task and its implementation
 
-Each operation exports the wrapped task and the raw `*Impl` behind it. That gives you
+Each operation exports the wrapped task and a raw implementation (`*Impl` in
+TypeScript, `*_impl` in Python). That gives you
 three ways to change behavior: chain the task from your own and add logic around it,
 register the implementation under your own name and retry policy, or copy the file into
 your repo and own it.
 
 ## Put retries at the task boundary
 
-Each pack ships retry settings tuned to its vendor, and turns the vendor SDK's own
-retries off. One durable attempt then equals one vendor attempt, so the dashboard run
-count is the truth about how many times you hit the API.
+Each pack defines which operations retry and disables the vendor SDK's automatic
+retries. An operation may make several API requests in one attempt; failures are
+retried at the task boundary. Some writes have zero retries because repeating them
+could create duplicate resources or messages.
 
 ## Read credentials at first use
 
-Packs read credentials lazily, never at import. Installing a pack for one task must not
-demand another task's secret: `tasks-github` reads public repositories unauthenticated,
-`tasks-slack` logs to the console when its webhook is unset, and a missing key surfaces
-at the call that needs it.
+Packs read credentials when a task needs them, not during import. GitHub reads of
+public repositories can run unauthenticated. Slack's `postMessage` logs to the
+console when neither a bot token with a channel nor a webhook is configured; other
+Slack operations require credentials.
 
 ## Keep tests hermetic by default
 
-Unit tests inject fakes at the vendor port, so the default suite needs no secrets and no
-network. Tests that hit a real vendor are guarded by `RUN_LIVE=1` and never gate the
-default run.
+Unit tests inject fakes at the vendor interface, so the default suite needs no
+secrets or network. TypeScript live tests run separately with `RUN_LIVE=1`. Python
+live checks also require explicit configuration. Each repository documents the
+checks it has run against real services.
 
 Read the [architectural decisions](/decisions/) for the reasoning behind each rule.

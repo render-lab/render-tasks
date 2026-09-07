@@ -3,6 +3,9 @@ title: Contributing
 description: Add a task or task pack without breaking retries or registration.
 ---
 
+These instructions cover the TypeScript repository. For Python, read the
+[sister repo’s contributor guide](https://github.com/render-lab/render-tasks-python/blob/main/AGENTS.md).
+
 Copy the pack that most resembles what you are adding: `tasks-slack` for a `fetch`-based
 vendor, `tasks-github` for an SDK-backed one, `tasks-llm` for one of the few approved
 capability packs. One task per file, and vendor SDK objects stay behind the
@@ -11,8 +14,8 @@ implementation boundary.
 ## Decide the shape first
 
 Default to one pack per product. Capability packs, where several drivers sit behind one
-surface, are a closed list of commodities. The tell: do people *choose* this tool for
-what makes it different, or *swap* it for an equivalent?
+surface, are a closed list of commodities. Use a vendor pack for a distinct product
+and a capability pack for interchangeable providers.
 
 Then settle four things before writing a task:
 
@@ -53,8 +56,26 @@ would dispatch a chained run if it ever needed one.
    behavior in the package README.
 4. Run `pnpm -r build && pnpm -r test`.
 5. Update the verification tracker only after you have watched the task work against the
-   real service. A passing unit test is not verification.
+   real service. Keep unit-test results separate from live verification.
 
 Read [Build a Task Pack](https://github.com/render-lab/render-tasks/blob/main/docs/build-a-task-pack.md)
 for the full walkthrough, including webhook adapters and the gotchas that break
 registration.
+
+## Keep the website current
+
+`pnpm website:build` regenerates the TypeScript reference from package exports,
+implementation signatures, and task comments. Edit those sources to fix generated
+reference text; package summaries live in `website/src/data/packageDescriptions.ts`.
+
+After a Python release, refresh the checked-in PyPI status from a specific Python
+commit. Use a local checkout while that repository requires organization access:
+
+```sh
+pnpm --filter @render-lab/website sync:python --ref FULL_PYTHON_COMMIT_SHA --repo /path/to/render-tasks-python
+pnpm website:test
+```
+
+The refresh checks all package names against PyPI and writes the snapshot only
+when every lookup succeeds. Normal site builds use that snapshot without network
+access. Review its version changes and verification date before committing.

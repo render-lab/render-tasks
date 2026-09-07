@@ -79,5 +79,5 @@ export async function moderateImpl(
   };
 }
 
-/** Retry-tuned content moderation. */
+/** Classify text against the requested moderation categories. */
 export const moderate = task({ name: "llm.moderate", retry: LLM_RETRY }, moderateImpl);

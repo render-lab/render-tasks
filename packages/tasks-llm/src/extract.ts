@@ -59,5 +59,5 @@ export async function extractImpl(
   return { data, model: res.model, usage };
 }
 
-/** Retry-tuned structured extraction. */
+/** Extract fields from text using a requested shape in the prompt. */
 export const extract = task({ name: "llm.extract", retry: LLM_RETRY }, extractImpl);
