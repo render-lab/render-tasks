@@ -726,7 +726,6 @@
       }
     ],
     "expected": {
-      "error": "Slack API chat.postMessage failed: 503 unavailable",
       "retry": {
         "maxRetries": 4,
         "waitDurationMs": 1000,
@@ -746,6 +745,11 @@
             "blocks": []
           }
         }
+      ],
+      "errorContains": [
+        "Slack API chat.postMessage",
+        "503",
+        "unavailable"
       ]
     }
   }

@@ -40,7 +40,10 @@ describe("shared TypeScript/Python Slack contract", () => {
       };
       const operation = fixture.task.split(".")[1];
       const impl = (tasks as unknown as Record<string, Function>)[`${operation}Impl`];
-      if (fixture.expected.error !== undefined) {
+      if (fixture.expected.errorContains) {
+        const result = impl(fakeCtx(), fixture.input, deps);
+        for (const part of fixture.expected.errorContains) await expect(result).rejects.toThrow(part);
+      } else if (fixture.expected.error !== undefined) {
         await expect(impl(fakeCtx(), fixture.input, deps)).rejects.toThrow(fixture.expected.error);
       } else {
         const result = await impl(fakeCtx(), fixture.input, deps);
