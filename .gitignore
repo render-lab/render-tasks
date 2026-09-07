@@ -14,3 +14,7 @@ website/src/generated/
 
 .DS_Store
 .render/
+
+# Local cross-language reports and Python script bytecode
+drift-report/
+__pycache__/
