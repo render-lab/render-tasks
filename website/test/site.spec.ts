@@ -426,3 +426,30 @@ for (const path of ["/", "/principles/"]) {
     expect(doubled).toEqual([]);
   });
 }
+
+/*
+ * The site footer breaks out of the centered reading column to span the full
+ * content panel, cancelling the panel's own inline padding with a negative
+ * margin. That padding is Starlight's `--sl-content-pad-x`, which is 1rem below
+ * its layout breakpoint and 1.5rem above it. Hardcoding the wide value pulled
+ * the footer 8px past each edge on every narrower viewport, so the document
+ * scrolled horizontally. 800px is the width that regressed without any test
+ * noticing.
+ */
+for (const width of [412, 800, 1280]) {
+  test(`site footer stays within the viewport at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/tasks/");
+
+    const box = await page.locator(".site-footer").boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+
+    const widths = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  });
+}
