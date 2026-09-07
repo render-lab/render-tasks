@@ -65,10 +65,11 @@ own `acme.triage`.
 
 ## Set the credentials
 
-Each pack reads its own environment variables, lazily, on the first call that needs
-them. This workflow needs `ANTHROPIC_API_KEY` for `llm.classify` and `GITHUB_TOKEN` for
-`applyLabels`. Reads of public repositories work without a token. Every pack documents
-its variables in its README.
+Set `LLM_MODEL` to a provider-prefixed model available to your account, and set its
+provider key: `OPENAI_API_KEY` for a direct `openai/` model or `ANTHROPIC_API_KEY`
+for `anthropic/`. Set `GITHUB_TOKEN` for `applyLabels`; public repository reads
+can run without a token. Packs read these variables when a task needs them.
+Each package README lists its full environment contract.
 
 Read a complete [workflow example](/examples/) for the startup script and
 environment setup. For local development and deployment, see the
