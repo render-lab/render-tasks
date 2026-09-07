@@ -14,6 +14,20 @@ export default defineConfig({
       customCss: ["./src/styles/global.css"],
       expressiveCode: {
         themes: ["github-dark"],
+        plugins: [{
+          name: "Keyboard-accessible code blocks",
+          hooks: {
+            postprocessRenderedBlock({ renderData }) {
+              function visit(node) {
+                if (node.type === "element" && node.tagName === "pre") {
+                  node.properties.tabIndex = 0;
+                }
+                for (const child of node.children ?? []) visit(child);
+              }
+              visit(renderData.blockAst);
+            },
+          },
+        }],
         styleOverrides: {
           borderRadius: "0px",
           borderColor: "var(--sl-color-hairline-light)",
@@ -33,6 +47,7 @@ export default defineConfig({
       ],
       sidebar: [
         { label: "Quickstart", slug: "quickstart" },
+        { label: "Python", slug: "python" },
         { label: "Tasks", link: "/tasks/" },
         { label: "Examples", link: "/examples/" },
         { label: "Principles", link: "/principles/" },

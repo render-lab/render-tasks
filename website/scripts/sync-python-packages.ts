@@ -1,0 +1,55 @@
+import { writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import type { PythonSnapshot } from "../src/lib/python-packages.js";
+
+const { values } = parseArgs({ options: { ref: { type: "string" }, repo: { type: "string" } } });
+const ref = values.ref;
+const checkedAt = new Date();
+if (!ref || !/^[a-f0-9]{40}$/.test(ref)) {
+  throw new Error("Pass --ref with the full Python repository commit SHA to verify.");
+}
+
+async function get(url: string, allowMissing = false): Promise<any> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (allowMissing && response.status === 404) return null;
+  if (!response.ok) throw new Error(`${response.status} fetching ${url}`);
+  return response.json();
+}
+
+const parity = values.repo
+  ? JSON.parse(execFileSync("git", ["-C", values.repo, "show", `${ref}:parity.json`], { encoding: "utf8" }))
+  : await get(`https://raw.githubusercontent.com/render-lab/render-tasks-python/${ref}/parity.json`);
+const snapshot: PythonSnapshot = {
+  sourceCommit: ref,
+  typescriptSourceCommit: parity.sourceCommit,
+  checkedAt: checkedAt.toISOString().slice(0, 10),
+  packages: {},
+};
+for (const entry of parity.packages) {
+  if (!/^@render-lab\/[a-z0-9-]+$/.test(entry.sourceDistribution) ||
+      !/^render-lab-[a-z0-9-]+$/.test(entry.pythonDistribution)) {
+    throw new Error("Invalid package identity in Python parity manifest");
+  }
+  const published = await get(
+    `https://pypi.org/pypi/${entry.pythonDistribution}/json?checked=${encodeURIComponent(checkedAt.toISOString())}`,
+    true,
+  );
+  if (published && !published.urls.some((file: { yanked: boolean; packagetype: string }) =>
+    !file.yanked && file.packagetype === "bdist_wheel")) {
+    throw new Error(`${entry.pythonDistribution} has no usable wheel in its latest release`);
+  }
+  snapshot.packages[entry.sourceDistribution] = {
+    distribution: entry.pythonDistribution,
+    sourceVersion: entry.version,
+    publishedVersion: published?.info.version ?? null,
+    taskCount: Object.keys(entry.tasks).length,
+  };
+}
+// Write only after every lookup succeeds. Network failures must not mark packs unpublished.
+await writeFile(
+  fileURLToPath(new URL("../src/data/python-packages.json", import.meta.url)),
+  `${JSON.stringify(snapshot, null, 2)}\n`,
+);
+console.log(`Checked ${Object.keys(snapshot.packages).length} Python packages against PyPI.`);

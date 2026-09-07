@@ -11,9 +11,10 @@
     "generate": "tsx scripts/generate-catalog.ts",
     "build": "pnpm generate && astro build",
     "typecheck": "pnpm generate && astro check",
-    "test": "vitest run --passWithNoTests --exclude test/site.spec.ts",
+    "test": "vitest run --passWithNoTests --exclude 'test/**'",
     "test:links": "pnpm build && tsx scripts/check-internal-links.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sync:python": "tsx scripts/sync-python-packages.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.3",
