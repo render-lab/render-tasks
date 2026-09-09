@@ -8,13 +8,8 @@ const entry = pythonPackage(Astro.props.name);
     <>
       <a href={entry.pypiUrl}>PyPI {entry.publishedVersion}</a>
       {entry.publishedVersion !== entry.sourceVersion && <span> (earlier release)</span>}
-      <span aria-hidden="true"> · </span>
-      <a href={entry.sourceUrl}>Python source</a>
     </>
   ) : (
-    <>
-      <a href={entry.sourceUrl}>Python source</a>
-      <span> · PyPI pending</span>
-    </>
+    <span>PyPI pending</span>
   )}
 </span>

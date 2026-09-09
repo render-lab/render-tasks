@@ -11,9 +11,7 @@ test("every catalog pack links to Python without inventing unpublished PyPI page
   for (const [name, info] of packs) {
     const row = page.locator("[data-package-row]").filter({ has: page.getByRole("heading", { name, exact: true }) });
     await expect(row.locator("[data-python-links]")).toBeVisible();
-    await expect(row.getByRole("link", { name: "Python source", exact: true })).toHaveAttribute(
-      "href", `https://github.com/render-lab/render-tasks-python/tree/main/packages/${name.replace("@render-lab/", "")}`,
-    );
+    await expect(row.getByRole("link", { name: "Python source", exact: true })).toHaveCount(0);
     const pypi = row.locator('a[href^="https://pypi.org/"]');
     if (info.publishedVersion) {
       await expect(pypi).toHaveAttribute("href", `https://pypi.org/project/${info.distribution}/${info.publishedVersion}/`);
