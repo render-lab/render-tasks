@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "pythonCommit": "7bfecaf7133be657fde20ed5079076aa5b282d7e",
+  "packages": {
+    "media-contract": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-media-contract",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-agent": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-agent",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-braintrust": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-braintrust",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-browserbase": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-browserbase",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-cloudflare": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-cloudflare",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-cloudinary": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-cloudinary",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-contentful": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-contentful",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-core": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-core",
+      "pythonVersion": "0.1.1"
+    },
+    "tasks-datadog": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-datadog",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-discord": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-discord",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-e2b": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-e2b",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-elevenlabs": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-elevenlabs",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-exa": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-exa",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-figma": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-figma",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-firecrawl": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-firecrawl",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-gcal": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-gcal",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-gdrive": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-gdrive",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-github": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-github",
+      "pythonVersion": "0.1.1"
+    },
+    "tasks-gitlab": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-gitlab",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-gmail": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-gmail",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-http": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-http",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-hubspot": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-hubspot",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-intercom": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-intercom",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-jira": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-jira",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-langsmith": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-langsmith",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-launchdarkly": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-launchdarkly",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-linear": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-linear",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-llm": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-llm",
+      "pythonVersion": "0.1.1"
+    },
+    "tasks-notion": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-notion",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-pagerduty": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-pagerduty",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-pinecone": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-pinecone",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-posthog": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-posthog",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-render": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-render",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-render-kv": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-render-kv",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-render-postgres": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-render-postgres",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-replicate": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-replicate",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-resend": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-resend",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-salesforce": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-salesforce",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-sanity": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-sanity",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-scrape": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-scrape",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-sentry": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-sentry",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-shopify": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-shopify",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-slack": {
+      "typescriptCommit": "7b7d7dfe22635bc92a802ea2f9058b68c002c60b",
+      "pythonDistribution": "render-lab-tasks-slack",
+      "pythonVersion": "0.1.1",
+      "sharedContract": {
+        "path": "contracts/slack.json",
+        "sha256": "42770eb7b016494b9957f85451ffcd21a0c4c92480f294e8a116c40bf2bf074b"
+      }
+    },
+    "tasks-snowflake": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-snowflake",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-strapi": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-strapi",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-stripe": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-stripe",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-twilio": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-twilio",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-workos": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-workos",
+      "pythonVersion": "0.1.0"
+    },
+    "tasks-zendesk": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-tasks-zendesk",
+      "pythonVersion": "0.1.0"
+    },
+    "test-utils": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-test-utils",
+      "pythonVersion": "0.1.0"
+    },
+    "triggers": {
+      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "pythonDistribution": "render-lab-triggers",
+      "pythonVersion": "0.1.0"
+    }
+  }
+}

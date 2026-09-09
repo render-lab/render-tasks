@@ -1,0 +1,30 @@
+name: Cross-language compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Test drift detection
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Compare against recorded Python baselines
+        run: python3 scripts/cross_language.py report
+      - name: Show affected packages
+        run: cat drift-report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cross-language-drift
+          path: drift-report/
+          if-no-files-found: error

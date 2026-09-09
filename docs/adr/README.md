@@ -40,6 +40,8 @@ Consequences. Each ADR states its current status.
 | [0028](0028-pgvector-ops-in-render-postgres-pack.md) | pgvector ops (`setupVectorStore`/`upsertVectors`/`searchVectors`/`deleteVectors`) live in `tasks-render-postgres`, not a separate pack or generic capability |
 | [0029](0029-sdk-1.0-task-context.md) | Migrate to `@renderinc/sdk` 1.0: every task function takes `TaskContext` first, chained runs go through `ctx.run`, and module-level `defaultDeps` that dispatch become context factories |
 
+| [0030](0030-cross-language-contracts-and-drift.md) | Share behavioral fixtures across languages and report drift against recorded per-package Python baselines |
+
 ## Adding an ADR
 
 1. Copy [`0000-adr-template.md`](0000-adr-template.md) to the next number,

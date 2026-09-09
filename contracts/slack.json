@@ -1,0 +1,756 @@
+[
+  {
+    "id": "slack.openThread",
+    "task": "slack.openThread",
+    "pythonExport": "open_thread",
+    "input": {
+      "channel": "C1",
+      "text": "hello"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "channel": "C1",
+          "ts": "1"
+        }
+      }
+    ],
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    },
+    "expected": {
+      "output": {
+        "channel": "C1",
+        "ts": "1"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.postMessage",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "text": "hello"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "slack.updateMessage",
+    "task": "slack.updateMessage",
+    "pythonExport": "update_message",
+    "input": {
+      "channel": "C1",
+      "ts": "1",
+      "text": "updated",
+      "blocks": []
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "channel": "C1",
+          "ts": "1"
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "channel": "C1",
+        "ts": "1"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.update",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "ts": "1",
+            "text": "updated",
+            "blocks": []
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.awaitReaction",
+    "task": "slack.awaitReaction",
+    "pythonExport": "await_reaction",
+    "input": {
+      "channel": "C1",
+      "ts": "1",
+      "emoji": "check"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "message": {
+            "reactions": [
+              {
+                "name": "no",
+                "users": []
+              },
+              {
+                "name": "check",
+                "users": [
+                  "U1"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "channel": "C1",
+        "ts": "1",
+        "emoji": "check",
+        "users": [
+          "U1"
+        ]
+      },
+      "retry": {
+        "maxRetries": 360,
+        "waitDurationMs": 10000,
+        "backoffScaling": 1
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/reactions.get",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "timestamp": "1",
+            "full": true
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.await-reaction-pending",
+    "task": "slack.awaitReaction",
+    "pythonExport": "await_reaction",
+    "input": {
+      "channel": "C1",
+      "ts": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true
+        }
+      }
+    ],
+    "expected": {
+      "error": "No reaction yet on C1/1",
+      "retry": {
+        "maxRetries": 360,
+        "waitDurationMs": 10000,
+        "backoffScaling": 1
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/reactions.get",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "timestamp": "1",
+            "full": true
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.awaitReply",
+    "task": "slack.awaitReply",
+    "pythonExport": "await_reply",
+    "input": {
+      "channel": "C1",
+      "threadTs": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "messages": [
+            {
+              "ts": "1"
+            },
+            {
+              "ts": "2",
+              "user": "U1",
+              "text": "reply"
+            }
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "channel": "C1",
+        "threadTs": "1",
+        "user": "U1",
+        "text": "reply",
+        "ts": "2"
+      },
+      "retry": {
+        "maxRetries": 360,
+        "waitDurationMs": 10000,
+        "backoffScaling": 1
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/conversations.replies",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "ts": "1"
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.await-reply-pending",
+    "task": "slack.awaitReply",
+    "pythonExport": "await_reply",
+    "input": {
+      "channel": "C1",
+      "threadTs": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "messages": [
+            {
+              "ts": "1"
+            }
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "error": "No reply yet on thread C1/1",
+      "retry": {
+        "maxRetries": 360,
+        "waitDurationMs": 10000,
+        "backoffScaling": 1
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/conversations.replies",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "ts": "1"
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.addReaction",
+    "task": "slack.addReaction",
+    "pythonExport": "add_reaction",
+    "input": {
+      "channel": "C1",
+      "ts": "1",
+      "emoji": "check"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "ok": true
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/reactions.add",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "timestamp": "1",
+            "name": "check"
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.scheduleMessage",
+    "task": "slack.scheduleMessage",
+    "pythonExport": "schedule_message",
+    "input": {
+      "channel": "C1",
+      "text": "later",
+      "postAt": 1234
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "scheduled_message_id": "s1",
+          "channel": "C1",
+          "post_at": 1234
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "scheduledMessageId": "s1",
+        "channel": "C1",
+        "postAt": 1234
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.scheduleMessage",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "text": "later",
+            "post_at": 1234
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.listChannelHistory",
+    "task": "slack.listChannelHistory",
+    "pythonExport": "list_channel_history",
+    "input": {
+      "channel": "C1",
+      "limit": 2
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "messages": [
+            {
+              "ts": "1",
+              "user": "U1",
+              "text": "hello"
+            },
+            {}
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "output": [
+        {
+          "ts": "1",
+          "user": "U1",
+          "text": "hello"
+        },
+        {
+          "ts": "",
+          "user": "",
+          "text": ""
+        }
+      ],
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/conversations.history",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "limit": 2
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.getPermalink",
+    "task": "slack.getPermalink",
+    "pythonExport": "get_permalink",
+    "input": {
+      "channel": "C1",
+      "ts": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "permalink": "https://slack.example/link"
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "permalink": "https://slack.example/link"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.getPermalink",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "message_ts": "1"
+          }
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.uploadFile",
+    "task": "slack.uploadFile",
+    "pythonExport": "upload_file",
+    "input": {
+      "channel": "C1",
+      "filename": "test.txt",
+      "content": "hello \u00e9",
+      "title": "Test",
+      "threadTs": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "file": {
+            "id": "F1",
+            "permalink": "https://slack.example/file"
+          }
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "fileId": "F1",
+        "permalink": "https://slack.example/file"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/files.upload",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/x-www-form-urlencoded; charset=utf-8"
+          },
+          "body": "channels=C1&filename=test.txt&content=hello+%C3%A9&title=Test&thread_ts=1"
+        }
+      ]
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "postMessage.bot.empty-blocks",
+    "task": "slack.postMessage",
+    "pythonExport": "post_message",
+    "input": {
+      "channel": "C1",
+      "text": "hello",
+      "blocks": []
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "channel": "C1",
+          "ts": "1"
+        }
+      }
+    ],
+    "expected": {
+      "output": {
+        "delivered": true,
+        "channel": "C1",
+        "ts": "1"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.postMessage",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "text": "hello",
+            "blocks": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "postMessage.console",
+    "task": "slack.postMessage",
+    "pythonExport": "post_message",
+    "input": {
+      "text": "hello"
+    },
+    "environment": {},
+    "responses": [],
+    "expected": {
+      "output": {
+        "delivered": false
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": []
+    }
+  },
+  {
+    "id": "postMessage.webhook",
+    "task": "slack.postMessage",
+    "pythonExport": "post_message",
+    "input": {
+      "text": "hello",
+      "channel": "C1",
+      "username": "bot"
+    },
+    "environment": {
+      "SLACK_WEBHOOK_URL": "https://hooks.slack.test/fixture"
+    },
+    "responses": [
+      {
+        "text": "ok"
+      }
+    ],
+    "expected": {
+      "output": {
+        "delivered": true,
+        "channel": "C1"
+      },
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://hooks.slack.test/fixture",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "text": "hello",
+            "username": "bot"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "postMessage.api-error",
+    "task": "slack.postMessage",
+    "pythonExport": "post_message",
+    "input": {
+      "channel": "C1",
+      "text": "hello",
+      "blocks": []
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": false,
+          "error": "channel_not_found"
+        }
+      }
+    ],
+    "expected": {
+      "error": "Slack API chat.postMessage error: channel_not_found",
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.postMessage",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "text": "hello",
+            "blocks": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "postMessage.http-error",
+    "task": "slack.postMessage",
+    "pythonExport": "post_message",
+    "input": {
+      "channel": "C1",
+      "text": "hello",
+      "blocks": []
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    },
+    "responses": [
+      {
+        "status": 503,
+        "text": "unavailable"
+      }
+    ],
+    "expected": {
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/chat.postMessage",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "channel": "C1",
+            "text": "hello",
+            "blocks": []
+          }
+        }
+      ],
+      "errorContains": [
+        "Slack API chat.postMessage",
+        "503",
+        "unavailable"
+      ]
+    }
+  }
+]

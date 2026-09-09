@@ -214,3 +214,12 @@ flag it to the user rather than silently deciding either way.
 - If you ran a task/example against a real service and saw it work, tick its **E2E**
   box in [`docs/verification-tracker.md`](docs/verification-tracker.md). Unit tests passing
   is *not* E2E-verified — that tracker is the source of truth for what's actually proven.
+
+
+## Cross-language changes
+
+For task behavior, shared dependency, or environment changes, follow
+[the synchronization process](docs/cross-language-sync.md). Link the Python PR or
+porting issue, or explain why Python is unaffected. Update shared contract fixtures
+for covered packs and record only revisions actually verified. Review the CI drift
+report; package versions and publication do not establish cross-language parity.
