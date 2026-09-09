@@ -43,7 +43,7 @@ export async function translateImpl(
   return { text: res.text.trim(), targetLang: input.targetLang, model: res.model, usage };
 }
 
-/** Retry-tuned translation. */
+/** Translate text into the requested language. */
 export const translate = task(
   { name: "llm.translate", retry: LLM_RETRY },
   translateImpl,

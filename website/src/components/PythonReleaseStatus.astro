@@ -1,0 +1,25 @@
+---
+import { pythonSnapshot, pythonPackage } from "../lib/python-packages.js";
+const entries = Object.entries(pythonSnapshot.packages);
+const published = entries.filter(([, entry]) => entry.publishedVersion);
+const pending = entries.length - published.length;
+---
+<div data-python-release-status>
+  <p>
+    Checked against PyPI on <time datetime={pythonSnapshot.checkedAt}>{pythonSnapshot.checkedAt}</time>{`: ${published.length} distributions published; ${pending} awaiting publication. The Python source covers ${entries.length} packages and ${entries.reduce((sum, [, entry]) => sum + entry.taskCount, 0)} tasks.`}
+  </p>
+  <ul>
+    {published.map(([name, entry]) => (
+      <li>
+        <a href={pythonPackage(name).pypiUrl}>{entry.distribution} {entry.publishedVersion}</a>
+        {entry.publishedVersion === entry.sourceVersion
+          ? `: Matches the source version${entry.taskCount ? ` (${entry.taskCount} tasks)` : ""}.`
+          : `: Earlier release; the full port is in source version ${entry.sourceVersion}.`}
+      </li>
+    ))}
+  </ul>
+  <p>
+    The <a href="https://github.com/render-lab/render-tasks-python">Python repository</a>{" "}
+    currently requires GitHub organization access. Published PyPI packages are public.
+  </p>
+</div>

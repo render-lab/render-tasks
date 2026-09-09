@@ -4,9 +4,10 @@ description: The decisions behind Render Tasks package boundaries and convention
 tableOfContents: false
 ---
 
-Every rule in the package contract exists because of a decision someone had to argue
-for. Those arguments live as Architecture Decision Records in the repository, which
-stays the canonical source.
+Architecture Decision Records explain the package contract and the alternatives
+considered. The records below cover the TypeScript implementation. The Python repo
+keeps [its own ADRs](https://github.com/render-lab/render-tasks-python/tree/main/docs/adr)
+for registration, compatibility differences, and publishing.
 
 - [Shared SDK registry](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0001-sdk-peer-dependency-shared-registry.md)
 - [Namespaced task names](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0002-namespaced-task-names.md)
@@ -21,4 +22,4 @@ stays the canonical source.
 - [Task context comes first (SDK 1.0)](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0029-sdk-1.0-task-context.md)
 
 The [full ADR index](https://github.com/render-lab/render-tasks/tree/main/docs/adr) has
-every accepted decision, including the ones that were later superseded.
+the remaining decisions and marks those that have been superseded.

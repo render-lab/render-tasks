@@ -16,10 +16,10 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
 >
   <div class="not-prose">
   <p>
-    Every example in the repository is a complete workflow you can read in one
-    sitting: what triggers it, which packs it composes, and where the durable
-    boundaries fall. Start from one and swap a pack without rewriting the
-    orchestration.
+    These TypeScript examples show the trigger, task calls, and configuration for
+    a complete workflow. Start with the closest example and adapt its inputs and
+    task choices. The <a href="https://github.com/render-lab/render-tasks-python/tree/main/examples">Python
+    repository has separate examples</a> (organization access required).
   </p>
   <div class="example-directory" data-example-directory>
     {examples.map((example) => <ExampleRow example={example} />)}

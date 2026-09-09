@@ -31,5 +31,5 @@ export async function completeImpl(
   return { text: res.text, model: res.model, stopReason: res.stopReason, usage };
 }
 
-/** Retry-tuned free-form completion. */
+/** Generate text from a prompt and optional instructions or skills. */
 export const complete = task({ name: "llm.complete", retry: LLM_RETRY }, completeImpl);

@@ -34,5 +34,5 @@ export async function chatTurnImpl(
   return { text: res.text, model: res.model, stopReason: res.stopReason, usage };
 }
 
-/** Retry-tuned multi-turn conversation. */
+/** Generate the next response in a conversation. */
 export const chatTurn = task({ name: "llm.chat", retry: LLM_RETRY }, chatTurnImpl);

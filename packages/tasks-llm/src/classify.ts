@@ -64,5 +64,5 @@ export async function classifyImpl(
   return { labels, reasoning, model: res.model, usage };
 }
 
-/** Retry-tuned classification. */
+/** Classify text using the supplied labels. */
 export const classify = task({ name: "llm.classify", retry: LLM_RETRY }, classifyImpl);

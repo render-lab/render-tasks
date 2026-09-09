@@ -35,7 +35,7 @@ async function fixture(
     `import { task } from "@renderinc/sdk/workflows";
 export interface DemoInput { value: string }
 export interface DemoResult { accepted: boolean }
-export async function runDemoImpl(input: DemoInput): Promise<DemoResult> {
+export async function runDemoImpl(ctx: TaskContext, input: DemoInput): Promise<DemoResult> {
   return { accepted: input.value.length > 0 };
 }
 /** Run the demo operation. */
@@ -76,6 +76,33 @@ describe("loadCatalog", () => {
     await expect(loadCatalog(root)).rejects.toThrow(
       "demo.runDemo is not exported from packages/tasks-demo/src/index.ts",
     );
+  });
+
+  it("reads the input after context when the implementation lives in a helper", async () => {
+    const root = await fixture();
+    const src = join(root, "packages", "tasks-demo", "src");
+    await writeFile(join(src, "runDemo.ts"), `
+import { task } from "@renderinc/sdk/workflows";
+import { runDemoImpl } from "./helper.js";
+export const runDemo = task({ name: "demo.runDemo" }, runDemoImpl);
+`);
+    await writeFile(join(src, "helper.ts"), `
+export async function runDemoImpl(ctx: TaskContext, input: HelperInput, deps = {}): Promise<HelperResult> {}
+`);
+    const catalog = await loadCatalog(root);
+    expect(catalog.packages[0].tasks[0]).toMatchObject({
+      inputType: "HelperInput",
+      outputType: "HelperResult",
+    });
+  });
+
+  it("shows void for a task that takes only context", async () => {
+    const root = await fixture();
+    await writeFile(join(root, "packages", "tasks-demo", "src", "runDemo.ts"), `
+export async function runDemoImpl(ctx: TaskContext): Promise<string> { return "ok"; }
+export const runDemo = task({ name: "demo.runDemo" }, runDemoImpl);
+`);
+    expect((await loadCatalog(root)).packages[0].tasks[0].inputType).toBe("void");
   });
 
   it("rejects a same-named export from the wrong source module", async () => {
@@ -138,7 +165,7 @@ describe("loadCatalog", () => {
     await writeFile(
       join(secondRoot, "src", "other.ts"),
       `import { task } from "@renderinc/sdk/workflows";
-export async function otherImpl(input: string): Promise<string> { return input; }
+export async function otherImpl(ctx: TaskContext, input: string): Promise<string> { return input; }
 export const other = task({ name: "demo.runDemo" }, otherImpl);
 `,
     );

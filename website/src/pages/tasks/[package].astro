@@ -1,5 +1,7 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import PythonPackageLinks from "../../components/PythonPackageLinks.astro";
+import { pythonPackage, pythonSnapshot } from "../../lib/python-packages.js";
 import catalog from "../../generated/catalog.json";
 import type { Catalog, CatalogPackage } from "../../lib/types.js";
 
@@ -16,6 +18,7 @@ interface Props {
 
 const { entry } = Astro.props;
 const repositoryBase = "https://github.com/render-lab/render-tasks/blob/main";
+const python = pythonPackage(entry.name);
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 ---
 
@@ -34,14 +37,14 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
   <dl
     class="my-7 grid border-y border-(--sl-color-hairline-light) py-4 text-sm sm:grid-cols-[max-content_1fr_max-content_1fr] sm:gap-x-4"
   >
-    <dt class="font-semibold text-(--sl-color-gray-3)">Package</dt>
+    <dt class="font-semibold text-(--sl-color-gray-3)">npm package</dt>
     <dd class="m-0 min-w-0">
       <a href={npmUrl} target="_blank" rel="noopener noreferrer">
         <code class="wrap-break-word">{entry.name}</code>
       </a>
     </dd>
     <dt class="mt-3 font-semibold text-(--sl-color-gray-3) sm:mt-0">
-      Version
+      Source version
     </dt>
     <dd class="m-0"><code>{entry.version}</code></dd>
   </dl>
@@ -54,8 +57,22 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
     <a href={`${repositoryBase}/${entry.readmePath}`}>Read the package README</a>
   </p>
 
+  <section class="my-8 border-y border-(--sl-color-hairline-light) py-5" data-python-package>
+    <h2 class="mt-0 text-xl">Python package</h2>
+    <p><code class="wrap-break-word">{python.distribution}</code></p>
+    <p><PythonPackageLinks name={entry.name} /></p>
+    {python.publishedVersion === python.sourceVersion ? (
+      <p>PyPI version {python.publishedVersion} includes all {python.taskCount} tasks in the Python port.</p>
+    ) : python.publishedVersion ? (
+      <p>PyPI version {python.publishedVersion} is an earlier release. Source version {python.sourceVersion} includes the full {python.taskCount}-task port.</p>
+    ) : (
+      <p>Source version {python.sourceVersion} includes {python.taskCount} tasks. This package is not yet on PyPI.</p>
+    )}
+    <p class="text-sm">Release status checked {pythonSnapshot.checkedAt}. See the <a href="/python/">Python setup guide</a> for installation, registration, and repository access.</p>
+  </section>
+
   <div class="mb-4 mt-10 flex items-baseline justify-between gap-4">
-    <h2 class="m-0" id="tasks">Tasks</h2>
+    <h2 class="m-0" id="tasks">TypeScript task reference</h2>
     <span class="text-sm tabular-nums text-(--sl-color-gray-3)">
       {entry.tasks.length} {entry.tasks.length === 1 ? "task" : "tasks"}
     </span>

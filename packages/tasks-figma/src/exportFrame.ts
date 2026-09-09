@@ -20,7 +20,7 @@ export async function exportFrameImpl(
   return { nodeId: input.nodeId, url, format };
 }
 
-/** Render a node to an image URL (default png @1x). */
+/** Render a node to an image URL, using PNG at scale 1 by default. */
 export const exportFrame = task(
   { name: "figma.exportFrame", retry: FIGMA_RETRY },
   exportFrameImpl,

@@ -1,10 +1,10 @@
 export const packageDescriptions: Readonly<Record<string, string>> = {
   agent:
-    "Run a ReAct loop as durable steps: plan, call a tool, reflect, and resume where a crash left off.",
+    "Run a ReAct loop across tasks for planning, tool calls, reflection, and shared memory.",
   braintrust:
     "Keep eval datasets, run experiments, gather human review, and fail a release that regresses.",
   browserbase:
-    "Drive a managed headless browser one checkpointed action at a time, then read the recording.",
+    "Create browser sessions, run actions, and inspect screenshots, downloads, and recordings.",
   cloudflare:
     "Purge cached content, manage DNS, deploy Workers, and record edge release state.",
   cloudinary:
@@ -16,11 +16,11 @@ export const packageDescriptions: Readonly<Record<string, string>> = {
   discord:
     "Post messages, open threads, and park a run until someone clicks a button.",
   e2b:
-    "Run code and shell commands in an isolated sandbox, pushing files in and reading results out.",
+    "Run code and shell commands in an isolated sandbox, transfer files, and read results.",
   elevenlabs:
-    "Generate speech and sound, clone and manage voices, and wait out long audio jobs.",
+    "Generate speech and sound, clone and manage voices, and wait for audio jobs to finish.",
   exa:
-    "Search the web with neural search, get cited answers, and run long research agents and Websets.",
+    "Search the web with neural search, get cited answers, run research agents, and manage Websets.",
   figma:
     "Inspect design files, export frames, and read or respond to design review comments.",
   firecrawl:
@@ -62,11 +62,11 @@ export const packageDescriptions: Readonly<Record<string, string>> = {
   "render-kv":
     "Store shared workflow state, counters, expirations, and distributed locks on Render Key Value.",
   "render-postgres":
-    "Query and update Render Postgres, run transactions, perform upserts, and apply migrations.",
+    "Query Render Postgres, run transactions and migrations, and store or search vectors.",
   render:
     "Deploy, scale, suspend, inspect, and provision services and data stores through the Render API.",
   replicate:
-    "Run any hosted model by id, kick off training, and wait for the generated output.",
+    "Run hosted models by ID, start training jobs, and wait for their results.",
   resend:
     "Send transactional email, render templates, and pause workflows until a reply arrives.",
   salesforce:
@@ -74,13 +74,13 @@ export const packageDescriptions: Readonly<Record<string, string>> = {
   sanity:
     "Query and mutate documents, publish structured content, and upload media assets to Sanity.",
   scrape:
-    "Fetch a page with plain `fetch` and pull out the readable text or a structured field.",
+    "Fetch pages, crawl links, extract text and metadata, and convert HTML to Markdown.",
   sentry:
     "Find new errors, inspect issue details, assign ownership, and resolve incidents in Sentry.",
   shopify:
     "Read orders, fulfill them, and adjust inventory levels.",
   slack:
-    "Post and edit messages, work threads and reactions, upload files, and wait on a human to react or reply.",
+    "Post and edit messages, work threads and reactions, upload files, and wait for a reaction or reply.",
   snowflake:
     "Run SQL against the Snowflake SQL API, submit long statements, and collect results as they finish.",
   strapi:

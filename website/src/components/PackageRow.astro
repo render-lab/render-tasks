@@ -1,4 +1,6 @@
 ---
+import PythonPackageLinks from "./PythonPackageLinks.astro";
+import { pythonPackage } from "../lib/python-packages.js";
 import type { CatalogPackage } from "../lib/types.js";
 
 interface Props {
@@ -10,6 +12,7 @@ const { entry, category } = Astro.props;
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 const searchText = [
   entry.name,
+  pythonPackage(entry.name).distribution,
   entry.description,
   category ?? "",
   ...entry.tasks.flatMap((task) => [task.registeredName, task.summary]),
@@ -34,6 +37,8 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
       <a href={npmUrl} target="_blank" rel="noopener noreferrer">
         View on npm <span aria-hidden="true">↗</span>
       </a>
+      <span aria-hidden="true"> · </span>
+      <PythonPackageLinks name={entry.name} />
     </p>
   </div>
 
@@ -109,12 +114,12 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
     font-size: var(--sl-text-xs);
   }
 
-  .package-npm a {
+  .package-npm :global(a) {
     color: var(--sl-color-text-accent);
     text-decoration: none;
   }
 
-  .package-npm a:hover {
+  .package-npm :global(a:hover) {
     text-decoration: underline;
   }
 

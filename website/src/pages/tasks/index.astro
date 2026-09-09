@@ -53,9 +53,11 @@ const groups = categoryOrder
   <div class="not-prose">
   <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
     {typedCatalog.packages.length} packs, {taskTotal} tasks. Open one to see the
-    names it registers, the input and output types of each task, and the source
-    behind it.
+    registered names, TypeScript input and output types, and Python package links.
   </p>
+
+  <p>Python releases are listed where available; “PyPI pending” links to the source.
+    See <a href="/python/">Python setup and release status</a>.</p>
 
   <nav class="category-nav" aria-label="Task categories">
     {

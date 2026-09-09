@@ -1,36 +1,52 @@
 ---
 title: Project Status
-description: Current scope, limitations, and verification coverage for Render Tasks.
+description: Package availability, limitations, and verification coverage for Render Tasks.
 ---
 
-Render Tasks is a proof of concept: 47 task packs and 518 tasks, published to npm at
-`0.x` for testing. Render Workflows itself is in public beta. Task names, inputs,
-outputs, and behavior can change in any release, so pin exact versions.
+import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
+import catalog from '../../generated/catalog.json';
+
+Render Tasks is an experimental collection of {catalog.packages.length} task packs
+and {catalog.packages.reduce((sum, pack) => sum + pack.tasks.length, 0)} tasks.
+TypeScript packs are published to npm at `0.x` for testing. Task names, inputs,
+outputs, and behavior can change between releases, so pin exact versions.
+
+## Python releases
+
+<PythonReleaseStatus />
+
+Follow the [Python setup guide](/python/) to install a released pack or work from
+the source checkout. The [catalog](/tasks/) links to both implementations and
+labels packages awaiting PyPI publication.
 
 ## Current scope
 
-TypeScript only, one workflow service, no Python packs. The packs are vendor-first, with
-a short list of capability packs for genuine commodities like `tasks-llm` and
-`tasks-http`. Cron, HTTP, and webhook triggers live in a separate `@render-lab/triggers`
-service, because Render Workflows has no built-in scheduler or HTTP entry point.
+Compose packs within one workflow service. Most packs cover one vendor;
+capability packs such as `tasks-llm` and `tasks-http` cover interchangeable providers
+or protocols. Four supporting packages supply shared mechanisms, media contracts,
+triggers, and test utilities without registering tasks.
+
+HTTP and webhook handlers run in a separate trigger service. Cron jobs can dispatch
+scheduled runs. Render Workflows currently accepts outbound connections from tasks
+but does not expose a task HTTP listener, provide native schedules, or support
+workflow services in Blueprints. See the
+[platform limitations](https://render.com/docs/workflows#what-are-the-known-limitations-of-render-workflows)
+for current restrictions.
 
 ## Verification
 
-Three levels of evidence, and a task can have the first two while still being unproven:
+Unit and contract tests use fakes and need no vendor credentials. They check the
+code's behavior against those fakes and, in the Python repo, captured TypeScript
+fixtures. Live tests check real credentials, API behavior, and deployed execution.
+Passing the first kind does not establish the second.
 
-1. A hermetic unit test passes against an injected fake. All 1,760 tests run without
-   secrets or network access.
-2. A `RUN_LIVE`-gated live test exists.
-3. Someone watched the task work against the real service.
+Each repo keeps its own record of observed live results:
 
-Only the third counts. The
-[verification tracker](https://github.com/render-lab/render-tasks/blob/main/docs/verification-tracker.md)
-records which tasks have reached it, and most have not.
+- [TypeScript verification tracker](https://github.com/render-lab/render-tasks/blob/main/docs/verification-tracker.md)
+- [Python verification tracker](https://github.com/render-lab/render-tasks-python/blob/main/docs/verification-tracker.md)
 
-## Known limitations
-
-- Workflows and its SDK can break compatibility during beta. The packs pin
-  `@renderinc/sdk@1.0.0` exactly.
-- You cannot create or manage a Workflow service from a `render.yaml` Blueprint yet. The
-  trigger services can be, and are.
-- Nothing here carries a support or stability guarantee.
+Many packs still need live testing. Missing vendor credentials and the checks they
+block are tracked in the
+[TypeScript issues](https://github.com/render-lab/render-tasks/issues) and
+[Python issues](https://github.com/render-lab/render-tasks-python/issues).
+Packages are published for testing and carry no support or stability guarantee.

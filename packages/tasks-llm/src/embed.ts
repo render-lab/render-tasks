@@ -30,5 +30,5 @@ export async function embedImpl(
   return { embeddings: res.embeddings, model: res.model, usage };
 }
 
-/** Retry-tuned batch embeddings (one vector per input text, in input order). */
+/** Embed a batch of texts, returning one vector per text in input order. */
 export const embed = task({ name: "llm.embed", retry: LLM_RETRY }, embedImpl);
