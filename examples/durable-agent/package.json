@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: durable ReAct agent composing tasks-agent, tasks-llm, tasks-notion, and tasks-http.",
+  "description": "A ReAct agent that survives a crash mid-loop and resumes from its last durable step.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: Shopify order ops composing @render-lab/tasks-shopify + tasks-resend + tasks-slack.",
+  "description": "Load a Shopify order, fulfill it, email the customer, and notify the team.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

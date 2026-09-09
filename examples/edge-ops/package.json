@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: edge release ops composing @render-lab/tasks-cloudflare + tasks-slack — purge the CDN, ensure DNS, record a Workers KV deploy marker, then notify Slack.",
+  "description": "Roll a release to the edge: purge the CDN, check DNS, stamp a Workers KV marker, then post one digest.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

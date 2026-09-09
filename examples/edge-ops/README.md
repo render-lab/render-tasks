@@ -12,7 +12,7 @@ edge.deploy(input)
   └─ slack.postMessage          chained run — post the digest to Slack
 ```
 
-The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — the composition is a purge, a list-then-upsert for DNS, a KV put/get round-trip, and one digest. Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — the composition is a purge, a list-then-upsert for DNS, a KV put/get round-trip, and one digest. Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 **Reuse, proven.** `@render-lab/tasks-cloudflare` and `@render-lab/tasks-slack` are imported and used here **unchanged** — no Cloudflare or Slack glue lives in this example. That is the point of the stdlib: assemble, don't rewrite.
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: Figma design review composing @render-lab/tasks-figma + tasks-llm + tasks-slack.",
+  "description": "Turn a Figma file and its open comments into a critique, posted back to Figma and Slack.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

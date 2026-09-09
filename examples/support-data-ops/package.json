@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow that syncs Zendesk support data through LLM classification into Salesforce, Snowflake, and Twilio.",
+  "description": "Page through Zendesk tickets, classify each one, and reconcile them into Salesforce, Snowflake, and an SMS alert.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

@@ -27,6 +27,8 @@ import {
 } from "@render-lab/tasks-launchdarkly";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -74,7 +76,7 @@ The four flag mutation tasks (`setFlagEnabled`, `setFlagRollout`, `addFlagTarget
 Open an approval request, wait for a human to approve it, then apply it:
 
 ```ts
-const request = await createApprovalRequest({
+const request = await ctx.run(createApprovalRequest, {
   projectKey: "default",
   flagKey: "release-x",
   environmentKey: "production",
@@ -92,15 +94,15 @@ const request = await createApprovalRequest({
 });
 
 // Durable wait: polls every 15s for up to 24h, resuming across restarts.
-await awaitApproval({ approvalRequestId: request.id });
+await ctx.run(awaitApproval, { approvalRequestId: request.id });
 
-const applied = await applyApprovalRequest({ approvalRequestId: request.id });
+const applied = await ctx.run(applyApprovalRequest, { approvalRequestId: request.id });
 ```
 
 Schedule a change for a future time instead of applying it now:
 
 ```ts
-await scheduleFlagChange({
+await ctx.run(scheduleFlagChange, {
   projectKey: "default",
   flagKey: "release-x",
   environmentKey: "production",

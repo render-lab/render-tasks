@@ -369,23 +369,33 @@ export const structured: StructuredFn = async (req) => {
   if (req.system) messages.push({ role: "system", content: req.system });
   for (const m of req.messages) messages.push({ role: m.role, content: m.content });
 
-  const resp = await client.chat.completions
-    .stream({
-      model,
-      ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
-      // Required, or a streaming response carries no usage at all and every
-      // OpenAI-path call reports zero tokens to the cost ledger.
-      stream_options: { include_usage: true },
-      messages,
-      tools: [
-        {
-          type: "function",
-          function: { name: toolName, description: toolDescription, parameters: req.schema },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: toolName } },
-    })
-    .finalChatCompletion();
+  // Not streamed, unlike `chat` above.
+  //
+  // Gemini's OpenAI-compatible endpoint emits the tool-call delta but reports
+  // finish_reason "stop" rather than "tool_calls", and the SDK's stream
+  // aggregator drops the accumulated call when the reason does not match. The
+  // same request non-streaming returns it correctly:
+  //
+  //   non-streaming  tool_calls: 1  finish: tool_calls
+  //   streaming      tool_calls: 0  finish: stop
+  //   raw stream     1 chunk carries a tool_call delta, finish: stop
+  //
+  // Streaming exists in `chat` because a long generation can outlive an HTTP
+  // timeout. That does not apply here: a forced tool call returns one JSON
+  // object bounded by the schema, so blocking is both safe and the only form
+  // every OpenAI-compatible server agrees on.
+  const resp = await client.chat.completions.create({
+    model,
+    ...(baseURL ? { max_tokens: maxTokens } : { max_completion_tokens: maxTokens }),
+    messages,
+    tools: [
+      {
+        type: "function",
+        function: { name: toolName, description: toolDescription, parameters: req.schema },
+      },
+    ],
+    tool_choice: { type: "function", function: { name: toolName } },
+  });
   const raw = resp.choices[0]?.message?.tool_calls?.[0];
   const args = raw && "function" in raw ? raw.function.arguments : undefined;
   if (!args) {

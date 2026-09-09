@@ -1,5 +1,10 @@
 # Verification Tracker
 
+Open work: [live-testing backlog](https://github.com/render-lab/render-tasks/issues/26) contains per-task checklists, missing
+accounts/credentials, test resources, and completion criteria. See also the
+[sister-repo backlog](https://github.com/render-lab/render-tasks-python/issues/1). Jira and Cloudflare live checks are deferred
+until test accounts are available; no account setup is required now.
+
 Tracks how far each task has been *proven to work*, beyond the code compiling.
 
 Three independent levels — a task can have the first two and still not be trusted
@@ -17,9 +22,9 @@ until the third:
 
 ## Summary
 
-- **E2E verified: 9 / 86 tasks** — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
-- Unit (Tier 1): 86 / 86.
-- Live tests written but unrun: the `*.live.test.ts` in dunning, error-to-linear, approval-gate, durable-agent, incident-response, support-to-crm, meeting-prep, order-ops, **batch-pipeline, merge-train, design-review, edge-ops**.
+- **E2E verified: 9 tasks**, out of 518 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
+- Unit (Tier 1): every task, via 1,760 hermetic tests.
+- Live tests written but unrun: every example except `issue-triage` and `deep-research` ships a `RUN_LIVE`-gated `*.live.test.ts` (19 of 21), and none of them has been run against real credentials.
 
 > **New E2E coverage paths (pending a live run).** Four new examples now exercise the
 > previously-uncovered packs — every pack has an example: `batch-pipeline`
@@ -29,9 +34,10 @@ until the third:
 > (**tasks-cloudflare**, slack). Each ships a `RUN_LIVE`-gated live test; tick the E2E
 > boxes for their tasks once run against real creds.
 >
-> Note: this table still lists the original ~86-task surface. The ~85 tasks added in the
-> pack-completion waves (and the 8 webhook adapters) are unit-tested + dev-server-registered
-> but not yet enumerated here — a separate tracker-reconciliation pass.
+> Note: this table still lists the original ~86-task surface. The rest of the 518 shipped
+> tasks (and the webhook adapters) are unit-tested and dev-server-registered but not
+> enumerated here yet — that is a separate tracker-reconciliation pass. Nothing outside
+> this table has been E2E verified either way.
 
 Everything not ticked in **E2E** below is "compiles + unit-tested, not yet run for real."
 

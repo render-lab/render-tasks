@@ -9,7 +9,7 @@ For package implementation requirements, see
 
 ## Prerequisites
 
-Before publishing, confirm the following:
+Before publishing, confirm:
 
 - The package exists under `packages/` and is not marked `private`.
 - The package name uses the `@render-lab` scope.
@@ -156,8 +156,8 @@ pnpm --workspace-concurrency=1 --filter './packages/*' -r exec sh -c '
 '
 ```
 
-The workspace concurrency limit processes packages serially and prevents
-overlapping authentication or two-factor authentication prompts.
+The concurrency limit runs the packages one at a time, so npm's login and two-factor
+prompts never overlap.
 
 ## Running the workflow from the GitHub CLI
 

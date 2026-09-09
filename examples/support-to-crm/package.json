@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: Intercom support conversation to CRM sync composing @render-lab/tasks-intercom + tasks-llm + tasks-hubspot + tasks-slack.",
+  "description": "Turn an Intercom support conversation into a CRM activity log and a Slack notification.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

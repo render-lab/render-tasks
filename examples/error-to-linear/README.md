@@ -9,7 +9,7 @@ errorToLinear.run(input)
   └─ slack.postMessage    chained run — alert Slack with a link to the issue
 ```
 
-The whole workflow lives in one small file, [`src/triage.ts`](src/triage.ts) — the composition is three `await`s plus title/description shaping. Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/triage.ts`](src/triage.ts) — the composition is three `await`s plus title/description shaping. Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 **Reuse, proven.** `@render-lab/tasks-llm` is imported and used here **unchanged** — this is its third composed use (after `issue-triage` and `deep-research`). No LLM glue lives in this example: `llm.classify` is called with a category taxonomy and returns clean labels. That is the point of the stdlib — assemble, don't rewrite.
 

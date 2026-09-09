@@ -11,7 +11,7 @@ meetingPrep.run(input)
   └─ gcal.createEvent    chained run — create the event with the brief + Drive link
 ```
 
-The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — a search, a summarize, an upload, and one event whose description links the brief. Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — a search, a summarize, an upload, and one event whose description links the brief. Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 **Reuse, proven.** `@render-lab/tasks-llm` is imported and used here **unchanged** — `llm.summarize` turns the email snippets into a brief. No LLM glue lives in this example. That is the point of the stdlib: assemble, don't rewrite.
 

@@ -25,6 +25,8 @@ import {
 } from "@render-lab/tasks-browserbase";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry |
@@ -53,15 +55,15 @@ import {
 `createSession` requires a caller `idempotencyKey`. The key is stored in the reserved `_render_tasks_idempotency_key` user-metadata field (the port overwrites any caller attempt to set it). Before creating, the task queries for an existing session with that key and returns it with `created: false` — **even if it is `COMPLETED`, `ERROR`, or `TIMED_OUT`** — so a retried create never starts a second paid session. A fresh key returns `created: true`.
 
 ```ts
-const ctx = await createContext({});
+const browserContext = await ctx.run(createContext, {});
 
-const session = await createSession({
+const session = await ctx.run(createSession, {
   idempotencyKey: `crawl:${jobId}`,
-  contextId: ctx.contextId,
+  contextId: browserContext.contextId,
   keepAlive: true, // let each task reconnect to the same session
 });
 
-await runActions({
+await ctx.run(runActions, {
   sessionId: session.sessionId,
   actions: [
     { type: "goto", url: "https://example.com" },
@@ -72,15 +74,14 @@ await runActions({
   ],
 });
 
-const shot = await captureScreenshot({
+const shot = await ctx.run(captureScreenshot, {
   sessionId: session.sessionId,
   fullPage: true,
   maxBytes: 524_288,
 });
 
-// Session and context IDs are the only handles that cross task boundaries.
-await closeSession({ sessionId: session.sessionId }); // sends REQUEST_RELEASE
-await deleteContext({ contextId: ctx.contextId });
+await ctx.run(closeSession, { sessionId: session.sessionId }); // sends REQUEST_RELEASE
+await ctx.run(deleteContext, { contextId: browserContext.contextId });
 ```
 
 Session and context IDs are the only handles that cross a task boundary. No `connectUrl`, debug URL, Playwright object, `Buffer`, stream, or `Date` is ever returned — only JSON-serializable DTOs (ADR-0003).

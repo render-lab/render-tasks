@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: error triage composing @render-lab/tasks-llm + tasks-linear + tasks-slack.",
+  "description": "Classify a raw error, file it as a Linear issue with priority routed by category, and alert Slack.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

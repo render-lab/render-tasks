@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: retrieve RAG context, generate an answer, log evaluation results, and enforce Braintrust and LangSmith release gates.",
+  "description": "Retrieve context, generate an answer, log it to two eval platforms, and refuse to release unless both gates pass.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

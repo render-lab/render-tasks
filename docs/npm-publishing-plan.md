@@ -1,5 +1,11 @@
 # npm Package Publishing Implementation Plan
 
+> **Superseded.** This plan describes a Changesets-based release flow that was not the one
+> built. There is no `.changeset/` directory; releases run through
+> `.github/workflows/publish.yml` and `scripts/publish-all.mjs` with npm Trusted
+> Publishing. Read [Publishing Packages](publishing-packages.md) for how releases actually
+> work. This file is kept as the record of the plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use
 > `superpowers:subagent-driven-development` (recommended) or
 > `superpowers:executing-plans` to implement this plan task by task. Steps use

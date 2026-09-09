@@ -3,26 +3,33 @@ title: Contributing
 description: Add a task or task pack without breaking retries or registration.
 ---
 
-Start with an existing package that resembles the integration you are adding.
-Use one task per file, and keep vendor SDK objects behind the implementation
-boundary.
+Copy the pack that most resembles what you are adding: `tasks-slack` for a `fetch`-based
+vendor, `tasks-github` for an SDK-backed one, `tasks-llm` for one of the few approved
+capability packs. One task per file, and vendor SDK objects stay behind the
+implementation boundary.
 
-## Before writing code
+## Decide the shape first
 
-Follow these steps before you implement a task:
+Default to one pack per product. Capability packs, where several drivers sit behind one
+surface, are a closed list of commodities. The tell: do people *choose* this tool for
+what makes it different, or *swap* it for an equivalent?
 
-1. Choose a vendor pack unless the capability is an established commodity.
-2. Pick one package namespace.
-3. Define JSON-serializable input and output types.
-4. Identify retryable vendor failures.
-5. Document the required environment variables.
+Then settle four things before writing a task:
+
+1. The package namespace, one per pack.
+2. JSON-serializable input and output types.
+3. Which vendor failures are worth retrying, and which are permanent.
+4. The environment variables, and what happens when they are missing.
 
 ## Required exports
 
-Each operation exports a wrapped task and its raw implementation:
+Each operation exports a wrapped task and the raw implementation behind it. The
+implementation takes the run context first, then the input, then injected dependencies
+that default to the real ones:
 
 ```ts
 export async function createThingImpl(
+  ctx: TaskContext,
   input: CreateThingInput,
   deps: ThingDeps = defaultDeps,
 ): Promise<CreateThingResult> {
@@ -35,15 +42,19 @@ export const createThing = task(
 );
 ```
 
+A leaf task ignores `ctx`, but it stays in the signature: it is how the implementation
+would dispatch a chained run if it ever needed one.
+
 ## Before opening a pull request
 
-Complete this checklist:
-
-1. Export every new task from the package index.
-2. Add hermetic tests with injected fakes.
-3. Document installation, tasks, environment variables, and retry behavior.
+1. Export every new task from the package index. An unexported task never registers.
+2. Add hermetic tests that inject fakes at the vendor port.
+3. Document the install step, the task table, the environment contract, and the retry
+   behavior in the package README.
 4. Run `pnpm -r build && pnpm -r test`.
-5. Update the verification tracker only after observing a real service call.
+5. Update the verification tracker only after you have watched the task work against the
+   real service. A passing unit test is not verification.
 
 Read [Build a Task Pack](https://github.com/render-lab/render-tasks/blob/main/docs/build-a-task-pack.md)
-for the complete workflow and checklist.
+for the full walkthrough, including webhook adapters and the gotchas that break
+registration.

@@ -3,45 +3,54 @@ title: Design Principles
 description: The rules that keep Render task packs composable and replaceable.
 ---
 
-Render task packs follow one contract. These rules protect task registration
-and upgrades across independently installed packs.
+Every task pack follows one contract. These seven rules are what let packs written at
+different times, by different people, register into the same workflow service and stay
+upgradable.
 
 ## Share one task registry
 
-Every task pack declares `@renderinc/sdk` as an exact peer dependency. A second
-physical SDK copy creates a second task registry and prevents tasks from
-registering with the workflow service.
+Every pack declares `@renderinc/sdk` as an exact peer dependency. Vendor SDKs stay
+regular dependencies, encapsulated inside the task functions. A second physical copy of
+the Render SDK creates a second registry, and tasks in the wrong one fail silently:
+they never appear in `render workflows tasks list`.
 
 ## Use namespaced task names
 
-Task names use `namespace.taskName`, such as `github.listNewIssues`. Names are
-global within a workflow service.
+Task names read `namespace.taskName`, such as `github.listNewIssues`. One namespace per
+pack. Names are global strings within a workflow service, so re-registering under an
+existing pack name is a collision. When you extend or eject a task, rename it.
 
 ## Keep boundaries serializable
 
-Only JSON-serializable data crosses a task boundary. Packs map vendor SDK objects
-to plain input and output objects.
+Only JSON-serializable data crosses a task boundary, in and out. Packs map vendor
+objects to plain DTOs in the implementation, so a `Stripe.Invoice` or an Octokit
+response never reaches your workflow. Media travels as a URL or a signed upload
+destination, never as a `Buffer` or a stream.
 
 ## Export the task and its implementation
 
-Each operation exports the wrapped task and a raw `*Impl` function. You
-can wrap the task, register the implementation under your own name and retry
-policy, or copy the source into your workflow.
+Each operation exports the wrapped task and the raw `*Impl` behind it. That gives you
+three ways to change behavior: chain the task from your own and add logic around it,
+register the implementation under your own name and retry policy, or copy the file into
+your repo and own it.
 
 ## Put retries at the task boundary
 
-Each pack ships vendor-appropriate retry behavior. Vendor SDK retries stay
-disabled, so one task attempt corresponds to one observable vendor attempt.
+Each pack ships retry settings tuned to its vendor, and turns the vendor SDK's own
+retries off. One durable attempt then equals one vendor attempt, so the dashboard run
+count is the truth about how many times you hit the API.
 
 ## Read credentials at first use
 
-Task packs document their environment variables and read credentials lazily.
-Importing one operation must not require secrets for unrelated operations.
+Packs read credentials lazily, never at import. Installing a pack for one task must not
+demand another task's secret: `tasks-github` reads public repositories unauthenticated,
+`tasks-slack` logs to the console when its webhook is unset, and a missing key surfaces
+at the call that needs it.
 
 ## Keep tests hermetic by default
 
-Unit tests inject fakes at vendor boundaries. Live tests require `RUN_LIVE=1`
-and explicit credentials, and they never gate the default test suite.
+Unit tests inject fakes at the vendor port, so the default suite needs no secrets and no
+network. Tests that hit a real vendor are guarded by `RUN_LIVE=1` and never gate the
+default run.
 
-Read the [architectural decisions](/decisions/) for the rationale behind each
-rule.
+Read the [architectural decisions](/decisions/) for the reasoning behind each rule.

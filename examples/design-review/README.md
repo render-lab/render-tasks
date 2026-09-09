@@ -14,7 +14,7 @@ design.review(input)
   └─ slack.postMessage    chained run — post the digest to Slack
 ```
 
-The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — a five-way fan-out over the file's structure, one `llm.complete` critique, an optional write-back, and one Slack digest. Every `await` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
+The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts) — a five-way fan-out over the file's structure, one `llm.complete` critique, an optional write-back, and one Slack digest. Every `ctx.run` on a package task is a durable run on its own instance with that package's retry policy, visible in the dashboard.
 
 **Reuse, proven.** `@render-lab/tasks-llm` is imported and used here **unchanged** — `llm.complete` is handed a design-review system prompt over a compact text context and returns a critique. No LLM glue lives in this example. That is the point of the stdlib: assemble, don't rewrite.
 

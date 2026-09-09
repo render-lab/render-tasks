@@ -1,10 +1,20 @@
 # Task Surface Roadmap
 
-Most packs shipped with a thin 3–5 task surface — enough to prove the contract and anchor
+Most packs started with a thin 3–5 task surface — enough to prove the contract and anchor
 a demo, not enough to be a package a dev reaches for by default. This doc defines the
 **target surface** for each package: the full set of tasks it should expose to feel
 complete for the common workflows (roughly 8–14 tasks each — full CRUD + list/search + the
 key vendor actions), without mirroring the entire vendor SDK.
+
+Nearly all of it is now built, and 18 packs added in the later expansion waves
+(`tasks-exa`, `tasks-firecrawl`, `tasks-browserbase`, `tasks-e2b`, `tasks-elevenlabs`,
+`tasks-replicate`, `tasks-pinecone`, `tasks-braintrust`, `tasks-langsmith`,
+`tasks-posthog`, `tasks-datadog`, `tasks-launchdarkly`, `tasks-workos`, `tasks-zendesk`,
+`tasks-snowflake`, `tasks-salesforce`, `tasks-twilio`, `tasks-cloudinary`) shipped with
+their surface designed up front and were never enumerated below. **The generated catalog
+on the website is the complete, current list** — it reads the task names straight out of
+the source. Read this doc for the argument about what each pack should cover; read the
+catalog for what exists.
 
 **Shape follows [ADR-0013](adr/0013-vendor-first-package-shape.md): vendor-first.** The
 default is a **vendor (brand) pack — one pack per product**, full-fidelity to that product's
@@ -391,14 +401,13 @@ don't hot-swap them), so each is a vendor pack — no generic `tasks-cms` capabi
 
 ---
 
-## Candidate vendor packs *(not yet built — vendor-first expansion)*
+## Candidate vendor packs *(not yet built)*
 
-Under ADR-0013 the differentiated / agentic tools are their own vendor packs, not drivers.
-Prioritized in [`catalog.md`](../catalog.md); highlights: `tasks-firecrawl`,
-`tasks-browserbase` (JS-render / managed crawl / screenshot — the surface pulled out of
-`tasks-scrape`), `tasks-exa` / `tasks-tavily` (search), `tasks-e2b` (code sandbox),
-`tasks-elevenlabs` / `tasks-deepgram` (voice), `tasks-pinecone` (managed vectors; pgvector
-lives in `tasks-render-postgres`).
+Under ADR-0013 the differentiated and agentic tools are their own vendor packs, not
+drivers. Most of that wave has shipped. Still unbuilt, prioritized in
+[`catalog.md`](../catalog.md): `tasks-tavily` (search), `tasks-deepgram` (STT),
+`tasks-fal` / `tasks-stability` (image generation), `tasks-qdrant` (self-hosted vectors),
+`tasks-llamaindex`, `tasks-textract` (OCR), and `tasks-clay` (enrichment).
 
 ---
 

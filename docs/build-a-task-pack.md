@@ -1,50 +1,50 @@
 # Build a Task Pack
 
-Use this guide to add a task pack to this monorepo. A task pack wraps a vendor or
-capability API in namespaced, durable tasks for Render Workflows.
+A task pack wraps a vendor or capability API in namespaced, durable tasks for Render
+Workflows. This guide is for packs contributed inside this monorepo, and it puts the
+[package contract](../AGENTS.md#the-package-contract-hard-rules) in implementation
+order. Read the contract first: it and the [architecture decisions](adr/README.md) are
+the source of truth, and this guide is only their running order.
 
-Before you begin, read the [package contract](../AGENTS.md#the-package-contract-hard-rules).
-This guide puts those rules in implementation order. The contract and
-[architecture decisions](adr/README.md) remain the source of truth.
-
-This guide covers packs contributed inside this repository. When a pack is ready
-for release, follow [Publishing Packages](publishing-packages.md) to bootstrap its
-npm package and configure Trusted Publishing.
+When the pack is ready for release, [Publishing Packages](publishing-packages.md) covers
+the npm side.
 
 ## Choose the pack shape
 
-Default to one vendor per pack. Capability packs are limited to the exceptions
-listed in `AGENTS.md`: `tasks-llm`, `tasks-embed`, `tasks-storage`,
+Default to one pack per product. Capability packs, where several drivers sit behind one
+surface, are a closed list of commodities: `tasks-llm`, `tasks-embed`, `tasks-storage`,
 `tasks-http`, `tasks-scrape`, and orchestration primitives such as `tasks-agent`.
-Render primitives belong in first-party packs. This repository currently includes
-`tasks-render-postgres` and `tasks-render-kv`; the architecture also calls for a
-future `tasks-render` control-plane pack.
+Render's own primitives get first-party packs, which is what `tasks-render-postgres`,
+`tasks-render-kv`, and `tasks-render` are.
 
-Read these ADRs before you pick a shape:
+The tell: do people *choose* this tool for what makes it different, or *swap* it for an
+equivalent? Choosing means a vendor pack. Three ADRs settle the edge cases:
 
 - [ADR-0013: vendor-first package shape](adr/0013-vendor-first-package-shape.md)
 - [ADR-0015: Render first-party primitive packs](adr/0015-render-first-party-primitive-packs.md)
 - [ADR-0016: transactional communications are vendor-first](adr/0016-transactional-comms-vendor-first.md)
 
-Then confirm the current target surface in:
+Then check what the pack is expected to cover in [`catalog.md`](../catalog.md) and
+[`docs/task-surface-roadmap.md`](task-surface-roadmap.md). Ship a focused surface that
+solves a real workflow need. Mirroring an entire vendor SDK in one pass is how a pack
+becomes unmaintainable.
 
-- [`catalog.md`](../catalog.md)
-- [`docs/task-surface-roadmap.md`](task-surface-roadmap.md)
+## Name the package and the namespace
 
-Choose a focused initial surface that solves a real workflow need. Do not mirror
-an entire vendor SDK in one pass.
-
-## Select the package name and namespace
-
-1. Name the package `@render-lab/tasks-<vendor>`.
-2. Use one namespace per package, such as `github.*` or `stripe.*`.
-3. Keep task names globally unique in a workflow service.
-4. If you extend existing behavior, register under your own namespace instead of
-   reusing an existing package task name.
+The package is `@render-lab/tasks-<vendor>` and it owns exactly one namespace, such as
+`github.*` or `stripe.*`. Task names are global strings inside a workflow service, so
+registering `github.openPR` twice is a collision that silently changes behavior for
+every caller. If you extend an existing task, register the new one under your own
+namespace.
 
 ## Scaffold the package
 
-Start from an existing package and keep the same repository conventions:
+Copy the pack closest to what you are building and keep its layout:
+
+- `tasks-slack` — a `fetch`-based vendor pack
+- `tasks-github` or `tasks-linear` — an SDK-backed vendor pack
+- `tasks-render-postgres` — a first-party Render primitive
+- `tasks-llm` — only if you are building one of the approved capability packs
 
 ```text
 packages/tasks-<vendor>/
@@ -61,22 +61,16 @@ packages/tasks-<vendor>/
     tasks.test.ts
 ```
 
-Use these references when choosing your starting point:
+`pnpm-workspace.yaml` already covers `packages/*`, so run `pnpm install` after adding
+the directory and leave the workspace file alone.
 
-- `tasks-slack` for a fetch-based vendor pack
-- `tasks-github` or `tasks-linear` for an SDK-backed vendor pack
-- `tasks-llm` only for an approved capability pack
-- `tasks-render-postgres` for a first-party Render primitive
-
-`pnpm-workspace.yaml` already includes `packages/*`. Run `pnpm install` after
-you add the package, and do not edit the workspace file for this step.
-
-Use a minimal `package.json` like this:
+A minimal `package.json`:
 
 ```json
 {
   "name": "@render-lab/tasks-<vendor>",
   "version": "0.1.0",
+  "description": "Durable <Vendor> tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -90,37 +84,41 @@ Use a minimal `package.json` like this:
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:live": "vitest run"
   },
   "peerDependencies": {
     "@renderinc/sdk": "1.0.0"
   },
   "devDependencies": {
     "@renderinc/sdk": "1.0.0",
-    "@types/node": "^24.0.0",
-    "typescript": "^6.0.0",
-    "vitest": "^4.1.0"
+    "@render-lab/test-utils": "workspace:*",
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
   }
 }
 ```
 
-Add `@render-lab/tasks-core` and vendor SDK dependencies as regular
-dependencies only when the package uses them.
+Copy the tool versions from a pack that was added recently rather than from this
+snippet, which will drift. Add `@render-lab/tasks-core` and the vendor SDK as regular
+dependencies only if the pack actually uses them.
 
 ## Implement a task
 
-For each task, follow this sequence:
+Per task, in this order:
 
 1. Define JSON-serializable input and output DTOs in `types.ts`.
 2. Define an injected vendor port and `defaultDeps` in `client.ts`.
-3. Read credentials lazily at first use.
-4. Disable vendor SDK retries.
-5. Add vendor-appropriate durable retry policies in `retry.ts`.
-6. Implement `<taskName>Impl(ctx, input, deps = defaultDeps)`. The context comes first (SDK 1.0); a leaf task ignores it.
-7. Wrap the implementation with `task({ name: "namespace.taskName", retry }, taskNameImpl)`.
+3. Read credentials lazily, on the first call that needs them.
+4. Turn the vendor SDK's own retries off.
+5. Add a vendor-appropriate retry policy in `retry.ts`.
+6. Implement `<taskName>Impl(ctx, input, deps = defaultDeps)`. The context comes first
+   (SDK 1.0); a leaf task ignores it but still declares it.
+7. Wrap the impl: `task({ name: "namespace.taskName", retry }, taskNameImpl)`.
 8. Export both symbols from `src/index.ts`.
 
-Define the retry policy in `retry.ts`:
+The retry policy:
 
 ```ts
 import type { Retry } from "@renderinc/sdk/workflows";
@@ -132,7 +130,7 @@ export const ACME_RETRY: Retry = {
 };
 ```
 
-Then implement the task in its own file:
+The task, in its own file:
 
 ```ts
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
@@ -156,33 +154,28 @@ export const createThing = task(
 
 ## Add tests and documentation
 
-Require both tiers of testing and package docs:
-
-- Keep `*.test.ts` hermetic by injecting fakes at the port boundary.
-- Do not require secrets or network access for `pnpm -r test`.
-- Add `*.live.test.ts` only as opt-in tests, guarded by
+- Keep `*.test.ts` hermetic by injecting fakes at the port boundary. If a change makes
+  the default suite want a key or a socket, inject a fake instead.
+- Add `*.live.test.ts` as opt-in only, guarded by
   `describe.skipIf(!process.env.RUN_LIVE)`.
-- Put composition tests in the example package that composes multiple packs.
-- Document install steps, a task table, the environment contract, and extension
-  or testing notes in the package `README.md`.
-- Add or update an example workflow when it demonstrates useful cross-pack
-  composition.
+- Put cross-pack composition tests in the example package that composes them.
+- Document the install step, a task table, the environment contract, and extension or
+  testing notes in the package `README.md`.
+- Add or update an example workflow when the pack makes a genuinely new composition
+  possible.
 
-Live tests do not count as E2E verification by themselves. Mark a task as E2E
-only after a real vendor call succeeds and you update
-[`docs/verification-tracker.md`](verification-tracker.md).
+A live test that exists is not evidence. Mark a task E2E in
+[`docs/verification-tracker.md`](verification-tracker.md) only after a real vendor call
+has succeeded and you watched it happen.
 
 ## Add a webhook adapter
 
-For webhook-capable vendors, webhook support is expected. If you omit it
-because the vendor has no usable webhook surface for this monorepo, explain the
-exception in the PR.
+Webhook support is expected for any vendor that offers it. If you skip it because the
+vendor has no usable webhook surface, say so in the PR.
 
-Build the adapter in `src/webhooks/index.ts` and add a `./webhooks` export map
-entry in `package.json`. Use an optional peer dependency on
-`@render-lab/triggers`, and include it as a development dependency for local
-typechecking and tests. Mark the peer as optional with
-`peerDependenciesMeta`:
+The adapter lives in `src/webhooks/index.ts` behind a `./webhooks` export map entry.
+`@render-lab/triggers` is an *optional* peer dependency, plus a dev dependency for local
+typechecking and tests:
 
 ```json
 {
@@ -200,42 +193,34 @@ typechecking and tests. Mark the peer as optional with
 }
 ```
 
-A webhook adapter should:
+The adapter verifies signatures against the raw request body, compares in constant time
+when the vendor's scheme allows it, maps a verified event to `{ task, args }` or `null`,
+and leaves event-to-workflow routing to the consuming trigger service because task names
+are workflow-specific. Test both the signature check and the event mapping hermetically.
 
-- verify signatures against the raw request body
-- use constant-time comparison when the vendor signature scheme supports it
-- map verified events to `{ task, args }` or `null`
-- leave event-to-workflow routing to the consuming trigger service
-- include hermetic signature and event-mapping tests
+The webhook subpath must not import the package root, call `task()`, construct a vendor
+client, or read a credential at import time.
 
-The webhook subpath must not import the package root, call `task()`, initialize
-a vendor client, or read credentials at import time.
-
-Keep process boundaries clear:
-
-- Trigger layer adapter (`WebhookAdapter` in `@render-lab/triggers`): verifies
-  inbound vendor webhooks and maps events to workflow task dispatches.
-- Workflow task (`http.webhookVerify`): verifies webhook signatures inside
-  workflow logic when that flow is intentionally task-driven.
-
-Do not move trigger-layer verification into workflow code by default.
+Two verification points exist, and they are not interchangeable. The trigger-layer
+adapter (`WebhookAdapter` in `@render-lab/triggers`) verifies inbound vendor webhooks at
+the edge and dispatches a task. `http.webhookVerify` verifies a signature inside
+workflow logic, for flows that are deliberately task-driven. Edge verification is the
+default; don't move it into workflow code without a reason.
 
 ## Common gotchas
 
-- duplicate SDK copies from adding `@renderinc/sdk` as a regular dependency or
-  using an unpinned SDK peer dependency
-- import-time credential reads that make unrelated imports fail
-- vendor objects crossing task boundaries instead of JSON DTOs
-- task-name collisions caused by reusing an existing namespace and task string
-- nested retries when vendor SDK retries stay enabled
-- missing root exports in `src/index.ts`
-- package-root imports from webhook subpaths
-- webhook signature checks that use parsed bodies instead of raw request bodies
-- default test paths that require network access
+- a duplicate SDK copy, from adding `@renderinc/sdk` as a regular dependency or leaving
+  the peer range unpinned
+- import-time credential reads, which make an unrelated import fail
+- vendor objects crossing a task boundary instead of JSON DTOs
+- a task-name collision from reusing an existing namespace and task string
+- nested retries, because the vendor SDK's retries are still on
+- a task missing from `src/index.ts`, which means it never registers
+- a webhook subpath importing the package root
+- a signature check reading the parsed body instead of the raw one
+- a default test path that reaches the network
 
 ## Verify the pack
-
-Run:
 
 ```bash
 pnpm -C packages/tasks-<vendor> build
@@ -245,12 +230,11 @@ pnpm -r build
 pnpm -r test
 ```
 
-Before opening a PR, also:
+Then, before opening the PR:
 
-- update `catalog.md` and `docs/task-surface-roadmap.md` when the pack ships
-- add an ADR only when you make a new architectural decision or change a hard rule
-- update `docs/verification-tracker.md` only after a real vendor call succeeds
-- run a local Render Workflows task-registration check when practical, such as
-  `render workflows tasks list --local`
-- add the package to `.github/workflows/publish.yml` before its initial npm
-  publication
+- update `catalog.md` and `docs/task-surface-roadmap.md` to reflect what shipped
+- add an ADR only if you made a new architectural decision or changed a hard rule
+- update `docs/verification-tracker.md` only after a real vendor call succeeded
+- run `render workflows tasks list --local` against an example that imports the pack,
+  which is the cheapest proof that every task registered
+- add the package to `.github/workflows/publish.yml` before its first npm publication

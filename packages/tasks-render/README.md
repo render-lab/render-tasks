@@ -24,6 +24,8 @@ import {
 } from "@render-lab/tasks-render";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 | Task | Input | Output |
 | --- | --- | --- |
 | `render.getService` | `{ serviceId }` | `ServiceDTO` |
@@ -50,8 +52,8 @@ error a human should see). Splitting them keeps the non-idempotent trigger out o
 loop — the CI/CD "promote, then gate" shape, mirroring `github.mergeWhenGreen`.
 
 ```ts
-const { deployId } = await triggerDeploy({ serviceId });
-await awaitDeploy({ serviceId, deployId }); // throws until live / failed
+const { deployId } = await ctx.run(triggerDeploy, { serviceId });
+await ctx.run(awaitDeploy, { serviceId, deployId }); // throws until live / failed
 ```
 
 ### Provision + wait ready — idempotent by name
@@ -86,9 +88,9 @@ thread into every provision so the resources land inside the environment rather 
 in the workspace:
 
 ```ts
-const { project, environmentId } = await createProject({ name: "acme-pr-42" });
-await provisionService({ type: "web_service", name: "api-pr-42", environmentId, /* … */ });
-await provisionPostgres({ name: "orders-db-pr-42", environmentId });
+const { project, environmentId } = await ctx.run(createProject, { name: "acme-pr-42" });
+await ctx.run(provisionService, { type: "web_service", name: "api-pr-42", environmentId, /* … */ });
+await ctx.run(provisionPostgres, { name: "orders-db-pr-42", environmentId });
 ```
 
 `environmentId` is optional on `provisionService`, `provisionPostgres`, and `provisionKeyValue`;

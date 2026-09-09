@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: durable AI media pipeline composing tasks-replicate, tasks-cloudinary, and tasks-elevenlabs.",
+  "description": "Generate an image, store it, narrate it, and store the narration, with only bounded JSON crossing between packs.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

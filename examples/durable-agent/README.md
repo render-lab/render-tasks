@@ -5,12 +5,12 @@ It composes four packages and, crucially, **survives a crash mid-loop**:
 
 ```ts
 // tools.ts — each tool is a Render task (ADR-0012)
-registerAgentTool({ spec: fetchUrlSpec,     run: async ({ url })      => (await request({ url })).body.slice(0, 4000) }); // http.request
-registerAgentTool({ spec: recordFindingSpec, run: async ({ markdown }) => { await appendBlock({ pageId, markdown }); return "recorded"; } }); // notion.appendBlock
+registerAgentTool({ spec: fetchUrlSpec,     run: async (ctx, { url })      => (await ctx.run(request, { url })).body.slice(0, 4000) }); // http.request
+registerAgentTool({ spec: recordFindingSpec, run: async (ctx, { markdown }) => { await ctx.run(appendBlock, { pageId, markdown }); return "recorded"; } }); // notion.appendBlock
 
 // agent.ts — the workflow glue
-await upsertPage({ databaseId, title: `Agent: ${goal}`, markdown });  // notion.upsertPage (ensure a page)
-const result = await loop({ goal, toolNames: ["fetchUrl", "recordFinding"], maxSteps, model }); // agent.loop
+await ctx.run(upsertPage, { databaseId, title: `Agent: ${goal}`, markdown });  // notion.upsertPage (ensure a page)
+const result = await ctx.run(loop, { goal, toolNames: ["fetchUrl", "recordFinding"], maxSteps, model }); // agent.loop
 ```
 
 ## Why it matters — the moat

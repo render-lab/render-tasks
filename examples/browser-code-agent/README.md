@@ -17,7 +17,7 @@ browserCodeAgent.run(input)
 ```
 
 The whole workflow lives in one small file, [`src/pipeline.ts`](src/pipeline.ts).
-Every `await` on a package task is a durable run on its own instance with that
+Every `ctx.run` on a package task is a durable run on its own instance with that
 package's retry policy, visible in the dashboard.
 
 ## What crosses the boundary

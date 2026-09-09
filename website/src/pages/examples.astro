@@ -16,9 +16,10 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
 >
   <div class="not-prose">
   <p>
-    These repository examples combine task packs into complete workflows. Use
-    one as a starting point, then replace or extend individual tasks without
-    rewriting the orchestration.
+    Every example in the repository is a complete workflow you can read in one
+    sitting: what triggers it, which packs it composes, and where the durable
+    boundaries fall. Start from one and swap a pack without rewriting the
+    orchestration.
   </p>
   <div class="example-directory" data-example-directory>
     {examples.map((example) => <ExampleRow example={example} />)}

@@ -10,16 +10,19 @@ this file is the **what** and **how**.
 [Render Workflow](https://render.com/docs/workflows) can import and call, turning
 "write a workflow" into "assemble a workflow".
 
-This is the **proof-of-concept** for [`proposal.md`](proposal.md): official task packages a user installs, imports, and
-composes into a working durable workflow with far less code than starting from scratch.
-It is a POC — TypeScript only, single-service (see [ADR-0008](docs/adr/0008-poc-scope-task-packs-only.md)).
+> ⚠️ **Experimental.** This repo is a proof of concept for the idea in
+> [`proposal.md`](proposal.md): official task packages you install, import, and compose instead
+> of writing every integration by hand. The scope is deliberately narrow: TypeScript only,
+> single-service ([ADR-0008](docs/adr/0008-poc-scope-task-packs-only.md)). Packages are
+> published for testing, so names and shapes can change in any release.
 
 ## Repo map
 
-50 packages under `packages/`, grouped by the repo's own taxonomy
-([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)). The
-[task-surface roadmap](docs/task-surface-roadmap.md) is the living catalog — the per-package
-task lists live there and on the generated website, not here.
+51 packages under `packages/` (47 task packs plus four registration-free ones), grouped by
+the repo's own taxonomy ([ADR-0013](docs/adr/0013-vendor-first-package-shape.md)). The generated
+website catalog is the complete, current task list; the
+[task-surface roadmap](docs/task-surface-roadmap.md) carries the argument for what each pack
+should cover. Neither list belongs here.
 
 ```
 render-tasks/
@@ -35,10 +38,10 @@ render-tasks/
     # First-party Render packs (ADR-0015)
     tasks-render-postgres/  tasks-render-kv/  tasks-render/
 
-    # Vendor (brand) packs — one pack per product (~40), e.g.
+    # Vendor (brand) packs — one pack per product (40 of them), e.g.
     tasks-github/  tasks-slack/  tasks-notion/  tasks-stripe/  tasks-hubspot/
     tasks-salesforce/  tasks-linear/  tasks-twilio/  tasks-shopify/  …
-  examples/            # ~20 end-to-end workflow demos composing the packs,
+  examples/            # 21 end-to-end workflow demos composing the packs,
                        # e.g. issue-triage, deep-research, incident-response, dunning
   website/             # Astro + Starlight project site and generated task reference
   docs/adr/            # architecture decision records — the "why"
@@ -46,9 +49,9 @@ render-tasks/
 
 Each package is a pnpm workspace with the same shape: `src/` (one task per file),
 `test/`, a `README.md`, a `package.json`, and a `tsconfig.json`. **`tasks-core`,
-`media-contract`, and `triggers` are the exceptions** — registration-free client/contract/
-utility packages that don't define tasks, so the task-package rules below don't apply to
-them. `triggers` dispatches to workflows via the Render SDK
+`media-contract`, `test-utils`, and `triggers` are the exceptions** — registration-free
+client, contract, and utility packages that define no tasks, so the task-package rules
+below don't apply to them. `triggers` dispatches to workflows via the Render SDK
 ([ADR-0009](docs/adr/0009-trigger-layer.md)); `tasks-core` is shared mechanism (HTTP client,
 poll-by-throwing helpers, `isRetryable`) that task packages import as a regular dep — it
 never calls `task()` and holds no vendor deps, retry tuning, or DTO mapping
@@ -75,8 +78,9 @@ render workflows start triage.runTriage --local --input='[{}]'     # run the dem
 
 Run `pnpm -r build` before `render workflows dev` — the example imports the built packages.
 
-The task packages aren't published to npm yet. Keep website setup instructions focused
-on cloning this repository and using the workspace commands above.
+Every package is published to npm under `@render-lab/*` at `0.x`, so setup instructions can
+say `pnpm add @render-lab/tasks-<vendor> @renderinc/sdk@1.0.0`. Releases go through npm
+Trusted Publishing from GitHub Actions — see [Publishing Packages](docs/publishing-packages.md).
 
 ## The package contract (hard rules)
 

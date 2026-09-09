@@ -8,6 +8,8 @@ Durable ReAct **agent** tasks for [Render Workflows](https://render.com/docs/wor
 import { loop, registerAgentTool } from "@render-lab/tasks-agent";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 Eight namespaced tasks:
 
 | Task                    | Input                                                        | Output                                                        |
@@ -34,8 +36,8 @@ Each task also exports its raw `*Impl` (`loopImpl`, `stepImpl`, `planImpl`, `ref
   import { memory } from "@render-lab/tasks-agent";
   import { redisPort } from "@render-lab/tasks-render-kv"; // structurally compatible KvPort
 
-  await memory({ op: "set", key: "seen", value: "42" }, { kv: redisPort() });
-  const { value } = await memory({ op: "get", key: "seen" }, { kv: redisPort() });
+  await ctx.run(memory, { op: "set", key: "seen", value: "42" }, { kv: redisPort() });
+  const { value } = await ctx.run(memory, { op: "get", key: "seen" }, { kv: redisPort() });
   ```
 
   Inject any port with `{ get(key): Promise<string|null>, set(key, value): Promise<void> }`. Calling it without `deps.kv` throws `no KV store configured — inject deps.kv`.
@@ -81,7 +83,7 @@ registerAgentTool({
   run: async ({ url }) => (await request({ url: String(url) })).body.slice(0, 4000),
 });
 
-const result = await loop({ goal: "research X and summarize", toolNames: ["fetchUrl"], maxSteps: 8 });
+const result = await ctx.run(loop, { goal: "research X and summarize", toolNames: ["fetchUrl"], maxSteps: 8 });
 // result.answer, result.steps, result.stoppedReason ("final" | "maxSteps")
 ```
 

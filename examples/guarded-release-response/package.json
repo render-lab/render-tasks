@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: guard a LaunchDarkly release using Datadog, PostHog, and WorkOS signals.",
+  "description": "Hold or advance a LaunchDarkly rollout on Datadog, PostHog, and WorkOS signals.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

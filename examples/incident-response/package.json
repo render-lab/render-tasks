@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Demo Render Workflow: Sentry incident response composing @render-lab/tasks-sentry + tasks-llm + tasks-jira + tasks-pagerduty + tasks-discord + tasks-slack.",
+  "description": "Turn fresh Sentry errors into triaged Jira issues, PagerDuty pages, and one chat digest.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

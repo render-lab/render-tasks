@@ -23,6 +23,8 @@ import {
 } from "@render-lab/tasks-e2b";
 ```
 
+Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
+
 ## Tasks
 
 | Task | Input | Output | Retry | Default output limits |
@@ -54,30 +56,30 @@ The three retry classes live in [`src/retry.ts`](src/retry.ts):
 ## Lifecycle example
 
 ```ts
-const sandbox = await createSandbox({
+const sandbox = await ctx.run(createSandbox, {
   idempotencyKey: `report-${jobId}`,
   template: "code-interpreter-v1",
   timeoutMs: 300_000,
 });
 
 try {
-  await writeFiles({
+  await ctx.run(writeFiles, {
     sandboxId: sandbox.sandboxId,
     files: [{ path: "/tmp/input.json", encoding: "utf8", content: JSON.stringify(rows) }],
   });
 
-  const run = await runCode({
+  const run = await ctx.run(runCode, {
     sandboxId: sandbox.sandboxId,
     language: "python",
     code: "import json; print(len(json.load(open('/tmp/input.json'))))",
   });
   console.log(run.stdout.text);
 
-  const report = await readFile({ sandboxId: sandbox.sandboxId, path: "/tmp/report.md" });
+  const report = await ctx.run(readFile, { sandboxId: sandbox.sandboxId, path: "/tmp/report.md" });
   handle(report.content);
 } finally {
   // The sandbox is a billed resource — always clean up explicitly.
-  await killSandbox({ sandboxId: sandbox.sandboxId });
+  await ctx.run(killSandbox, { sandboxId: sandbox.sandboxId });
 }
 ```
 
