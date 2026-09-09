@@ -72,6 +72,29 @@ describe("webhookPort", () => {
     });
   });
 
+  it("sends unfurl_links/unfurl_media only when the flags are set", async () => {
+    const fetchImpl = vi.fn(
+      async (
+        _url: string,
+        _init: { method: string; headers: Record<string, string>; body: string },
+      ): Promise<FetchResult> => ({ ok: true, status: 200, text: async () => "ok" }),
+    );
+    const port = webhookPort({
+      env: { SLACK_WEBHOOK_URL: "https://hooks.example/x" },
+      fetchImpl,
+    });
+
+    await port.post({ text: "hi", unfurlLinks: false, unfurlMedia: false });
+    await port.post({ text: "hi" });
+
+    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).toEqual({
+      text: "hi",
+      unfurl_links: false,
+      unfurl_media: false,
+    });
+    expect(JSON.parse(fetchImpl.mock.calls[1]![1].body)).toEqual({ text: "hi" });
+  });
+
   it("throws on a non-ok response so the durable task retry kicks in", async () => {
     const fetchImpl = vi.fn(
       async (): Promise<FetchResult> => ({

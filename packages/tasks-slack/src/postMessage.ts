@@ -16,7 +16,13 @@ export async function postMessageImpl(
   // and a Web API bot token is configured, post via chat.postMessage so the
   // channel is honored and the message ts comes back (for slack.awaitReaction).
   if (input.channel && deps.web) {
-    const ref = await deps.web.postMessage({ channel: input.channel, text: input.text, blocks });
+    const ref = await deps.web.postMessage({
+      channel: input.channel,
+      text: input.text,
+      blocks,
+      unfurlLinks: input.unfurlLinks,
+      unfurlMedia: input.unfurlMedia,
+    });
     return { delivered: true, channel: ref.channel, ts: ref.ts };
   }
 
@@ -26,6 +32,8 @@ export async function postMessageImpl(
     attachments: input.attachments,
     username: input.username,
     channel: input.channel,
+    unfurlLinks: input.unfurlLinks,
+    unfurlMedia: input.unfurlMedia,
   });
   return { delivered, channel: input.channel };
 }

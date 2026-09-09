@@ -31,6 +31,10 @@ export interface PostMessageInput {
   channel?: string;
   /** Optional display-name override (honored by some webhook configurations). */
   username?: string;
+  /** Set false to suppress Slack's preview cards for links in the message. */
+  unfurlLinks?: boolean;
+  /** Set false to suppress Slack's inline images and video for media links. */
+  unfurlMedia?: boolean;
 }
 
 export interface PostMessageResult {
