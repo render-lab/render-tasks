@@ -41,6 +41,7 @@ Consequences. Each ADR states its current status.
 | [0029](0029-sdk-1.0-task-context.md) | Migrate to `@renderinc/sdk` 1.0: every task function takes `TaskContext` first, chained runs go through `ctx.run`, and module-level `defaultDeps` that dispatch become context factories |
 
 | [0030](0030-cross-language-contracts-and-drift.md) | Share behavioral fixtures across languages and report drift against recorded per-package Python baselines |
+| [0031](0031-app-level-request-body-cap.md) | Cap request bodies with app-level middleware so routes a consumer mounts on the dispatch app inherit the limit |
 
 ## Adding an ADR
 

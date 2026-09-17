@@ -20,8 +20,10 @@ export interface DispatchServerOptions {
   maxBodyBytes?: number;
 }
 
-// Default cap on a request body, in bytes. Exported so a consumer setting its own
-// `maxBodyBytes` can align with this one instead of repeating the number.
+/**
+ * Default cap on a request body, in bytes (1 MiB). Exported so a consumer choosing
+ * its own `maxBodyBytes` can align with this one instead of repeating the number.
+ */
 export const DEFAULT_MAX_BODY_BYTES = 1_048_576;
 
 /** Constant-time bearer check. */
@@ -64,20 +66,12 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
 
   const app = new Hono();
 
-  // Bound the body before any handler reads it. The webhook route is
-  // unauthenticated until `adapter.verify` runs on the raw bytes, so the read
-  // that precedes the signature check has to be capped or a stranger decides how
-  // much memory this service allocates.
-  //
-  // App-level, not per-route: Hono applies `app.use` middleware to routes
-  // registered after it, so this covers the routes below, anything the caller
-  // mounts on the returned app, and paths with no route at all. A caller can
-  // still add a tighter `bodyLimit` to one of their own routes.
-  //
-  // `bodyLimit` counts a chunked or unlabelled body as it streams, and trusts
-  // `content-length` when the header is present. Understating that header does
-  // not get a large body through: Node's HTTP parser holds a non-chunked request
-  // to its declared length and answers 400 when more bytes arrive.
+  // Cap the body before any handler reads it: the webhook route buffers raw bytes
+  // before `adapter.verify` has authenticated them. App-level rather than per-route
+  // because Hono applies `app.use` to routes registered after it, so this also
+  // covers routes the caller mounts on the returned app, and unrouted paths, which
+  // answer 413 instead of 404. `bodyLimit` trusts `content-length` where the helper
+  // it replaced counted every byte; ADR-0031 records why that holds here.
   app.use(
     "*",
     bodyLimit({
