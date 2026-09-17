@@ -54,6 +54,12 @@ length and answers 400 when more bytes arrive. A future contributor serving this
 a runtime whose parser does not enforce that framing has to re-check this, and anyone
 tempted to reintroduce a hand-rolled counter should read this paragraph first.
 
+`createDispatchServer` now rejects a `maxBodyBytes` that is not a nonnegative integer.
+`NaN` is the case that matters: every comparison against it is false, so `bodyLimit`
+would pass each request through and the cap would be silently off. Python's
+`DispatchServer` raises on a negative value only, and rejecting non-integers here is a
+deliberate difference rather than drift.
+
 Rejected: exporting `readBodyLimited` so consumers could call it themselves. It leaves
 the default unsafe and makes every consumer remember to opt in, which is the failure
 this ADR removes.

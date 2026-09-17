@@ -16,7 +16,10 @@ export interface DispatchServerOptions {
   dispatcher?: WorkflowDispatcher;
   /** Cap for the bounded ?wait=1 sync response. Default 25000ms. */
   waitTimeoutMs?: number;
-  /** Max request body size accepted, on every route including ones you mount. Default 1 MiB. */
+  /**
+   * Max request body size accepted, on every route including ones you mount. Must be
+   * a nonnegative integer. Default 1 MiB.
+   */
   maxBodyBytes?: number;
 }
 
@@ -34,6 +37,23 @@ function bearerOk(header: string | undefined, token: string): boolean {
   const b = Buffer.from(token);
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+/**
+ * Reject a cap that cannot bound anything, at construction rather than per request.
+ * `NaN` is the reason this is not just a `< 0` check: every comparison against it is
+ * false, so `bodyLimit` would pass each request through and the cap would be off with
+ * nothing to show for it. Python's `DispatchServer` raises on a negative value only;
+ * rejecting non-integers here is a deliberate difference, since the failure it catches
+ * has no Python equivalent.
+ */
+function validateMaxBodyBytes(maxBodyBytes: number): number {
+  if (!Number.isInteger(maxBodyBytes) || maxBodyBytes < 0) {
+    throw new Error(
+      `maxBodyBytes must be a nonnegative integer, received ${maxBodyBytes}.`,
+    );
+  }
+  return maxBodyBytes;
 }
 
 function headerRecord(headers: Headers): Record<string, string> {
@@ -60,7 +80,7 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
   const slug = options.workflowSlug ?? process.env.WORKFLOW_SLUG;
   const token = options.token ?? process.env.DISPATCH_TOKEN;
   const waitTimeoutMs = options.waitTimeoutMs ?? 25_000;
-  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const maxBodyBytes = validateMaxBodyBytes(options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES);
   const webhooks = options.webhooks ?? {};
   const dispatcher = options.dispatcher ?? renderDispatcher({ slug: slug ?? "" });
 

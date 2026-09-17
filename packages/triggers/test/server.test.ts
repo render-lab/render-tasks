@@ -149,6 +149,26 @@ describe("createDispatchServer", () => {
       expect(res.status).toBe(413);
     });
 
+    it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+      "refuses to build a server with maxBodyBytes %p",
+      (maxBodyBytes) => {
+        expect(() => createDispatchServer({ workflowSlug: "wf", maxBodyBytes })).toThrow(
+          /maxBodyBytes must be a nonnegative integer/,
+        );
+      },
+    );
+
+    it("allows maxBodyBytes: 0, which rejects every body", async () => {
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher: fakeDispatcher(),
+        maxBodyBytes: 0,
+      });
+      expect((await app.request("/tasks/x", { method: "POST", headers: bearer, body: "{}" })).status).toBe(413);
+      expect((await app.request("/healthz")).status).toBe(200);
+    });
+
     it("rejects an oversized body before routing, so an unknown path gets 413 not 404", async () => {
       const app = capped();
       const res = await app.request("/nope", { method: "POST", body: "x".repeat(50) });
