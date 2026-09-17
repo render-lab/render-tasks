@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { renderDispatcher, type WorkflowDispatcher } from "./dispatch.js";
 import type { WebhookAdapter } from "./webhooks/types.js";
 
@@ -15,9 +16,12 @@ export interface DispatchServerOptions {
   dispatcher?: WorkflowDispatcher;
   /** Cap for the bounded ?wait=1 sync response. Default 25000ms. */
   waitTimeoutMs?: number;
-  /** Max request body size (by Content-Length) accepted. Default 1 MiB. */
+  /** Max request body size accepted, on every route including ones you mount. Default 1 MiB. */
   maxBodyBytes?: number;
 }
+
+/** Default request body cap: 1 MiB. */
+export const DEFAULT_MAX_BODY_BYTES = 1_048_576;
 
 /** Constant-time bearer check. */
 function bearerOk(header: string | undefined, token: string): boolean {
@@ -27,38 +31,6 @@ function bearerOk(header: string | undefined, token: string): boolean {
   const b = Buffer.from(token);
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
-}
-
-/**
- * Read a request body with a hard byte cap, returning null if it exceeds `max`.
- * Reads the stream and cancels on overflow, so a large (or unbounded/chunked)
- * body never gets fully buffered — this runs before signature verification on
- * the unauthenticated webhook path, so it must bound allocation, not trust a
- * (spoofable, omittable) Content-Length header.
- */
-async function readBodyLimited(
-  body: ReadableStream<Uint8Array> | null,
-  max: number,
-): Promise<string | null> {
-  if (!body) return "";
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > max) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 function headerRecord(headers: Headers): Record<string, string> {
@@ -85,11 +57,22 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
   const slug = options.workflowSlug ?? process.env.WORKFLOW_SLUG;
   const token = options.token ?? process.env.DISPATCH_TOKEN;
   const waitTimeoutMs = options.waitTimeoutMs ?? 25_000;
-  const maxBodyBytes = options.maxBodyBytes ?? 1_048_576;
+  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const webhooks = options.webhooks ?? {};
   const dispatcher = options.dispatcher ?? renderDispatcher({ slug: slug ?? "" });
 
   const app = new Hono();
+
+  // App-level so routes the caller mounts on the returned app inherit the cap.
+  // Hono applies `app.use` middleware to routes registered after it, and this
+  // runs before the factory's own routes and before anything the caller adds.
+  app.use(
+    "*",
+    bodyLimit({
+      maxSize: maxBodyBytes,
+      onError: (c) => c.json({ error: "payload too large" }, 413),
+    }),
+  );
 
   app.get("/healthz", (c) => c.text("ok"));
 
@@ -101,8 +84,7 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
     if (!slug) return c.json({ error: "WORKFLOW_SLUG not configured" }, 500);
 
     const task = c.req.param("task");
-    const raw = await readBodyLimited(c.req.raw.body, maxBodyBytes);
-    if (raw === null) return c.json({ error: "payload too large" }, 413);
+    const raw = await c.req.text();
     let args: unknown[];
     try {
       args = toArgs(raw);
@@ -130,8 +112,7 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
     app.post(`/webhooks/${name}`, async (c) => {
       if (!slug) return c.json({ error: "WORKFLOW_SLUG not configured" }, 500);
 
-      const rawBody = await readBodyLimited(c.req.raw.body, maxBodyBytes);
-      if (rawBody === null) return c.json({ error: "payload too large" }, 413);
+      const rawBody = await c.req.text();
       const headers = headerRecord(c.req.raw.headers);
       if (!adapter.verify({ headers, rawBody })) {
         return c.json({ error: "invalid signature" }, 401);

@@ -38,6 +38,20 @@ serveDispatchServer({
 
 Errors: `401` bad token/signature · `400` bad JSON · `413` body over the size cap · `500` `WORKFLOW_SLUG` not configured · `502` dispatch failure.
 
+### Request body cap
+
+Every request to the app is capped at `maxBodyBytes`, which defaults to `DEFAULT_MAX_BODY_BYTES` (1 MiB). The cap is app-level middleware, so it also covers routes you mount on the app that `createDispatchServer` returns, and paths with no route at all. An oversized request gets `413 {"error":"payload too large"}` before the handler reads anything.
+
+```ts
+import { createDispatchServer, DEFAULT_MAX_BODY_BYTES } from "@render-lab/triggers";
+import { bodyLimit } from "hono/body-limit";
+
+const app = createDispatchServer({ maxBodyBytes: DEFAULT_MAX_BODY_BYTES });
+
+// Inherits the 1 MiB cap. Add a route-level bodyLimit to tighten it further.
+app.post("/slack/interactivity", bodyLimit({ maxSize: 65_536 }), handler);
+```
+
 ## Webhook adapters
 
 An adapter is `{ verify(req), map(ctx) }`. The server reads the **raw body** (needed for HMAC), verifies it, parses it, and maps the event to `{ task, args }` (or `null` to ignore). `@render-lab/triggers` owns the generic contract. Provider adapters live in vendor packs under registration-free subpaths, for example `@render-lab/tasks-github/webhooks`.

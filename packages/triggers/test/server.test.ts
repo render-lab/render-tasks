@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import { createDispatchServer } from "../src/server.js";
 import type { WorkflowDispatcher } from "../src/dispatch.js";
@@ -101,6 +102,55 @@ describe("createDispatchServer", () => {
     const app = createDispatchServer({ workflowSlug: "wf", token: "secret", dispatcher });
     const res = await app.request("/tasks/x", { method: "POST", headers: bearer, body: "{}" });
     expect(res.status).toBe(502);
+  });
+
+  describe("body cap", () => {
+    const capped = () =>
+      createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher: fakeDispatcher(),
+        maxBodyBytes: 10,
+      });
+
+    it("applies the cap to a route the caller mounts on the returned app", async () => {
+      const handler = vi.fn(async (c: Context) => c.json({ read: (await c.req.text()).length }));
+      const app = capped();
+      app.post("/mine", handler);
+
+      const big = await app.request("/mine", { method: "POST", body: "x".repeat(50) });
+      expect(big.status).toBe(413);
+      expect(await big.json()).toEqual({ error: "payload too large" });
+      expect(handler).not.toHaveBeenCalled();
+
+      const small = await app.request("/mine", { method: "POST", body: "hi" });
+      expect(small.status).toBe(200);
+      expect(await small.json()).toEqual({ read: 2 });
+    });
+
+    it("rejects an oversized body sent without Content-Length", async () => {
+      const app = capped();
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("x".repeat(50)));
+          controller.close();
+        },
+      });
+      const res = await app.request("/tasks/x", {
+        method: "POST",
+        headers: bearer,
+        body,
+        // @ts-expect-error -- undici requires duplex for a streamed request body
+        duplex: "half",
+      });
+      expect(res.status).toBe(413);
+    });
+
+    it("rejects an oversized body before routing, so an unknown path gets 413 not 404", async () => {
+      const app = capped();
+      const res = await app.request("/nope", { method: "POST", body: "x".repeat(50) });
+      expect(res.status).toBe(413);
+    });
   });
 
   describe("webhooks", () => {
