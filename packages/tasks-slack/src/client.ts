@@ -17,6 +17,8 @@ export interface SlackPort {
     attachments?: SlackAttachment[];
     username?: string;
     channel?: string;
+    unfurlLinks?: boolean;
+    unfurlMedia?: boolean;
   }): Promise<boolean>;
 }
 
@@ -44,6 +46,8 @@ export interface SlackWebPort {
     channel: string;
     text: string;
     blocks?: SlackBlock[];
+    unfurlLinks?: boolean;
+    unfurlMedia?: boolean;
   }): Promise<ThreadRef>;
   postThreaded(input: {
     channel: string;
@@ -103,6 +107,21 @@ export type FetchLike = (
 ) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
 
 /**
+ * Snake-case the unfurl flags for the wire, omitting each one when unset.
+ * Keyed off `undefined` rather than falsiness, since `false` is the value a
+ * caller sends to suppress previews.
+ */
+function unfurlKeys(input: {
+  unfurlLinks?: boolean;
+  unfurlMedia?: boolean;
+}): Record<string, boolean> {
+  return {
+    ...(input.unfurlLinks === undefined ? {} : { unfurl_links: input.unfurlLinks }),
+    ...(input.unfurlMedia === undefined ? {} : { unfurl_media: input.unfurlMedia }),
+  };
+}
+
+/**
  * Default Slack port backed by an incoming webhook (`SLACK_WEBHOOK_URL`).
  *
  * When no webhook is configured it logs to the console and returns
@@ -132,6 +151,7 @@ export function webhookPort(
           blocks: payload.blocks,
           attachments: payload.attachments,
           username: payload.username,
+          ...unfurlKeys(payload),
         }),
       });
       await throwIfNotOk(res, "Slack webhook");
@@ -203,6 +223,7 @@ export function webApiPort(
         channel: input.channel,
         text: input.text,
         ...(input.blocks ? { blocks: input.blocks } : {}),
+        ...unfurlKeys(input),
       });
       return { channel: data.channel, ts: data.ts };
     },

@@ -273,6 +273,30 @@ describe("webApiPort", () => {
     );
   });
 
+  it("sends unfurl_links/unfurl_media only when the flags are set", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => ({ ok: true, channel: "C1", ts: "1.5" }),
+    }));
+    const port = webApiPort({ env: { SLACK_BOT_TOKEN: "xoxb-1" }, fetchImpl });
+
+    await port.postMessage({ channel: "C1", text: "hi", unfurlLinks: false, unfurlMedia: false });
+    await port.postMessage({ channel: "C1", text: "hi" });
+
+    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body)).toEqual({
+      channel: "C1",
+      text: "hi",
+      unfurl_links: false,
+      unfurl_media: false,
+    });
+    expect(JSON.parse(fetchImpl.mock.calls[1]![1].body)).toEqual({
+      channel: "C1",
+      text: "hi",
+    });
+  });
+
   it("throws on an { ok: false } Web API response so the durable retry fires", async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,

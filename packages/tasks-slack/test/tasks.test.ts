@@ -35,6 +35,39 @@ describe("postMessageImpl", () => {
     expect(res).toEqual({ delivered: true, channel: "C123", ts: "1700000000.000100" });
   });
 
+  it("forwards unfurl flags to the Web API port", async () => {
+    const post = vi.fn(async () => true);
+    const webPostMessage = vi.fn(async () => ({ channel: "C123", ts: "1.1" }));
+
+    await postMessageImpl(
+      fakeCtx(),
+      { text: "hello", channel: "C123", unfurlLinks: false, unfurlMedia: false },
+      { slack: { post }, web: { postMessage: webPostMessage } as never },
+    );
+
+    expect(webPostMessage).toHaveBeenCalledWith({
+      channel: "C123",
+      text: "hello",
+      blocks: undefined,
+      unfurlLinks: false,
+      unfurlMedia: false,
+    });
+  });
+
+  it("forwards unfurl flags to the webhook port", async () => {
+    const post = vi.fn(async () => true);
+
+    await postMessageImpl(
+      fakeCtx(),
+      { text: "hello", unfurlLinks: false },
+      { slack: { post } },
+    );
+
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({ unfurlLinks: false }),
+    );
+  });
+
   it("uses the webhook (no ts) when no web port is configured", async () => {
     const post = vi.fn(async () => true);
     const res = await postMessageImpl(fakeCtx(), { text: "hi", channel: "C1" }, { slack: { post } });
