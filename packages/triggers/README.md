@@ -40,7 +40,7 @@ Errors: `401` bad token/signature · `400` bad JSON · `413` body over the size 
 
 ### Request body cap
 
-Every request to the app is capped at `maxBodyBytes`, which defaults to `DEFAULT_MAX_BODY_BYTES` (1 MiB). The cap is app-level middleware, so it also covers routes you mount on the app that `createDispatchServer` returns, and paths with no route at all. An oversized request gets `413 {"error":"payload too large"}` before the handler reads anything.
+Every request is capped at `maxBodyBytes`, default `DEFAULT_MAX_BODY_BYTES` (1 MiB). The cap is app-level middleware, so it covers routes you mount on the returned app and paths with no route. An oversized request gets `413 {"error":"payload too large"}` before any handler reads it.
 
 ```ts
 import { createDispatchServer, DEFAULT_MAX_BODY_BYTES } from "@render-lab/triggers";

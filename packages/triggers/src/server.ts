@@ -16,17 +16,11 @@ export interface DispatchServerOptions {
   dispatcher?: WorkflowDispatcher;
   /** Cap for the bounded ?wait=1 sync response. Default 25000ms. */
   waitTimeoutMs?: number;
-  /**
-   * Max request body size accepted, on every route including ones you mount. Must be
-   * a nonnegative integer. Default 1 MiB.
-   */
+  /** Max request body size, on every route including mounted ones. Default 1 MiB. */
   maxBodyBytes?: number;
 }
 
-/**
- * Default cap on a request body, in bytes (1 MiB). Exported so a consumer choosing
- * its own `maxBodyBytes` can align with this one instead of repeating the number.
- */
+/** Default request body cap, 1 MiB. Exported so consumers can align their own. */
 export const DEFAULT_MAX_BODY_BYTES = 1_048_576;
 
 /** Constant-time bearer check. */
@@ -40,12 +34,8 @@ function bearerOk(header: string | undefined, token: string): boolean {
 }
 
 /**
- * Reject a cap that cannot bound anything, at construction rather than per request.
- * `NaN` is the reason this is not just a `< 0` check: every comparison against it is
- * false, so `bodyLimit` would pass each request through and the cap would be off with
- * nothing to show for it. Python's `DispatchServer` raises on a negative value only;
- * rejecting non-integers here is a deliberate difference, since the failure it catches
- * has no Python equivalent.
+ * `NaN` makes every size comparison false and silently disables the cap, so this
+ * rejects any non-integer as well as negatives (ADR-0031).
  */
 function validateMaxBodyBytes(maxBodyBytes: number): number {
   if (!Number.isInteger(maxBodyBytes) || maxBodyBytes < 0) {
@@ -86,12 +76,9 @@ export function createDispatchServer(options: DispatchServerOptions = {}): Hono 
 
   const app = new Hono();
 
-  // Cap the body before any handler reads it: the webhook route buffers raw bytes
-  // before `adapter.verify` has authenticated them. App-level rather than per-route
-  // because Hono applies `app.use` to routes registered after it, so this also
-  // covers routes the caller mounts on the returned app, and unrouted paths, which
-  // answer 413 instead of 404. `bodyLimit` trusts `content-length` where the helper
-  // it replaced counted every byte; ADR-0031 records why that holds here.
+  // Caps the body before any handler reads it, including the webhook route's read
+  // ahead of `adapter.verify`. App-level, so routes the caller mounts inherit it and
+  // unrouted paths answer 413 instead of 404 (ADR-0031).
   app.use(
     "*",
     bodyLimit({
