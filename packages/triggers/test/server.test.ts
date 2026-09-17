@@ -1,4 +1,3 @@
-import type { Context } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import { createDispatchServer } from "../src/server.js";
 import type { WorkflowDispatcher } from "../src/dispatch.js";
@@ -114,15 +113,19 @@ describe("createDispatchServer", () => {
       });
 
     it("applies the cap to a route the caller mounts on the returned app", async () => {
-      const handler = vi.fn(async (c: Context) => c.json({ read: (await c.req.text()).length }));
+      const reached = vi.fn();
       const app = capped();
-      app.post("/mine", handler);
+      app.post("/mine", async (c) => {
+        reached();
+        return c.json({ read: (await c.req.text()).length });
+      });
 
       const big = await app.request("/mine", { method: "POST", body: "x".repeat(50) });
       expect(big.status).toBe(413);
       expect(await big.json()).toEqual({ error: "payload too large" });
-      expect(handler).not.toHaveBeenCalled();
+      expect(reached).not.toHaveBeenCalled();
 
+      // The small case proves the middleware leaves the body readable downstream.
       const small = await app.request("/mine", { method: "POST", body: "hi" });
       expect(small.status).toBe(200);
       expect(await small.json()).toEqual({ read: 2 });

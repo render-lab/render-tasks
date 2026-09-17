@@ -48,8 +48,11 @@ import { bodyLimit } from "hono/body-limit";
 
 const app = createDispatchServer({ maxBodyBytes: DEFAULT_MAX_BODY_BYTES });
 
-// Inherits the 1 MiB cap. Add a route-level bodyLimit to tighten it further.
-app.post("/slack/interactivity", bodyLimit({ maxSize: 65_536 }), handler);
+// This route inherits the 1 MiB cap. Add a route-level `bodyLimit` to tighten it.
+app.post("/slack/interactivity", bodyLimit({ maxSize: 65_536 }), async (c) => {
+  const rawBody = await c.req.text();
+  // ... verify the signature over rawBody, then handle it
+});
 ```
 
 ## Webhook adapters
