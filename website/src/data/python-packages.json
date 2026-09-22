@@ -175,7 +175,7 @@
       "distribution": "render-lab-tasks-notion",
       "sourceVersion": "0.1.0",
       "publishedVersion": "0.1.0",
-      "taskCount": 14
+      "taskCount": 15
     },
     "@render-lab/tasks-pagerduty": {
       "distribution": "render-lab-tasks-pagerduty",
