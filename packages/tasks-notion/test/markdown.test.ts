@@ -298,12 +298,14 @@ describe("richTextToMarkdown", () => {
 });
 
 describe("blocksToMarkdown", () => {
-  it("round-trips the block types markdownToBlocks emits", () => {
+  it("separates top-level blocks with a blank line, but keeps consecutive list items adjacent", () => {
     const md = ["# Title", "- one", "1. two", "a paragraph"].join("\n");
-    expect(blocksToMarkdown(markdownToBlocks(md) as unknown as RawBlock[])).toBe(md);
+    expect(blocksToMarkdown(markdownToBlocks(md) as unknown as RawBlock[])).toBe(
+      ["# Title", "", "- one", "1. two", "", "a paragraph"].join("\n"),
+    );
   });
 
-  it("renders read-only types: to_do, code, quote, divider", () => {
+  it("renders read-only types: to_do, code, quote, divider, separated by blank lines", () => {
     const blocks: RawBlock[] = [
       { type: "to_do", to_do: { rich_text: [{ plain_text: "task" }], checked: true } },
       { type: "code", code: { rich_text: [{ plain_text: "x = 1" }] } },
@@ -311,19 +313,50 @@ describe("blocksToMarkdown", () => {
       { type: "divider", divider: {} },
     ];
     expect(blocksToMarkdown(blocks)).toBe(
-      ["- [x] task", "```\nx = 1\n```", "> wisdom", "---"].join("\n"),
+      ["- [x] task", "", "```\nx = 1\n```", "", "> wisdom", "", "---"].join("\n"),
     );
   });
 
-  it("renders code fences with their language and numbers sequential list items", () => {
+  it("renders code fences with their language and numbers sequential list items, keeping the list adjacent", () => {
     const blocks: RawBlock[] = [
       { type: "code", code: { rich_text: [{ plain_text: "print(1)" }], language: "python" } },
       { type: "numbered_list_item", numbered_list_item: { rich_text: [{ plain_text: "a" }] } },
       { type: "numbered_list_item", numbered_list_item: { rich_text: [{ plain_text: "b" }] } },
     ];
     expect(blocksToMarkdown(blocks)).toBe(
-      ["```python", "print(1)", "```", "1. a", "2. b"].join("\n"),
+      ["```python", "print(1)", "```", "", "1. a", "2. b"].join("\n"),
     );
+  });
+
+  it("separates two paragraphs and a heading with blank lines, and a round trip preserves the paragraph count", () => {
+    const blocks: RawBlock[] = [
+      { type: "heading_2", heading_2: { rich_text: [{ plain_text: "Section" }] } },
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "First paragraph." }] } },
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "Second paragraph." }] } },
+    ];
+    const rendered = blocksToMarkdown(blocks);
+    expect(rendered).toBe(
+      ["## Section", "", "First paragraph.", "", "Second paragraph."].join("\n"),
+    );
+    const reparsed = markdownToBlocks(rendered);
+    expect(reparsed.filter((b) => b.type === "paragraph")).toHaveLength(2);
+    expect(reparsed.map((b) => b.type)).toEqual(["heading_2", "paragraph", "paragraph"]);
+  });
+
+  it("keeps a list one list when rendered and reparsed", () => {
+    const blocks: RawBlock[] = [
+      { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ plain_text: "one" }] } },
+      { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ plain_text: "two" }] } },
+      { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ plain_text: "three" }] } },
+    ];
+    const rendered = blocksToMarkdown(blocks);
+    expect(rendered).toBe(["- one", "- two", "- three"].join("\n"));
+    const reparsed = markdownToBlocks(rendered);
+    expect(reparsed.map((b) => b.type)).toEqual([
+      "bulleted_list_item",
+      "bulleted_list_item",
+      "bulleted_list_item",
+    ]);
   });
 
   it("indents nested list children present inline on the block", () => {
@@ -346,6 +379,56 @@ describe("blocksToMarkdown", () => {
 
   it("ignores unknown empty block types", () => {
     expect(blocksToMarkdown([{ type: "unsupported", unsupported: {} }])).toBe("");
+  });
+
+  it("does not leave a stray blank line where a block renders no lines", () => {
+    const blocks: RawBlock[] = [
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "A" }] } },
+      { type: "paragraph", paragraph: { rich_text: [] } }, // empty paragraph renders nothing
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "B" }] } },
+    ];
+    expect(blocksToMarkdown(blocks)).toBe("A\n\nB");
+  });
+
+  it("does not start with a blank line when the first block renders nothing", () => {
+    const blocks: RawBlock[] = [
+      { type: "image", image: {} }, // unrendered media type
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "A" }] } },
+    ];
+    expect(blocksToMarkdown(blocks)).toBe("A");
+  });
+
+  it("markdownToBlocks(blocksToMarkdown(blocks)) yields the same block sequence for a mixed fixture, rich text included", () => {
+    const blocks: RawBlock[] = [
+      { type: "heading_2", heading_2: { rich_text: [{ plain_text: "Mixed fixture" }] } },
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "Intro paragraph." }] } },
+      { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ plain_text: "one" }] } },
+      { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ plain_text: "two" }] } },
+      { type: "code", code: { rich_text: [{ plain_text: "x = 1" }], language: "python" } },
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "Outro paragraph." }] } },
+    ];
+    const roundTripped = markdownToBlocks(blocksToMarkdown(blocks));
+    // Compare type + plain text (+ code language) rather than raw object shape:
+    // fixture blocks use a RawBlock-style rich_text (`plain_text`), while
+    // markdownToBlocks emits its own NotionBlock rich_text shape (`text.content`)
+    // — the two are never structurally `toEqual`, by design.
+    const summarize = (list: Array<{ type?: string } & Record<string, unknown>>) =>
+      list.map((b) => {
+        const type = b.type ?? "";
+        const data = (b as Record<string, unknown>)[type] as
+          | {
+              rich_text?: Array<{ plain_text?: string; text?: { content?: string } }>;
+              language?: string;
+            }
+          | undefined;
+        const summary: { type: string; text: string; language?: string } = {
+          type,
+          text: richTextToPlain(data?.rich_text ?? []),
+        };
+        if (data?.language) summary.language = data.language;
+        return summary;
+      });
+    expect(summarize(roundTripped)).toEqual(summarize(blocks));
   });
 });
 
@@ -408,7 +491,7 @@ describe("round trip on a technical article", () => {
     expect(rendered).toContain("2. Append blocks\n  1. Chunk at 100");
     expect(rendered).toContain("- [x] write converter\n- [ ] ship it");
     expect(rendered).toContain("| Feature | Status |\n| --- | --- |\n| Tables | *done* |");
-    expect(rendered).toContain("---\nThe end.");
+    expect(rendered).toContain("---\n\nThe end.");
   });
 });
 

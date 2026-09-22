@@ -91,6 +91,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
 | `notion.createComment` | ✅ | ⬜ | |
 | `notion.listComments` | ✅ | ⬜ | |
+| `notion.listBlocks` | ✅ | ⬜ | |
 
 ### tasks-sanity
 | Task | Unit | E2E | Via |

@@ -572,9 +572,17 @@ function renderTable(rows: RawBlock[], lines: string[]): void {
   for (const row of rowCells.slice(1)) lines.push(fmt(row));
 }
 
+/** List item types that stay adjacent (single newline) instead of getting a blank-line separator. */
+const LIST_ITEM_TYPES = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
+
 function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void {
   const pad = "  ".repeat(depth);
   let numbered = 0;
+  // The type of the last block that actually emitted at least one line — not
+  // necessarily the previous block in `blocks`, since some types (an empty
+  // paragraph, an unrendered media block) emit nothing at all and must not
+  // count as "previous" for separator purposes.
+  let prevEmittedType: string | undefined;
   for (const b of blocks) {
     const type = b.type ?? "";
     if (type !== "numbered_list_item") numbered = 0;
@@ -582,48 +590,63 @@ function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void 
     const rich = data.rich_text ?? [];
     const text = richTextToMarkdown(rich);
     const children = data.children ?? [];
+    const blockLines: string[] = [];
     switch (type) {
       case "heading_1":
-        lines.push(`# ${text}`);
+        blockLines.push(`# ${text}`);
         break;
       case "heading_2":
-        lines.push(`## ${text}`);
+        blockLines.push(`## ${text}`);
         break;
       case "heading_3":
-        lines.push(`### ${text}`);
+        blockLines.push(`### ${text}`);
         break;
       case "bulleted_list_item":
-        lines.push(`${pad}- ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}- ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "numbered_list_item":
         numbered++;
-        lines.push(`${pad}${numbered}. ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}${numbered}. ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "to_do":
-        lines.push(`${pad}- [${data.checked ? "x" : " "}] ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}- [${data.checked ? "x" : " "}] ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "code": {
         const language = data.language && data.language !== "plain text" ? data.language : "";
-        lines.push("```" + language + "\n" + richTextToPlain(rich) + "\n```");
+        blockLines.push("```" + language + "\n" + richTextToPlain(rich) + "\n```");
         break;
       }
       case "quote":
-        for (const part of text.split("\n")) lines.push(`> ${part}`);
+        for (const part of text.split("\n")) blockLines.push(`> ${part}`);
         break;
       case "divider":
-        lines.push("---");
+        blockLines.push("---");
         break;
       case "table":
-        renderTable(children, lines);
+        renderTable(children, blockLines);
         break;
       case "table_row":
         break; // rendered by its parent table
       default:
-        if (text) lines.push(pad + text);
+        if (text) blockLines.push(pad + text);
     }
+    if (blockLines.length === 0) continue; // nothing to separate or emit
+    // Top-level blocks are separated by a blank line so the output round-trips
+    // through markdownToBlocks structurally (paragraph/heading boundaries
+    // survive). Consecutive list items stay adjacent — a blank line between
+    // them would visually break the list. Only blocks that actually emitted
+    // lines participate, so an empty paragraph or unrendered media block
+    // never produces a stray blank line.
+    if (depth === 0 && prevEmittedType !== undefined) {
+      if (!(LIST_ITEM_TYPES.has(prevEmittedType) && LIST_ITEM_TYPES.has(type))) {
+        lines.push("");
+      }
+    }
+    lines.push(...blockLines);
+    prevEmittedType = type;
   }
 }
 
@@ -631,9 +654,12 @@ function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void 
  * Render Notion blocks back to markdown — the inverse of markdownToBlocks.
  * Restores inline formatting (bold, italic, strikethrough, inline code,
  * links), code fences with their language, quotes, to-dos, dividers, tables,
- * and nested list children (when present inline under `children`, as
- * markdownToBlocks emits them — the Notion list API returns only top-level
- * blocks, so children fetched separately are not descended into).
+ * and nested list children (present inline under `children`, as
+ * markdownToBlocks emits them, or fetched separately by the caller — see
+ * pageToMarkdown). Top-level blocks are separated by a blank line so the
+ * output round-trips through markdownToBlocks structurally; consecutive list
+ * items (bulleted, numbered, to-do) stay adjacent with a single newline since
+ * a blank line between them would break the list.
  */
 export function blocksToMarkdown(blocks: RawBlock[]): string {
   const lines: string[] = [];
