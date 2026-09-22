@@ -88,6 +88,36 @@ function findDelimiter(src: string, delim: string, from: number): number {
   return -1;
 }
 
+const isWordChar = (ch: string | undefined): boolean =>
+  ch !== undefined && /[\p{L}\p{N}]/u.test(ch);
+
+/**
+ * CommonMark forbids intraword emphasis with `_` (unlike `*`): an opener may
+ * not follow a word character and a closer may not precede one, so
+ * `NOT_ON_PAGE` and `sampled_full_read` stay literal while `_em_` still works.
+ */
+function underscoreCanOpen(src: string, at: number): boolean {
+  return !isWordChar(src[at - 1]);
+}
+
+/**
+ * Closing `_`/`__` for an opener at `from - delim.length`, honouring the
+ * word-boundary rule and, for `__`, the same longest-run preference as
+ * `findRunDelimiter`. Returns -1 when no boundary-respecting closer exists.
+ */
+function findUnderscoreCloser(src: string, delim: string, from: number): number {
+  let end = findDelimiter(src, delim, from);
+  while (end >= 0) {
+    let last = end;
+    while (src[last + delim.length] === "_") last++;
+    const closesAtBoundary = !isWordChar(src[last + delim.length]) &&
+      !/\s/.test(src[end - 1] ?? "");
+    if (closesAtBoundary) return delim.length === 2 ? last : end;
+    end = findDelimiter(src, delim, last + delim.length);
+  }
+  return -1;
+}
+
 /**
  * Find a closing two-char delimiter, preferring the END of a longer run of the
  * same character so `**bold *both***` leaves the middle `*` for the inner
@@ -164,9 +194,12 @@ export function inlineToRichText(
         continue;
       }
     }
-    if (src.startsWith("**", i) || src.startsWith("__", i)) {
+    if (src.startsWith("**", i) ||
+        (src.startsWith("__", i) && underscoreCanOpen(src, i))) {
       const delim = src.slice(i, i + 2);
-      const end = findRunDelimiter(src, delim, i + 2);
+      const end = delim === "__"
+        ? findUnderscoreCloser(src, delim, i + 2)
+        : findRunDelimiter(src, delim, i + 2);
       if (end > i + 2) {
         flush();
         out.push(...inlineToRichText(src.slice(i + 2, end), { ...style, bold: true }, link));
@@ -174,8 +207,10 @@ export function inlineToRichText(
         continue;
       }
     }
-    if (ch === "*" || ch === "_") {
-      const end = findDelimiter(src, ch, i + 1);
+    if (ch === "*" || (ch === "_" && underscoreCanOpen(src, i))) {
+      const end = ch === "_"
+        ? findUnderscoreCloser(src, ch, i + 1)
+        : findDelimiter(src, ch, i + 1);
       if (end > i + 1) {
         flush();
         out.push(...inlineToRichText(src.slice(i + 1, end), { ...style, italic: true }, link));

@@ -90,6 +90,26 @@ describe("inlineToRichText", () => {
       { type: "text", text: { content: "2 * 3 and a_var" } },
     ]);
   });
+
+  it("keeps intraword underscores literal (CommonMark: `_` needs a word boundary)", () => {
+    expect(inlineToRichText("NOT_ON_PAGE and sampled_full_read")).toEqual([
+      { type: "text", text: { content: "NOT_ON_PAGE and sampled_full_read" } },
+    ]);
+    expect(inlineToRichText("quality_below_threshold: evidence_research_incomplete")).toEqual([
+      { type: "text", text: { content: "quality_below_threshold: evidence_research_incomplete" } },
+    ]);
+    expect(inlineToRichText("x__y__z and a__b stay literal")).toEqual([
+      { type: "text", text: { content: "x__y__z and a__b stay literal" } },
+    ]);
+    // Word-boundary underscores still emphasize, and `*` keeps CommonMark's intraword behavior.
+    expect(inlineToRichText("say _em_ and in*tra*word")).toEqual([
+      { type: "text", text: { content: "say " } },
+      { type: "text", text: { content: "em" }, annotations: { italic: true } },
+      { type: "text", text: { content: " and in" } },
+      { type: "text", text: { content: "tra" }, annotations: { italic: true } },
+      { type: "text", text: { content: "word" } },
+    ]);
+  });
 });
 
 describe("mapCodeLanguage", () => {
