@@ -572,12 +572,26 @@ function renderTable(rows: RawBlock[], lines: string[]): void {
   for (const row of rowCells.slice(1)) lines.push(fmt(row));
 }
 
+/** List item types that stay adjacent (single newline) instead of getting a blank-line separator. */
+const LIST_ITEM_TYPES = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
+
 function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void {
   const pad = "  ".repeat(depth);
   let numbered = 0;
+  let prevType: string | undefined;
   for (const b of blocks) {
     const type = b.type ?? "";
     if (type !== "numbered_list_item") numbered = 0;
+    // Top-level blocks are separated by a blank line so the output round-trips
+    // through markdownToBlocks structurally (paragraph/heading boundaries
+    // survive). Consecutive list items stay adjacent — a blank line between
+    // them would visually break the list.
+    if (depth === 0 && prevType !== undefined) {
+      if (!(LIST_ITEM_TYPES.has(prevType) && LIST_ITEM_TYPES.has(type))) {
+        lines.push("");
+      }
+    }
+    prevType = type;
     const data = ((b as Record<string, unknown>)[type] ?? {}) as BlockData;
     const rich = data.rich_text ?? [];
     const text = richTextToMarkdown(rich);
@@ -631,9 +645,12 @@ function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void 
  * Render Notion blocks back to markdown — the inverse of markdownToBlocks.
  * Restores inline formatting (bold, italic, strikethrough, inline code,
  * links), code fences with their language, quotes, to-dos, dividers, tables,
- * and nested list children (when present inline under `children`, as
- * markdownToBlocks emits them — the Notion list API returns only top-level
- * blocks, so children fetched separately are not descended into).
+ * and nested list children (present inline under `children`, as
+ * markdownToBlocks emits them, or fetched separately by the caller — see
+ * pageToMarkdown). Top-level blocks are separated by a blank line so the
+ * output round-trips through markdownToBlocks structurally; consecutive list
+ * items (bulleted, numbered, to-do) stay adjacent with a single newline since
+ * a blank line between them would break the list.
  */
 export function blocksToMarkdown(blocks: RawBlock[]): string {
   const lines: string[] = [];

@@ -89,6 +89,27 @@ export interface PageToMarkdownResult {
   blocks: number;
 }
 
+export interface ListBlocksInput {
+  pageId: string;
+  /** Max top-level blocks. Default 200. */
+  limit?: number;
+}
+
+/** A top-level Notion block, flattened for anchoring comments to passages. */
+export interface BlockDTO {
+  id: string;
+  type: string;
+  /** Plain text of the block's rich_text, "" for media/dividers. */
+  text: string;
+  /** True when the block has nested children (e.g. a nested list item). */
+  hasChildren: boolean;
+}
+
+export interface ListBlocksResult {
+  blocks: BlockDTO[];
+  hasMore: boolean;
+}
+
 export interface GetPageInput {
   pageId: string;
 }

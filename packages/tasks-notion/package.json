@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-notion",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Durable Notion tasks for Render Workflows: data sources, pages, blocks, comments, users, and search.",
   "type": "module",
   "main": "./dist/index.js",

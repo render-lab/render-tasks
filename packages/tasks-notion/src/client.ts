@@ -1,6 +1,7 @@
 import { Client } from "@notionhq/client";
 import { richTextToPlain } from "./markdown.js";
 import type {
+  BlockDTO,
   CommentDTO,
   CreateCommentInput,
   CreateDatabaseResult,
@@ -29,8 +30,16 @@ export interface RawPage {
 }
 
 export interface RawBlock {
+  id?: string;
   type?: string;
+  has_children?: boolean;
   [key: string]: unknown;
+}
+
+export interface RawListBlocksResult {
+  results: RawBlock[];
+  hasMore: boolean;
+  nextCursor: string | null;
 }
 
 /** A raw search hit — either a page (has `properties`) or a database (has `title`). */
@@ -96,6 +105,7 @@ export interface NotionPort {
   updatePage(pageId: string, properties: Record<string, unknown>): Promise<RawPage>;
   appendChildren(pageId: string, children: unknown[]): Promise<number>;
   listChildren(pageId: string): Promise<RawBlock[]>;
+  listBlocks(input: { pageId: string; pageSize: number; limit: number }): Promise<RawListBlocksResult>;
   retrievePage(pageId: string): Promise<RawPage>;
   search(query: string | undefined, filter: unknown, limit: number): Promise<RawSearchResult[]>;
   archivePage(pageId: string): Promise<RawPage>;
@@ -196,6 +206,20 @@ export function simplifyDatabase(raw: RawDatabase): CreateDatabaseResult {
 /** Flatten a raw Notion user into our DTO. */
 export function simplifyUser(raw: RawUser): UserDTO {
   return { id: raw.id, name: raw.name ?? "", type: raw.type ?? "" };
+}
+
+/** Flatten a raw top-level Notion block into our DTO. */
+export function simplifyBlock(raw: RawBlock): BlockDTO {
+  const type = raw.type ?? "";
+  const data = (raw as Record<string, unknown>)[type] as { rich_text?: unknown[] } | undefined;
+  return {
+    id: raw.id ?? "",
+    type,
+    text: richTextToPlain(
+      (data?.rich_text ?? []) as Parameters<typeof richTextToPlain>[0],
+    ),
+    hasChildren: Boolean(raw.has_children),
+  };
 }
 
 /** Flatten a raw Notion comment into our DTO. */
@@ -337,6 +361,26 @@ export function notionPort(): NotionPort {
         cursor = res.has_more && res.next_cursor ? res.next_cursor : undefined;
       } while (cursor);
       return out;
+    },
+    async listBlocks(input) {
+      const out: RawBlock[] = [];
+      let cursor: string | undefined;
+      let hasMore = false;
+      let nextCursor: string | null = null;
+      while (out.length < input.limit) {
+        const pageSize = Math.min(input.pageSize, input.limit - out.length);
+        const res = (await get().blocks.children.list({
+          block_id: input.pageId,
+          page_size: pageSize,
+          ...(cursor ? { start_cursor: cursor } : {}),
+        } as never)) as { results: RawBlock[]; has_more?: boolean; next_cursor?: string | null };
+        out.push(...res.results);
+        hasMore = Boolean(res.has_more);
+        nextCursor = res.next_cursor ?? null;
+        if (!res.has_more || !res.next_cursor) break;
+        cursor = res.next_cursor;
+      }
+      return { results: out.slice(0, input.limit), hasMore, nextCursor };
     },
     async retrievePage(pageId) {
       return (await get().pages.retrieve({ page_id: pageId } as never)) as RawPage;
