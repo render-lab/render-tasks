@@ -93,6 +93,8 @@ export interface ListBlocksInput {
   pageId: string;
   /** Max top-level blocks. Default 200. */
   limit?: number;
+  /** Cursor supplied by a previous listBlocks call. */
+  startCursor?: string;
 }
 
 /** A top-level Notion block, flattened for anchoring comments to passages. */
@@ -108,6 +110,7 @@ export interface BlockDTO {
 export interface ListBlocksResult {
   blocks: BlockDTO[];
   hasMore: boolean;
+  nextCursor: string | null;
 }
 
 export interface GetPageInput {

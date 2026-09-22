@@ -381,7 +381,24 @@ describe("blocksToMarkdown", () => {
     expect(blocksToMarkdown([{ type: "unsupported", unsupported: {} }])).toBe("");
   });
 
-  it("markdownToBlocks(blocksToMarkdown(blocks)) yields the same block sequence for a mixed fixture", () => {
+  it("does not leave a stray blank line where a block renders no lines", () => {
+    const blocks: RawBlock[] = [
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "A" }] } },
+      { type: "paragraph", paragraph: { rich_text: [] } }, // empty paragraph renders nothing
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "B" }] } },
+    ];
+    expect(blocksToMarkdown(blocks)).toBe("A\n\nB");
+  });
+
+  it("does not start with a blank line when the first block renders nothing", () => {
+    const blocks: RawBlock[] = [
+      { type: "image", image: {} }, // unrendered media type
+      { type: "paragraph", paragraph: { rich_text: [{ plain_text: "A" }] } },
+    ];
+    expect(blocksToMarkdown(blocks)).toBe("A");
+  });
+
+  it("markdownToBlocks(blocksToMarkdown(blocks)) yields the same block sequence for a mixed fixture, rich text included", () => {
     const blocks: RawBlock[] = [
       { type: "heading_2", heading_2: { rich_text: [{ plain_text: "Mixed fixture" }] } },
       { type: "paragraph", paragraph: { rich_text: [{ plain_text: "Intro paragraph." }] } },
@@ -391,7 +408,27 @@ describe("blocksToMarkdown", () => {
       { type: "paragraph", paragraph: { rich_text: [{ plain_text: "Outro paragraph." }] } },
     ];
     const roundTripped = markdownToBlocks(blocksToMarkdown(blocks));
-    expect(roundTripped.map((b) => b.type)).toEqual(blocks.map((b) => b.type));
+    // Compare type + plain text (+ code language) rather than raw object shape:
+    // fixture blocks use a RawBlock-style rich_text (`plain_text`), while
+    // markdownToBlocks emits its own NotionBlock rich_text shape (`text.content`)
+    // — the two are never structurally `toEqual`, by design.
+    const summarize = (list: Array<{ type?: string } & Record<string, unknown>>) =>
+      list.map((b) => {
+        const type = b.type ?? "";
+        const data = (b as Record<string, unknown>)[type] as
+          | {
+              rich_text?: Array<{ plain_text?: string; text?: { content?: string } }>;
+              language?: string;
+            }
+          | undefined;
+        const summary: { type: string; text: string; language?: string } = {
+          type,
+          text: richTextToPlain(data?.rich_text ?? []),
+        };
+        if (data?.language) summary.language = data.language;
+        return summary;
+      });
+    expect(summarize(roundTripped)).toEqual(summarize(blocks));
   });
 });
 

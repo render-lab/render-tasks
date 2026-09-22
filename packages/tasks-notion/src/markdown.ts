@@ -578,66 +578,75 @@ const LIST_ITEM_TYPES = new Set(["bulleted_list_item", "numbered_list_item", "to
 function renderBlocks(blocks: RawBlock[], depth: number, lines: string[]): void {
   const pad = "  ".repeat(depth);
   let numbered = 0;
-  let prevType: string | undefined;
+  // The type of the last block that actually emitted at least one line — not
+  // necessarily the previous block in `blocks`, since some types (an empty
+  // paragraph, an unrendered media block) emit nothing at all and must not
+  // count as "previous" for separator purposes.
+  let prevEmittedType: string | undefined;
   for (const b of blocks) {
     const type = b.type ?? "";
     if (type !== "numbered_list_item") numbered = 0;
-    // Top-level blocks are separated by a blank line so the output round-trips
-    // through markdownToBlocks structurally (paragraph/heading boundaries
-    // survive). Consecutive list items stay adjacent — a blank line between
-    // them would visually break the list.
-    if (depth === 0 && prevType !== undefined) {
-      if (!(LIST_ITEM_TYPES.has(prevType) && LIST_ITEM_TYPES.has(type))) {
-        lines.push("");
-      }
-    }
-    prevType = type;
     const data = ((b as Record<string, unknown>)[type] ?? {}) as BlockData;
     const rich = data.rich_text ?? [];
     const text = richTextToMarkdown(rich);
     const children = data.children ?? [];
+    const blockLines: string[] = [];
     switch (type) {
       case "heading_1":
-        lines.push(`# ${text}`);
+        blockLines.push(`# ${text}`);
         break;
       case "heading_2":
-        lines.push(`## ${text}`);
+        blockLines.push(`## ${text}`);
         break;
       case "heading_3":
-        lines.push(`### ${text}`);
+        blockLines.push(`### ${text}`);
         break;
       case "bulleted_list_item":
-        lines.push(`${pad}- ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}- ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "numbered_list_item":
         numbered++;
-        lines.push(`${pad}${numbered}. ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}${numbered}. ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "to_do":
-        lines.push(`${pad}- [${data.checked ? "x" : " "}] ${text}`);
-        renderBlocks(children, depth + 1, lines);
+        blockLines.push(`${pad}- [${data.checked ? "x" : " "}] ${text}`);
+        renderBlocks(children, depth + 1, blockLines);
         break;
       case "code": {
         const language = data.language && data.language !== "plain text" ? data.language : "";
-        lines.push("```" + language + "\n" + richTextToPlain(rich) + "\n```");
+        blockLines.push("```" + language + "\n" + richTextToPlain(rich) + "\n```");
         break;
       }
       case "quote":
-        for (const part of text.split("\n")) lines.push(`> ${part}`);
+        for (const part of text.split("\n")) blockLines.push(`> ${part}`);
         break;
       case "divider":
-        lines.push("---");
+        blockLines.push("---");
         break;
       case "table":
-        renderTable(children, lines);
+        renderTable(children, blockLines);
         break;
       case "table_row":
         break; // rendered by its parent table
       default:
-        if (text) lines.push(pad + text);
+        if (text) blockLines.push(pad + text);
     }
+    if (blockLines.length === 0) continue; // nothing to separate or emit
+    // Top-level blocks are separated by a blank line so the output round-trips
+    // through markdownToBlocks structurally (paragraph/heading boundaries
+    // survive). Consecutive list items stay adjacent — a blank line between
+    // them would visually break the list. Only blocks that actually emitted
+    // lines participate, so an empty paragraph or unrendered media block
+    // never produces a stray blank line.
+    if (depth === 0 && prevEmittedType !== undefined) {
+      if (!(LIST_ITEM_TYPES.has(prevEmittedType) && LIST_ITEM_TYPES.has(type))) {
+        lines.push("");
+      }
+    }
+    lines.push(...blockLines);
+    prevEmittedType = type;
   }
 }
 

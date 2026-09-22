@@ -105,7 +105,12 @@ export interface NotionPort {
   updatePage(pageId: string, properties: Record<string, unknown>): Promise<RawPage>;
   appendChildren(pageId: string, children: unknown[]): Promise<number>;
   listChildren(pageId: string): Promise<RawBlock[]>;
-  listBlocks(input: { pageId: string; pageSize: number; limit: number }): Promise<RawListBlocksResult>;
+  listBlocks(input: {
+    pageId: string;
+    pageSize: number;
+    startCursor?: string;
+    limit: number;
+  }): Promise<RawListBlocksResult>;
   retrievePage(pageId: string): Promise<RawPage>;
   search(query: string | undefined, filter: unknown, limit: number): Promise<RawSearchResult[]>;
   archivePage(pageId: string): Promise<RawPage>;
@@ -364,7 +369,7 @@ export function notionPort(): NotionPort {
     },
     async listBlocks(input) {
       const out: RawBlock[] = [];
-      let cursor: string | undefined;
+      let cursor = input.startCursor;
       let hasMore = false;
       let nextCursor: string | null = null;
       while (out.length < input.limit) {

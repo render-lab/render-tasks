@@ -20,11 +20,13 @@ export async function listBlocksImpl(
   const raw = await deps.notion.listBlocks({
     pageId: input.pageId,
     pageSize: Math.min(100, limit),
+    startCursor: input.startCursor,
     limit,
   });
   return {
     blocks: raw.results.map(simplifyBlock),
     hasMore: raw.hasMore,
+    nextCursor: raw.nextCursor,
   };
 }
 

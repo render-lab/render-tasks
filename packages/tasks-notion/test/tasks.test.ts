@@ -269,6 +269,43 @@ describe("pageToMarkdownImpl", () => {
     expect(res.markdown).toBe("- Parent\n  - Child");
     expect(res.blocks).toBe(1);
   });
+
+  it("does not descend into a child_page's own block tree", async () => {
+    const listChildren = vi.fn(async () => [
+      {
+        id: "cp1",
+        type: "child_page",
+        has_children: true,
+        child_page: { title: "Sub page" },
+      },
+    ]);
+    const notion = fakePort({ listChildren });
+
+    await pageToMarkdownImpl(fakeCtx(), { pageId: "page_1" }, { notion });
+
+    expect(listChildren).toHaveBeenCalledTimes(1);
+    expect(listChildren).toHaveBeenCalledWith("page_1");
+  });
+
+  it("caps recursion depth against a pathologically deep (or cyclic) nesting", async () => {
+    const listChildren = vi.fn(async () => [
+      {
+        id: "b1",
+        type: "bulleted_list_item",
+        has_children: true,
+        bulleted_list_item: { rich_text: [{ plain_text: "nested" }] },
+      },
+    ]);
+    const notion = fakePort({ listChildren });
+
+    await pageToMarkdownImpl(fakeCtx(), { pageId: "page_1" }, { notion });
+
+    // Every call returns another has_children block, so without a depth cap
+    // this would recurse forever. It must terminate after a bounded number
+    // of calls.
+    expect(listChildren.mock.calls.length).toBeGreaterThan(1);
+    expect(listChildren.mock.calls.length).toBeLessThanOrEqual(10);
+  });
 });
 
 describe("getPageImpl", () => {
@@ -428,7 +465,7 @@ describe("listCommentsImpl", () => {
 });
 
 describe("listBlocksImpl", () => {
-  it("returns top-level blocks with ids, plain text, and hasChildren", async () => {
+  it("returns top-level blocks with ids, plain text, hasChildren, and cursor metadata", async () => {
     const listBlocks = vi.fn(async () => ({
       results: [
         { id: "b1", type: "heading_2", heading_2: { rich_text: [{ plain_text: "Pricing" }] } },
@@ -440,8 +477,8 @@ describe("listBlocksImpl", () => {
         },
         { id: "b3", type: "divider", divider: {} },
       ],
-      hasMore: false,
-      nextCursor: null,
+      hasMore: true,
+      nextCursor: "next_1",
     }));
 
     const res = await listBlocksImpl(fakeCtx(), { pageId: "page_1" }, { notion: fakePort({ listBlocks }) });
@@ -453,19 +490,25 @@ describe("listBlocksImpl", () => {
         { id: "b2", type: "paragraph", text: "Render offers a free tier.", hasChildren: true },
         { id: "b3", type: "divider", text: "", hasChildren: false },
       ],
-      hasMore: false,
+      hasMore: true,
+      nextCursor: "next_1",
     });
   });
 
-  it("passes through a custom limit", async () => {
-    const listBlocks = vi.fn(async () => ({ results: [], hasMore: true, nextCursor: "next_1" }));
+  it("passes through a custom limit and a startCursor", async () => {
+    const listBlocks = vi.fn(async () => ({ results: [], hasMore: false, nextCursor: null }));
     const res = await listBlocksImpl(
       fakeCtx(),
-      { pageId: "page_1", limit: 10 },
+      { pageId: "page_1", limit: 10, startCursor: "cursor_1" },
       { notion: fakePort({ listBlocks }) },
     );
-    expect(listBlocks).toHaveBeenCalledWith({ pageId: "page_1", pageSize: 10, limit: 10 });
-    expect(res).toEqual({ blocks: [], hasMore: true });
+    expect(listBlocks).toHaveBeenCalledWith({
+      pageId: "page_1",
+      pageSize: 10,
+      limit: 10,
+      startCursor: "cursor_1",
+    });
+    expect(res).toEqual({ blocks: [], hasMore: false, nextCursor: null });
   });
 });
 
