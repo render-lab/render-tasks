@@ -424,6 +424,9 @@ export function combineChecksState(
   return "green";
 }
 
+const SEARCH_AUTH_ERROR =
+  "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)";
+
 /**
  * GitHub's search endpoints (code and repository search) always require
  * authentication, unlike most read endpoints. Recognize the resulting 401 so
@@ -447,19 +450,20 @@ const APP_ENV_VARS = [
 function appAuthFromEnv(
   env: NodeJS.ProcessEnv,
 ): { appId: string; privateKey: string; installationId: string } | undefined {
-  if (!APP_ENV_VARS.some((name) => env[name])) return undefined;
-  const missing = APP_ENV_VARS.filter((name) => !env[name]);
-  if (missing.length > 0) {
+  const {
+    GITHUB_APP_ID: appId,
+    GITHUB_APP_PRIVATE_KEY: privateKey,
+    GITHUB_APP_INSTALLATION_ID: installationId,
+  } = env;
+  if (!appId && !privateKey && !installationId) return undefined;
+  if (!appId || !privateKey || !installationId) {
+    const missing = APP_ENV_VARS.filter((name) => !env[name]);
     throw new Error(
       `GitHub App auth needs GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, and GITHUB_APP_INSTALLATION_ID. Missing: ${missing.join(", ")}.`,
     );
   }
-  return {
-    appId: env.GITHUB_APP_ID!,
-    // Some platforms can't store a multi-line value, so accept `\n` escapes.
-    privateKey: env.GITHUB_APP_PRIVATE_KEY!.replace(/\\n/g, "\n"),
-    installationId: env.GITHUB_APP_INSTALLATION_ID!,
-  };
+  // Some platforms can't store a multi-line value, so accept `\n` escapes.
+  return { appId, privateKey: privateKey.replace(/\\n/g, "\n"), installationId };
 }
 
 /**
@@ -597,9 +601,7 @@ export function octokitPort(env: NodeJS.ProcessEnv = process.env): GitHubPort {
         }));
       } catch (err: unknown) {
         if (isUnauthenticatedSearchError(err)) {
-          throw new Error(
-            "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)",
-          );
+          throw new Error(SEARCH_AUTH_ERROR);
         }
         throw err;
       }
@@ -610,9 +612,7 @@ export function octokitPort(env: NodeJS.ProcessEnv = process.env): GitHubPort {
         return data.items.slice(0, limit).map(toRepositoryDTO);
       } catch (err: unknown) {
         if (isUnauthenticatedSearchError(err)) {
-          throw new Error(
-            "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)",
-          );
+          throw new Error(SEARCH_AUTH_ERROR);
         }
         throw err;
       }

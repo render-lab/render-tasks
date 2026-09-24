@@ -31,7 +31,8 @@ describe("octokitOptions", () => {
   });
 
   it("prefers app auth over GITHUB_TOKEN", () => {
-    expect(octokitOptions({ ...appEnv, GITHUB_TOKEN: "ghp_x" }).authStrategy).toBe(createAppAuth);
+    const opts = octokitOptions({ ...appEnv, GITHUB_TOKEN: "ghp_x" });
+    expect(opts.authStrategy).toBe(createAppAuth);
   });
 
   it("throws on a partial app config, naming the missing variables", () => {
@@ -61,13 +62,20 @@ function fakeFetch(tokenStatus = 201) {
   const calls: Call[] = [];
   const fetch = async (url: string, init: RequestInit) => {
     const headers = new Headers(init.headers);
-    calls.push({ method: init.method ?? "GET", url, authorization: headers.get("authorization") ?? "" });
+    calls.push({
+      method: init.method ?? "GET",
+      url,
+      authorization: headers.get("authorization") ?? "",
+    });
     const json = (status: number, body: unknown) =>
-      new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "content-type": "application/json" },
+      });
     if (url.endsWith("/access_tokens")) {
-      return tokenStatus === 201
-        ? json(201, { token: "ghs_installation", expires_at: new Date(Date.now() + 3600_000).toISOString() })
-        : json(tokenStatus, { message: "Bad credentials" });
+      if (tokenStatus !== 201) return json(tokenStatus, { message: "Bad credentials" });
+      const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+      return json(201, { token: "ghs_installation", expires_at: expiresAt });
     }
     return json(200, { id: 1, full_name: "render-lab/demo" });
   };
