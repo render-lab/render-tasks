@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-github",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Durable GitHub tasks for Render Workflows: issues, pull requests, workflow dispatch, repository lifecycle, and bounded commits.",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,7 +25,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:live": "vitest run"
   },
   "peerDependencies": {
     "@render-lab/triggers": "workspace:*",
@@ -37,15 +38,16 @@
     }
   },
   "dependencies": {
+    "@octokit/auth-app": "^8.3.1",
     "@octokit/rest": "^22.0.1",
     "@render-lab/tasks-core": "workspace:*"
   },
   "devDependencies": {
+    "@render-lab/test-utils": "workspace:*",
     "@render-lab/triggers": "workspace:*",
     "@renderinc/sdk": "1.0.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
-    "vitest": "^4.1.0",
-    "@render-lab/test-utils": "workspace:*"
+    "vitest": "^4.1.0"
   }
 }

@@ -123,8 +123,13 @@ If you use the webhook adapter in a trigger web service, also install `@render-l
 
 | Variable       | Required                              | Purpose                                                             |
 | -------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| `GITHUB_TOKEN` | for writes, search, and higher read rate limits | GitHub token, read lazily at first API call. Most reads (`listNewIssues`, `getRepository`, etc. on public repos) work unauthenticated (rate-limited). `searchCode` and `searchRepositories` are the exception — GitHub's search endpoints always require authentication, even for public repos, and fail with a clear error if `GITHUB_TOKEN` is missing. The write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
+| `GITHUB_TOKEN` | for writes, search, and higher read rate limits | GitHub token, read lazily at first API call. Most reads (`listNewIssues`, `getRepository`, etc. on public repos) work unauthenticated (rate-limited). `searchCode` and `searchRepositories` are the exception — GitHub's search endpoints always require authentication, even for public repos, and fail with a clear error if neither `GITHUB_TOKEN` nor GitHub App auth is set. The write tasks (`applyLabels`, `openPR`, `reviewPR`, `mergeWhenGreen`, `dispatchWorkflow`) require a token with the matching scopes (`issues`/`pull_requests`/`actions: write`). |
+| `GITHUB_APP_ID` | for GitHub App auth | The app's ID, from its settings page. |
+| `GITHUB_APP_PRIVATE_KEY` | for GitHub App auth | The app's PEM private key, PKCS#1 (as GitHub downloads it) or PKCS#8. Real newlines and `\n` escapes both work. |
+| `GITHUB_APP_INSTALLATION_ID` | for GitHub App auth | The installation to act as. It is the last segment of the installation's URL. |
 | `GITHUB_WEBHOOK_SECRET` | for the GitHub webhook adapter | HMAC secret used by `@render-lab/tasks-github/webhooks` to verify `X-Hub-Signature-256` before dispatch. This belongs on the trigger web service, not the Workflow service. |
+
+To act as a GitHub App installation instead of a personal token, set all three `GITHUB_APP_*` variables. The client mints an installation token at the first API call and gets a new one before it expires. If any `GITHUB_APP_*` variable is set, the other two are required, and the first API call throws an error that names the missing ones. App auth wins over `GITHUB_TOKEN` when both are set.
 
 ## Extending & testing
 

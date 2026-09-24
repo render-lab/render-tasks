@@ -67,8 +67,9 @@ own `acme.triage`.
 
 Set `LLM_MODEL` to a provider-prefixed model available to your account, and set its
 provider key: `OPENAI_API_KEY` for a direct `openai/` model or `ANTHROPIC_API_KEY`
-for `anthropic/`. Set `GITHUB_TOKEN` for `applyLabels`; public repository reads
-can run without a token. Packs read these variables when a task needs them.
+for `anthropic/`. Set `GITHUB_TOKEN` for `applyLabels`, or set `GITHUB_APP_ID`,
+`GITHUB_APP_PRIVATE_KEY`, and `GITHUB_APP_INSTALLATION_ID` to act as a GitHub App
+installation. Public repository reads can run without credentials. Packs read these variables when a task needs them.
 Each package README lists its full environment contract.
 
 Read a complete [workflow example](/examples/) for the startup script and

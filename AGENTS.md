@@ -124,8 +124,8 @@ preferences; violating them breaks durability, registration, or upgrades.
    Credentials are read **lazily at first use, never at import** — pulling in a package for
    one task must not require another task's secret. So a missing var fails close to the task
    that needs it: `tasks-llm` errors (via the SDK) on the first `chat` call, `tasks-github`
-   reads unauthenticated (a token is only needed for writes / higher limits), and
-   `tasks-slack` degrades to console when its webhook is unset.
+   reads unauthenticated (a token or GitHub App credentials are only needed for writes /
+   higher limits), and `tasks-slack` degrades to console when its webhook is unset.
    ([ADR-0007](docs/adr/0007-env-contract-and-fail-fast.md))
 
 7. **LLM tasks are provider-agnostic**: the provider is chosen by a model-prefixed

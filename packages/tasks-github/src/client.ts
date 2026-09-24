@@ -1,3 +1,4 @@
+import { createAppAuth } from "@octokit/auth-app";
 import { Octokit } from "@octokit/rest";
 import type {
   CodeHitDTO,
@@ -434,16 +435,54 @@ function isUnauthenticatedSearchError(err: unknown): boolean {
   return e?.status === 401 || /requires authentication/i.test(e?.message ?? "");
 }
 
+export type OctokitOptions = NonNullable<ConstructorParameters<typeof Octokit>[0]>;
+
+const APP_ENV_VARS = [
+  "GITHUB_APP_ID",
+  "GITHUB_APP_PRIVATE_KEY",
+  "GITHUB_APP_INSTALLATION_ID",
+] as const;
+
+/** GitHub App config from the env, or undefined when no GITHUB_APP_* var is set. */
+function appAuthFromEnv(
+  env: NodeJS.ProcessEnv,
+): { appId: string; privateKey: string; installationId: string } | undefined {
+  if (!APP_ENV_VARS.some((name) => env[name])) return undefined;
+  const missing = APP_ENV_VARS.filter((name) => !env[name]);
+  if (missing.length > 0) {
+    throw new Error(
+      `GitHub App auth needs GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, and GITHUB_APP_INSTALLATION_ID. Missing: ${missing.join(", ")}.`,
+    );
+  }
+  return {
+    appId: env.GITHUB_APP_ID!,
+    // Some platforms can't store a multi-line value, so accept `\n` escapes.
+    privateKey: env.GITHUB_APP_PRIVATE_KEY!.replace(/\\n/g, "\n"),
+    installationId: env.GITHUB_APP_INSTALLATION_ID!,
+  };
+}
+
+/**
+ * Resolves Octokit auth from the env. GitHub App installation auth wins over
+ * GITHUB_TOKEN; with neither set, requests go out unauthenticated. Throws on a
+ * partial GitHub App config.
+ */
+export function octokitOptions(env: NodeJS.ProcessEnv = process.env): OctokitOptions {
+  const app = appAuthFromEnv(env);
+  if (app) return { authStrategy: createAppAuth, auth: app };
+  return { auth: env.GITHUB_TOKEN };
+}
+
 /**
  * Default GitHub port backed by Octokit. The client is constructed lazily on
- * first use, so importing the package never requires a GITHUB_TOKEN (reads on
+ * first use, so importing the package never requires credentials (reads on
  * public repos work unauthenticated, subject to rate limits). Search is the
- * exception: `search.code` and `search.repos` require a token even for public
+ * exception: `search.code` and `search.repos` require auth even for public
  * repos, so those two methods rethrow a clearer error on 401.
  */
-export function octokitPort(): GitHubPort {
+export function octokitPort(env: NodeJS.ProcessEnv = process.env): GitHubPort {
   let client: Octokit | undefined;
-  const get = () => (client ??= new Octokit({ auth: process.env.GITHUB_TOKEN }));
+  const get = () => (client ??= new Octokit(octokitOptions(env)));
 
   return {
     async listIssues(owner, repo, sinceISO, limit) {
@@ -559,7 +598,7 @@ export function octokitPort(): GitHubPort {
       } catch (err: unknown) {
         if (isUnauthenticatedSearchError(err)) {
           throw new Error(
-            "GitHub search requires GITHUB_TOKEN (code and repository search are authenticated endpoints)",
+            "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)",
           );
         }
         throw err;
@@ -572,7 +611,7 @@ export function octokitPort(): GitHubPort {
       } catch (err: unknown) {
         if (isUnauthenticatedSearchError(err)) {
           throw new Error(
-            "GitHub search requires GITHUB_TOKEN (code and repository search are authenticated endpoints)",
+            "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)",
           );
         }
         throw err;
