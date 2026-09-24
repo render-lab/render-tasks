@@ -53,11 +53,13 @@ request, so nothing outside the package refreshes a token.
 ## Consequences
 
 - `tasks-github` has a new dependency, `@octokit/auth-app`.
-- `@octokit/auth-app` retries a request that gets a 401 within 5 seconds of
-  minting its token, with waits of 1 and then 2 seconds, because GitHub needs a
-  moment to replicate a new token. This is a bounded exception to ADR-0005.
-  `GITHUB_RETRY` doesn't change, and a 401 outside that window or a failed token
-  exchange fails the attempt the same way a bad `GITHUB_TOKEN` does.
+- `@octokit/auth-app` retries a request that gets a 401 if the attempt started
+  less than 5 seconds after it minted the token, because GitHub needs a moment
+  to replicate a new token. It waits 1, 2, and then 3 seconds, so a request that
+  keeps failing takes about 6 seconds before it throws. This is a bounded
+  exception to ADR-0005. `GITHUB_RETRY` doesn't change, and a 401 outside that
+  window or a failed token exchange fails the attempt the same way a bad
+  `GITHUB_TOKEN` does.
 - The env contract has three new variables. The Python pack must use the same
   variables, precedence, and error message.
 
