@@ -22,7 +22,7 @@ until the third:
 
 ## Summary
 
-- **E2E verified: 9 tasks**, out of 518 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
+- **E2E verified: 10 tasks**, out of 518 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`) and `github.getRepository` (GitHub App auth live test).
 - Unit (Tier 1): every task, via 1,760 hermetic tests.
 - Live tests written but unrun: every example except `issue-triage` and `deep-research` ships a `RUN_LIVE`-gated `*.live.test.ts` (19 of 21), and none of them has been run against real credentials.
 
@@ -64,13 +64,23 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `github.mergeWhenGreen` | ✅ | ⬜ | |
 | `github.dispatchWorkflow` | ✅ | ⬜ | |
 | `github.searchCode` | ✅ | ⬜ | |
-| `github.getRepository` | ✅ | ⬜ | |
+| `github.getRepository` | ✅ | ✅ | appAuth live test (GitHub App auth) |
 | `github.ensureOrganizationRepository` | ✅ | ⬜ | |
 | `github.updateRepository` | ✅ | ⬜ | |
 | `github.deleteRepository` | ✅ | ⬜ | |
 | `github.listOrganizationRepositories` | ✅ | ⬜ | |
 | `github.getBranch` | ✅ | ⬜ | |
 | `github.commitFiles` | ✅ | ⬜ | |
+
+GitHub App auth: `test/appAuth.live.test.ts` passed on 2026-09-26 against a real
+GitHub App installed on one private test repository, with `GITHUB_TOKEN` unset.
+The client read the repository, listed issues, and ran a code search as the app.
+A wrong installation ID failed with status 404, and a partial app config failed
+with the missing variable names. `addLabels` added a label, and the issue events
+show the app's `[bot]` account as the actor. The same app and repository passed
+the Python check in render-lab/render-tasks-python#6. The 401 retry after a new
+token and the refresh before expiry have hermetic coverage only. A hosted run
+of `examples/issue-triage` with app auth has not been done.
 
 ### tasks-slack
 | Task | Unit | E2E | Via |

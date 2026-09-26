@@ -147,3 +147,14 @@ await listNewIssuesImpl({ repo: "owner/name" }, { github });
 ```
 
 Run the tests with `pnpm -C packages/tasks-github test`.
+
+`test/appAuth.live.test.ts` checks GitHub App auth against a real app. It runs only when `RUN_LIVE=1` is set. Install the app on one private repository with Metadata read, Contents read, and Issues read and write access. The repository must be private, because a public repository returns data without auth.
+
+```sh
+unset GITHUB_TOKEN
+export GITHUB_APP_ID=... GITHUB_APP_PRIVATE_KEY=... GITHUB_APP_INSTALLATION_ID=...
+RUN_LIVE=1 GITHUB_APP_TEST_REPO=owner/name GITHUB_APP_TEST_ISSUE=1 \
+  pnpm -C packages/tasks-github test:live test/appAuth.live.test.ts
+```
+
+The test reads the repository, lists issues, runs a code search, and checks the errors for a wrong installation ID and a partial config. When `GITHUB_APP_TEST_ISSUE` is set, it also adds the `taskpack-test` label to that issue and confirms that GitHub records the app's `[bot]` account as the actor.
