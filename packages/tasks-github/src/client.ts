@@ -427,6 +427,12 @@ export function combineChecksState(
 const SEARCH_AUTH_ERROR =
   "GitHub search requires GITHUB_TOKEN or GitHub App auth (code and repository search are authenticated endpoints)";
 
+/** True when @octokit/auth-app could not mint an installation token. */
+function isTokenExchangeError(err: unknown): boolean {
+  const url = (err as { request?: { url?: string } })?.request?.url ?? "";
+  return url.endsWith("/access_tokens");
+}
+
 /**
  * GitHub's search endpoints (code and repository search) always require
  * authentication, unlike most read endpoints. Recognize the resulting 401 so
@@ -434,6 +440,7 @@ const SEARCH_AUTH_ERROR =
  * "Requires authentication".
  */
 function isUnauthenticatedSearchError(err: unknown): boolean {
+  if (isTokenExchangeError(err)) return false;
   const e = err as { status?: number; message?: string };
   return e?.status === 401 || /requires authentication/i.test(e?.message ?? "");
 }

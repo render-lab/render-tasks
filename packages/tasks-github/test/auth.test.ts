@@ -1,8 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
 import { createAppAuth } from "@octokit/auth-app";
 import { Octokit } from "@octokit/rest";
-import { describe, expect, it } from "vitest";
-import { octokitOptions } from "../src/client.js";
+import { describe, expect, it, vi } from "vitest";
+import { octokitOptions, octokitPort } from "../src/client.js";
 
 const privateKey = generateKeyPairSync("rsa", { modulusLength: 2048 })
   .privateKey.export({ type: "pkcs1", format: "pem" })
@@ -117,5 +117,20 @@ describe("GitHub App token flow", () => {
     await expect(octokit.repos.get({ owner: "render-lab", repo: "demo" })).rejects.toMatchObject({
       status: 401,
     });
+  });
+
+  it("reports a failed token exchange from search", async () => {
+    const { fetch } = fakeFetch(401);
+    vi.stubGlobal("fetch", fetch);
+    try {
+      await expect(
+        octokitPort(appEnv).searchCode("repo:render-lab/demo x", 1),
+      ).rejects.toMatchObject({
+        status: 401,
+        message: expect.stringContaining("Bad credentials"),
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
