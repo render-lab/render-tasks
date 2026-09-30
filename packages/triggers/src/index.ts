@@ -9,6 +9,7 @@ export { renderDispatcher, type WorkflowDispatcher, type RunOutcome } from "./di
 export {
   createDispatchServer,
   serveDispatchServer,
+  DEFAULT_MAX_BODY_BYTES,
   type DispatchServerOptions,
 } from "./server.js";
 export { runCron, type RunCronOptions, type CronResult } from "./cron.js";

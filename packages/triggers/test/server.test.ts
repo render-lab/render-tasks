@@ -103,6 +103,79 @@ describe("createDispatchServer", () => {
     expect(res.status).toBe(502);
   });
 
+  describe("body cap", () => {
+    const capped = () =>
+      createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher: fakeDispatcher(),
+        maxBodyBytes: 10,
+      });
+
+    it("applies the cap to a route the caller mounts on the returned app", async () => {
+      const reached = vi.fn();
+      const app = capped();
+      app.post("/mine", async (c) => {
+        reached();
+        return c.json({ read: (await c.req.text()).length });
+      });
+
+      const big = await app.request("/mine", { method: "POST", body: "x".repeat(50) });
+      expect(big.status).toBe(413);
+      expect(await big.json()).toEqual({ error: "payload too large" });
+      expect(reached).not.toHaveBeenCalled();
+
+      // The small case proves the middleware leaves the body readable downstream.
+      const small = await app.request("/mine", { method: "POST", body: "hi" });
+      expect(small.status).toBe(200);
+      expect(await small.json()).toEqual({ read: 2 });
+    });
+
+    it("rejects an oversized body sent without Content-Length", async () => {
+      const app = capped();
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("x".repeat(50)));
+          controller.close();
+        },
+      });
+      const res = await app.request("/tasks/x", {
+        method: "POST",
+        headers: bearer,
+        body,
+        // @ts-expect-error -- undici requires duplex for a streamed request body
+        duplex: "half",
+      });
+      expect(res.status).toBe(413);
+    });
+
+    it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+      "refuses to build a server with maxBodyBytes %p",
+      (maxBodyBytes) => {
+        expect(() => createDispatchServer({ workflowSlug: "wf", maxBodyBytes })).toThrow(
+          /maxBodyBytes must be a nonnegative integer/,
+        );
+      },
+    );
+
+    it("allows maxBodyBytes: 0, which rejects every body", async () => {
+      const app = createDispatchServer({
+        workflowSlug: "wf",
+        token: "secret",
+        dispatcher: fakeDispatcher(),
+        maxBodyBytes: 0,
+      });
+      expect((await app.request("/tasks/x", { method: "POST", headers: bearer, body: "{}" })).status).toBe(413);
+      expect((await app.request("/healthz")).status).toBe(200);
+    });
+
+    it("rejects an oversized body before routing, so an unknown path gets 413 not 404", async () => {
+      const app = capped();
+      const res = await app.request("/nope", { method: "POST", body: "x".repeat(50) });
+      expect(res.status).toBe(413);
+    });
+  });
+
   describe("webhooks", () => {
     const okAdapter: WebhookAdapter = {
       verify: () => true,

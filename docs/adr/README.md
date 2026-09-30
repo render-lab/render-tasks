@@ -42,6 +42,7 @@ Consequences. Each ADR states its current status.
 | [0030](0030-notion-relations-return-page-ids.md) | Notion `relation` columns read as an array of related page ids; `simplifyProperty` stays pure and no task resolves ids to titles |
 
 | [0030](0030-cross-language-contracts-and-drift.md) | Share behavioral fixtures across languages and report drift against recorded per-package Python baselines |
+| [0031](0031-app-level-request-body-cap.md) | Cap request bodies with app-level middleware so routes a consumer mounts on the dispatch app inherit the limit |
 
 ## Adding an ADR
 
