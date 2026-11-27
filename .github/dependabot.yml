@@ -1,0 +1,30 @@
+# Weekly, grouped updates so a week of bumps lands as a few PRs, not dozens.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm workspace; Dependabot reads pnpm-lock.yaml
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Every package and example must move to the same @renderinc/sdk together,
+      # or scripts/check-single-sdk.mjs fails (ADR-0031). One group, one PR.
+      render-sdk:
+        patterns: ["@renderinc/sdk"]
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+      vendor-sdks:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      # The peer range (^1.0.0) is maintained by hand; only the dev/build copy moves.
+      - dependency-name: "@renderinc/sdk"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

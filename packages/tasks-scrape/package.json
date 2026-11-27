@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-scrape",
   "version": "0.2.1",
   "description": "Durable web-scrape tasks for Render Workflows: scrape.fetch, scrape.extract.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-scrape"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

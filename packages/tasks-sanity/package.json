@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-sanity",
   "version": "0.2.1",
   "description": "Durable Sanity tasks for Render Workflows: sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-sanity"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-llm",
   "version": "0.8.2",
   "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete, llm.loadSkill.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-llm"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

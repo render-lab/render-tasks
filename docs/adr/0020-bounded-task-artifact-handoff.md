@@ -49,4 +49,3 @@ and land in ADR-0021.
 
 - ADR-0003: Only JSON-serializable DTOs cross a task boundary
 - `packages/tasks-core/src/bounded.ts`
-- `docs/superpowers/specs/2026-07-13-vendor-expansion-design.md`

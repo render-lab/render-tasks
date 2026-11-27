@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-replicate",
   "version": "0.2.1",
   "description": "Durable Replicate prediction, training, and file tasks for Render Workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-replicate"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

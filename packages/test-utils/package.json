@@ -2,6 +2,13 @@
   "name": "@render-lab/test-utils",
   "version": "0.1.1",
   "description": "Test helpers for Render Workflows task authors: TaskContext fakes for unit and composition tests. Defines no tasks.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/test-utils"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

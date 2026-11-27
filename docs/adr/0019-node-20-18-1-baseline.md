@@ -32,7 +32,6 @@ environment. Dependencies can still be tested on newer supported Node.js release
 
 ## References
 
-- `docs/superpowers/specs/2026-07-13-vendor-expansion-design.md`
 - `package.json`
 - `.node-version`
 - `packages/tasks-e2b/package.json`

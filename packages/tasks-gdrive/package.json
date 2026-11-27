@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-gdrive",
   "version": "0.3.1",
   "description": "Durable Google Drive tasks for Render Workflows: gdrive.upload/search/export.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-gdrive"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

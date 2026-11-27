@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-cloudflare",
   "version": "0.2.1",
   "description": "Durable Cloudflare tasks for Render Workflows: cloudflare.purgeCache/dnsUpsert/deployWorker.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-cloudflare"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

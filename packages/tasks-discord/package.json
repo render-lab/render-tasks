@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-discord",
   "version": "0.2.1",
   "description": "Durable Discord tasks for Render Workflows: discord.postMessage, discord.createThread, discord.awaitButton (bot token via fetch).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-discord"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

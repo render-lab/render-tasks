@@ -1,6 +1,14 @@
 {
   "name": "@render-lab/tasks-browserbase",
   "version": "0.2.1",
+  "description": "Durable Browserbase tasks for Render Workflows: managed Chrome sessions, contexts, uploads and downloads.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-browserbase"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

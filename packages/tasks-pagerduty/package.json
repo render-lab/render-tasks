@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-pagerduty",
   "version": "0.2.1",
   "description": "Durable PagerDuty tasks for Render Workflows: pagerduty.trigger/acknowledge/resolve/addNote.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-pagerduty"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

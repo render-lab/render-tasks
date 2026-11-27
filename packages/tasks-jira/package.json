@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-jira",
   "version": "0.2.1",
   "description": "Durable Jira tasks for Render Workflows: jira.createIssue/transition/comment/jql (Jira Cloud REST v3).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-jira"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

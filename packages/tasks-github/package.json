@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-github",
   "version": "0.8.1",
   "description": "Durable GitHub tasks for Render Workflows: issues, pull requests, workflow dispatch, repository lifecycle, and bounded commits.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-github"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

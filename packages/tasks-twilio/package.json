@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-twilio",
   "version": "0.2.1",
   "description": "Durable Twilio Messaging, Conversations, Verify, and webhook tasks for Render Workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-twilio"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

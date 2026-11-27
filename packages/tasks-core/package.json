@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-core",
   "version": "0.3.1",
   "description": "Shared mechanism for Render task packages: a fetch-backed HTTP client, a retryable-status predicate, and poll-by-throwing helpers. Defines no tasks.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-core"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

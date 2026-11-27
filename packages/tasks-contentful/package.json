@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-contentful",
   "version": "0.2.1",
   "description": "Durable Contentful tasks for Render Workflows: contentful.getEntries/createEntry/updateEntry/publishEntry/createAsset.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-contentful"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

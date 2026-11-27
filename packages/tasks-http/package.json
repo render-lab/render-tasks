@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-http",
   "version": "0.2.1",
   "description": "Durable HTTP tasks for Render Workflows: http.request, http.poll, http.webhookVerify (fetch-only, no vendor SDK).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-http"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

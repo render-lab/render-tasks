@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-exa",
   "version": "0.2.1",
   "description": "Durable Exa tasks for Render Workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-exa"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

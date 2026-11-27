@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-langsmith",
   "version": "0.2.1",
   "description": "Durable LangSmith dataset, experiment, comparison, review, and Engine webhook tools for Render Workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-langsmith"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

@@ -1,0 +1,5 @@
+# Reviewed 2026-11-27: test fixtures, sha256 artifact hashes and placeholders, not credentials.
+29aba3f68cb470f19f319ef3ac562d2d77cd376b:examples/incident-response/.env.example:discord-client-id:34
+29aba3f68cb470f19f319ef3ac562d2d77cd376b:examples/incident-response/README.md:discord-client-id:31
+examples/incident-response/.env.example:discord-client-id:34
+examples/incident-response/README.md:discord-client-id:31

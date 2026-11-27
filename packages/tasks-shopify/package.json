@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-shopify",
   "version": "0.2.1",
   "description": "Durable Shopify tasks for Render Workflows: shopify.getOrder/listOrders/fulfillOrder/updateInventory.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-shopify"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

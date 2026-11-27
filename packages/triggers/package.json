@@ -2,6 +2,13 @@
   "name": "@render-lab/triggers",
   "version": "0.2.1",
   "description": "Trigger layer for Render Workflows: an HTTP/webhook dispatch server and a cron helper that start workflow runs via the Render SDK.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/triggers"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
