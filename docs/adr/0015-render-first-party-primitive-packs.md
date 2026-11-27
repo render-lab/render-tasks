@@ -71,8 +71,7 @@ first-party Render object store to name; blob is S3/R2/GCS).
   vectors (managed vectors → `tasks-pinecone`).
 - **Namespace/naming:** first-party packs keep the uniform `tasks-` prefix and mark the
   product with a `render-` segment (`tasks-render-postgres`, `tasks-render-kv`, `tasks-render`) —
-  the stand-in, under the placeholder `@render-lab` scope, for the real-world `@render/tasks-*`
-  where the scope carries first-party. Task namespaces stay short and per-product (`postgres`,
+  the marker of first-party under the `@render-lab` scope, where the scope alone can't say it. Task namespaces stay short and per-product (`postgres`,
   `kv`, `render`); two Render packs can't share one namespace without colliding.
 - A future contributor must keep the `tasks-render` control-plane pack to durable orchestration
   verbs; if a full-API-mirror urge appears, point it at the Render MCP instead.

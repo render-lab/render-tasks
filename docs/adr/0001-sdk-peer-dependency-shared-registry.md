@@ -1,6 +1,6 @@
 # ADR-0001: `@renderinc/sdk` is a peer dependency, so all packages share one TaskRegistry
 
-- **Status:** Accepted
+- **Status:** Accepted. The exact-version pin is superseded by [ADR-0031](0031-sdk-peer-range.md); the peer-dependency rule stands.
 - **Date:** 2026-07-07
 - **Deciders:** Raph
 

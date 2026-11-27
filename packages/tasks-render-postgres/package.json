@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/tasks-render-postgres",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-render-postgres"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,10 +35,10 @@
     "pg": "^8.13.0"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.11.0",
     "typescript": "^6.0.0",

@@ -81,7 +81,6 @@ KV:
 
 ## References
 
-- Design spec: `docs/superpowers/specs/2026-08-03-llm-usage-cost-design.md`.
 - Implementation: `packages/tasks-llm/src/costLedger.ts`, `src/costReport.ts`,
   `src/openCostLedger.ts`, `src/withLedger.ts`, `src/pricing.ts`.
 - Composition reference: `packages/tasks-agent/src/loop.ts` and sibling task inputs.

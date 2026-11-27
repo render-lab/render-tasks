@@ -79,7 +79,7 @@ render workflows start triage.runTriage --local --input='[{}]'     # run the dem
 Run `pnpm -r build` before `render workflows dev` — the example imports the built packages.
 
 Every package is published to npm under `@render-lab/*` at `0.x`, so setup instructions can
-say `pnpm add @render-lab/tasks-<vendor> @renderinc/sdk@1.0.0`. Releases go through npm
+say `pnpm add @render-lab/tasks-<vendor> @renderinc/sdk` (any 1.x). Releases go through npm
 Trusted Publishing from GitHub Actions — see [Publishing Packages](docs/publishing-packages.md).
 
 ## The package contract (hard rules)
@@ -87,11 +87,14 @@ Trusted Publishing from GitHub Actions — see [Publishing Packages](docs/publis
 When adding or changing a task or package, follow these. They are not stylistic
 preferences; violating them breaks durability, registration, or upgrades.
 
-1. **`@renderinc/sdk` is a peer dependency, pinned to an exact version.** Never add it
-   as a regular dependency. A second physical copy means tasks register against a
-   different `TaskRegistry` and silently fail. Vendor SDKs (`@anthropic-ai/sdk`,
+1. **`@renderinc/sdk` is a peer dependency with the range `^1.0.0`**, plus a
+   devDependency on the latest 1.x for building and testing. Never add it as a regular
+   dependency, and never pin the peer exactly. A second physical copy means tasks
+   register against a different `TaskRegistry` and silently fail; an exact peer pin
+   makes the pack uninstallable next to any other 1.x. Vendor SDKs (`@anthropic-ai/sdk`,
    `@octokit/rest`, …) are regular deps, fully encapsulated inside task functions.
-   ([ADR-0001](docs/adr/0001-sdk-peer-dependency-shared-registry.md))
+   ([ADR-0001](docs/adr/0001-sdk-peer-dependency-shared-registry.md),
+   [ADR-0031](docs/adr/0031-sdk-peer-range.md))
 
 2. **Task names are namespaced** as `namespace.taskName` (`llm.classify`,
    `github.listNewIssues`). One namespace per package. Names are global strings within

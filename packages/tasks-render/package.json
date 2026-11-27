@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/tasks-render",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Durable Render control-plane tasks for Render Workflows: deploys, provisioning, convergent deletion, diagnostics, and scaling.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-render"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -25,10 +32,10 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

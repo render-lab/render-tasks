@@ -2,6 +2,13 @@
   "name": "@render-lab/tasks-slack",
   "version": "0.4.0",
   "description": "Durable Slack tasks for Render Workflows: slack.postMessage (incoming webhook, console fallback).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-slack"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,11 +35,11 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0",
-    "@render-lab/triggers": "workspace:*"
+    "@renderinc/sdk": "^1.0.0",
+    "@render-lab/triggers": "workspace:^"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

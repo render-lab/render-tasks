@@ -12,7 +12,7 @@ This pack talks to the Zendesk Support API v2 over direct HTTP rather than throu
 pnpm add @render-lab/tasks-zendesk
 ```
 
-`@renderinc/sdk` is a peer dependency (pinned to `1.0.0`). `@render-lab/triggers` is an optional peer, needed only if you wire the `./webhooks` adapter into a dispatch server.
+`@renderinc/sdk` is a peer dependency (any 1.x). `@render-lab/triggers` is an optional peer, needed only if you wire the `./webhooks` adapter into a dispatch server.
 
 ```ts
 import {

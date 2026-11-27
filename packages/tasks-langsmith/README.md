@@ -34,7 +34,7 @@ import {
 
 Every snippet below runs inside one of your own tasks, where `ctx` is the run context the SDK passes in as the first argument.
 
-`@renderinc/sdk` is a peer dependency pinned to `1.0.0`; install it alongside this pack in your workflow service. `@render-lab/triggers` is an optional peer dependency needed only for the `./webhooks` subpath.
+`@renderinc/sdk` is a peer dependency that accepts any 1.x; install it alongside this pack in your workflow service. `@render-lab/triggers` is an optional peer dependency needed only for the `./webhooks` subpath.
 
 ## Tasks
 

@@ -12,7 +12,7 @@ This pack wraps the official `@elevenlabs/elevenlabs-js` SDK with vendor retries
 pnpm add @render-lab/tasks-elevenlabs
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to `1.0.0`. `@render-lab/triggers` is an optional peer, needed only for the webhook adapter.
+`@renderinc/sdk` is a peer dependency that accepts any 1.x. `@render-lab/triggers` is an optional peer, needed only for the webhook adapter.
 
 ## Import
 

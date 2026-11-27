@@ -24,8 +24,8 @@ asset instead of creating a duplicate.
 pnpm add @render-lab/tasks-cloudinary @renderinc/sdk
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to the workflow service's exact
-version. `cloudinary` is bundled as a regular dependency and stays encapsulated
+`@renderinc/sdk` is a peer dependency that accepts any 1.x, so the pack uses the
+workflow service's copy. `cloudinary` is bundled as a regular dependency and stays encapsulated
 inside the task functions.
 
 ## Import

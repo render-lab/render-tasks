@@ -1,6 +1,6 @@
 # ADR-0009: The trigger layer is separate services (cron + HTTP), not part of the workflow
 
-- **Status:** Accepted
+- **Status:** Accepted. The SDK-as-regular-dependency choice is superseded by [ADR-0031](0031-sdk-peer-range.md).
 - **Date:** 2026-07-07
 - **Deciders:** Raph
 - **Amended by:** [ADR-0017](0017-vendor-packs-own-webhook-adapters.md) moves

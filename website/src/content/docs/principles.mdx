@@ -9,10 +9,11 @@ and app registration.
 
 ## Share one task registry
 
-Every TypeScript pack declares `@renderinc/sdk` as an exact peer dependency. Vendor SDKs stay
+Every TypeScript pack declares `@renderinc/sdk` as a peer dependency that accepts any 1.x
+(`^1.0.0`), never as a regular dependency. Vendor SDKs stay
 regular dependencies, encapsulated inside the task functions. A second physical copy of
 the Render SDK creates a second registry, and tasks in the wrong one fail silently:
-they never appear in `render workflows tasks list`. Python packs pin `render==1.0.1`
+they never appear in `render workflows tasks list`. Python packs require `render>=1.0,<2`
 and combine their apps with `Workflows.from_workflows`.
 
 ## Use namespaced task names

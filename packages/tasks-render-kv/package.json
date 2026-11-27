@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/tasks-render-kv",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Durable Render Key Value tasks for Render Workflows: kv.get/set/incr/expire/delete/lock/unlock (ioredis over the private network).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-render-kv"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,10 +35,10 @@
     "ioredis": "^5.4.0"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

@@ -32,6 +32,5 @@ supported environment.
 
 ## References
 
-- `docs/superpowers/specs/2026-07-13-website-design.md`
 - `package.json`
 - `.node-version`

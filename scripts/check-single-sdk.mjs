@@ -7,8 +7,9 @@ import { join, resolve } from "node:path";
  * The Workflows TaskRegistry is a module-level singleton. Two copies on disk
  * means task packs register into a different registry than the app that imports
  * them, and subtask dispatch then fails silently: no error, the tasks simply
- * never run. Every package pins the SDK to an exact version so pnpm can dedupe
- * to a single copy; this check is what proves it actually happened.
+ * never run. Every package declares the SDK as a ^1.0.0 peer and builds against
+ * the same exact devDependency, so pnpm can dedupe to a single copy; this check
+ * is what proves it actually happened.
  *
  * ADR-0001 and .npmrc both describe this invariant. Nothing enforced it until
  * now, which is precisely how a silent break would have shipped.
@@ -76,7 +77,8 @@ if (byVersion.size > 1) {
     if (dirs.length > 10) console.error(`      ... and ${dirs.length - 10} more`);
   }
   console.error(
-    "\nEvery package must pin the SAME exact version. Mixed versions give each\n" +
+    "\nEvery package must use the SAME exact devDependency (and examples the same\n" +
+      "dependency) version. Mixed versions give each\n" +
       "copy its own TaskRegistry and tasks stop registering, without an error.",
   );
   process.exit(1);

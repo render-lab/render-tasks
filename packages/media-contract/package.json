@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/media-contract",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Registration-free bounded media handoff contract shared by Render task packs: JSON-safe media sources, destinations, results, and validation.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/media-contract"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

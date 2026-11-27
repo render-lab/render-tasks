@@ -34,7 +34,7 @@ Two demos to read first:
 
 Every task package follows the same rules (from the [proposal](proposal.md), with the reasoning in [`docs/adr/`](docs/adr/)):
 
-- **`@renderinc/sdk` is a peer dependency**, pinned exactly, so every task registers into one shared `TaskRegistry`. Vendor SDKs are regular deps, fully encapsulated inside task functions.
+- **`@renderinc/sdk` is a peer dependency** (`^1.0.0`, never a regular dependency), so every task registers into the app's one `TaskRegistry`. Vendor SDKs are regular deps, fully encapsulated inside task functions.
 - **Namespaced names** (`llm.classify`, `github.listNewIssues`) — unique strings per workflow service.
 - **JSON-serializable DTOs** in and out; never a vendor SDK object across a task boundary.
 - **Wrapped task + raw `*Impl`** exported per operation, so you can wrap, re-register the impl under your own name and retry, or eject.
@@ -147,5 +147,5 @@ Three mechanisms, in order of depth (details in the [proposal](proposal.md#exten
 
 ## Notes
 
-- Built and verified against **`@renderinc/sdk@1.0.0`** (pinned exactly). Workflows is in beta; the SDK may introduce breaking changes.
+- Built and verified against **`@renderinc/sdk@1.11.0`**; packs accept any SDK 1.x as the peer. Workflows is in beta; the SDK may introduce breaking changes.
 - TypeScript-only for the POC. A generic `invokeRemote` helper for cross-service calls is out of scope, though the trigger layer already dispatches cross-service via the SDK (the `invokeRemote` shape, papered over; see [ADR-0009](docs/adr/0009-trigger-layer.md)).

@@ -1,28 +1,27 @@
 # Render Tasks: the workflow stdlib
 
-**Status:** draft
-**Author:** Raph Terrier
-**Date:** July 7, 2026
+**Status:** design document for the proof of concept in this repo
+**Date:** July 7, 2026 (updated November 27, 2026)
 **GitHub:** [github.com/render-lab/render-tasks](https://github.com/render-lab/render-tasks)
 
 ## One-liner
 
-Render Tasks is a stdlib for Render Workflows: ready-made, versioned tasks with stable names that any workflow can import and call, plus an agent generator that composes them into new workflows. The pitch in one sentence: you assemble a workflow instead of writing one. Templates get people in the door, and the value compounds as tasks build on each other.
+Render Tasks is a stdlib for Render Workflows: ready-made, versioned tasks with stable names that any workflow can import and call, plus an agent generator that composes them into new workflows. In one sentence: you assemble a workflow instead of writing one, and the value compounds as tasks build on each other.
 
 ## Problem
 
 Workflows (public beta) gives users durable primitives, but every user starts from zero. Common patterns like Stripe dunning, webhook fan-out, data pipeline steps, and LLM agent loops get rebuilt in every repo. There's no way to share a task, no stable names to build against, and no story for "I want this workflow to call that one."
 
-Zapier's real asset is its connector catalog, thousands of integrations with managed auth. Its templates only work because those connectors exist underneath. We're not going to rebuild that catalog, and we don't have to: the role a connector plays for Zapier, a reusable named building block for a vendor, is played in our world by a task with a stable name. The difference is that our building blocks are code the user owns and can extend.
+Integration platforms solve this with a connector catalog: a reusable, named building block per vendor. In Workflows that building block is a task with a stable name, and unlike a hosted connector it is code you own and can extend.
 
 ## The idea
 
 ### Official task packs
 
-- Publish npm/PyPI packages exporting decorated tasks with namespaced names: `@render/tasks-stripe`, `@render/tasks-slack`, `render-tasks-etl`.
+- Publish npm/PyPI packages exporting decorated tasks with namespaced names: `@render-lab/tasks-stripe`, `@render-lab/tasks-slack` (and `render-lab-tasks-*` on PyPI).
 - Packages rather than vendored files, because packages come with versioning, lockfiles, and types, and vendored copies drift out of date.
-- Naming convention: `namespace.task_name` (e.g. `stripe.retry_failed_charges`), with the `render/*` namespace reserved for official tasks.
-- The user flow is `npm install @render/tasks-stripe`, import, call from their own workflow. Adding a new file and calling it from another workflow works the same way, since there's no new concept beyond plain code.
+- Naming convention: `namespace.task_name` (e.g. `stripe.retry_failed_charges`), with the `render/*` namespace reserved for first-party tasks.
+- The user flow is `npm install @render-lab/tasks-stripe`, import, call from their own workflow. Adding a new file and calling it from another workflow works the same way, since there's no new concept beyond plain code.
 
 The full candidate backlog (every pack with kind, priority, providers, and the demo it unlocks) lives in the catalog:
 
@@ -31,12 +30,12 @@ The full candidate backlog (every pack with kind, priority, providers, and the d
 ### Agent generation
 
 - The user describes their workflow and the agent composes imports from the task library, then scaffolds the glue code, triggers (webhook/cron), and env var stubs.
-- We already ship agent skills for Workflows. Concretely, extend those skills to compose from installed task packs instead of scaffolding raw SDK code, or add a task-packs skill alongside them.
+- This works with any coding agent that can read source: it composes from installed task packs instead of scaffolding raw SDK code.
 - No pack manifest. The skill reads what already exists: the catalog, each pack's exported tasks and types, and its env contract (the README plus `.env.example`), then writes the glue task and emits `render.yaml` and `.env.example` stubs. Agents read source, so Claude, Cursor, and similar tools can compose from the library without anything Render-specific, and there's no metadata format to keep in sync.
 
 ## Worked example: GitHub issue triage (the working POC)
 
-Grounded in the actual SDK (`@renderinc/sdk` 1.0.0, pinned exactly): `task({ name }, fn)`, dispatching a task with `ctx.run(task, args)` chains a durable run on its own instance, and registration is a side effect of import. This is not hypothetical: it's the [issue-triage demo](https://github.com/render-lab/render-tasks/tree/main/examples/issue-triage) running in the render-tasks repo today, composing three shipped packs (`tasks-github`, `tasks-llm`, `tasks-slack`).
+Grounded in the actual SDK (`@renderinc/sdk` 1.x, a peer dependency of every pack): `task({ name }, fn)`, dispatching a task with `ctx.run(task, args)` chains a durable run on its own instance, and registration is a side effect of import. This is not hypothetical: it's the [issue-triage demo](https://github.com/render-lab/render-tasks/tree/main/examples/issue-triage) running in the render-tasks repo today, composing three shipped packs (`tasks-github`, `tasks-llm`, `tasks-slack`).
 
 ### Inside `@render-lab/tasks-github`
 
@@ -117,7 +116,7 @@ export const runTriage = task(
 
 1. This works today with zero platform changes. Dot-namespaced names are just strings, unique per workflow service, so the packs amount to "npm install + import".
 2. `@renderinc/sdk` has to be a peerDependency of every task pack. Two SDK copies means tasks registering against different runtimes, and that breaks silently. Vendor SDKs like `stripe` can stay regular deps since they're fully encapsulated inside task functions.
-3. This is also the selling point: each vendor call is a separate durable run with a retry policy tuned by whoever wrote the pack, which a plain npm helper library can't offer. The `Promise.all` fan-out means one durable run per issue, each with its own retry and dashboard lineage.
+3. This is the main benefit: each vendor call is a separate durable run with a retry policy tuned by whoever wrote the pack, which a plain npm helper library can't offer. The `Promise.all` fan-out means one durable run per issue, each with its own retry and dashboard lineage.
 4. Env var names are part of the pack contract (`GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `SLACK_WEBHOOK_URL`) and need a documented convention per pack.
 5. On granularity: every chained run spins up its own instance, so packs should expose coarse tasks per vendor operation rather than micro-tasks.
 
@@ -142,7 +141,7 @@ Three mechanisms, in order of depth. The pack contract that enables them: export
 Composition is the default extension point. The user's own task chains the pack task plus their logic:
 
 ```ts
-import { retryCharge } from '@render/tasks-stripe'
+import { retryCharge } from '@render-lab/tasks-stripe'
 
 export const retryWithGrace = task(
   { name: 'acme.retryWithGrace' },
@@ -162,7 +161,7 @@ This keeps pack upgrades intact and covers most cases.
 Packs export the raw function alongside the wrapped task:
 
 ```ts
-// inside @render/tasks-stripe
+// inside @render-lab/tasks-stripe
 async function retryChargeImpl(invoiceId: string) { /* actual logic */ }
 export const retryCharge = task({ name: 'stripe.retryCharge', retry: {...} }, retryChargeImpl)
 export { retryChargeImpl } // plain function, no task wrapper
@@ -172,34 +171,13 @@ The user builds their own task around the impl with their name, their retry poli
 
 ### 3. Eject (own it fully)
 
-The shadcn model: `npx @render/tasks add stripe.retryCharge` copies the source into the repo. The user renames it, owns it, and loses upgrades. Since tasks are small decorated functions, ejecting is realistic here in a way it wouldn't be for a large SDK. It's also the most agent-friendly path, because the source sits in the repo for the agent to modify.
+The shadcn model: a command like `npx @render-lab/tasks add stripe.retryCharge` (not built) copies the source into the repo. The user renames it, owns it, and loses upgrades. Since tasks are small decorated functions, ejecting is realistic here in a way it wouldn't be for a large SDK. It's also the most agent-friendly path, because the source sits in the repo for the agent to modify.
 
 One hard convention: rename on override. Registering a user task under a pack name like `stripe.retryCharge` is a collision, and even if it worked it would silently change behavior for every caller. Overrides always get a new name.
 
-## Why DX / why now
+## Status
 
-- It cuts the barrier to entry for Workflows. Today, using Workflows means writing everything yourself: SDK setup, vendor auth, retry tuning, serialization. Task packs reduce that to glue code, and the agent generator reduces it further to describe, review, deploy. Users move down that ladder without ever leaving code, which is how we position against Zapier: as easy to start as no-code, without the ceiling.
-- It fits the motion we already run: deploy templates and Deploy to Render buttons.
-- Each task pack gives us a docs page, a blog post, and an example repo, which is a lot of content surface.
-- Agent-native distribution matches how devs start projects in 2026.
-- It's cheap to validate. One pack plus one generated workflow is enough for a demo.
-
-## Naming
-
-- Product: Render Tasks. Tagline: "the workflow stdlib", durable tasks that snap together.
-- "Packs" is the noun for per-vendor bundles (the Stripe pack, the LLM pack). Repo: `render-task-packs`.
-- npm names stay short: `@render/tasks-llm` eventually, `@render-lab/tasks-*` for the POC.
-
-## Open questions (ideation)
-
-- Which 5 task namespaces first? (stripe, slack, github, etl, llm?)
-- TS first, or TS+Python from day one?
-- ~~Where does task metadata live so agents can discover the library?~~ Decided: in the pack source itself (exports, types, env declaration, `.env.example`). No separate manifest.
-- Does the reserved `render/*` namespace need platform enforcement, or is convention enough for v1?
-- Pricing/packaging implications, if any?
-
-## Next steps
-
-1. Build the POC: one task pack plus an agent-generated workflow that composes it. A working demo will convince people faster than this doc. POC in progress in the render-tasks repo (issue-triage demo, tasks-llm / tasks-github / tasks-slack packs).
-2. Sanity-check the versioning story with the Workflows team.
-3. Ship the agent-generation step: extend the Workflows agent skills to compose from installed packs, so "describe your workflow" scaffolds the glue, triggers, and env stubs.
+This repository is the proof of concept: 51 TypeScript packs on npm under `@render-lab/*`,
+Python ports on PyPI under `render-lab-*`, and runnable examples in `examples/`. Everything is
+experimental and versioned `0.x`, so pin exact pack versions. Design decisions are recorded in
+[`docs/adr/`](docs/adr/).

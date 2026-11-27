@@ -12,7 +12,7 @@ This pack wraps the official `@pinecone-database/pinecone` SDK, but constructs i
 pnpm add @render-lab/tasks-pinecone
 ```
 
-`@renderinc/sdk` is a **peer dependency** pinned to exact `1.0.0` — install it once in your workflow service so every pack registers against the same `TaskRegistry` (ADR-0001). `@pinecone-database/pinecone` is a regular dependency, fully encapsulated inside the tasks.
+`@renderinc/sdk` is a **peer dependency** that accepts any 1.x — install it once in your workflow service so every pack registers against the same `TaskRegistry` (ADR-0001). `@pinecone-database/pinecone` is a regular dependency, fully encapsulated inside the tasks.
 
 ```ts
 import {

@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/tasks-contentful",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable Contentful tasks for Render Workflows: contentful.getEntries/createEntry/updateEntry/publishEntry/createAsset.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-contentful"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -29,8 +36,8 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0",
-    "@render-lab/triggers": "workspace:*"
+    "@renderinc/sdk": "^1.0.0",
+    "@render-lab/triggers": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {
@@ -41,7 +48,7 @@
     "@render-lab/tasks-core": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@render-lab/triggers": "workspace:*",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",

@@ -88,10 +88,10 @@ A minimal `package.json`:
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@render-lab/test-utils": "workspace:*",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
@@ -209,8 +209,9 @@ default; don't move it into workflow code without a reason.
 
 ## Common gotchas
 
-- a duplicate SDK copy, from adding `@renderinc/sdk` as a regular dependency or leaving
-  the peer range unpinned
+- a duplicate SDK copy, from adding `@renderinc/sdk` as a regular dependency
+- an `ERESOLVE` for apps on a newer SDK, from pinning the `@renderinc/sdk` peer to an
+  exact version instead of `^1.0.0`
 - import-time credential reads, which make an unrelated import fail
 - vendor objects crossing a task boundary instead of JSON DTOs
 - a task-name collision from reusing an existing namespace and task string

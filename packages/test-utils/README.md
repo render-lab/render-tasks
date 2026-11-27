@@ -17,9 +17,9 @@ worth having.
 pnpm add -D @render-lab/test-utils @renderinc/sdk
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to exact `1.0.0`, for the same reason the task
-packs pin it: one physical copy so every task registers against the same `TaskRegistry`
-(ADR-0001).
+`@renderinc/sdk` is a peer dependency that accepts any 1.x, for the same reason the task
+packs make it a peer: one physical copy so every task registers against the same
+`TaskRegistry` (ADR-0001, ADR-0031).
 
 ## `fakeCtx(overrides?)`
 

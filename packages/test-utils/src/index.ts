@@ -15,6 +15,10 @@ export function fakeCtx(
   overrides: Partial<TaskContext> = {},
 ): TaskContext {
   return {
+    // SDK 1.x (>=1.11) carries run metadata on the context. A unit test has no
+    // real run, so the IDs are absent, which is what the SDK reports for a run
+    // it cannot identify.
+    metadata: overrides.metadata ?? {},
     run: overrides.run ??
       (async <TArgs extends unknown[], TResult>(
         task: TaskDefinition<TArgs, TResult>,
@@ -41,6 +45,7 @@ export function fakeCtx(
  */
 export function localCtx(): TaskContext {
   const ctx: TaskContext = {
+    metadata: {},
     run: async <TArgs extends unknown[], TResult>(
       task: TaskDefinition<TArgs, TResult>,
       ...args: TArgs

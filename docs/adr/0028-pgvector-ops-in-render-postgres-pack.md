@@ -85,7 +85,6 @@ module like `retry.ts`).
 
 ## References
 
-- Design spec: `docs/superpowers/specs/2026-08-03-pgvector-ops-design.md`.
 - Implementation: `packages/tasks-render-postgres/src/identifiers.ts`,
   `src/setupVectorStore.ts`, `src/upsertVectors.ts`, `src/searchVectors.ts`,
   `src/deleteVectors.ts`.

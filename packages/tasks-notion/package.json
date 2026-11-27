@@ -1,7 +1,14 @@
 {
   "name": "@render-lab/tasks-notion",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Durable Notion tasks for Render Workflows: data sources, pages, blocks, comments, users, and search.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/render-lab/render-tasks.git",
+    "directory": "packages/tasks-notion"
+  },
+  "homepage": "https://github.com/render-lab/render-tasks#readme",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,13 +31,13 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "dependencies": {
     "@notionhq/client": "^5.23.1"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

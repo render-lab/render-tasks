@@ -17,7 +17,7 @@
     "@render-lab/tasks-langsmith": "workspace:*",
     "@render-lab/tasks-llm": "workspace:*",
     "@render-lab/tasks-pinecone": "workspace:*",
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "1.11.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
