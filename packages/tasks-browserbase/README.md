@@ -116,7 +116,7 @@ This wave ships **no webhook adapter**. Browserbase session state is observed by
 pnpm add @render-lab/tasks-browserbase @renderinc/sdk
 ```
 
-`@renderinc/sdk` is a peer dependency, pinned to an exact version. `@browserbasehq/sdk` and `playwright-core` are regular dependencies encapsulated inside the tasks; `playwright-core` does not download a browser — it only connects to Browserbase over CDP.
+`@renderinc/sdk` is a peer dependency that accepts any 1.x. `@browserbasehq/sdk` and `playwright-core` are regular dependencies encapsulated inside the tasks; `playwright-core` does not download a browser — it only connects to Browserbase over CDP.
 
 ## Environment contract
 

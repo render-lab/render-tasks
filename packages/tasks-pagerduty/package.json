@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-pagerduty",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable PagerDuty tasks for Render Workflows: pagerduty.trigger/acknowledge/resolve/addNote.",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,11 +29,11 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0",
-    "@render-lab/triggers": "workspace:*"
+    "@renderinc/sdk": "^1.0.0",
+    "@render-lab/triggers": "workspace:^"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

@@ -27,7 +27,7 @@ publishing, Node.js 24, and npm 11.5.1 or newer.
 
 ## Global constraints
 
-- Keep `@renderinc/sdk` as an exact peer dependency in task packages.
+- Keep `@renderinc/sdk` as a `^1.0.0` peer dependency in task packages ([ADR-0031](adr/0031-sdk-peer-range.md)).
 - Keep all examples and the repository root private.
 - Publish only workspace projects under `packages/`.
 - Version packages independently. Do not use Changesets `fixed` or `linked`

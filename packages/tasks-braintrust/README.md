@@ -27,8 +27,8 @@ first call, never at import (ADR-0007).
 pnpm add @render-lab/tasks-braintrust
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to `1.0.0` (ADR-0001) — install the
-same exact version your workflow service uses. `@render-lab/tasks-core` comes in
+`@renderinc/sdk` is a peer dependency that accepts any 1.x (ADR-0001, ADR-0031), so
+the pack uses the copy your workflow service installs. `@render-lab/tasks-core` comes in
 as a regular dependency.
 
 ```ts

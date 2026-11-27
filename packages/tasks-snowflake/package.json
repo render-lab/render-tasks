@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-snowflake",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable Snowflake SQL API tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,13 +25,13 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10",

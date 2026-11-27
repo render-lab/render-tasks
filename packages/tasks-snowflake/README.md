@@ -30,7 +30,7 @@ polling (`snowflake.awaitStatement`), not inbound callbacks.
 ```bash
 pnpm add @render-lab/tasks-snowflake
 # peer dependency, pinned exact:
-pnpm add @renderinc/sdk@1.0.0
+pnpm add @renderinc/sdk
 ```
 
 ## Import

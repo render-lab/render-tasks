@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-firecrawl",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable Firecrawl tasks for Render Workflows.",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,8 +29,8 @@
     "test:live": "vitest run test/tasks.live.test.ts"
   },
   "peerDependencies": {
-    "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.0.0"
+    "@render-lab/triggers": "workspace:^",
+    "@renderinc/sdk": "^1.0.0"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {
@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10",

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-discord",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable Discord tasks for Render Workflows: discord.postMessage, discord.createThread, discord.awaitButton (bot token via fetch).",
   "type": "module",
   "main": "./dist/index.js",
@@ -28,10 +28,10 @@
     "@render-lab/tasks-core": "workspace:*"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

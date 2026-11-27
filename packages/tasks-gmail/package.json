@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gmail",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Durable Gmail tasks for Render Workflows: gmail.search/draft/label/send.",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,10 +25,10 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

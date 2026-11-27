@@ -31,7 +31,7 @@ Every snippet below runs inside one of your own tasks, where `ctx` is the run co
 pnpm add @render-lab/tasks-datadog @renderinc/sdk
 ```
 
-`@renderinc/sdk` is a peer dependency pinned to an exact version so every task registers against the one shared `TaskRegistry` (ADR-0001). `@render-lab/triggers` is an optional peer, needed only if you wire the webhook adapter into a dispatch server.
+`@renderinc/sdk` is a peer dependency that accepts any 1.x, so every task registers against the app's one `TaskRegistry` (ADR-0001, ADR-0031). `@render-lab/triggers` is an optional peer, needed only if you wire the webhook adapter into a dispatch server.
 
 ## Tasks
 

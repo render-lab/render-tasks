@@ -49,7 +49,7 @@ capability exception (Anthropic ↔ OpenAI, zero workflow changes); `tasks-githu
 
 Every package follows the same rules (full detail in the [README](README.md#the-package-contract)):
 
-- `@renderinc/sdk` is a **pinned peer dependency** (single shared `TaskRegistry`); vendor SDKs are regular deps, encapsulated inside task functions.
+- `@renderinc/sdk` is a **peer dependency** accepting any 1.x (single shared `TaskRegistry`); vendor SDKs are regular deps, encapsulated inside task functions.
 - **Namespaced task names** (`namespace.taskName`), one task per file.
 - **JSON-serializable DTOs** in and out — never a vendor SDK object across a task boundary.
 - **Wrapped task + raw `*Impl`** exported per operation (wrap / reuse-impl / eject).

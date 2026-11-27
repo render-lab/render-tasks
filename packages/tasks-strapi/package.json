@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-strapi",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable Strapi tasks for Render Workflows: strapi.find/findOne/create/update/delete/upload.",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,8 +29,8 @@
     "test:live": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0",
-    "@render-lab/triggers": "workspace:*"
+    "@renderinc/sdk": "^1.0.0",
+    "@render-lab/triggers": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@render-lab/triggers": {
@@ -41,7 +41,7 @@
     "@render-lab/tasks-core": "workspace:*"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@render-lab/triggers": "workspace:*",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/triggers",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Trigger layer for Render Workflows: an HTTP/webhook dispatch server and a cron helper that start workflow runs via the Render SDK.",
   "type": "module",
   "main": "./dist/index.js",
@@ -23,14 +23,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
+  "peerDependencies": {
+    "@renderinc/sdk": "^1.0.0"
+  },
   "dependencies": {
     "@hono/node-server": "^2.0.0",
-    "@renderinc/sdk": "1.0.0",
     "hono": "^4.12.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "@renderinc/sdk": "1.11.0"
   }
 }

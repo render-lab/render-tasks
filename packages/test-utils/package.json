@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/test-utils",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Test helpers for Render Workflows task authors: TaskContext fakes for unit and composition tests. Defines no tasks.",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,10 +20,10 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@renderinc/sdk": "1.0.0"
+    "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.0.0",
+    "@renderinc/sdk": "1.11.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0"
