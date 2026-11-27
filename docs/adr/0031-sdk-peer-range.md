@@ -29,6 +29,14 @@ peer, not from the pin. Within 1.x the SDK has kept the task API additive (1.11 
 lists it under `dependencies`.** The app chooses the SDK version; the pack builds and
 tests against the newest 1.x so new SDK types are caught here first.
 
+This includes `@render-lab/triggers`, which ADR-0009 kept as a regular dependency
+because it never calls `task()`. That reasoning holds for the registry, but a
+dependency still installs its own SDK copy whenever its range misses the app's, and an
+exact `1.0.0` always missed. Apps that import triggers next to packs (webhook adapters,
+a dispatch server in the workflow repo) then carry two SDKs. As a peer it uses the
+app's copy; npm 7+ and pnpm install peers automatically, so a standalone trigger service
+still installs with one command.
+
 Optional peers on sibling packs (`@render-lab/triggers`) use `workspace:^`, which pnpm
 publishes as a caret range, for the same reason: an exact pin on a sibling peer turns
 every sibling release into an `ERESOLVE` for apps that mix versions.
@@ -48,6 +56,7 @@ Inside this workspace every package and example still resolves one SDK copy, che
 
 ## References
 
-- [ADR-0001](0001-sdk-peer-dependency-shared-registry.md) (the peer rule this keeps) and
+- [ADR-0009](0009-trigger-layer.md) (triggers' SDK as a regular dependency, replaced here),
+  [ADR-0001](0001-sdk-peer-dependency-shared-registry.md) (the peer rule this keeps) and
   [ADR-0029](0029-sdk-1.0-task-context.md) (the exact `1.0.0` pin this replaces).
 - `scripts/check-single-sdk.mjs`, `.npmrc`, and each `packages/*/package.json`.
