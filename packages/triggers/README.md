@@ -7,7 +7,15 @@ The **trigger layer** for [Render Workflows](https://render.com/docs/workflows).
 - **`createDispatchServer` / `serveDispatchServer`** — a [Hono](https://hono.dev) web service: an on-demand HTTP dispatcher plus signed inbound webhooks.
 - **`runCron`** — a one-shot dispatch for a Render cron job.
 
-Both are thin clients over the Render SDK's workflow dispatch (`Render().workflows.startTask`). Unlike the task packages, this is **not** a task package — it depends on `@renderinc/sdk` as a regular dependency and never calls `task()`, because it runs as its *own* service (see [ADR-0009](../../docs/adr/0009-trigger-layer.md)).
+Both are thin clients over the Render SDK's workflow dispatch (`Render().workflows.startTask`). This is **not** a task package: it never calls `task()`, and it usually runs as its *own* service ([ADR-0009](../../docs/adr/0009-trigger-layer.md)). It still declares `@renderinc/sdk` as a peer dependency (any 1.x), so it uses your app's SDK copy instead of installing its own ([ADR-0031](../../docs/adr/0031-sdk-peer-range.md)).
+
+## Install
+
+```bash
+npm install @render-lab/triggers @renderinc/sdk
+```
+
+npm 7+, pnpm and Yarn 2+ install the peer for you. Yarn 1 doesn't install peers, so add `@renderinc/sdk` yourself.
 
 ## HTTP dispatch server
 
