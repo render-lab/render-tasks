@@ -49,7 +49,7 @@
     "@sanity/client": "^7.23.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.11.0",
+    "@renderinc/sdk": "1.12.0",
     "@render-lab/triggers": "workspace:*",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",

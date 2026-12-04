@@ -39,7 +39,7 @@
     "@render-lab/triggers": "workspace:^"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.11.0",
+    "@renderinc/sdk": "1.12.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",

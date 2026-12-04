@@ -17,7 +17,7 @@
     "@render-lab/tasks-browserbase": "workspace:*",
     "@render-lab/tasks-e2b": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.11.0"
+    "@renderinc/sdk": "1.12.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

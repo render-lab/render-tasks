@@ -19,7 +19,7 @@
     "@render-lab/tasks-render-kv": "workspace:*",
     "@render-lab/tasks-slack": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.11.0"
+    "@renderinc/sdk": "1.12.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
