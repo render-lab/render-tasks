@@ -35,9 +35,9 @@
     "@renderinc/sdk": "^1.0.0"
   },
   "dependencies": {
-    "@browserbasehq/sdk": "^2.15.0",
+    "@browserbasehq/sdk": "^2.29.0",
     "@render-lab/tasks-core": "workspace:*",
-    "playwright-core": "^1.61.1"
+    "playwright-core": "^1.65.1"
   },
   "devDependencies": {
     "@renderinc/sdk": "1.11.0",
