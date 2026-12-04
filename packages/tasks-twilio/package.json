@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*",
-    "twilio": "^6.0.2"
+    "twilio": "^6.3.1"
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",

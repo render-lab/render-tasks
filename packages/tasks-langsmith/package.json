@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*",
-    "langsmith": "^0.8.1"
+    "langsmith": "^0.14.1"
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",
