@@ -1,24 +1,10 @@
 # durable-agent
 
-A **durable ReAct agent** as a Render Workflow — the flagship demo for the moat.
-It composes four packages and, crucially, **survives a crash mid-loop**:
-
-```ts
-// tools.ts — each tool is a Render task (ADR-0012)
-registerAgentTool({ spec: fetchUrlSpec,     run: async (ctx, { url })      => (await ctx.run(request, { url })).body.slice(0, 4000) }); // http.request
-registerAgentTool({ spec: recordFindingSpec, run: async (ctx, { markdown }) => { await ctx.run(appendBlock, { pageId, markdown }); return "recorded"; } }); // notion.appendBlock
-
-// agent.ts — the workflow glue
-await ctx.run(upsertPage, { databaseId, title: `Agent: ${goal}`, markdown });  // notion.upsertPage (ensure a page)
-const result = await ctx.run(loop, { goal, toolNames: ["fetchUrl", "recordFinding"], maxSteps, model }); // agent.loop
-```
+The research agent fetches sources and records findings on a Notion page. `durableAgent.run` resolves the page once and builds the `recordFinding` tool for that page. It runs the task pack’s `loopImpl` in the same process, dispatching each model decision to `agent.step`. The fetch tool dispatches `http.request`, and the write tool passes the page ID and Markdown to `durableAgent.appendFinding`.
 
 ## Retry behavior
 
-Each decision and tool call runs as a child task with its own retry policy.
-The loop and its parent disable automatic retries because restarting either would
-repeat earlier tool calls, including writes to Notion. Treat a manual restart as
-a new run. Use a flow when the orchestrator needs to resume completed actions.
+The parent and the append task each make one attempt. Repeating an append after a lost response could duplicate blocks. If a run fails, inspect the page and the child task history before starting another run. A new run can repeat earlier writes.
 
 ## Run it locally
 
@@ -52,10 +38,7 @@ appends each finding into Notion.
 
 ## Tests (ADR-0010)
 
-- **Tier 1** (`test/agent.test.ts`) — hermetic composition: `loopImpl` wired with a
-  scripted fake `step` and real tool bindings whose `run` calls the task impls with
-  faked ports (a fake `fetch`, a fake `NotionPort`). No secrets, no network. Gates
-  `pnpm -r test`.
+- **Tier 1** (`test/agent.test.ts`) runs the example with scripted child responses and checks the task inputs for overlapping runs and dry runs.
 - **Tier 2** (`test/agent.live.test.ts`) — opt-in live run (`RUN_LIVE=1`) against a
   real model and a scratch Notion database; skipped by default.
 

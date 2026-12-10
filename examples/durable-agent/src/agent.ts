@@ -1,11 +1,8 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
-import { loop, type LoopResult } from "@render-lab/tasks-agent";
+import { loopImpl, step, type LoopResult } from "@render-lab/tasks-agent";
 import { upsertPage } from "@render-lab/tasks-notion";
 import { loadConfig, type AgentInput } from "./config.js";
-import { setPageId } from "./tools.js";
-
-// Importing ./tools registers the fetchUrl + recordFinding ToolBindings; the loop
-// dispatches them by name. setPageId points recordFinding at this run's page.
+import { toolsForPage } from "./tools.js";
 
 const SYSTEM =
   "You are a durable research agent. Use fetchUrl to read sources and " +
@@ -17,18 +14,12 @@ export interface AgentRunResult extends LoopResult {
   pageId: string | null;
 }
 
-/**
- * durableAgent.run — the flagship demo. It composes @render-lab/tasks-agent
- * (agent.loop) with tasks-http (fetchUrl tool) and tasks-notion (recordFinding
- * tool). Each child has its own retry policy. A caller starting a second run
- * can repeat a tool write.
- */
 export const run = task(
   { name: "durableAgent.run", retry: { maxRetries: 0, waitDurationMs: 0 } },
   async function run(ctx: TaskContext, input: AgentInput = {}): Promise<AgentRunResult> {
     const cfg = loadConfig(input);
 
-    // 1) Ensure a Notion target page exists (idempotent upsert by title). In
+    // Ensure a Notion target page exists (idempotent upsert by title). In
     //    dry-run / when no database is configured, recordFinding logs instead.
     let pageId: string | null = null;
     if (!cfg.dryRun && cfg.notionDatabaseId) {
@@ -40,16 +31,15 @@ export const run = task(
       });
       pageId = page.id;
     }
-    setPageId(pageId);
 
-    // 2) Drive the durable ReAct loop over the two registered tools.
-    const result = await ctx.run(loop, {
-      goal: cfg.goal,
-      toolNames: ["fetchUrl", "recordFinding"],
-      maxSteps: cfg.maxSteps,
-      system: SYSTEM,
-      model: cfg.model,
-    });
+    const result = await loopImpl(
+      ctx,
+      { goal: cfg.goal, maxSteps: cfg.maxSteps, system: SYSTEM, model: cfg.model },
+      {
+        step: input => ctx.run(step, input),
+        tools: toolsForPage(pageId),
+      },
+    );
 
     return { ...result, pageId };
   },

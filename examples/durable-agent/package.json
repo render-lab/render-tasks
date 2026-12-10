@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A ReAct agent that survives a crash mid-loop and resumes from its last durable step.",
+  "description": "A research agent that fetches sources and records findings on a run-specific Notion page.",
   "scripts": {
     "dev": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json",

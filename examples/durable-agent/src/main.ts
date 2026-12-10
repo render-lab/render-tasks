@@ -1,12 +1,4 @@
-// Entry point for the durable-agent Workflow service.
-//
-// Importing ./agent registers durableAgent.run AND, transitively, every task it
-// composes — agent.plan/step/reflect/loop, llm.complete, notion.upsertPage/
-// appendBlock, http.request — plus the fetchUrl/recordFinding ToolBindings via
-// ./tools. Each package calls task(...) / registerAgentTool at module load, all
-// into the one shared @renderinc/sdk TaskRegistry (the peerDependency guarantees a
-// single copy), so subtask dispatch by name works across packages.
-//
+// Importing the example registers its tasks and the task packs it calls.
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import "./agent.js";
 
