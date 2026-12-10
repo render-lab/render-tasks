@@ -277,7 +277,7 @@ describe("createPrivateServiceImpl", () => {
         { name: "worker", repo: "https://github.com/acme/worker" },
         fakeDeps({ ensurePrivateService }),
       ),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 });
 
@@ -350,42 +350,14 @@ describe("provisionServiceImpl", () => {
     expect(res).toEqual({ service: webService, created: true, deployId: "dep_1", status: "live", live: true });
   });
 
-  it("does not re-list /services on re-poll — Phase 1 runs once, Phase 2 polls the deploy by id", async () => {
-    // A memoizing Phase-1 collaborator standing in for the durable subtask: the
-    // underlying find-or-create (which lists /services) runs at most once across
-    // re-dispatches; later polls replay the cached ids from the checkpoint cache.
-    let underlyingListCount = 0;
-    let memo: EnsureServiceResult | undefined;
-    const ensureService = vi.fn(async () => {
-      if (!memo) {
-        underlyingListCount += 1;
-        memo = { service: webService, deployId: "dep_1", created: true };
-      }
-      return memo;
-    });
-    const statuses = ["build_in_progress", "live"] as const;
-    let i = 0;
-    const getDeploy = vi.fn(async (serviceId: string, deployId: string) => ({
-      id: deployId,
-      serviceId,
-      status: statuses[i++]!,
-      commitId: null,
-    }));
-
-    const deps = provisionDeps({ ensureService, getDeploy });
-
-    // Poll 1 (durable dispatch): deploy still building -> throw to re-poll.
-    await expect(provisionServiceImpl(fakeCtx(), webInput, deps)).rejects.toThrow(/still deploying/);
-    // Poll 2 (durable re-dispatch): deploy live -> return.
-    const res = await provisionServiceImpl(fakeCtx(), webInput, deps);
-
-    expect(res.live).toBe(true);
-    // The storm fix: /services is listed exactly once for the whole provision…
-    expect(underlyingListCount).toBe(1);
-    // …while the deploy endpoint is polled once per re-dispatch (by id only).
-    expect(getDeploy).toHaveBeenCalledTimes(2);
-    expect(getDeploy).toHaveBeenNthCalledWith(1, "srv_web", "dep_1");
-    expect(getDeploy).toHaveBeenNthCalledWith(2, "srv_web", "dep_1");
+  it("dispatches ensure once and gives the read-only child a fixed deploy ID", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ service: webService, deployId: "dep_1", created: true })
+      .mockResolvedValueOnce({ serviceId: webService.id, deployId: "dep_1", status: "live", live: true });
+    const result = await provisionServiceImpl(fakeCtx({ run }), webInput);
+    expect(run.mock.calls.map(([task]) => task.name)).toEqual(["render.ensureService", "render.awaitDeploy"]);
+    expect(run.mock.calls[1][1]).toEqual({ serviceId: webService.id, deployId: "dep_1", returnOnFailure: true });
+    expect(result.created).toBe(true);
   });
 
   it("rejects an incompatible existing service surfaced by the subtask", async () => {
@@ -440,7 +412,7 @@ describe("provisionServiceImpl", () => {
     }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("throws (re-poll) on the initial 'created' deploy status", async () => {
@@ -453,14 +425,14 @@ describe("provisionServiceImpl", () => {
     }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("throws (re-poll) when the service has no deploy yet", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("re-throws a transient error from getDeploy so the durable retry fires", async () => {
@@ -623,7 +595,7 @@ describe("renderFetchPort request bodies", () => {
     expect(posts[0]!.body.version).toBe("18");
   });
 
-  it("sends autoDeploy as a yes/no string, not a boolean", async () => {
+  it("maps a disabled autoDeploy setting to the off trigger", async () => {
     const { fetchImpl, posts } = capturingFetch({
       service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
     });
@@ -643,7 +615,8 @@ describe("renderFetchPort request bodies", () => {
     });
 
     expect(posts[0]!.url).toContain("/services");
-    expect(posts[0]!.body.autoDeploy).toBe("no");
+    expect(posts[0]!.body.autoDeployTrigger).toBe("off");
+    expect(posts[0]!.body).not.toHaveProperty("autoDeploy");
   });
 
   const dockerServiceResponse = {

@@ -20,13 +20,11 @@ export interface ApprovalResult {
  *   awaitReaction  chained run — DURABLY BLOCKS until a human reacts (poll-with-retry)
  *   postMessage    chained run — announces the outcome
  *
- * SDK 0.6.0 has no native sleep/await, so `awaitReaction` throws until the
- * approve emoji appears and its AWAIT_RETRY policy re-runs it (~every 10s for up
- * to ~1h). The run parks on that step across restarts — the durable wait made
- * concrete: nothing else executes until a person clicks the reaction.
+ * The child retries its read until a reaction appears. Retrying the parent
+ * would post another request.
  */
 export const runApproval = task(
-  { name: "approval.runApproval" },
+  { name: "approval.runApproval", retry: { maxRetries: 0, waitDurationMs: 0 } },
   async function runApproval(ctx: TaskContext, input: ApprovalInput = {}): Promise<ApprovalResult> {
     const cfg = loadConfig(input);
 

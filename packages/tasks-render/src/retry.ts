@@ -64,3 +64,6 @@ export const PROVISION_RETRY: Retry = awaitRetry({
   everyMs: 15_000,
   forMs: 20 * 60 * 1000,
 });
+
+/** A parent retry would repeat children that have already completed. */
+export const ORCHESTRATOR_RETRY: Retry = { maxRetries: 0, waitDurationMs: 0 };

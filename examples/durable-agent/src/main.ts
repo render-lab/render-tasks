@@ -7,9 +7,6 @@
 // into the one shared @renderinc/sdk TaskRegistry (the peerDependency guarantees a
 // single copy), so subtask dispatch by name works across packages.
 //
-// The moat on a slide: agent.loop drives step -> tool -> step where each step
-// decision and each tool call is a durable subtask, so a crash mid-loop replays
-// completed subtasks from checkpoint on restart instead of starting over.
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import "./agent.js";
 

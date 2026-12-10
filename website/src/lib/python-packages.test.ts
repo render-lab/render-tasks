@@ -4,11 +4,12 @@ import { loadCatalog } from "./catalog.js";
 import { pythonPackage, pythonSnapshot } from "./python-packages.js";
 
 describe("Python package links", () => {
-  it("covers every current task pack with the matching source task count", async () => {
+  it("covers every current task pack with an independently recorded Python task count", async () => {
     const catalog = await loadCatalog(resolve(process.cwd(), ".."));
     for (const entry of catalog.packages) {
       const python = pythonPackage(entry.name);
-      expect(python.taskCount, entry.name).toBe(entry.tasks.length);
+      expect(Number.isInteger(python.taskCount), entry.name).toBe(true);
+      expect(python.taskCount, entry.name).toBeGreaterThan(0);
       expect(python.distribution).toBe(entry.name.replace("@render-lab/", "render-lab-"));
       expect(python.sourceUrl).toBe(`https://github.com/render-lab/render-tasks-python/tree/main/packages/tasks-${entry.slug}`);
       expect(python.pypiUrl).toBe(python.publishedVersion

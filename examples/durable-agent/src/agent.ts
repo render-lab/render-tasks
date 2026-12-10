@@ -20,12 +20,11 @@ export interface AgentRunResult extends LoopResult {
 /**
  * durableAgent.run — the flagship demo. It composes @render-lab/tasks-agent
  * (agent.loop) with tasks-http (fetchUrl tool) and tasks-notion (recordFinding
- * tool). agent.loop is the moat: each step decision and each tool call is a
- * durable subtask, so a crash mid-loop replays completed subtasks (steps + tool
- * calls) from checkpoint on restart and fast-forwards to where it left off.
+ * tool). Each child has its own retry policy. A caller starting a second run
+ * can repeat a tool write.
  */
 export const run = task(
-  { name: "durableAgent.run" },
+  { name: "durableAgent.run", retry: { maxRetries: 0, waitDurationMs: 0 } },
   async function run(ctx: TaskContext, input: AgentInput = {}): Promise<AgentRunResult> {
     const cfg = loadConfig(input);
 

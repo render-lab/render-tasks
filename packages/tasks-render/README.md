@@ -69,14 +69,7 @@ web services, private services, background workers, and static sites. Existing s
 reused only when immutable fields such as type and runtime are compatible; incompatible
 matches fail rather than silently changing the resource.
 
-It runs in two phases so the durable re-poll stays cheap (ADR-0025): **Phase 1** is
-`render.ensureService`, the find-or-create that lists/creates `/services`, dispatched as a
-durable **subtask** so it runs once and replays from the checkpoint cache on re-poll;
-**Phase 2** polls the deploy **by id** (`/services/{id}/deploys/{id}`) and never re-lists
-`/services`. Re-listing on every 15s poll is what sustained a production 429 storm. The
-shared Render HTTP client also absorbs a 429/5xx burst in-process first — honoring
-`Retry-After`, else exponential backoff with jitter, bounded — so a rate-limited workspace
-window can recover instead of being pinned by fixed-cadence re-dispatches.
+The parent dispatches `render.ensureService` once and passes its service and deploy IDs to `render.awaitDeploy`. This read-only child owns the polling retries. Passing `returnOnFailure: true` returns terminal failed deploys with `live: false`. When Render omits the initial deploy ID, the parent first looks it up by service ID.
 
 ### Group resources under a project + environment
 

@@ -46,7 +46,7 @@ Building a new task pack? [Build a Task Pack](docs/build-a-task-pack.md) puts th
 ## Quickstart
 
 ```bash
-# Node.js 22.12 or later and pnpm 10. Render CLI 2.11+ for local dev.
+# Node.js 22.12 or later and pnpm 10. Render CLI 2.43.0 for local dev.
 pnpm install
 pnpm -r build      # build the task packages
 pnpm -r test       # 1,760 unit tests, no secrets, no network
@@ -121,7 +121,7 @@ What has actually been run against a real vendor is tracked in [`docs/verificati
 
 ## Deploy runbook
 
-Workflows deploy from the Dashboard — **Blueprints (`render.yaml`) don't support Workflows yet**, and Workflows have no built-in scheduler.
+Workflows deploy from the Dashboard — Blueprints also support `type: workflow`, and Workflows have no built-in scheduler.
 
 1. Push this repo to GitHub/GitLab/Bitbucket.
 2. Render Dashboard → **New > Workflow**, link the repo.
@@ -130,7 +130,7 @@ Workflows deploy from the Dashboard — **Blueprints (`render.yaml`) don't suppo
    **Start:** `node examples/issue-triage/dist/main.js`
 4. Add env vars: `ANTHROPIC_API_KEY`, `TRIAGE_REPO`, `GITHUB_TOKEN` (only if `DRY_RUN=false`), optional `SLACK_WEBHOOK_URL`. Keep `DRY_RUN=true` for the first deploy.
 5. **Deploy Workflow.** Confirm the tasks appear on the service's Tasks page. Note the workflow slug.
-6. **Add the trigger layer** (schedule + on-demand HTTP) with the [`render.yaml`](render.yaml) Blueprint. The trigger services *are* Blueprint-supported even though the Workflow isn't. Render Dashboard → **New > Blueprint**, link the repo. It creates the web service (`/healthz`, bearer-authed `POST /tasks/:task`, signed `POST /webhooks/github`) and an hourly cron job. Set `WORKFLOW_SLUG` (from step 5) and `RENDER_API_KEY` in the `issue-triage-triggers` env group. `DISPATCH_TOKEN` is generated, and you can read it from the Dashboard to call the API. Point a GitHub webhook (with `GITHUB_WEBHOOK_SECRET`) at `/webhooks/github` to triage new issues.
+6. **Add the trigger layer** (schedule + on-demand HTTP) with the [`render.yaml`](render.yaml) Blueprint. This Blueprint manages the trigger services. Render Dashboard → **New > Blueprint**, link the repo. It creates the web service (`/healthz`, bearer-authed `POST /tasks/:task`, signed `POST /webhooks/github`) and an hourly cron job. Set `WORKFLOW_SLUG` (from step 5) and `RENDER_API_KEY` in the `issue-triage-triggers` env group. `DISPATCH_TOKEN` is generated, and you can read it from the Dashboard to call the API. Point a GitHub webhook (with `GITHUB_WEBHOOK_SECRET`) at `/webhooks/github` to triage new issues.
 
 ## Proof pass
 
@@ -147,5 +147,5 @@ Three mechanisms, in order of depth (details in the [proposal](proposal.md#exten
 
 ## Notes
 
-- Built and verified against **`@renderinc/sdk@1.11.0`**; packs accept any SDK 1.x as the peer. Workflows is in beta; the SDK may introduce breaking changes.
+- Built and verified against **`@renderinc/sdk@1.15.0`**; packs accept any SDK 1.x as the peer. Render Workflows is generally available. These task packs are experimental.
 - TypeScript-only for the POC. A generic `invokeRemote` helper for cross-service calls is out of scope, though the trigger layer already dispatches cross-service via the SDK (the `invokeRemote` shape, papered over; see [ADR-0009](docs/adr/0009-trigger-layer.md)).

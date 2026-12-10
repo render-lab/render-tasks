@@ -46,14 +46,15 @@
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*",
+    "@types/jsonwebtoken": "^9.0.10",
     "twilio": "^6.0.2"
   },
   "devDependencies": {
+    "@render-lab/test-utils": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.11.0",
+    "@renderinc/sdk": "1.15.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10",
-    "@render-lab/test-utils": "workspace:*"
+    "vitest": "^4.1.10"
   }
 }

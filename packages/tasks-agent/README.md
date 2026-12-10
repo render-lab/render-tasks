@@ -2,7 +2,7 @@
 
 > ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
 
-Durable ReAct **agent** tasks for [Render Workflows](https://render.com/docs/workflows). A crash-safe agent loop where every reasoning step and every tool call is a durable subtask — so an agent that dies mid-loop resumes exactly where it left off.
+Durable ReAct **agent** tasks for [Render Workflows](https://render.com/docs/workflows). Agent decisions and tools run as separate child tasks.
 
 ```ts
 import { loop, registerAgentTool } from "@render-lab/tasks-agent";
@@ -61,7 +61,7 @@ export interface ToolBinding {
 }
 ```
 
-Because `run` awaits a wrapped task (not an impl), each tool call becomes a **durable subtask**: it gets its own retry policy and dashboard lineage, and it replays from the SDK's checkpoint cache when the loop re-runs. `agent.step` is a durable subtask too. So `agent.loop` drives `step → tool → step`, and if the process crashes mid-loop, the SDK re-runs `agent.loop` from the top but fast-forwards through every completed step and tool call from checkpoint — resuming exactly where it died.
+Tools run as child tasks with their own retry policies. The loop disables parent retries because a restart would repeat earlier tool calls. Give write operations their own idempotency keys if callers might submit the same work again.
 
 This only holds while the loop stays **deterministic given its `history`**: keep clocks, randomness, and I/O inside the wrapped subtasks, never in the loop body.
 

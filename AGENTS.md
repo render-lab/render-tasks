@@ -70,7 +70,7 @@ pnpm website:dev      # run the local Astro site
 pnpm website:build    # regenerate the catalog and build static assets
 pnpm website:test     # run unit, link, accessibility, and responsive checks
 
-# Local dev against the Render dev task server (Render CLI 2.11+):
+# Local dev against the Render dev task server (Render CLI 2.43.0):
 render workflows dev -- pnpm -C examples/issue-triage dev
 render workflows tasks list --local                                # list registered tasks
 render workflows start triage.runTriage --local --input='[{}]'     # run the demo

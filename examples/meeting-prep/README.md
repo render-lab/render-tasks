@@ -71,4 +71,4 @@ pnpm -C examples/meeting-prep test:live   # Tier 2: real Gmail + LLM + Drive + C
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/meeting-prep/dist/main.js`; then a separate cron job runs `node examples/meeting-prep/dist/cron-trigger.js` on a schedule (set `MEETING_QUERY` for a self-contained cron demo, or dispatch with per-run input).
+Deploy the workflow from the Dashboard or define a `type: workflow` service in a [Blueprint](https://render.com/docs/blueprint-spec). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/meeting-prep/dist/main.js`; then a separate cron job runs `node examples/meeting-prep/dist/cron-trigger.js` on a schedule (set `MEETING_QUERY` for a self-contained cron demo, or dispatch with per-run input).

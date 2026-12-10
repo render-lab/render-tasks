@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "b601664587ba5882dd7c8efabfc8908151008df6",
+  "sourceCommit": "3d0ddebaa75768e63ac889760337b417b66bb14d",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
-  "checkedAt": "2026-09-09",
+  "checkedAt": "2026-12-10",
   "packages": {
     "@render-lab/media-contract": {
       "distribution": "render-lab-media-contract",
@@ -11,38 +11,38 @@
     },
     "@render-lab/tasks-agent": {
       "distribution": "render-lab-tasks-agent",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 8
     },
     "@render-lab/tasks-braintrust": {
       "distribution": "render-lab-tasks-braintrust",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-browserbase": {
       "distribution": "render-lab-tasks-browserbase",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-cloudflare": {
       "distribution": "render-lab-tasks-cloudflare",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 7
     },
     "@render-lab/tasks-cloudinary": {
       "distribution": "render-lab-tasks-cloudinary",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-contentful": {
       "distribution": "render-lab-tasks-contentful",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 11
     },
     "@render-lab/tasks-core": {
@@ -53,260 +53,260 @@
     },
     "@render-lab/tasks-datadog": {
       "distribution": "render-lab-tasks-datadog",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-discord": {
       "distribution": "render-lab-tasks-discord",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 8
     },
     "@render-lab/tasks-e2b": {
       "distribution": "render-lab-tasks-e2b",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-elevenlabs": {
       "distribution": "render-lab-tasks-elevenlabs",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-exa": {
       "distribution": "render-lab-tasks-exa",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-figma": {
       "distribution": "render-lab-tasks-figma",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 8
     },
     "@render-lab/tasks-firecrawl": {
       "distribution": "render-lab-tasks-firecrawl",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-gcal": {
       "distribution": "render-lab-tasks-gcal",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 9
     },
     "@render-lab/tasks-gdrive": {
       "distribution": "render-lab-tasks-gdrive",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-github": {
       "distribution": "render-lab-tasks-github",
-      "sourceVersion": "0.1.1",
-      "publishedVersion": "0.1.1",
+      "sourceVersion": "0.1.2",
+      "publishedVersion": "0.1.2",
       "taskCount": 26
     },
     "@render-lab/tasks-gitlab": {
       "distribution": "render-lab-tasks-gitlab",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-gmail": {
       "distribution": "render-lab-tasks-gmail",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 16
     },
     "@render-lab/tasks-http": {
       "distribution": "render-lab-tasks-http",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 6
     },
     "@render-lab/tasks-hubspot": {
       "distribution": "render-lab-tasks-hubspot",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-intercom": {
       "distribution": "render-lab-tasks-intercom",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-jira": {
       "distribution": "render-lab-tasks-jira",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-langsmith": {
       "distribution": "render-lab-tasks-langsmith",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-launchdarkly": {
       "distribution": "render-lab-tasks-launchdarkly",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-linear": {
       "distribution": "render-lab-tasks-linear",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-llm": {
       "distribution": "render-lab-tasks-llm",
-      "sourceVersion": "0.1.1",
-      "publishedVersion": "0.1.1",
+      "sourceVersion": "0.1.2",
+      "publishedVersion": "0.1.2",
       "taskCount": 13
     },
     "@render-lab/tasks-notion": {
       "distribution": "render-lab-tasks-notion",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 15
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 14
     },
     "@render-lab/tasks-pagerduty": {
       "distribution": "render-lab-tasks-pagerduty",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 9
     },
     "@render-lab/tasks-pinecone": {
       "distribution": "render-lab-tasks-pinecone",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-posthog": {
       "distribution": "render-lab-tasks-posthog",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-render": {
       "distribution": "render-lab-tasks-render",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 15
     },
     "@render-lab/tasks-render-kv": {
       "distribution": "render-lab-tasks-render-kv",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 9
     },
     "@render-lab/tasks-render-postgres": {
       "distribution": "render-lab-tasks-render-postgres",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 9
     },
     "@render-lab/tasks-replicate": {
       "distribution": "render-lab-tasks-replicate",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-resend": {
       "distribution": "render-lab-tasks-resend",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 10
-    },
-    "@render-lab/tasks-salesforce": {
-      "distribution": "render-lab-tasks-salesforce",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 12
-    },
-    "@render-lab/tasks-sanity": {
-      "distribution": "render-lab-tasks-sanity",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 10
-    },
-    "@render-lab/tasks-scrape": {
-      "distribution": "render-lab-tasks-scrape",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 7
-    },
-    "@render-lab/tasks-sentry": {
-      "distribution": "render-lab-tasks-sentry",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 9
-    },
-    "@render-lab/tasks-shopify": {
-      "distribution": "render-lab-tasks-shopify",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
-      "taskCount": 12
-    },
-    "@render-lab/tasks-slack": {
-      "distribution": "render-lab-tasks-slack",
       "sourceVersion": "0.1.1",
       "publishedVersion": "0.1.1",
       "taskCount": 10
     },
+    "@render-lab/tasks-salesforce": {
+      "distribution": "render-lab-tasks-salesforce",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 12
+    },
+    "@render-lab/tasks-sanity": {
+      "distribution": "render-lab-tasks-sanity",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 10
+    },
+    "@render-lab/tasks-scrape": {
+      "distribution": "render-lab-tasks-scrape",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 7
+    },
+    "@render-lab/tasks-sentry": {
+      "distribution": "render-lab-tasks-sentry",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 9
+    },
+    "@render-lab/tasks-shopify": {
+      "distribution": "render-lab-tasks-shopify",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
+      "taskCount": 12
+    },
+    "@render-lab/tasks-slack": {
+      "distribution": "render-lab-tasks-slack",
+      "sourceVersion": "0.1.2",
+      "publishedVersion": "0.1.2",
+      "taskCount": 10
+    },
     "@render-lab/tasks-snowflake": {
       "distribution": "render-lab-tasks-snowflake",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 9
     },
     "@render-lab/tasks-strapi": {
       "distribution": "render-lab-tasks-strapi",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 8
     },
     "@render-lab/tasks-stripe": {
       "distribution": "render-lab-tasks-stripe",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-twilio": {
       "distribution": "render-lab-tasks-twilio",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 10
     },
     "@render-lab/tasks-workos": {
       "distribution": "render-lab-tasks-workos",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 12
     },
     "@render-lab/tasks-zendesk": {
       "distribution": "render-lab-tasks-zendesk",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 11
     },
     "@render-lab/test-utils": {
       "distribution": "render-lab-test-utils",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 0
     },
     "@render-lab/triggers": {
       "distribution": "render-lab-triggers",
-      "sourceVersion": "0.1.0",
-      "publishedVersion": "0.1.0",
+      "sourceVersion": "0.1.1",
+      "publishedVersion": "0.1.1",
       "taskCount": 0
     }
   }

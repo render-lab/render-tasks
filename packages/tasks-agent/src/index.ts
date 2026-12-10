@@ -5,8 +5,7 @@
 // with the Workflows TaskRegistry as a side effect (each `task(...)` call runs at
 // load). Tools are themselves Render tasks (ADR-0012): a workflow
 // registers a `ToolBinding` whose `run` awaits a wrapped task, and `agent.loop`
-// dispatches tool calls as durable subtasks that replay from checkpoint on a
-// mid-loop crash. Each task also exports its raw `*Impl` for wrapping/testing.
+// dispatches tool calls as child tasks. Each task also exports its raw implementation.
 
 export * from "./types.js";
 export {

@@ -71,7 +71,7 @@ pnpm -C examples/edge-ops test:live   # Tier 2: real Cloudflare + Slack (needs R
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/edge-ops/dist/main.js`.
+Deploy the workflow from the Dashboard or define a `type: workflow` service in a [Blueprint](https://render.com/docs/blueprint-spec). See the repo root [README](../../README.md#deploy-runbook) for the full runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/edge-ops/dist/main.js`.
 
 `edge.deploy` fires **on release**, so its natural trigger is an **on-demand HTTP dispatch** — deploy `node examples/edge-ops/dist/trigger-server.js` (`start:trigger`) as a small Render **web service** (using [`@render-lab/triggers`](../../packages/triggers)), then have your CI/deploy step call it:
 

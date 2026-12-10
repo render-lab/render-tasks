@@ -37,6 +37,8 @@ const DEFAULT_POSTGRES_VERSION = "18";
 export interface RenderPort {
   getService(serviceId: string): Promise<ServiceDTO>;
   triggerDeploy(input: TriggerDeployInput): Promise<DeployDTO>;
+  /** Only needed when a create response has no initial deploy ID yet. */
+  waitForInitialDeployId?(serviceId: string): Promise<string | null>;
   getDeploy(serviceId: string, deployId: string): Promise<DeployDTO>;
   scaleService(
     input: ScaleServiceInput,
@@ -391,6 +393,16 @@ export function renderFetchPort(
   };
 
   return {
+    async waitForInitialDeployId(serviceId) {
+      // Only list this service's deploys. Once an ID appears the child polls that exact ID.
+      for (let attempt = 0; attempt <= 80; attempt++) {
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 15_000));
+        const id = await latestDeployId(serviceId);
+        if (id) return id;
+      }
+      return null;
+    },
+
     async getService(serviceId) {
       return toServiceDTO(await call(`/services/${serviceId}`));
     },
@@ -569,8 +581,8 @@ export function renderFetchPort(
           region: input.region,
           // The Render API expects a "yes"/"no" string here, not a boolean;
           // sending a boolean fails the POST with 400 "invalid JSON".
-          autoDeploy:
-            input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
+          autoDeployTrigger:
+            input.autoDeploy === undefined ? undefined : input.autoDeploy ? "commit" : "off",
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
           environmentId: input.environmentId,

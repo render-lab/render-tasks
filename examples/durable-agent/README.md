@@ -13,23 +13,12 @@ await ctx.run(upsertPage, { databaseId, title: `Agent: ${goal}`, markdown });  /
 const result = await ctx.run(loop, { goal, toolNames: ["fetchUrl", "recordFinding"], maxSteps, model }); // agent.loop
 ```
 
-## Why it matters — the moat
+## Retry behavior
 
-`agent.loop` drives **step → tool → step**, where *each step decision* (`agent.step`)
-and *each tool call* (`http.request`, `notion.appendBlock`) is a **durable subtask**
-with its own retry policy and dashboard lineage (see [ADR-0012](../../docs/adr/0012-durable-agent-loop.md)).
-
-If the process crashes mid-loop, the SDK re-runs `agent.loop` from the top, but every
-completed subtask — every step the model already decided, every URL already fetched,
-every finding already written to Notion — **replays from the checkpoint cache**,
-fast-forwarding to exactly where it left off. The loop parks work across a restart
-instead of starting over or double-writing. That only holds while the loop is
-deterministic given its history, which is why the nondeterministic parts (the LLM
-call, the HTTP fetch, the Notion write) live inside wrapped subtasks.
-
-The tools also **reuse `@render-lab/tasks-http` and `@render-lab/tasks-notion`
-unchanged** — the same `request` / `appendBlock` other demos use. Assemble an agent,
-don't write one.
+Each decision and tool call runs as a child task with its own retry policy.
+The loop and its parent disable automatic retries because restarting either would
+repeat earlier tool calls, including writes to Notion. Treat a manual restart as
+a new run. Use a flow when the orchestrator needs to resume completed actions.
 
 ## Run it locally
 

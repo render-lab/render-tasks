@@ -1,7 +1,6 @@
 // The agent's tools — each is a Render task (ADR-0012). A ToolBinding's `run`
 // awaits a *wrapped* task (http.request, notion.appendBlock), so every tool call
-// becomes a durable subtask with its own retry + dashboard lineage, and replays
-// from the SDK's checkpoint cache when agent.loop re-runs after a mid-loop crash.
+// becomes a durable subtask with its own retry + dashboard lineage, and its own attempt history.
 //
 // Importing this module registers both tools into tasks-agent's module-global
 // toolRegistry via registerAgentTool, mirroring how task(...) registers by import.
