@@ -77,3 +77,15 @@ root [README](../../README.md#deploy-runbook) for the full runbook. In short: **
 Workflow**, root directory the repo root (this is a pnpm workspace), build
 `pnpm install && pnpm -r build`, start `node examples/approval-gate/dist/main.js`; then a
 separate cron job runs `node examples/approval-gate/dist/cron-trigger.js` on a schedule.
+
+## Resume an approval with a flow
+
+`approval.waitForApproval` opens a Slack thread, checks for the configured reaction, and sleeps ten seconds between checks. After 360 sleeps it makes a final check and returns `approved: false` if the reaction is still absent. A flow replay reuses the recorded thread reference and completed reads. A new root run creates a new approval request.
+
+Use Render CLI 2.43 and the workspace SDK. Start the existing dev server, then run:
+
+```sh
+render workflows start approval.waitForApproval --local --input='[{"channel":"C0123","text":"Deploy?"}]'
+```
+
+For a deployed workflow, use `render workflows flows runs start <workflow-slug>/approval.waitForApproval`. Pass `--idempotency-key` with a stable approval request ID when retrying the same submission. The cron example continues to start the original task.

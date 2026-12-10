@@ -7,6 +7,7 @@
 // a single copy), so subtask dispatch by name works across packages.
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import "./approval.js";
+import "./approvalFlow.js";
 
 // Zero-dep smoke task, handy for verifying the service is live.
 task({ name: "ping" }, function ping(ctx: TaskContext): string {
