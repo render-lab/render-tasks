@@ -20,6 +20,12 @@ until the third:
 > (or its `pnpm test:live` with real creds), confirm the real-world effect, then
 > tick its **E2E** box here in the same PR.
 
+## Hosted approval flow on December 10, 2026
+
+Render run `frn-08t4gdcdcbtdfd7bs73cl41q0` completed with one `slack.openThread` child, two reaction reads, one ten-second sleep and one `slack.postMessage` child. Submitting the same idempotency key returned the original run ID. Slack responses came from a fixture. The local Render runner also completed the same flow.
+
+In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed after its child finished. Its two attempts returned distinct child run IDs.
+
 ## Summary
 
 - **E2E verified: 9 tasks**, out of 519 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).

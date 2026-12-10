@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-On SDK 1.15 and CLI 2.43, a task retry after a successful child produced a second child run ID and repeated its effect. Both the agent loop and service provisioning previously assumed the runtime would reuse that result.
+On hosted Render with SDK 1.15, a task parent intentionally failed after its child finished. The second parent attempt created a different child run. The agent loop and service provisioning had assumed that Render would reuse the first child result. [Hosted verification](../verification-tracker.md#hosted-approval-flow-on-december-10-2026)
 
 ## Decision
 

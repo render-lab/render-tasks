@@ -33,10 +33,9 @@ export async function provisionServiceImpl(
   const deployId = ensured.deployId ?? await port.waitForInitialDeployId?.(ensured.service.id);
   if (!deployId) throw new Error(`Service "${input.name}" still deploying (no deploy yet)`);
   const query = { serviceId: ensured.service.id, deployId, returnOnFailure: true };
-  const observe = deps?.awaitDeploy ?? (deps
-    ? (query: AwaitDeployInput) => awaitDeployImpl(ctx, query, deps)
-    : (query: AwaitDeployInput) => ctx.run(awaitDeploy, query));
-  const observed = await observe(query);
+  const observed = deps
+    ? await (deps.awaitDeploy ? deps.awaitDeploy(query) : awaitDeployImpl(ctx, query, deps))
+    : await ctx.run(awaitDeploy, query);
   return { ...ensured, deployId, status: observed.status, live: observed.live };
 }
 

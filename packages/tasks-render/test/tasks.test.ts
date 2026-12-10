@@ -360,6 +360,23 @@ describe("provisionServiceImpl", () => {
     expect(result.created).toBe(true);
   });
 
+  it("waits for the initial deploy by service ID without provisioning twice", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
+    const waitForInitialDeployId = vi.fn(async () => "dep_later");
+    const awaitDeploy = vi.fn(async () => ({
+      serviceId: webService.id, deployId: "dep_later", status: "live" as const, live: true,
+    }));
+    const deps = { ...fakeDeps({}), ensureService, awaitDeploy };
+    deps.render.waitForInitialDeployId = waitForInitialDeployId;
+    const result = await provisionServiceImpl(fakeCtx(), webInput, deps);
+    expect(ensureService).toHaveBeenCalledTimes(1);
+    expect(waitForInitialDeployId).toHaveBeenCalledWith(webService.id);
+    expect(awaitDeploy).toHaveBeenCalledWith({
+      serviceId: webService.id, deployId: "dep_later", returnOnFailure: true,
+    });
+    expect(result.deployId).toBe("dep_later");
+  });
+
   it("rejects an incompatible existing service surfaced by the subtask", async () => {
     const ensureService = vi.fn(async () => {
       throw new Error("Existing service api is incompatible: type is static_site.");

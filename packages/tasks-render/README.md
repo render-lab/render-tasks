@@ -58,11 +58,7 @@ await ctx.run(awaitDeploy, { serviceId, deployId }); // throws until live / fail
 
 ### Provision + wait ready — idempotent by name
 
-`provisionPostgres`, `provisionKeyValue`, `createPrivateService`, and `provisionService`
-create a resource and then durably poll until it is ready. Because the durable poll
-re-runs the **whole** task, the create is made **idempotent by `name`** (find-or-create):
-a re-run finds the in-flight resource and keeps waiting rather than provisioning a
-duplicate. Use unique, stable names per environment (e.g. `orders-db-pr-42`).
+`provisionPostgres`, `provisionKeyValue`, and `createPrivateService` look up the resource by name on each poll. Use a unique, stable name per environment, such as `orders-db-pr-42`.
 
 `provisionService` is the general service entry point. Its discriminated union supports
 web services, private services, background workers, and static sites. Existing services are
@@ -130,8 +126,7 @@ client — no vendor SDK.
   than on the retry to re-fire the trigger.
 - `scaleService`, `suspendService`, `resumeService` set an **absolute** target, so retrying
   is safe.
-- `provision*`, `provisionService`, and `createPrivateService` are idempotent by `name` (see above), so their
-  create-then-poll retry does not duplicate resources.
+- `provisionService` runs the service reconciliation once per parent attempt. Its deploy checks use the service ID.
 - `deleteResource` is convergent, so retrying cleanup does not fail on a resource that is
   already gone.
 - `getDeployDiagnostics` is read-only and bounded. Use the Dashboard, CLI, or
