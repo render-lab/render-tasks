@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-render-postgres",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Durable Render Postgres tasks for Render Workflows: postgres.query/execute/upsert/transaction/migrate (pg over the private network).",
   "license": "MIT",
   "repository": {
