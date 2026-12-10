@@ -29,6 +29,16 @@ The report knows only the Python commit in `contracts/python-baseline.json`.
 It does not query the current Python branch or claim that every source change
 alters behavior. Link a porting issue or explain why no Python change is needed.
 
+## Compare the installed registries
+
+After building the TypeScript workspace and running `uv sync --all-packages --locked` in the Python checkout, run:
+
+```sh
+node scripts/compare-registries.mjs ../render-tasks-python
+```
+
+The check compares each registered name, retry count, and active backoff settings. A missing task or different policy fails the command. Vendor behavior still needs its own contract tests.
+
 ## Change a shared contract
 
 Slack is the first pack using this process. `contracts/slack.json` contains cases
