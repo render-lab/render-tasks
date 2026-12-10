@@ -2,6 +2,7 @@ import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getServiceImpl } from "../src/getService.js";
 import { triggerDeployImpl } from "../src/triggerDeploy.js";
+import { awaitInitialDeployIdImpl } from "../src/awaitInitialDeployId.js";
 import { awaitDeployImpl } from "../src/awaitDeploy.js";
 import { scaleServiceImpl } from "../src/scaleService.js";
 import { suspendServiceImpl } from "../src/suspendService.js";
@@ -25,6 +26,7 @@ function fakeDeps(port: Partial<RenderPort>): RenderDeps {
   };
   return {
     render: {
+      getLatestDeployId: port.getLatestDeployId ?? (async () => null),
       getService: port.getService ?? (notCalled("getService") as any),
       triggerDeploy: port.triggerDeploy ?? (notCalled("triggerDeploy") as any),
       getDeploy: port.getDeploy ?? (notCalled("getDeploy") as any),
@@ -360,17 +362,47 @@ describe("provisionServiceImpl", () => {
     expect(result.created).toBe(true);
   });
 
+  it("dispatches a separate ID lookup before polling the exact deploy it returned", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ service: webService, deployId: null, created: true })
+      .mockResolvedValueOnce("dep_later")
+      .mockResolvedValueOnce({ status: "live", live: true });
+    const result = await provisionServiceImpl(fakeCtx({ run }), webInput);
+    expect(run.mock.calls.map(([task, input]) => [task.name, input])).toEqual([
+      ["render.ensureService", webInput],
+      ["render.awaitInitialDeployId", { serviceId: webService.id }],
+      ["render.awaitDeploy", { serviceId: webService.id, deployId: "dep_later", returnOnFailure: true }],
+    ]);
+    expect(result.deployId).toBe("dep_later");
+  });
+
+  it("makes one deploy-list request per lookup attempt, including after a transient error", async () => {
+    const response = (body: unknown, status: number) => new Response(JSON.stringify(body), { status });
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(response([], 200))
+      .mockResolvedValueOnce(response({ message: "unavailable" }, 503))
+      .mockResolvedValueOnce(response([{ deploy: { id: "dep_later" } }], 200));
+    const deps = { render: renderFetchPort({ fetchImpl, env: { RENDER_API_KEY: "test" } }) };
+    const lookup = () => awaitInitialDeployIdImpl(fakeCtx(), { serviceId: webService.id }, deps);
+    await expect(lookup()).rejects.toThrow("no deploy yet");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await expect(lookup()).rejects.toThrow("503");
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(await lookup()).toBe("dep_later");
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
   it("waits for the initial deploy by service ID without provisioning twice", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
-    const waitForInitialDeployId = vi.fn(async () => "dep_later");
+    const getLatestDeployId = vi.fn(async () => "dep_later");
     const awaitDeploy = vi.fn(async () => ({
       serviceId: webService.id, deployId: "dep_later", status: "live" as const, live: true,
     }));
     const deps = { ...fakeDeps({}), ensureService, awaitDeploy };
-    deps.render.waitForInitialDeployId = waitForInitialDeployId;
+    deps.render.getLatestDeployId = getLatestDeployId;
     const result = await provisionServiceImpl(fakeCtx(), webInput, deps);
     expect(ensureService).toHaveBeenCalledTimes(1);
-    expect(waitForInitialDeployId).toHaveBeenCalledWith(webService.id);
+    expect(getLatestDeployId).toHaveBeenCalledWith(webService.id);
     expect(awaitDeploy).toHaveBeenCalledWith({
       serviceId: webService.id, deployId: "dep_later", returnOnFailure: true,
     });

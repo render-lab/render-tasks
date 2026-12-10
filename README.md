@@ -2,7 +2,7 @@
 
 **The workflow stdlib.** Namespaced, versioned durable tasks that any [Render Workflow](https://render.com/docs/workflows) can import and call. Turn "write a workflow" into "assemble a workflow."
 
-Today that means **47 task packs, 518 tasks, and 21 example workflows**, published to npm under `@render-lab/*` at `0.x`.
+This checkout contains **47 task packs, 520 tasks, and 21 example workflows**. The packages are available on npm under `@render-lab/*` at `0.x`.
 
 > ⚠️ **Experimental.** This repo is a proof of concept, published for testing rather than production. Task names, inputs, outputs, and behavior can change in any release, so pin exact versions.
 

@@ -1,6 +1,7 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { awaitDeploy, awaitDeployImpl } from "./awaitDeploy.js";
-import { defaultDeps, type RenderDeps } from "./client.js";
+import { awaitInitialDeployId, awaitInitialDeployIdImpl } from "./awaitInitialDeployId.js";
+import type { RenderDeps } from "./client.js";
 import { ensureService, type EnsureServiceResult } from "./ensureService.js";
 import { ORCHESTRATOR_RETRY } from "./retry.js";
 import type { AwaitDeployInput, AwaitDeployResult, ProvisionServiceInput, ProvisionServiceResult } from "./types.js";
@@ -29,9 +30,10 @@ export async function provisionServiceImpl(
 ): Promise<ProvisionServiceResult> {
   assertSource(input);
   const ensured = deps ? await deps.ensureService(input) : await ctx.run(ensureService, input);
-  const port = (deps ?? defaultDeps).render;
-  const deployId = ensured.deployId ?? await port.waitForInitialDeployId?.(ensured.service.id);
-  if (!deployId) throw new Error(`Service "${input.name}" still deploying (no deploy yet)`);
+  const service = { serviceId: ensured.service.id };
+  const deployId = ensured.deployId ?? (deps
+    ? await awaitInitialDeployIdImpl(ctx, service, deps)
+    : await ctx.run(awaitInitialDeployId, service));
   const query = { serviceId: ensured.service.id, deployId, returnOnFailure: true };
   const observed = deps
     ? await (deps.awaitDeploy ? deps.awaitDeploy(query) : awaitDeployImpl(ctx, query, deps))

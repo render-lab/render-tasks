@@ -30,7 +30,8 @@ Every snippet below runs inside one of your own tasks, where `ctx` is the run co
 | --- | --- | --- |
 | `render.getService` | `{ serviceId }` | `ServiceDTO` |
 | `render.triggerDeploy` | `{ serviceId, clearCache?, commitId? }` | `{ serviceId, deployId, status }` |
-| `render.awaitDeploy` | `{ serviceId, deployId }` | `{ serviceId, deployId, status, live }` |
+| `render.awaitInitialDeployId` | `{ serviceId }` | First available deploy ID (string) |
+| `render.awaitDeploy` | `{ serviceId, deployId, returnOnFailure? }` | `{ serviceId, deployId, status, live }` |
 | `render.scaleService` | `{ serviceId, numInstances?, plan? }` | `{ serviceId, numInstances, plan }` |
 | `render.suspendService` | `{ serviceId }` | `{ serviceId, suspended }` |
 | `render.resumeService` | `{ serviceId }` | `{ serviceId, suspended }` |
@@ -65,7 +66,7 @@ web services, private services, background workers, and static sites. Existing s
 reused only when immutable fields such as type and runtime are compatible; incompatible
 matches fail rather than silently changing the resource.
 
-The parent dispatches `render.ensureService` once and passes its service and deploy IDs to `render.awaitDeploy`. This read-only child owns the polling retries. Passing `returnOnFailure: true` returns terminal failed deploys with `live: false`. When Render omits the initial deploy ID, the parent first looks it up by service ID.
+The parent dispatches `render.ensureService` once and passes its service and deploy IDs to `render.awaitDeploy`. This read-only child owns the polling retries. Passing `returnOnFailure: true` returns terminal failed deploys with `live: false`. When Render omits the initial deploy ID, `render.awaitInitialDeployId` reads the service’s deploy list once per attempt, every 15 seconds for up to 20 minutes. The parent passes the returned ID to `render.awaitDeploy`.
 
 ### Group resources under a project + environment
 

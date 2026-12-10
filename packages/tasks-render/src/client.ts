@@ -38,7 +38,7 @@ export interface RenderPort {
   getService(serviceId: string): Promise<ServiceDTO>;
   triggerDeploy(input: TriggerDeployInput): Promise<DeployDTO>;
   /** Only needed when a create response has no initial deploy ID yet. */
-  waitForInitialDeployId?(serviceId: string): Promise<string | null>;
+  getLatestDeployId?(serviceId: string): Promise<string | null>;
   getDeploy(serviceId: string, deployId: string): Promise<DeployDTO>;
   scaleService(
     input: ScaleServiceInput,
@@ -267,11 +267,15 @@ export function renderFetchPort(
     return k;
   };
 
-  const { call } = createHttpClient({
+  const httpOptions = {
     baseUrl: BASE,
     auth: () => ({ authorization: `Bearer ${apiKey()}` }),
     label: "Render API",
     fetchImpl: opts.fetchImpl,
+  };
+  const { call: readOnce } = createHttpClient(httpOptions);
+  const { call } = createHttpClient({
+    ...httpOptions,
     // Absorb a rate-limit burst in-process (see RENDER_HTTP_BACKOFF) so a poll's
     // re-dispatch doesn't sustain the workspace 429 limit.
     retry: { ...RENDER_HTTP_BACKOFF, sleep: opts.sleep, random: opts.random },
@@ -306,8 +310,8 @@ export function renderFetchPort(
     return match;
   };
 
-  const latestDeployId = async (serviceId: string): Promise<string | null> => {
-    const latest = await call(`/services/${serviceId}/deploys?limit=1`);
+  const latestDeployId = async (serviceId: string, read = call): Promise<string | null> => {
+    const latest = await read(`/services/${serviceId}/deploys?limit=1`);
     const deploy = Array.isArray(latest)
       ? (latest[0]?.deploy ?? latest[0])
       : undefined;
@@ -393,15 +397,7 @@ export function renderFetchPort(
   };
 
   return {
-    async waitForInitialDeployId(serviceId) {
-      // Only list this service's deploys. Once an ID appears the child polls that exact ID.
-      for (let attempt = 0; attempt <= 80; attempt++) {
-        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 15_000));
-        const id = await latestDeployId(serviceId);
-        if (id) return id;
-      }
-      return null;
-    },
+    getLatestDeployId: (serviceId) => latestDeployId(serviceId, readOnce),
 
     async getService(serviceId) {
       return toServiceDTO(await call(`/services/${serviceId}`));

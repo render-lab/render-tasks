@@ -28,7 +28,7 @@ In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed aft
 
 ## Summary
 
-- **E2E verified: 9 tasks**, out of 519 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
+- **E2E verified: 9 tasks**, out of 520 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
 - Unit (Tier 1): every task, via 1,760 hermetic tests.
 - Live tests written but unrun: every example except `issue-triage` and `deep-research` ships a `RUN_LIVE`-gated `*.live.test.ts` (19 of 21), and none of them has been run against real credentials.
 
@@ -40,7 +40,7 @@ In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed aft
 > (**tasks-cloudflare**, slack). Each ships a `RUN_LIVE`-gated live test; tick the E2E
 > boxes for their tasks once run against real creds.
 >
-> Note: this table still lists the original ~86-task surface. The rest of the 519 shipped
+> Note: this table still lists the original ~86-task surface. The rest of the 520 source
 > tasks (and the webhook adapters) are unit-tested and dev-server-registered but not
 > enumerated here yet — that is a separate tracker-reconciliation pass. Nothing outside
 > this table has been E2E verified either way.
@@ -293,6 +293,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.getService` | ✅ | ⬜ | |
 | `render.triggerDeploy` | ✅ | ⬜ | |
 | `render.awaitDeploy` | ✅ | ⬜ | |
+| `render.awaitInitialDeployId` | ✅ | ⬜ | |
 | `render.scaleService` | ✅ | ⬜ | |
 | `render.suspendService` | ✅ | ⬜ | |
 | `render.resumeService` | ✅ | ⬜ | |

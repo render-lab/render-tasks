@@ -8,7 +8,7 @@ On hosted Render with SDK 1.15, a task parent intentionally failed after its chi
 
 ## Decision
 
-Disable automatic parent retries in the agent loop and service provisioning. A tool keeps its own retry policy. Provisioning reconciles the service, then dispatches the read-only deploy check with its specific deploy ID. Only that child retries a pending deploy. A failed deploy returns its status so existing callers can repair it.
+Disable automatic parent retries in the agent loop and service provisioning. A tool keeps its own retry policy. Provisioning reconciles the service, then dispatches the read-only deploy check with its specific deploy ID. When the initial ID is absent, a read-only child retries a service-specific lookup until an ID is available. The status child then polls only that ID. A failed deploy returns its status so existing callers can repair it.
 
 Use a separately named flow for orchestration that must resume completed actions. Preserve existing task slugs for callers using task dispatch. Side effects inside a retried child still require vendor idempotency or reconciliation.
 
