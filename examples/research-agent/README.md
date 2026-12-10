@@ -93,7 +93,7 @@ dry-run mode and requires explicit approval before running.
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet).
+Deploy the workflow from the Dashboard or define a `type: workflow` service in a [Blueprint](https://render.com/docs/blueprint-spec).
 See the repo root [README](../../README.md#deploy-runbook) for the full runbook.
 In short: **New > Workflow**, root directory the repo root (this is a pnpm
 workspace), build `pnpm install && pnpm -r build`, start

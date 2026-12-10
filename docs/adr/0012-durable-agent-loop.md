@@ -1,6 +1,6 @@
 # ADR-0012: The durable agent loop drives tasks — steps and tool calls are Render subtasks
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0032](0032-orchestrator-retries.md) for parent retry and child replay behavior
 - **Date:** 2026-07-08
 - **Deciders:** Raph
 

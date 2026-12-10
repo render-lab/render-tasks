@@ -2,6 +2,7 @@ import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getServiceImpl } from "../src/getService.js";
 import { triggerDeployImpl } from "../src/triggerDeploy.js";
+import { awaitInitialDeployIdImpl } from "../src/awaitInitialDeployId.js";
 import { awaitDeployImpl } from "../src/awaitDeploy.js";
 import { scaleServiceImpl } from "../src/scaleService.js";
 import { suspendServiceImpl } from "../src/suspendService.js";
@@ -25,6 +26,7 @@ function fakeDeps(port: Partial<RenderPort>): RenderDeps {
   };
   return {
     render: {
+      getLatestDeployId: port.getLatestDeployId ?? (async () => null),
       getService: port.getService ?? (notCalled("getService") as any),
       triggerDeploy: port.triggerDeploy ?? (notCalled("triggerDeploy") as any),
       getDeploy: port.getDeploy ?? (notCalled("getDeploy") as any),
@@ -277,7 +279,7 @@ describe("createPrivateServiceImpl", () => {
         { name: "worker", repo: "https://github.com/acme/worker" },
         fakeDeps({ ensurePrivateService }),
       ),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 });
 
@@ -350,42 +352,61 @@ describe("provisionServiceImpl", () => {
     expect(res).toEqual({ service: webService, created: true, deployId: "dep_1", status: "live", live: true });
   });
 
-  it("does not re-list /services on re-poll — Phase 1 runs once, Phase 2 polls the deploy by id", async () => {
-    // A memoizing Phase-1 collaborator standing in for the durable subtask: the
-    // underlying find-or-create (which lists /services) runs at most once across
-    // re-dispatches; later polls replay the cached ids from the checkpoint cache.
-    let underlyingListCount = 0;
-    let memo: EnsureServiceResult | undefined;
-    const ensureService = vi.fn(async () => {
-      if (!memo) {
-        underlyingListCount += 1;
-        memo = { service: webService, deployId: "dep_1", created: true };
-      }
-      return memo;
-    });
-    const statuses = ["build_in_progress", "live"] as const;
-    let i = 0;
-    const getDeploy = vi.fn(async (serviceId: string, deployId: string) => ({
-      id: deployId,
-      serviceId,
-      status: statuses[i++]!,
-      commitId: null,
+  it("dispatches ensure once and gives the read-only child a fixed deploy ID", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ service: webService, deployId: "dep_1", created: true })
+      .mockResolvedValueOnce({ serviceId: webService.id, deployId: "dep_1", status: "live", live: true });
+    const result = await provisionServiceImpl(fakeCtx({ run }), webInput);
+    expect(run.mock.calls.map(([task]) => task.name)).toEqual(["render.ensureService", "render.awaitDeploy"]);
+    expect(run.mock.calls[1][1]).toEqual({ serviceId: webService.id, deployId: "dep_1", returnOnFailure: true });
+    expect(result.created).toBe(true);
+  });
+
+  it("dispatches a separate ID lookup before polling the exact deploy it returned", async () => {
+    const run = vi.fn()
+      .mockResolvedValueOnce({ service: webService, deployId: null, created: true })
+      .mockResolvedValueOnce("dep_later")
+      .mockResolvedValueOnce({ status: "live", live: true });
+    const result = await provisionServiceImpl(fakeCtx({ run }), webInput);
+    expect(run.mock.calls.map(([task, input]) => [task.name, input])).toEqual([
+      ["render.ensureService", webInput],
+      ["render.awaitInitialDeployId", { serviceId: webService.id }],
+      ["render.awaitDeploy", { serviceId: webService.id, deployId: "dep_later", returnOnFailure: true }],
+    ]);
+    expect(result.deployId).toBe("dep_later");
+  });
+
+  it("makes one deploy-list request per lookup attempt, including after a transient error", async () => {
+    const response = (body: unknown, status: number) => new Response(JSON.stringify(body), { status });
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(response([], 200))
+      .mockResolvedValueOnce(response({ message: "unavailable" }, 503))
+      .mockResolvedValueOnce(response([{ deploy: { id: "dep_later" } }], 200));
+    const deps = { render: renderFetchPort({ fetchImpl, env: { RENDER_API_KEY: "test" } }) };
+    const lookup = () => awaitInitialDeployIdImpl(fakeCtx(), { serviceId: webService.id }, deps);
+    await expect(lookup()).rejects.toThrow("no deploy yet");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await expect(lookup()).rejects.toThrow("503");
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(await lookup()).toBe("dep_later");
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits for the initial deploy by service ID without provisioning twice", async () => {
+    const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
+    const getLatestDeployId = vi.fn(async () => "dep_later");
+    const awaitDeploy = vi.fn(async () => ({
+      serviceId: webService.id, deployId: "dep_later", status: "live" as const, live: true,
     }));
-
-    const deps = provisionDeps({ ensureService, getDeploy });
-
-    // Poll 1 (durable dispatch): deploy still building -> throw to re-poll.
-    await expect(provisionServiceImpl(fakeCtx(), webInput, deps)).rejects.toThrow(/still deploying/);
-    // Poll 2 (durable re-dispatch): deploy live -> return.
-    const res = await provisionServiceImpl(fakeCtx(), webInput, deps);
-
-    expect(res.live).toBe(true);
-    // The storm fix: /services is listed exactly once for the whole provision…
-    expect(underlyingListCount).toBe(1);
-    // …while the deploy endpoint is polled once per re-dispatch (by id only).
-    expect(getDeploy).toHaveBeenCalledTimes(2);
-    expect(getDeploy).toHaveBeenNthCalledWith(1, "srv_web", "dep_1");
-    expect(getDeploy).toHaveBeenNthCalledWith(2, "srv_web", "dep_1");
+    const deps = { ...fakeDeps({}), ensureService, awaitDeploy };
+    deps.render.getLatestDeployId = getLatestDeployId;
+    const result = await provisionServiceImpl(fakeCtx(), webInput, deps);
+    expect(ensureService).toHaveBeenCalledTimes(1);
+    expect(getLatestDeployId).toHaveBeenCalledWith(webService.id);
+    expect(awaitDeploy).toHaveBeenCalledWith({
+      serviceId: webService.id, deployId: "dep_later", returnOnFailure: true,
+    });
+    expect(result.deployId).toBe("dep_later");
   });
 
   it("rejects an incompatible existing service surfaced by the subtask", async () => {
@@ -440,7 +461,7 @@ describe("provisionServiceImpl", () => {
     }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("throws (re-poll) on the initial 'created' deploy status", async () => {
@@ -453,14 +474,14 @@ describe("provisionServiceImpl", () => {
     }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService, getDeploy })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("throws (re-poll) when the service has no deploy yet", async () => {
     const ensureService = vi.fn(async () => ({ service: webService, deployId: null, created: true }));
     await expect(
       provisionServiceImpl(fakeCtx(), webInput, provisionDeps({ ensureService })),
-    ).rejects.toThrow(/still deploying/);
+    ).rejects.toThrow(/still (deploying|in progress)/);
   });
 
   it("re-throws a transient error from getDeploy so the durable retry fires", async () => {
@@ -623,7 +644,7 @@ describe("renderFetchPort request bodies", () => {
     expect(posts[0]!.body.version).toBe("18");
   });
 
-  it("sends autoDeploy as a yes/no string, not a boolean", async () => {
+  it("maps a disabled autoDeploy setting to the off trigger", async () => {
     const { fetchImpl, posts } = capturingFetch({
       service: { id: "srv", name: "web", type: "web_service", suspended: false, url: null, dashboardUrl: null },
     });
@@ -643,7 +664,8 @@ describe("renderFetchPort request bodies", () => {
     });
 
     expect(posts[0]!.url).toContain("/services");
-    expect(posts[0]!.body.autoDeploy).toBe("no");
+    expect(posts[0]!.body.autoDeployTrigger).toBe("off");
+    expect(posts[0]!.body).not.toHaveProperty("autoDeploy");
   });
 
   const dockerServiceResponse = {

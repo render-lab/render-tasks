@@ -1,7 +1,7 @@
 // @render-lab/tasks-render — durable Render control-plane tasks (first-party, ADR-0015).
 //
 // Importing this module registers render.getService, render.triggerDeploy,
-// render.awaitDeploy, render.scaleService, render.suspendService,
+// render.awaitInitialDeployId, render.awaitDeploy, render.scaleService, render.suspendService,
 // render.resumeService, render.provisionPostgres, render.provisionKeyValue,
 // render.createPrivateService, render.ensureService, render.provisionService,
 // render.createProject, render.deleteProject, render.deleteResource, and
@@ -26,6 +26,7 @@ export {
 } from "./retry.js";
 export { getService, getServiceImpl } from "./getService.js";
 export { triggerDeploy, triggerDeployImpl } from "./triggerDeploy.js";
+export { awaitInitialDeployId, awaitInitialDeployIdImpl } from "./awaitInitialDeployId.js";
 export { awaitDeploy, awaitDeployImpl } from "./awaitDeploy.js";
 export { scaleService, scaleServiceImpl } from "./scaleService.js";
 export { suspendService, suspendServiceImpl } from "./suspendService.js";

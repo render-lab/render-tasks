@@ -10,3 +10,5 @@ export const SCRAPE_RETRY: Retry = {
   waitDurationMs: 1_000,
   backoffScaling: 2,
 };
+
+export const NO_RETRY: Retry = { maxRetries: 0, waitDurationMs: 0 };

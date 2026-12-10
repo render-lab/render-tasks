@@ -15,7 +15,7 @@ export function fakeCtx(
   overrides: Partial<TaskContext> = {},
 ): TaskContext {
   return {
-    // SDK 1.x (>=1.11) carries run metadata on the context. A unit test has no
+    // SDK 1.x (>=1.2) carries run metadata on the context. A unit test has no
     // real run, so the IDs are absent, which is what the SDK reports for a run
     // it cannot identify.
     metadata: overrides.metadata ?? {},

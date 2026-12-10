@@ -1,6 +1,6 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type AgentDeps } from "./client.js";
-import { AGENT_RETRY } from "./retry.js";
+import { LOOP_RETRY } from "./retry.js";
 import type {
   AgentStepRecord,
   AgentTool,
@@ -14,13 +14,8 @@ import type {
  * It repeats: ask `deps.step` for the next action, and either finish (a "final"
  * action) or dispatch a tool (`binding.run(args)`) and record the observation.
  *
- * Durability (ADR-0012): in production `deps.step` is the wrapped `agent.step`
- * task and each `binding.run` awaits a wrapped tool task, so both are durable
- * subtasks. If the process crashes mid-loop, the SDK re-runs `agent.loop` from
- * the top, but every completed subtask (each step decision and each tool call)
- * replays from the checkpoint cache — fast-forwarding to exactly where it left
- * off. This only holds while the loop is **deterministic given `history`**: don't
- * introduce nondeterminism (clocks, randomness) outside the wrapped subtasks.
+ * Children keep their own retry policies. The parent has zero retries because
+ * rerunning it would repeat completed decisions and tool effects.
  */
 export async function loopImpl(
   ctx: TaskContext,
@@ -90,4 +85,4 @@ export async function loopImpl(
 }
 
 /** The ReAct loop; drives step -> tool -> step. */
-export const loop = task({ name: "agent.loop", retry: AGENT_RETRY }, loopImpl);
+export const loop = task({ name: "agent.loop", retry: LOOP_RETRY }, loopImpl);

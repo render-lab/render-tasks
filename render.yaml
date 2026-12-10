@@ -1,8 +1,5 @@
-# Blueprint for the issue-triage TRIGGER layer: the web and cron services that
-# start workflow runs. The Workflow service itself is created separately because
-# Blueprints don't support Workflows yet, but its triggers are ordinary Render
-# services, so they live here as IaC.
-#
+# Trigger services for issue triage. Deploy the workflow separately from the Dashboard
+# or manage it with its own type: workflow Blueprint.
 # Order: deploy the Workflow, set WORKFLOW_SLUG in the issue-triage-triggers
 # env group, then apply this Blueprint. Read DISPATCH_TOKEN (generated) from the
 # Dashboard to call POST /tasks/:task.

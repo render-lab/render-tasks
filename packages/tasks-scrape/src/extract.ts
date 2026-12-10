@@ -1,4 +1,5 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
+import { NO_RETRY } from "./retry.js";
 import { extract } from "./html.js";
 import type { ExtractInput, ExtractResult } from "./types.js";
 
@@ -8,4 +9,4 @@ export async function extractImpl(ctx: TaskContext, input: ExtractInput): Promis
 }
 
 /** Pull title, visible text, and links out of HTML. */
-export const extractContent = task({ name: "scrape.extract" }, extractImpl);
+export const extractContent = task({ name: "scrape.extract", retry: NO_RETRY }, extractImpl);

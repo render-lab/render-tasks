@@ -1,3 +1,4 @@
+import { parse as parseToml } from "smol-toml";
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -32,6 +33,17 @@ for (const entry of parity.packages) {
       !/^render-lab-[a-z0-9-]+$/.test(entry.pythonDistribution)) {
     throw new Error("Invalid package identity in Python parity manifest");
   }
+  const path = `packages/${entry.sourceDistribution.slice("@render-lab/".length)}/pyproject.toml`;
+  const manifest = values.repo
+    ? execFileSync("git", ["-C", values.repo, "show", `${ref}:${path}`], { encoding: "utf8" })
+    : await fetch(`https://raw.githubusercontent.com/render-lab/render-tasks-python/${ref}/${path}`, { signal: AbortSignal.timeout(30_000) }).then(response => {
+        if (!response.ok) throw new Error(`Cannot read ${path} at ${ref}: ${response.status}`);
+        return response.text();
+      });
+  const project = parseToml(manifest).project as { name?: string; version?: string };
+  if (project?.name !== entry.pythonDistribution || typeof project.version !== "string") {
+    throw new Error(`Invalid Python project identity or version in ${path}`);
+  }
   const published = await get(
     `https://pypi.org/pypi/${entry.pythonDistribution}/json?checked=${encodeURIComponent(checkedAt.toISOString())}`,
     true,
@@ -42,7 +54,7 @@ for (const entry of parity.packages) {
   }
   snapshot.packages[entry.sourceDistribution] = {
     distribution: entry.pythonDistribution,
-    sourceVersion: entry.version,
+    sourceVersion: project.version,
     publishedVersion: published?.info.version ?? null,
     taskCount: Object.keys(entry.tasks).length,
   };

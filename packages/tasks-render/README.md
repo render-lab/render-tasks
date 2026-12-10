@@ -30,7 +30,8 @@ Every snippet below runs inside one of your own tasks, where `ctx` is the run co
 | --- | --- | --- |
 | `render.getService` | `{ serviceId }` | `ServiceDTO` |
 | `render.triggerDeploy` | `{ serviceId, clearCache?, commitId? }` | `{ serviceId, deployId, status }` |
-| `render.awaitDeploy` | `{ serviceId, deployId }` | `{ serviceId, deployId, status, live }` |
+| `render.awaitInitialDeployId` | `{ serviceId }` | First available deploy ID (string) |
+| `render.awaitDeploy` | `{ serviceId, deployId, returnOnFailure? }` | `{ serviceId, deployId, status, live }` |
 | `render.scaleService` | `{ serviceId, numInstances?, plan? }` | `{ serviceId, numInstances, plan }` |
 | `render.suspendService` | `{ serviceId }` | `{ serviceId, suspended }` |
 | `render.resumeService` | `{ serviceId }` | `{ serviceId, suspended }` |
@@ -58,25 +59,14 @@ await ctx.run(awaitDeploy, { serviceId, deployId }); // throws until live / fail
 
 ### Provision + wait ready — idempotent by name
 
-`provisionPostgres`, `provisionKeyValue`, `createPrivateService`, and `provisionService`
-create a resource and then durably poll until it is ready. Because the durable poll
-re-runs the **whole** task, the create is made **idempotent by `name`** (find-or-create):
-a re-run finds the in-flight resource and keeps waiting rather than provisioning a
-duplicate. Use unique, stable names per environment (e.g. `orders-db-pr-42`).
+`provisionPostgres`, `provisionKeyValue`, and `createPrivateService` look up the resource by name on each poll. Use a unique, stable name per environment, such as `orders-db-pr-42`.
 
 `provisionService` is the general service entry point. Its discriminated union supports
 web services, private services, background workers, and static sites. Existing services are
 reused only when immutable fields such as type and runtime are compatible; incompatible
 matches fail rather than silently changing the resource.
 
-It runs in two phases so the durable re-poll stays cheap (ADR-0025): **Phase 1** is
-`render.ensureService`, the find-or-create that lists/creates `/services`, dispatched as a
-durable **subtask** so it runs once and replays from the checkpoint cache on re-poll;
-**Phase 2** polls the deploy **by id** (`/services/{id}/deploys/{id}`) and never re-lists
-`/services`. Re-listing on every 15s poll is what sustained a production 429 storm. The
-shared Render HTTP client also absorbs a 429/5xx burst in-process first — honoring
-`Retry-After`, else exponential backoff with jitter, bounded — so a rate-limited workspace
-window can recover instead of being pinned by fixed-cadence re-dispatches.
+The parent dispatches `render.ensureService` once and passes its service and deploy IDs to `render.awaitDeploy`. This read-only child owns the polling retries. Passing `returnOnFailure: true` returns terminal failed deploys with `live: false`. When Render omits the initial deploy ID, `render.awaitInitialDeployId` reads the service’s deploy list once per attempt, every 15 seconds for up to 20 minutes. The parent passes the returned ID to `render.awaitDeploy`.
 
 ### Group resources under a project + environment
 
@@ -137,8 +127,7 @@ client — no vendor SDK.
   than on the retry to re-fire the trigger.
 - `scaleService`, `suspendService`, `resumeService` set an **absolute** target, so retrying
   is safe.
-- `provision*`, `provisionService`, and `createPrivateService` are idempotent by `name` (see above), so their
-  create-then-poll retry does not duplicate resources.
+- `provisionService` runs the service reconciliation once per parent attempt. Its deploy checks use the service ID.
 - `deleteResource` is convergent, so retrying cleanup does not fail on a resource that is
   already gone.
 - `getDeployDiagnostics` is read-only and bounded. Use the Dashboard, CLI, or

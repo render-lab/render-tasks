@@ -135,6 +135,8 @@ export interface TriggerDeployResult {
 
 /** Durably poll GET /v1/services/{serviceId}/deploys/{deployId} until terminal. */
 export interface AwaitDeployInput {
+  /** Return terminal failed deploys with live=false. Defaults to throwing. */
+  returnOnFailure?: boolean;
   serviceId: string;
   deployId: string;
 }

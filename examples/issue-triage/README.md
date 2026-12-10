@@ -45,4 +45,4 @@ Per-run overrides: `--input='[{"repo":"acme/api","dryRun":false,"maxIssues":10}]
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + cron + proof runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/issue-triage/dist/main.js`; then a separate cron job runs `node examples/issue-triage/dist/cron-trigger.js` on a schedule.
+Deploy the workflow from the Dashboard or define a `type: workflow` service in a [Blueprint](https://render.com/docs/blueprint-spec). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + cron + proof runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/issue-triage/dist/main.js`; then a separate cron job runs `node examples/issue-triage/dist/cron-trigger.js` on a schedule.

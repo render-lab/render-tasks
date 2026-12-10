@@ -70,7 +70,7 @@ pnpm website:dev      # run the local Astro site
 pnpm website:build    # regenerate the catalog and build static assets
 pnpm website:test     # run unit, link, accessibility, and responsive checks
 
-# Local dev against the Render dev task server (Render CLI 2.11+):
+# Local dev against the Render dev task server (Render CLI 2.43.0):
 render workflows dev -- pnpm -C examples/issue-triage dev
 render workflows tasks list --local                                # list registered tasks
 render workflows start triage.runTriage --local --input='[{}]'     # run the demo
@@ -109,9 +109,9 @@ preferences; violating them breaks durability, registration, or upgrades.
    export async function classifyImpl(ctx: TaskContext, input, deps = defaultDeps) { /* logic */ }
    export const classify = task({ name: "llm.classify", retry: LLM_RETRY }, classifyImpl);
    ```
-   Every task function takes the run's `TaskContext` first (SDK 1.0). Impls in this
-   repo are leaf tasks that never chain, so they ignore it — but it has to be in the
-   signature, and it is how an impl would dispatch a chained run if it ever needed to.
+   Every task function takes the run's `TaskContext` first. Leaf tasks can ignore it.
+   Orchestrators such as `render.provisionService` use `ctx.run` to dispatch child tasks.
+   A parent task retry can dispatch a completed child again. See [ADR-0032](docs/adr/0032-orchestrator-retries.md).
    ([ADR-0029](docs/adr/0029-sdk-1.0-task-context.md))
    The impl takes injected deps (default to real ones) so callers can wrap it, re-register
    it under their own name/retry, or unit-test it with a fake.

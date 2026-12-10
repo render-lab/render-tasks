@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, realpathSync, existsSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { relative, join, resolve } from "node:path";
 
 /**
  * Assert every workspace package resolves @renderinc/sdk to the same copy.
@@ -39,50 +40,22 @@ function workspaceDirs() {
   return out;
 }
 
-// version -> list of packages resolving to it
-const byVersion = new Map();
-
+const copies = new Map();
 for (const dir of workspaceDirs()) {
-  const link = join(dir, "node_modules", "@renderinc", "sdk");
-  if (!existsSync(link)) continue;
-  const real = realpathSync(link);
-  // Identify a copy by its resolved path, so two links to the same install
-  // count once. Read the version from the manifest: pnpm encodes it in the
-  // store path but npm does not, and consumers use npm.
-  let version = real;
-  try {
-    version = JSON.parse(readFileSync(join(real, "package.json"), "utf8")).version ?? real;
-  } catch {
-    const m = real.match(/@renderinc\+sdk@([^/\\]+)/);
-    if (m) version = m[1].split("_")[0];
-  }
-  if (!byVersion.has(version)) byVersion.set(version, []);
-  byVersion.get(version).push(dir.replace(repoRoot + "/", "") || ".");
+  const manifestPath = join(dir, "package.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const sdk = "@renderinc/sdk";
+  if (![manifest.dependencies, manifest.devDependencies, manifest.peerDependencies].some(deps => deps?.[sdk])) continue;
+  const entry = realpathSync(createRequire(manifestPath).resolve(sdk + "/workflows"));
+  const consumers = copies.get(entry) ?? [];
+  consumers.push(relative(repoRoot, dir) || ".");
+  copies.set(entry, consumers);
 }
 
-if (byVersion.size === 0) {
-  console.error(
-    "check-single-sdk: no workspace package resolves @renderinc/sdk. Run `pnpm install` first.",
-  );
+if (copies.size !== 1) {
+  console.error(`Expected one physical Render SDK, found ${copies.size}. Run pnpm install and check the dependency tree.`);
+  for (const [entry, consumers] of copies) console.error(entry, consumers.join(", "));
   process.exit(1);
 }
-
-if (byVersion.size > 1) {
-  console.error(
-    `check-single-sdk: @renderinc/sdk resolves to ${byVersion.size} different copies.`,
-  );
-  for (const [version, dirs] of [...byVersion].sort()) {
-    console.error(`  ${version}: ${dirs.length} package(s)`);
-    for (const d of dirs.slice(0, 10)) console.error(`      ${d}`);
-    if (dirs.length > 10) console.error(`      ... and ${dirs.length - 10} more`);
-  }
-  console.error(
-    "\nEvery package must use the SAME exact devDependency (and examples the same\n" +
-      "dependency) version. Mixed versions give each\n" +
-      "copy its own TaskRegistry and tasks stop registering, without an error.",
-  );
-  process.exit(1);
-}
-
-const [version, dirs] = [...byVersion][0];
-console.log(`check-single-sdk: ok, one copy (${version}) across ${dirs.length} package(s).`);
+const [[entry, consumers]] = copies;
+console.log(`check-single-sdk: one copy across ${consumers.length} consumers: ${entry}`);

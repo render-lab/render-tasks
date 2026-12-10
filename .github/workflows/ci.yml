@@ -44,3 +44,9 @@ jobs:
       # is deliberately not set here.
       - name: Test
         run: pnpm -r --if-present test
+
+      - name: Install and typecheck packed packages at the supported SDK floor
+        run: node scripts/check-packed-consumer.mjs 1.0.0
+
+      - name: Install and typecheck packed packages at the build SDK version
+        run: node scripts/check-packed-consumer.mjs "$(node -p "require('./packages/tasks-slack/package.json').devDependencies['@renderinc/sdk']")"

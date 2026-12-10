@@ -37,6 +37,8 @@ const DEFAULT_POSTGRES_VERSION = "18";
 export interface RenderPort {
   getService(serviceId: string): Promise<ServiceDTO>;
   triggerDeploy(input: TriggerDeployInput): Promise<DeployDTO>;
+  /** Only needed when a create response has no initial deploy ID yet. */
+  getLatestDeployId?(serviceId: string): Promise<string | null>;
   getDeploy(serviceId: string, deployId: string): Promise<DeployDTO>;
   scaleService(
     input: ScaleServiceInput,
@@ -265,11 +267,15 @@ export function renderFetchPort(
     return k;
   };
 
-  const { call } = createHttpClient({
+  const httpOptions = {
     baseUrl: BASE,
     auth: () => ({ authorization: `Bearer ${apiKey()}` }),
     label: "Render API",
     fetchImpl: opts.fetchImpl,
+  };
+  const { call: readOnce } = createHttpClient(httpOptions);
+  const { call } = createHttpClient({
+    ...httpOptions,
     // Absorb a rate-limit burst in-process (see RENDER_HTTP_BACKOFF) so a poll's
     // re-dispatch doesn't sustain the workspace 429 limit.
     retry: { ...RENDER_HTTP_BACKOFF, sleep: opts.sleep, random: opts.random },
@@ -304,8 +310,8 @@ export function renderFetchPort(
     return match;
   };
 
-  const latestDeployId = async (serviceId: string): Promise<string | null> => {
-    const latest = await call(`/services/${serviceId}/deploys?limit=1`);
+  const latestDeployId = async (serviceId: string, read = call): Promise<string | null> => {
+    const latest = await read(`/services/${serviceId}/deploys?limit=1`);
     const deploy = Array.isArray(latest)
       ? (latest[0]?.deploy ?? latest[0])
       : undefined;
@@ -391,6 +397,8 @@ export function renderFetchPort(
   };
 
   return {
+    getLatestDeployId: (serviceId) => latestDeployId(serviceId, readOnce),
+
     async getService(serviceId) {
       return toServiceDTO(await call(`/services/${serviceId}`));
     },
@@ -569,8 +577,8 @@ export function renderFetchPort(
           region: input.region,
           // The Render API expects a "yes"/"no" string here, not a boolean;
           // sending a boolean fails the POST with 400 "invalid JSON".
-          autoDeploy:
-            input.autoDeploy === undefined ? undefined : input.autoDeploy ? "yes" : "no",
+          autoDeployTrigger:
+            input.autoDeploy === undefined ? undefined : input.autoDeploy ? "commit" : "off",
           serviceDetails: serviceDetailsFor(input),
           envVars: input.envVars,
           environmentId: input.environmentId,

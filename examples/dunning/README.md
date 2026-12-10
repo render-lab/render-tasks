@@ -55,4 +55,4 @@ Tier 1 ([`test/dunning.test.ts`](test/dunning.test.ts)) wires `dunningStepImpl` 
 
 ## Deploy
 
-Workflows deploy from the Dashboard (Blueprints don't support Workflows yet). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + trigger runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/dunning/dist/main.js`; then a separate cron job runs `node examples/dunning/dist/cron-trigger.js` on a schedule (or a webhook trigger dispatches per failed invoice).
+Deploy the workflow from the Dashboard or define a `type: workflow` service in a [Blueprint](https://render.com/docs/blueprint-spec). See the repo root [README](../../README.md#deploy-runbook) for the full deploy + trigger runbook. In short: **New > Workflow**, root directory the repo root (this is a pnpm workspace), build `pnpm install && pnpm -r build`, start `node examples/dunning/dist/main.js`; then a separate cron job runs `node examples/dunning/dist/cron-trigger.js` on a schedule (or a webhook trigger dispatches per failed invoice).

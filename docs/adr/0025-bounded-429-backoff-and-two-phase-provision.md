@@ -1,6 +1,6 @@
 # ADR-0025: Bounded in-process 429 backoff + two-phase `provisionService` (429-storm fix)
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR-0032](0032-orchestrator-retries.md) for parent retry and child replay behavior
 - **Date:** 2026-07-20
 - **Deciders:** Raph
 

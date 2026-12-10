@@ -5,8 +5,7 @@ import type { AgentTool, Json, StepInput, StepResult } from "./types.js";
 /**
  * A tool the agent loop can call. **Tools are Render tasks** (ADR-0012): `run`
  * awaits a *wrapped* task, so every tool call becomes a durable subtask with its
- * own retry policy and dashboard lineage, and replays from the SDK's checkpoint
- * cache when the loop task re-runs after a crash. `run` returns the observation
+ * own retry policy and dashboard lineage. `run` returns the observation
  * string that gets fed back into the model's next step.
  */
 export interface ToolBinding {
@@ -44,7 +43,7 @@ export function registerAgentTool(binding: ToolBinding): void {
 /**
  * Default deps used by the wrapped `agent.loop` task in production: the real
  * durable `agent.step` task and the module-global tool registry. `step` is dispatched
- * with ctx.run so it stays the wrapped (checkpointed) task, not the impl.
+ * with ctx.run so it stays the wrapped task, not the impl.
  */
 export const defaultDeps = (ctx: TaskContext): AgentDeps => ({
   step: async (input) => ctx.run(step, input),
