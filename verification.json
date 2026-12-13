@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "kind": "live",
+      "recordedAt": "2026-07-08",
+      "tasks": [
+        "github.listNewIssues",
+        "github.applyLabels",
+        "llm.classify",
+        "llm.summarize",
+        "slack.postMessage"
+      ],
+      "evidence": "The issue triage example recorded real issue reads, labeling, classification, summarization and Slack delivery."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-07-15",
+      "tasks": [
+        "scrape.fetch",
+        "scrape.extract",
+        "llm.complete",
+        "notion.upsertPage"
+      ],
+      "evidence": "The deep research example fetched and extracted web content, generated a report and wrote it to Notion."
+    },
+    {
+      "kind": "hosted-fixture",
+      "recordedAt": "2026-12-10",
+      "tasks": [
+        "slack.openThread",
+        "slack.postMessage"
+      ],
+      "evidence": "The approval flow opened a thread and acknowledged approval on Render using simulated Slack responses."
+    }
+  ]
+}

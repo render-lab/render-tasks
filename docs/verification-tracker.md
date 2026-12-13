@@ -20,13 +20,38 @@ until the third:
 > (or its `pnpm test:live` with real creds), confirm the real-world effect, then
 > tick its **E2E** box here in the same PR.
 
+## Recording verification
+
+Record successful checks in **[verification.json](../verification.json)** under `checks`. Use the exact registered
+task names, the UTC date the evidence was recorded (`YYYY-MM-DD`), and a short
+public description of the scenario and observed result. Keep run references and
+test conditions in this tracker. Never include request bodies or credentials.
+
+- `live` means the operation succeeded against the real service.
+- `hosted-live` also confirms execution on a deployed Render workflow.
+- `hosted-fixture` documents orchestration with simulated responses. It adds
+  no live coverage. Record only task calls, excluding inline flow steps.
+
+Group tasks only when the same evidence covers all of them. A console fallback,
+empty write, failed run, or package installation cannot establish live coverage.
+Counts include each task once per language. Dates describe historical evidence,
+without certifying later releases. Remove obsolete names when a task retires
+and keep the historical narrative here.
+
+
+The original issue triage and deep research entries use the dates of the
+tracker commits `a1eaa94` and `526cfed`. The deployment environment was not
+recorded. Keep these classified as `live` until a hosted check is documented.
+The website validates names against the generated catalog at build time.
+For the first ten packs see the [verification plan](verification-first-ten.md).
+
 ## Hosted approval flow on December 10, 2026
 
 Render run `frn-08t4gdcdcbtdfd7bs73cl41q0` completed with one `slack.openThread` child, two reaction reads, one ten-second sleep and one `slack.postMessage` child. Submitting the same idempotency key returned the original run ID. Slack responses came from a fixture. The local Render runner also completed the same flow.
 
 In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed after its child finished. Its two attempts returned distinct child run IDs.
 
-## Summary
+## Historical summary
 
 - **E2E verified: 9 tasks**, out of 520 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
 - Unit (Tier 1): every task, via 1,760 hermetic tests.
@@ -45,7 +70,7 @@ In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed aft
 > enumerated here yet — that is a separate tracker-reconciliation pass. Nothing outside
 > this table has been E2E verified either way.
 
-Everything not ticked in **E2E** below is "compiles + unit-tested, not yet run for real."
+The partial tables below preserve the original checks. Use the machine-readable records for current counts.
 
 ---
 

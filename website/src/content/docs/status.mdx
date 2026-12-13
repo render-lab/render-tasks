@@ -3,6 +3,7 @@ title: Project Status
 description: Package availability, limitations, and verification coverage for Render Tasks.
 ---
 
+import { summaries } from "../../lib/coverage.js";
 import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
 import catalog from '../../generated/catalog.json';
 
@@ -10,6 +11,24 @@ Render Tasks is an experimental collection of {catalog.packages.length} task pac
 and {catalog.packages.reduce((sum, pack) => sum + pack.tasks.length, 0)} tasks.
 TypeScript packs are published to npm at `0.x` for testing. Task names, inputs,
 outputs, and behavior can change between releases, so pin exact versions.
+
+## Verification
+
+{summaries(catalog.packages.flatMap((pack) => pack.tasks)).map((row) => (
+  <p><strong>{row.label}</strong> · {row.live} of {row.total} tasks have a recorded live check.
+  {" "}{row.hosted} ran against a real service on Render.</p>
+))}
+
+- **Verified** means every task in that language has passed a real service check on Render.
+- **Partially verified** means at least one task reached a real service successfully, with some hosted checks still missing.
+- **Unit tested** means the pack has automated tests and no recorded live success in that language.
+
+A hosted simulation exercises the workflow with fake responses. Only real service
+checks count toward live coverage. Dates show when evidence was recorded.
+Checks cover the operations and configurations shown on each task, and can
+predate the current release.
+
+[Browse live coverage by language](/tasks/)
 
 ## Python releases
 
@@ -27,13 +46,9 @@ or protocols. Four supporting packages supply shared mechanisms, media contracts
 triggers, and test utilities without registering tasks.
 
 HTTP and webhook handlers run in a separate trigger service. Cron jobs can dispatch
-scheduled runs. Render Workflows currently accepts outbound connections from tasks
-but does not expose a task HTTP listener, provide native schedules, or support
-workflow services in Blueprints. See the
-[platform limitations](https://render.com/docs/workflows#what-are-the-known-limitations-of-render-workflows)
-for current restrictions.
+scheduled runs. See [Render Workflows](https://render.com/docs/workflows) for deployment options.
 
-## Verification
+## Test records
 
 Unit and contract tests use fakes and need no vendor credentials. They check the
 code's behavior against those fakes and, in the Python repo, captured TypeScript

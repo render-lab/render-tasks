@@ -1,7 +1,38 @@
 {
-  "sourceCommit": "9c42be2382772e6cb0e010ecf3cc975c85c76aae",
+  "verification": {
+    "schemaVersion": 1,
+    "checks": [
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-09-04",
+        "tasks": [
+          "github.listNewIssues"
+        ],
+        "evidence": "Issue triage read one public issue from GitHub on Render in dry-run mode."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-09-04",
+        "tasks": [
+          "llm.classify",
+          "llm.summarize"
+        ],
+        "evidence": "Issue triage classified and summarized a public issue with OpenAI gpt-4o-mini on Render."
+      },
+      {
+        "kind": "hosted-fixture",
+        "recordedAt": "2026-12-10",
+        "tasks": [
+          "slack.openThread",
+          "slack.postMessage"
+        ],
+        "evidence": "The approval flow opened a thread and acknowledged approval on Render using simulated Slack responses."
+      }
+    ]
+  },
+  "sourceCommit": "d46d3a52ba3e3cb08f3d59b397291f757c316ac6",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
-  "checkedAt": "2026-12-10",
+  "checkedAt": "2026-12-13",
   "packages": {
     "@render-lab/media-contract": {
       "distribution": "render-lab-media-contract",

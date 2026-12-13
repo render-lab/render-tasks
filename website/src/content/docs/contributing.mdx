@@ -55,8 +55,9 @@ would dispatch a chained run if it ever needed one.
 3. Document the install step, the task table, the environment contract, and the retry
    behavior in the package README.
 4. Run `pnpm -r build && pnpm -r test`.
-5. Update the verification tracker only after you have watched the task work against the
-   real service. Keep unit-test results separate from live verification.
+5. Record a successful service check in `verification.json` and describe the run in
+   `docs/verification-tracker.md`. Python checks live in `parity.json`. Use
+   `hosted-fixture` for hosted simulations. See [verification levels](/status/#verification).
 
 Read [Build a Task Pack](https://github.com/render-lab/render-tasks/blob/main/docs/build-a-task-pack.md)
 for the full walkthrough, including webhook adapters and the gotchas that break
@@ -68,7 +69,7 @@ registration.
 implementation signatures, and task comments. Edit those sources to fix generated
 reference text; package summaries live in `website/src/data/packageDescriptions.ts`.
 
-After a Python release, refresh the checked-in PyPI status from a specific Python
+After a Python release or a change to Python verification evidence, refresh the checked-in PyPI status from a specific Python
 commit. Use a local checkout while that repository requires organization access:
 
 ```sh

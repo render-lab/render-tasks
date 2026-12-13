@@ -1,0 +1,59 @@
+---
+import { summaries } from "../lib/coverage.js";
+import type { CatalogPackage } from "../lib/types.js";
+
+interface Props {
+  entry: CatalogPackage;
+  compact?: boolean;
+}
+
+const { entry, compact = false } = Astro.props;
+const rows = summaries(entry.tasks);
+---
+
+<div class:list={["coverage", "not-content", { compact }]} data-verification>
+  {rows.map((row) => (
+    <div>
+      <strong>{row.label}</strong>
+      <span class="result" data-level={row.status}>{row.status}</span>
+      <span>{row.live}/{row.total} live</span>
+      {!compact && (
+        <span>
+          {row.hosted} on Render
+          {row.lastLive && <> · Last live record <time datetime={row.lastLive}>{row.lastLive}</time></>}
+        </span>
+      )}
+    </div>
+  ))}
+</div>
+
+<style>
+  .coverage {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-gray-2);
+  }
+  .compact { font-size: var(--sl-text-xs); }
+  .coverage > div {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.65rem;
+  }
+  strong { min-width: 5.3em; color: var(--sl-color-text); }
+  .result::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.4em;
+    vertical-align: 0.08em;
+    background: var(--sl-color-gray-3);
+  }
+  .result[data-level="Partially verified"]::before { background: #d98b19; }
+  .result[data-level="Verified"]::before { background: #159968; }
+</style>

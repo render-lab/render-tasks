@@ -1,3 +1,4 @@
+import { validateVerification } from "../src/lib/verification.js";
 import { parse as parseToml } from "smol-toml";
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -22,7 +23,13 @@ async function get(url: string, allowMissing = false): Promise<any> {
 const parity = values.repo
   ? JSON.parse(execFileSync("git", ["-C", values.repo, "show", `${ref}:parity.json`], { encoding: "utf8" }))
   : await get(`https://raw.githubusercontent.com/render-lab/render-tasks-python/${ref}/parity.json`);
+const names = new Set<string>();
+for (const pack of parity.packages) {
+  for (const name of Object.keys(pack.tasks)) names.add(name);
+}
+validateVerification(parity.verification, names);
 const snapshot: PythonSnapshot = {
+  verification: parity.verification,
   sourceCommit: ref,
   typescriptSourceCommit: parity.sourceCommit,
   checkedAt: checkedAt.toISOString().slice(0, 10),
