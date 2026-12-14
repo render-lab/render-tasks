@@ -4,10 +4,10 @@ December 14, 2026. The first ten packs expose 132 tasks per language.
 [Hosted checks](verification-tracker.md#hosted-checks-on-december-14-2026),
 [Wave 5](verification-tracker.md#production-usage-checks-on-december-14-2026),
 [Wave 6](verification-tracker.md#wave-6-on-december-14-2026),
-[Wave 7](verification-tracker.md#wave-7-on-december-14-2026)
-and [Wave 8](verification-tracker.md#wave-8-on-december-14-2026)
-cover the same 123 operations in each language. The remaining nine Exa operations
-per language have no recorded live check. Earlier runs are documented under
+[Wave 7](verification-tracker.md#wave-7-on-december-14-2026),
+[Wave 8](verification-tracker.md#wave-8-on-december-14-2026)
+and [Wave 9](verification-tracker.md#wave-9-on-december-14-2026)
+cover all 132 operations in both languages. Earlier runs are documented under
 [issue triage](verification-tracker.md#issue-triage-checks-on-december-14-2026),
 [infrastructure](verification-tracker.md#infrastructure-checks-on-december-14-2026)
 and [research and inbox](verification-tracker.md#research-and-inbox-checks-on-december-14-2026).
@@ -36,7 +36,7 @@ checks against the versions used in each public example.
 | HTTP | 6 / 6 of 6 | Use a controlled endpoint. Follow two pages, poll to completion and verify downloaded bytes. | Check response size limits and retry exhaustion. |
 | Render Postgres | 9 / 9 of 9 | In a disposable schema, rerun a migration and upsert, query one row and verify that a failing transaction rolls back. | Check schema migrations under contention and vector dimension errors. |
 | Render Key Value | 9 / 9 of 9 | Use a unique key prefix. Race two lock owners, reject the wrong token and confirm reacquisition after expiry. | Check list expiry and wrong-type errors. |
-| Exa | 3 / 3 of 12 | Start with the [bounded search](../packages/tasks-exa/test/tasks.live.test.ts). Retrieve a result's contents and inspect citations in an answer. | Exercise agent and Webset completion, cancellation and cleanup with a bounded test budget. |
+| Exa | 12 / 12 of 12 | Start with the [bounded search](../packages/tasks-exa/test/tasks.live.test.ts). Retrieve a result's contents and inspect citations in an answer. | Check scheduled monitor execution and pagination across multiple results. |
 | Gmail | 16 / 16 of 16 | Use a test mailbox with a seeded thread. Read it, label it, draft a reply, and verify the draft stays unsent. | Check direct OAuth and multi-message labels. Check reply selection with multiple participants in a test mailbox. |
 | Render | 16 / 16 of 16 | In a disposable project, provision a service, resolve the initial deployment, await that ID and inspect diagnostics. | Check rollback and failed deployment handling. Check direct authentication with workspace-scoped credentials. |
 
@@ -62,7 +62,7 @@ guided selection. The evidence comes from dedicated hosted runs.
 Wave 6 added 15 operations. HTTP, Key Value, LLM and Notion joined Postgres
 with hosted evidence for every operation in both languages. Notion used a
 connector. Render provisioning used a relay. See the [progress table](https://render-tasks-website.onrender.com/status/#first-ten-packs)
-for the remaining operations by language.
+for the current totals by language.
 
 Wave 7 added 20 operations across GitHub and Render. The temporary
 relay kept provider credentials outside the runners. The GitHub merge check
@@ -70,5 +70,10 @@ used an isolated pull request with a successful Actions run.
 
 Wave 8 added six Slack operations and eleven Gmail operations. The two
 runners used connected accounts. The Slack upload checks used the new
-source implementations with signed URLs. Only Exa still has untested
-operations among the first ten packs.
+source implementations with signed URLs.
+
+Wave 9 covered the remaining nine Exa operations in both languages. We
+checked agent and Webset completion, canceled active work and read back
+the monitor schedule. We removed the monitors before their first run.
+Every operation in these ten packs now has hosted evidence in both
+languages. The table still lists configurations and edge cases to test.

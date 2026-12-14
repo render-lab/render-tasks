@@ -36,6 +36,26 @@ predate the current release.
 
 <FirstTenProgress />
 
+### Wave 9 checks
+
+On December 14, 2026, the TypeScript and Python runners each called Exa
+directly for nine operations. Together with search, contents and answer,
+that covers all 12 Exa operations in both languages. We used public
+documentation queries and removed the test data and runners afterward.
+
+<VerificationReport>
+
+| Operations | Connection | Result |
+| --- | --- | --- |
+| [exa.startAgent](/tasks/exa/#exa.startAgent), [exa.awaitAgent](/tasks/exa/#exa.awaitAgent) | Direct API | The agent completed a public documentation query. A separate read returned the same output text. |
+| [exa.cancelAgent](/tasks/exa/#exa.cancelAgent) | Direct API | Exa confirmed that a second agent changed from running to cancelled. |
+| [exa.createWebset](/tasks/exa/#exa.createWebset), [exa.awaitWebset](/tasks/exa/#exa.awaitWebset) | Direct API | The one-result Webset reached idle with the original ID and external ID. |
+| [exa.listWebsetItems](/tasks/exa/#exa.listWebsetItems) | Direct API | The page contained one item. Its ID and URL matched a separate read. |
+| [exa.createWebsetMonitor](/tasks/exa/#exa.createWebsetMonitor) | Direct API | Exa confirmed the cron schedule, UTC time zone and next run on July 1, 2027. We deleted the monitor before it ran. |
+| [exa.cancelWebset](/tasks/exa/#exa.cancelWebset), [exa.deleteWebset](/tasks/exa/#exa.deleteWebset) | Direct API | A second Webset returned to idle and Exa marked its search canceled. Both Websets returned 404 after deletion. |
+
+</VerificationReport>
+
 ### Wave 8 checks
 
 On December 14, 2026, both languages completed six Slack and eleven
@@ -44,7 +64,10 @@ a temporary relay, sent mail only to the same mailbox and removed the test
 content afterward. Direct Slack token and Gmail OAuth setup remain untested.
 
 The Slack checks used the updated source in TypeScript (`89d4460`) and
-Python (`71b474a`). The upload result applies to those revisions. Earlier releases used Slack’s retired upload endpoint.
+Python (`71b474a`). The signed upload fix is available in
+[TypeScript 0.4.1](https://www.npmjs.com/package/@render-lab/tasks-slack/v/0.4.1)
+and [Python 0.1.4](https://pypi.org/project/render-lab-tasks-slack/0.1.4/).
+Earlier releases used Slack’s retired upload endpoint.
 
 <VerificationReport>
 

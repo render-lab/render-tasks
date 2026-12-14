@@ -645,6 +645,57 @@
         "gmail.trash"
       ],
       "evidence": "0.4.1 source 89d4460 on Render · Connector. The test message lost its inbox label after archiving and gained the trash label after removal."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.startAgent",
+        "exa.awaitAgent"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. The agent completed a public documentation query. A separate read returned the same output text."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.cancelAgent"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. Exa confirmed that a second agent changed from running to cancelled."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.createWebset",
+        "exa.awaitWebset"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. The one-result Webset reached idle with the original ID and external ID."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.listWebsetItems"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. The page contained one item. Its ID and URL matched a separate read."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.createWebsetMonitor"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. Exa confirmed the cron schedule, UTC time zone and next run on July 1, 2027. We deleted the monitor before it ran."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.cancelWebset",
+        "exa.deleteWebset"
+      ],
+      "evidence": "0.2.1 source fb30db1 on Render · Direct API. A second Webset returned to idle and Exa marked its search canceled. Both Websets returned 404 after deletion."
     }
   ]
 }
