@@ -57,11 +57,10 @@ On December 14, 2026, 19 operations passed in both TypeScript and Python.
 Thirteen ran on Render. The local CLI ran the other six against real Render
 projects and services.
 
-**Version note.** Binary downloads and native service provisioning passed with
-fixes from the [TypeScript source](https://github.com/render-lab/render-tasks/commit/b0c640f11d865b2e009826fed512977f7bdaeccb)
-and [Python source](https://github.com/render-lab/render-tasks-python/commit/d3f875d65da2479c1c1820d80026d7f758b5aaa0).
-Earlier builds converted some binary bytes to text and sent native commands in
-the wrong part of the service request.
+We repeated native provisioning and binary download checks with fresh
+installs of TypeScript HTTP `0.2.2`, TypeScript Render `0.3.3` and both
+Python packs at `0.1.3`. The local CLI reused the same live deployment and
+returned the four original bytes in both languages.
 
 <VerificationReport>
 
@@ -74,6 +73,26 @@ the wrong part of the service request.
 | [render.deleteResource](/tasks/render/#render.deleteResource), [render.deleteProject](/tasks/render/#render.deleteProject) | Local CLI | Render rejected deletion while the service existed. Deleting the service first allowed project deletion. Repeating both deletes was safe. |
 
 </VerificationReport>
+
+### Research and inbox checks
+
+On December 14, 2026, ten operations passed in each language. Exa ran on
+Render in TypeScript and on the local Render CLI in Python. Gmail and Notion
+ran locally in both languages through authenticated connectors.
+
+<VerificationReport>
+
+| Operations | Runner | Result |
+| --- | --- | --- |
+| [exa.search](/tasks/exa/#exa.search), [exa.getContents](/tasks/exa/#exa.getContents), [exa.answer](/tasks/exa/#exa.answer) | Render (TS), local (Python) | Each search found the Render Workflows docs. We retrieved 1,400 characters and checked that the answer cited Render among eight sources. |
+| [notion.upsertByProperty](/tasks/notion/#notion.upsertByProperty), [notion.getPage](/tasks/notion/#notion.getPage), [notion.listBlocks](/tasks/notion/#notion.listBlocks) | Local CLI | Repeating an upsert updated a single page in a private database. The page contained the new value and one copy of the paragraph. |
+| [gmail.search](/tasks/gmail/#gmail.search), [gmail.getFullThread](/tasks/gmail/#gmail.getFullThread), [gmail.labelThread](/tasks/gmail/#gmail.labelThread), [gmail.draftReply](/tasks/gmail/#gmail.draftReply) | Local CLI | Each pack found a self-addressed draft, read its body, added and removed a star, and saved an unsent reply in the same thread. |
+
+</VerificationReport>
+
+We trashed the drafts and scratch database after verification. No email was
+sent. Direct Gmail OAuth, Notion integration permissions and Notion block IDs
+remain unverified.
 
 ## Python releases
 

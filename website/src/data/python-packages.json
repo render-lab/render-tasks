@@ -140,10 +140,48 @@
           "render.deleteProject"
         ],
         "evidence": "Source d3f875d (tested from source). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "exa.search",
+          "exa.getContents",
+          "exa.answer"
+        ],
+        "evidence": "Exa 0.1.2 ran on the local Render CLI. A bounded search found the Render Workflows docs, content retrieval returned 1,400 characters and the answer included eight citations, including Render."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "notion.upsertByProperty",
+          "notion.getPage",
+          "notion.listBlocks"
+        ],
+        "evidence": "Notion 0.1.2 used a local connector transport on a private database. Two upserts matched one page. Reading it confirmed the update and one copy of the paragraph. Block IDs and token authentication were outside this check."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.search",
+          "gmail.getFullThread"
+        ],
+        "evidence": "Gmail 0.1.2 used a local connector transport to find a self-addressed draft and read its thread. The body contained the expected test text."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.labelThread",
+          "gmail.draftReply"
+        ],
+        "evidence": "Gmail 0.1.2 used a local connector transport to add and remove a star on a single-message thread and save an unsent reply in that thread. No email was sent."
       }
     ]
   },
-  "sourceCommit": "dd882e375ee29bb13909658fa71bcaac372cefd3",
+  "sourceCommit": "45796baca5c8eaaca2f0a47931de7700df052fa9",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {

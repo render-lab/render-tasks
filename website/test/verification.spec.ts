@@ -75,3 +75,29 @@ test("infrastructure results link to the exact operation and runner in both lang
     }
   }
 });
+
+test("research and inbox checks show the runner for each language", async ({ page }) => {
+  await page.goto("/status/#research-and-inbox-checks");
+  const report = page.getByRole("table").filter({ hasText: "gmail.draftReply" });
+  await expect(report.getByRole("link")).toHaveCount(10);
+  await expect(report.getByText("Render (TS), local (Python)")).toBeVisible();
+  await expect(page.getByText(/Direct Gmail OAuth/)).toBeVisible();
+  for (const [pack, names] of [
+    ["exa", ["search", "getContents", "answer"]],
+    ["notion", ["upsertByProperty", "getPage", "listBlocks"]],
+    ["gmail", ["search", "getFullThread", "labelThread", "draftReply"]],
+  ] as const) {
+    await page.goto(`/tasks/${pack}/`);
+    for (const name of names) {
+      const section = page.locator("section").filter({
+        has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
+      }).last();
+      const summaries = section.locator("[data-task-verification] summary");
+      const tsStatus = pack === "exa" ? "Verified on Render" : "Live verified";
+      await expect(summaries).toHaveText([
+        `${tsStatus} · 2026-12-14`,
+        "Live verified · 2026-12-14",
+      ]);
+    }
+  }
+});
