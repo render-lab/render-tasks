@@ -252,6 +252,107 @@
         "slack.awaitReaction"
       ],
       "evidence": "0.4.0 on Render · Connector. Two messages reached the test channel. A reaction on the thread root matched the polling task. Bot authentication and delayed reactions remain untested."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "llm.openCostLedger",
+        "llm.extract",
+        "llm.embed",
+        "llm.costReport"
+      ],
+      "evidence": "0.8.2 on Render · Direct API. OpenAI extracted two expected fields and returned two distinct 1,536-dimensional embeddings. The Key Value ledger counted both calls and returned zero after closure."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "postgres.setupVectorStore",
+        "postgres.upsertVectors",
+        "postgres.execute",
+        "postgres.searchVectors",
+        "postgres.deleteVectors"
+      ],
+      "evidence": "0.4.2 on Render · Direct SQL. Repeated setup reused the table and index. A parameterized update changed one of three rows. Filtered search returned the two expected IDs. Deleting by ID and metadata left no matches."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.getRepository",
+        "github.searchRepositories",
+        "github.searchCode"
+      ],
+      "evidence": "0.8.1 on Render · Relay. Repository and code searches returned matches in the expected repository."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.createBranch",
+        "github.commitFile",
+        "github.commitFiles",
+        "github.getFileContents",
+        "github.listTree"
+      ],
+      "evidence": "0.8.1 on Render · Relay. Two commits wrote three files to a disposable branch. The file contents and all three paths matched. The relay forwarded tree paths and types."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.openPR",
+        "github.listPRs",
+        "github.reviewPR",
+        "github.updateIssue"
+      ],
+      "evidence": "0.8.1 on Render · Relay. The draft pull request appeared in the branch listing. GitHub recorded a comment-only review. A separate read confirmed the issue body and closed state."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "notion.listUsers"
+      ],
+      "evidence": "0.7.1 on Render · Connector. A single directory row returned a user ID and type. Names and email addresses were excluded."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "notion.queryDatabase",
+        "notion.updateProperties",
+        "notion.queryDataSource"
+      ],
+      "evidence": "0.7.1 on Render · Connector. A title filter selected one scratch page. A data source query returned its updated property."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "notion.createComment",
+        "notion.listComments"
+      ],
+      "evidence": "0.7.1 on Render · Connector. The comment on a private page appeared in the discussion with the same ID and text."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "gmail.listLabels"
+      ],
+      "evidence": "0.4.1 on Render · Connector. The connector returned the INBOX and SENT system labels. This check covered two labels and did not read any messages."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "sanity.createDocument",
+        "sanity.getDocument",
+        "sanity.query"
+      ],
+      "evidence": "0.2.1 on Render · Relay. A direct lookup and a GROQ query with the raw perspective returned the same unpublished draft by ID. The draft was deleted afterward."
     }
   ]
 }
