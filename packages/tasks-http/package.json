@@ -31,6 +31,9 @@
     "test": "vitest run",
     "test:live": "vitest run"
   },
+  "dependencies": {
+    "@render-lab/media-contract": "workspace:*"
+  },
   "peerDependencies": {
     "@renderinc/sdk": "^1.0.0"
   },

@@ -6,6 +6,7 @@ export interface FetchResponse {
   ok: boolean;
   headers: FetchHeaders;
   text(): Promise<string>;
+  arrayBuffer?(): Promise<ArrayBuffer>;
 }
 
 /**
