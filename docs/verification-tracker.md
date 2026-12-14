@@ -45,6 +45,34 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Wave 9 on December 14, 2026
+
+We ran 9 operations on Render Workflows from `fb30db1`.
+Each runner called Exa directly. We compared the completed agent output and
+the Webset item with separate API reads. The cancellation checks targeted
+separate runs. We verified each monitor’s schedule and deleted it before it
+could run. We removed all scratch resources, key copies and temporary workflows.
+
+| Operation | Pack version | Connection | Successful task runs |
+| --- | --- | --- | --- |
+| `exa.startAgent` | 0.2.1 | Direct API | `trn-08t4gdcg0k4mensj000af8as0`, `trn-08t4gdcg0kd7gf9hg00as8oq0` |
+| `exa.awaitAgent` | 0.2.1 | Direct API | `trn-08t4gdcg0k5mensj000af8at0` |
+| `exa.cancelAgent` | 0.2.1 | Direct API | `trn-08t4gdcg0kdngf9hg00as8oqg` |
+| `exa.createWebset` | 0.2.1 | Direct API | `trn-08t4gdcg0k4mensj000af8asg`, `trn-08t4gdcg0kd5fd7bs73aac18g` |
+| `exa.awaitWebset` | 0.2.1 | Direct API | `trn-08t4gdcg0k64r2ptg00dn9scg` |
+| `exa.listWebsetItems` | 0.2.1 | Direct API | `trn-08t4gdcg0kc6ensj000af8aug` |
+| `exa.createWebsetMonitor` | 0.2.1 | Direct API | `trn-08t4gdcg0kjmensj000af8b10` |
+| `exa.cancelWebset` | 0.2.1 | Direct API | `trn-08t4gdcg0ke6ensj000af8avg` |
+| `exa.deleteWebset` | 0.2.1 | Direct API | `trn-08t4gdcg0kfeensj000af8b0g`, `trn-08t4gdcg0kn4r2ptg00dn9se0` |
+
+## Slack release verification on December 14, 2026
+
+The npm tarball for `@render-lab/tasks-slack@0.4.1` matched the
+[publish job](https://github.com/render-lab/render-tasks/actions/runs/49318716171)
+(SHA-1 `9a74ab4606554b58bbb8161055dbd0433e727915`). A clean installation
+registered ten tasks with one copy of the SDK and passed the signed upload
+fixture. The hosted checks below used the Wave 8 source revision.
+
 ## Wave 8 on December 14, 2026
 
 We ran 17 operations on Render Workflows from `89d4460`.
@@ -656,6 +684,15 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `exa.answer` | ✅ | ✅ | Render, Dec 14 |
 | `exa.getContents` | ✅ | ✅ | Render, Dec 14 |
 | `exa.search` | ✅ | ✅ | Render, Dec 14 |
+| `exa.startAgent` | ✅ | ✅ | Wave 9 on Render |
+| `exa.awaitAgent` | ✅ | ✅ | Wave 9 on Render |
+| `exa.cancelAgent` | ✅ | ✅ | Wave 9 on Render |
+| `exa.createWebset` | ✅ | ✅ | Wave 9 on Render |
+| `exa.awaitWebset` | ✅ | ✅ | Wave 9 on Render |
+| `exa.listWebsetItems` | ✅ | ✅ | Wave 9 on Render |
+| `exa.createWebsetMonitor` | ✅ | ✅ | Wave 9 on Render |
+| `exa.cancelWebset` | ✅ | ✅ | Wave 9 on Render |
+| `exa.deleteWebset` | ✅ | ✅ | Wave 9 on Render |
 
 ### tasks-gmail
 | Task | Unit | E2E | Via |

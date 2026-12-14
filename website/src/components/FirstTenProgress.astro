@@ -40,7 +40,9 @@ const complete = rows.filter((row) => row.remaining.length === 0).length;
 <p>
   <strong>{passed} of {total} operations</strong> ({Math.round(100 * passed / total)}%) passed
   on Render in both languages. All operations passed in {complete} of {rows.length} packs.
-  Expand the counts below to see the {total - passed} remaining operations.
+  {passed < total && (
+    <>Expand the counts below to see the {total - passed} remaining operations.</>
+  )}
 </p>
 
 <table class="not-content progress-table" aria-label="Hosted verification by pack">
