@@ -32,7 +32,7 @@ test("the issue triage report links to all ten operations and shows hosted resul
   await page.goto("/status/#issue-triage-checks");
   const report = page.getByRole("table").filter({ hasText: "github.listNewIssues" });
   await expect(report.getByRole("link")).toHaveCount(10);
-  await expect(page.getByText("69 of 132 operations")).toBeVisible();
+  await expect(page.getByText("71 of 132 operations")).toBeVisible();
   await expect(report.getByRole("row").filter({ hasText: "Render" })).toHaveCount(4);
   await expect(page.getByText(/Bot authentication/)).toBeVisible();
   for (const [pack, name] of [
@@ -102,8 +102,10 @@ test("production usage links show both hosted results and distinguish connection
   await page.goto("/status/#production-usage-checks");
   const report = page.getByRole("table").filter({ hasText: "postgres.searchVectors" });
   const links = report.getByRole("link");
-  await expect(links).toHaveCount(31);
+  await expect(links).toHaveCount(33);
   for (const [operation, transport] of [
+    ["notion.appendBlock", "Connector"],
+    ["notion.pageToMarkdown", "Connector"],
     ["gmail.listLabels", "Connector"],
     ["sanity.query", "Relay"],
     ["postgres.execute", "Direct SQL"],
@@ -112,7 +114,7 @@ test("production usage links show both hosted results and distinguish connection
     await expect(report.getByRole("row").filter({ hasText: operation })).toContainText(transport);
   }
   const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(31);
+  expect(new Set(hrefs).size).toBe(33);
   for (const path of new Set(hrefs.map((href) => href.split("#")[0]!))) {
     await page.goto(path);
     for (const href of hrefs.filter((item) => item.startsWith(path + "#"))) {
