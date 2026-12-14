@@ -45,6 +45,53 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Infrastructure checks on December 14, 2026
+
+Render Workflows ran 13 operations against disposable resources in the playground.
+We tested Postgres 0.4.2 and Key Value 0.3.1 at `d4bb5a4`. HTTP ran at `b0c640f` after
+fixing binary corruption. The local Render CLI ran six control plane operations
+with the native service fix at `b0c640f`. These two fixes were tested from source.
+The original download converted four bytes into eight and the original native
+service request received HTTP 400.
+
+- A query containing a space reached the endpoint intact. Two linked pages returned three items in order.
+- The four downloaded bytes matched the source, including two bytes invalid in UTF-8.
+- A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200.
+- A repeated migration did nothing. An upsert changed one row. A transaction committed both writes and a forced duplicate key rolled back the preceding update.
+- The value read back correctly and disappeared after expiry.
+- One of two contenders acquired the lock. The wrong token failed to release it. Reacquisition succeeded after expiry.
+- Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines.
+- Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing.
+
+We removed the test services, projects, database, Key Value instance and workflow
+connection variables. The table shows one successful run per operation. Delete
+IDs refer to the first successful deletion. The expected failures appear below.
+
+| Task | Runner | Run ID |
+| --- | --- | --- |
+| `http.download` | Render | `trn-08t4gdcfrfh7gf9hg00as8md0` |
+| `http.paginate` | Render | `trn-08t4gdcfrfgda58i000bsgk90` |
+| `http.poll` | Render | `trn-08t4gdcfrfhuensj000af88n0` |
+| `http.request` | Render | `trn-08t4gdcfrfb7gf9hg00as8mcg` |
+| `kv.expire` | Render | `trn-08t4gdcfrbita58i000bsgk7g` |
+| `kv.get` | Render | `trn-08t4gdcfrbk4r2ptg00dn9ps0` |
+| `kv.lock` | Render | `trn-08t4gdcfrbo6ensj000af88jg` |
+| `kv.set` | Render | `trn-08t4gdcfrbheensj000af88eg` |
+| `kv.unlock` | Render | `trn-08t4gdcfrbp6ensj000af88kg` |
+| `postgres.migrate` | Render | `trn-08t4gdcfrbi6ensj000af88g0` |
+| `postgres.query` | Render | `trn-08t4gdcfrbomensj000af88k0` |
+| `postgres.transaction` | Render | `trn-08t4gdcfrbl6ensj000af88hg` |
+| `postgres.upsert` | Render | `trn-08t4gdcfrbjmensj000af88gg` |
+| `render.createProject` | Local CLI | `trn-dcfrdsfe8m84jntkpge0` |
+| `render.deleteProject` | Local CLI | `trn-dcfrfrfe8m86nk5lq73g` |
+| `render.deleteResource` | Local CLI | `trn-dcfrfqne8m86nk5lq72g` |
+| `render.getDeployDiagnostics` | Local CLI | `trn-dcfrdtfe8m84jntkpggg` |
+| `render.getService` | Local CLI | `trn-dcfrdt7e8m84jntkpgg0` |
+| `render.provisionService` | Local CLI | `trn-dcfrchfe8m83k3k2g1r0` |
+
+- Expected failure of `postgres.transaction` in `trn-08t4gdcfrbls8raq000dpuuv0` after 4 attempts.
+- Expected failure of `render.deleteProject` in `trn-dcfrfo7e8m86nk5lq720` after 4 attempts.
+
 ## Issue triage checks on December 14, 2026
 
 The hosted issue triage entry point ran individual tasks at `f6abe6e` with GitHub
@@ -229,8 +276,10 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 ### tasks-http
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
-| `http.request` | ✅ | ⬜ | (durable-agent) |
-| `http.poll` | ✅ | ⬜ | |
+| `http.download` | ✅ | ✅ | Render, Dec 14 |
+| `http.paginate` | ✅ | ✅ | Render, Dec 14 |
+| `http.request` | ✅ | ✅ | Render, Dec 14 |
+| `http.poll` | ✅ | ✅ | Render, Dec 14 |
 | `http.webhookVerify` | ✅ | ⬜ | |
 
 ### tasks-email
@@ -350,7 +399,9 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 ### tasks-render *(first-party control-plane — ADR-0015)*
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
-| `render.getService` | ✅ | ⬜ | |
+| `render.createProject` | ✅ | ✅ | Local CLI, Dec 14 |
+| `render.deleteProject` | ✅ | ✅ | Local CLI, Dec 14 |
+| `render.getService` | ✅ | ✅ | Local CLI, Dec 14 |
 | `render.triggerDeploy` | ✅ | ⬜ | |
 | `render.awaitDeploy` | ✅ | ⬜ | |
 | `render.awaitInitialDeployId` | ✅ | ⬜ | |
@@ -361,13 +412,26 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.provisionKeyValue` | ✅ | ⬜ | |
 | `render.createPrivateService` | ✅ | ⬜ | |
 | `render.ensureService` | ✅ | ⬜ | provisioning Phase-1 subtask (ADR-0025) |
-| `render.provisionService` | ✅ | ⬜ | |
-| `render.deleteResource` | ✅ | ⬜ | |
-| `render.getDeployDiagnostics` | ✅ | ⬜ | |
+| `render.provisionService` | ✅ | ✅ | Local CLI, Dec 14 |
+| `render.deleteResource` | ✅ | ✅ | Local CLI, Dec 14 |
+| `render.getDeployDiagnostics` | ✅ | ✅ | Local CLI, Dec 14 |
+
+### tasks-render-kv
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `kv.expire` | ✅ | ✅ | Render, Dec 14 |
+| `kv.get` | ✅ | ✅ | Render, Dec 14 |
+| `kv.lock` | ✅ | ✅ | Render, Dec 14 |
+| `kv.set` | ✅ | ✅ | Render, Dec 14 |
+| `kv.unlock` | ✅ | ✅ | Render, Dec 14 |
 
 ### tasks-render-postgres *(first-party data plane — ADR-0015; pgvector ops per ADR-0028)*
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
+| `postgres.migrate` | ✅ | ✅ | Render, Dec 14 |
+| `postgres.query` | ✅ | ✅ | Render, Dec 14 |
+| `postgres.transaction` | ✅ | ✅ | Render, Dec 14 |
+| `postgres.upsert` | ✅ | ✅ | Render, Dec 14 |
 | `postgres.setupVectorStore` | ✅ | ⬜ | |
 | `postgres.upsertVectors` | ✅ | ⬜ | |
 | `postgres.searchVectors` | ✅ | ⬜ | |

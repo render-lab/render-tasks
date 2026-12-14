@@ -46,6 +46,26 @@ and five used the local Render CLI in each language.
 Slack used an authenticated connector. Bot authentication, hosted Slack
 delivery and waiting for a delayed reaction remain unverified.
 
+### Infrastructure checks
+
+On December 14, 2026, 19 operations passed in both TypeScript and Python.
+Thirteen ran on Render. The local CLI ran the other six against real Render
+projects and services.
+
+**Version note.** Binary downloads and native service provisioning passed with
+fixes from the [TypeScript source](https://github.com/render-lab/render-tasks/commit/b0c640f11d865b2e009826fed512977f7bdaeccb)
+and [Python source](https://github.com/render-lab/render-tasks-python/commit/d3f875d65da2479c1c1820d80026d7f758b5aaa0).
+Earlier builds converted some binary bytes to text and sent native commands in
+the wrong part of the service request.
+
+| Operations | Runner | Result |
+| --- | --- | --- |
+| [http.request](/tasks/http/#http.request), [http.paginate](/tasks/http/#http.paginate), [http.download](/tasks/http/#http.download), [http.poll](/tasks/http/#http.poll) | Render | A query arrived intact, two pages returned three items and a binary download preserved all four bytes. Polling retried once after HTTP 202. |
+| [postgres.migrate](/tasks/render-postgres/#postgres.migrate), [postgres.upsert](/tasks/render-postgres/#postgres.upsert), [postgres.query](/tasks/render-postgres/#postgres.query), [postgres.transaction](/tasks/render-postgres/#postgres.transaction) | Render | Repeating the migration made no changes. An upsert updated one row. A duplicate key rolled back a second transaction. |
+| [kv.set](/tasks/render-kv/#kv.set), [kv.get](/tasks/render-kv/#kv.get), [kv.expire](/tasks/render-kv/#kv.expire), [kv.lock](/tasks/render-kv/#kv.lock), [kv.unlock](/tasks/render-kv/#kv.unlock) | Render | The key expired. One of two contenders acquired the lock, the wrong token failed to release it and a new owner acquired it after expiry. |
+| [render.createProject](/tasks/render/#render.createProject), [render.provisionService](/tasks/render/#render.provisionService), [render.getService](/tasks/render/#render.getService), [render.getDeployDiagnostics](/tasks/render/#render.getDeployDiagnostics) | Local CLI | Repeating provisioning reused the same project, Node service and deployment. Diagnostics matched the live deploy ID. |
+| [render.deleteResource](/tasks/render/#render.deleteResource), [render.deleteProject](/tasks/render/#render.deleteProject) | Local CLI | Render rejected deletion while the service existed. Deleting the service first allowed project deletion. Repeating both deletes was safe. |
+
 ## Python releases
 
 <PythonReleaseStatus />

@@ -65,10 +65,85 @@
           "slack.awaitReaction"
         ],
         "evidence": "Slack 0.1.3 ran locally through an authenticated Slack connector. We confirmed both messages and read back the reaction on the thread root. Bot authentication and hosted delivery remain untested."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "http.request",
+          "http.paginate"
+        ],
+        "evidence": "Source d3f875d (unreleased fix). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "http.download"
+        ],
+        "evidence": "Source d3f875d (unreleased fix). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "http.poll"
+        ],
+        "evidence": "Source d3f875d (unreleased fix). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "postgres.migrate",
+          "postgres.upsert",
+          "postgres.query",
+          "postgres.transaction"
+        ],
+        "evidence": "Source 668176d. A repeated migration did nothing. An upsert changed one row. A transaction committed both writes and a forced duplicate key rolled back the preceding update."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "kv.set",
+          "kv.get",
+          "kv.expire"
+        ],
+        "evidence": "Source 668176d. The value read back correctly and disappeared after expiry."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "kv.lock",
+          "kv.unlock"
+        ],
+        "evidence": "Source 668176d. One of two contenders acquired the lock. The wrong token failed to release it. Reacquisition succeeded after expiry."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.createProject",
+          "render.provisionService",
+          "render.getService",
+          "render.getDeployDiagnostics"
+        ],
+        "evidence": "Source d3f875d (unreleased fix). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.deleteResource",
+          "render.deleteProject"
+        ],
+        "evidence": "Source d3f875d (unreleased fix). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
       }
     ]
   },
-  "sourceCommit": "e28093019d6502f617125020c0d5b0ca526f3a1a",
+  "sourceCommit": "ee246c3495c79bb9315b5bb3924f29b2d9e1ee3e",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {
