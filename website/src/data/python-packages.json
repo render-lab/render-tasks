@@ -73,7 +73,7 @@
           "http.request",
           "http.paginate"
         ],
-        "evidence": "Source d3f875d (unreleased fix). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
+        "evidence": "Source d3f875d (tested from source). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
       },
       {
         "kind": "hosted-live",
@@ -81,7 +81,7 @@
         "tasks": [
           "http.download"
         ],
-        "evidence": "Source d3f875d (unreleased fix). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
+        "evidence": "Source d3f875d (tested from source). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
       },
       {
         "kind": "hosted-live",
@@ -89,7 +89,7 @@
         "tasks": [
           "http.poll"
         ],
-        "evidence": "Source d3f875d (unreleased fix). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
+        "evidence": "Source d3f875d (tested from source). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
       },
       {
         "kind": "hosted-live",
@@ -130,7 +130,7 @@
           "render.getService",
           "render.getDeployDiagnostics"
         ],
-        "evidence": "Source d3f875d (unreleased fix). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
+        "evidence": "Source d3f875d (tested from source). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
       },
       {
         "kind": "live",
@@ -139,11 +139,11 @@
           "render.deleteResource",
           "render.deleteProject"
         ],
-        "evidence": "Source d3f875d (unreleased fix). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
+        "evidence": "Source d3f875d (tested from source). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
       }
     ]
   },
-  "sourceCommit": "ee246c3495c79bb9315b5bb3924f29b2d9e1ee3e",
+  "sourceCommit": "694a6a81648ae6796e463ddf3b8de370214e98a6",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {
@@ -269,7 +269,7 @@
     },
     "@render-lab/tasks-http": {
       "distribution": "render-lab-tasks-http",
-      "sourceVersion": "0.1.2",
+      "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.2",
       "taskCount": 6
     },
@@ -341,7 +341,7 @@
     },
     "@render-lab/tasks-render": {
       "distribution": "render-lab-tasks-render",
-      "sourceVersion": "0.1.2",
+      "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.2",
       "taskCount": 16
     },

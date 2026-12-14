@@ -78,7 +78,7 @@
         "http.request",
         "http.paginate"
       ],
-      "evidence": "Source b0c640f (unreleased fix). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
+      "evidence": "Source b0c640f (tested from source). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
     },
     {
       "kind": "hosted-live",
@@ -86,7 +86,7 @@
       "tasks": [
         "http.download"
       ],
-      "evidence": "Source b0c640f (unreleased fix). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
+      "evidence": "Source b0c640f (tested from source). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
     },
     {
       "kind": "hosted-live",
@@ -94,7 +94,7 @@
       "tasks": [
         "http.poll"
       ],
-      "evidence": "Source b0c640f (unreleased fix). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
+      "evidence": "Source b0c640f (tested from source). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
     },
     {
       "kind": "hosted-live",
@@ -135,7 +135,7 @@
         "render.getService",
         "render.getDeployDiagnostics"
       ],
-      "evidence": "Source b0c640f (unreleased fix). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
+      "evidence": "Source b0c640f (tested from source). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
     },
     {
       "kind": "live",
@@ -144,7 +144,7 @@
         "render.deleteResource",
         "render.deleteProject"
       ],
-      "evidence": "Source b0c640f (unreleased fix). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
+      "evidence": "Source b0c640f (tested from source). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
     }
   ]
 }
