@@ -36,6 +36,32 @@ predate the current release.
 
 <FirstTenProgress />
 
+### Wave 7 checks
+
+On December 14, 2026, both languages completed the remaining 11 GitHub
+and nine Render operations on Render Workflows.
+An authenticated relay forwarded the requests and pinned each test merge to
+the commit that passed CI. We deleted both private repositories, both private
+services and both databases after checking the results.
+
+<VerificationReport>
+
+| Operations | Connection | Result |
+| --- | --- | --- |
+| [github.listOrganizationRepositories](/tasks/github/#github.listOrganizationRepositories), [github.getBranch](/tasks/github/#github.getBranch), [github.getPR](/tasks/github/#github.getPR) | Relay | Each runner listed two public repositories. Its task pack’s main branch matched the tested commit, and the Wave 6 pull request was marked merged. |
+| [github.ensureOrganizationRepository](/tasks/github/#github.ensureOrganizationRepository), [github.updateRepository](/tasks/github/#github.updateRepository) | Relay | The first call created a private repository. The second returned the same ID without creating a duplicate. A separate read confirmed its updated description. |
+| [github.createIssue](/tasks/github/#github.createIssue), [github.commentOnIssue](/tasks/github/#github.commentOnIssue) | Relay | A new issue had the expected title. GitHub returned the same comment text on readback. We then closed the issue. |
+| [github.dispatchWorkflow](/tasks/github/#github.dispatchWorkflow), [github.mergeWhenGreen](/tasks/github/#github.mergeWhenGreen) | Relay | The dispatched Actions workflow passed on the test branch. The merge commit matched the new head of the default branch. |
+| [github.deleteBranch](/tasks/github/#github.deleteBranch) | Relay | A lookup of the merged branch returned 404 after deletion. |
+| [github.deleteRepository](/tasks/github/#github.deleteRepository) | Relay | The task deleted a private test repository. A separate lookup returned 404. |
+| [render.createPrivateService](/tasks/render/#render.createPrivateService), [render.ensureService](/tasks/render/#render.ensureService), [render.awaitInitialDeployId](/tasks/render/#render.awaitInitialDeployId) | Relay | The private service went live. Looking it up by name returned the same service and initial deployment IDs. |
+| [render.triggerDeploy](/tasks/render/#render.triggerDeploy), [render.awaitDeploy](/tasks/render/#render.awaitDeploy) | Relay | A fresh deployment received a distinct ID. The task waited for that deployment and a separate read confirmed it was live. |
+| [render.scaleService](/tasks/render/#render.scaleService) | Relay | The service reported two instances after scaling up and one after scaling back down. |
+| [render.suspendService](/tasks/render/#render.suspendService), [render.resumeService](/tasks/render/#render.resumeService) | Relay | The service’s suspension flag changed from suspended to not_suspended after resuming. |
+| [render.provisionPostgres](/tasks/render/#render.provisionPostgres) | Relay | The database reached available status. Repeating the operation returned the same database ID. |
+
+</VerificationReport>
+
 ### Wave 6 checks
 
 We ran these operations on Render in both languages on December 14, 2026.
