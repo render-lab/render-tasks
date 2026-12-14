@@ -33,16 +33,16 @@ predate the current release.
 
 ### First ten packs
 
-As of December 14, 2026, **69 of 132 operations** in these ten packs passed
-on Render in both TypeScript and Python. The other 63 have no recorded live
+As of December 14, 2026, **71 of 132 operations** in these ten packs passed
+on Render in both TypeScript and Python. The other 61 have no recorded live
 check. Each link below opens the operation and its evidence for both languages.
 
 ### Production usage checks
 
-Completed production runs helped us choose 30 operations to test. We ran
+Completed production runs helped us choose 32 operations to test. We ran
 each one separately on Render in both TypeScript and Python with disposable
 data. We also ran `postgres.searchVectors` to check the stored rows. Three
-of the 31 operations belong to Sanity, outside the first ten packs.
+of the 33 operations belong to Sanity, outside the first ten packs.
 
 OpenAI, Key Value and Postgres used direct connections. A temporary relay
 forwarded GitHub and Sanity requests using credentials held outside the
@@ -60,6 +60,7 @@ workflows. Notion and Gmail used authenticated connectors.
 | [notion.listUsers](/tasks/notion/#notion.listUsers) | Connector | A single directory row returned a user ID and type. Names and email addresses were excluded. |
 | [notion.queryDatabase](/tasks/notion/#notion.queryDatabase), [notion.updateProperties](/tasks/notion/#notion.updateProperties), [notion.queryDataSource](/tasks/notion/#notion.queryDataSource) | Connector | A title filter selected one scratch page. A data source query returned its updated property. |
 | [notion.createComment](/tasks/notion/#notion.createComment), [notion.listComments](/tasks/notion/#notion.listComments) | Connector | The comment on a private page appeared in the discussion with the same ID and text. |
+| [notion.appendBlock](/tasks/notion/#notion.appendBlock), [notion.pageToMarkdown](/tasks/notion/#notion.pageToMarkdown) | Connector | Each runner appended one paragraph to a private page. Reading the page as Markdown returned one block with the exact text. The connector did not expose block IDs. |
 | [gmail.listLabels](/tasks/gmail/#gmail.listLabels) | Connector | The connector returned the INBOX and SENT system labels. This check covered two labels and did not read any messages. |
 | [sanity.createDocument](/tasks/sanity/#sanity.createDocument), [sanity.getDocument](/tasks/sanity/#sanity.getDocument), [sanity.query](/tasks/sanity/#sanity.query) | Relay | A direct lookup and a GROQ query with the raw perspective returned the same unpublished draft by ID. The draft was deleted afterward. |
 

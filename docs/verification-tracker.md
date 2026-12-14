@@ -47,10 +47,14 @@ For the first ten packs see the [verification plan](verification-first-ten.md).
 
 ## Production usage checks on December 14, 2026
 
-Wave 5 ran 31 operations on Render Workflows from `dd3c581`. Completed
-production runs identified 30 of these operations. We added `postgres.searchVectors`
-to check the stored rows before and after deletion. Production runs informed
-selection only. The table lists the dedicated verification runs.
+Wave 5 ran 33 operations on Render Workflows. We selected 32 from completed
+production runs and added `postgres.searchVectors` to check the stored rows
+before and after deletion. The table lists the dedicated verification runs.
+
+We ran the first 31 operations from `dd3c581`. We then ran `notion.appendBlock`
+and `notion.pageToMarkdown` from `7b067fb`. The Markdown readback returned
+one block matching the paragraph we appended to a private scratch page.
+The relay mapped the connector’s text to a paragraph. Block IDs remain unverified.
 
 OpenAI, Key Value and Postgres used direct connections. A temporary Render
 sandbox relayed GitHub and Sanity requests with credentials held locally.
@@ -89,6 +93,8 @@ removed the test branches and cleaned up the scratch data.
 | `notion.queryDataSource` | 0.7.1 | Connector | `trn-08t4gdcft4ncr2ptg00dn9qo0` |
 | `notion.createComment` | 0.7.1 | Connector | `trn-08t4gdcft54cr2ptg00dn9qqg` |
 | `notion.listComments` | 0.7.1 | Connector | `trn-08t4gdcft56eensj000af89gg` |
+| `notion.appendBlock` | 0.7.1 | Connector | `trn-08t4gdcftkjs8raq000dpv060` |
+| `notion.pageToMarkdown` | 0.7.1 | Connector | `trn-08t4gdcftkmla58i000bsglg0` |
 | `gmail.listLabels` | 0.4.1 | Connector | `trn-08t4gdcft4hda58i000bsgl9g` |
 | `sanity.createDocument` | 0.2.1 | Relay | `trn-08t4gdcft506ensj000af89g0` |
 | `sanity.getDocument` | 0.2.1 | Relay | `trn-08t4gdcft51da58i000bsglag` |
@@ -349,8 +355,8 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `notion.queryDatabase` | ✅ | ✅ | Wave 5 on Render |
 | `notion.queryDataSource` | ✅ | ✅ | Wave 5 on Render |
 | `notion.upsertPage` | ✅ | ✅ | deep-research |
-| `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
-| `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
+| `notion.appendBlock` | ✅ | ✅ | Wave 5 on Render (deep-research, durable-agent) |
+| `notion.pageToMarkdown` | ✅ | ✅ | Wave 5 on Render (deep-research) |
 | `notion.createComment` | ✅ | ✅ | Wave 5 on Render |
 | `notion.listComments` | ✅ | ✅ | Wave 5 on Render |
 | `notion.listBlocks` | ✅ | ✅ | Local CLI, connector, Dec 14 |
