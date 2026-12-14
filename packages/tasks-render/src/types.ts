@@ -263,8 +263,8 @@ interface BaseProvisionServiceInput {
 /**
  * Docker (`env: "docker"`) Git-build settings. Only meaningful when the
  * service's `runtime` is `"docker"`; forwarded under
- * `serviceDetails.envSpecificDetails` (the API's `dockerDetails` shape), NOT the
- * flat `buildCommand`/`startCommand` path used for native runtimes. Static sites
+ * `serviceDetails.envSpecificDetails` using the API's `dockerDetails` shape.
+ * Native runtimes use `buildCommand` and `startCommand` there. Static sites
  * are not Docker-capable, so these are absent there.
  */
 export interface DockerBuildInput {
