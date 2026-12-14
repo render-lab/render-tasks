@@ -27,12 +27,50 @@
           "slack.postMessage"
         ],
         "evidence": "The approval flow opened a thread and acknowledged approval on Render using simulated Slack responses."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.listNewIssues",
+          "github.getIssue"
+        ],
+        "evidence": "GitHub 0.1.3 listed four public issues and fetched one of them by number. Its URL and issue number matched."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.applyLabels"
+        ],
+        "evidence": "GitHub 0.1.3 applied a label to a disposable issue from the local Render runner. A separate read confirmed the label before cleanup."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.classify",
+          "llm.summarize",
+          "llm.extractStrict"
+        ],
+        "evidence": "LLM 0.1.3 used OpenAI gpt-4o-mini to classify a synthetic issue as a bug, summarize the CSV failure and extract the exact issue number, file format and HTTP status."
+      },
+      {
+        "kind": "live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "slack.openThread",
+          "slack.postMessage",
+          "slack.addReaction",
+          "slack.awaitReaction"
+        ],
+        "evidence": "Slack 0.1.3 ran locally through an authenticated Slack connector. We confirmed both messages and read back the reaction on the thread root. Bot authentication and hosted delivery remain untested."
       }
     ]
   },
-  "sourceCommit": "d46d3a52ba3e3cb08f3d59b397291f757c316ac6",
+  "sourceCommit": "e28093019d6502f617125020c0d5b0ca526f3a1a",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
-  "checkedAt": "2026-12-13",
+  "checkedAt": "2026-12-14",
   "packages": {
     "@render-lab/media-contract": {
       "distribution": "render-lab-media-contract",

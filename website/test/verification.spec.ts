@@ -27,3 +27,23 @@ test("task details distinguish the hosted approval simulation from live delivery
   await page.goto("/status/#verification");
   await expect(page.locator("#verification")).toBeVisible();
 });
+
+test("the issue triage report links to all ten operations and distinguishes local checks", async ({ page }) => {
+  await page.goto("/status/#issue-triage-checks");
+  const report = page.getByRole("table").filter({ hasText: "github.listNewIssues" });
+  await expect(report.getByRole("link")).toHaveCount(10);
+  await expect(report.getByRole("row").filter({ hasText: "Local CLI" })).toHaveCount(2);
+  await expect(report.getByRole("row").filter({ hasText: "Render" })).toHaveCount(2);
+  await expect(page.getByText(/Slack used an authenticated connector/)).toBeVisible();
+  for (const [pack, name, status] of [
+    ["github", "applyLabels", "Live verified"],
+    ["slack", "awaitReaction", "Live verified"],
+    ["llm", "extractStrict", "Verified on Render"],
+  ]) {
+    await page.goto(`/tasks/${pack}/#${pack}.${name}`);
+    const section = page.locator("section").filter({
+      has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
+    }).last();
+    await expect(section.getByText(`${status} · 2026-12-14`)).toHaveCount(2);
+  }
+});

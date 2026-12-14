@@ -32,6 +32,44 @@
         "slack.postMessage"
       ],
       "evidence": "The approval flow opened a thread and acknowledged approval on Render using simulated Slack responses."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.listNewIssues",
+        "github.getIssue"
+      ],
+      "evidence": "GitHub 0.8.1 listed four public issues and fetched one of them by number. Its URL and issue number matched."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.applyLabels"
+      ],
+      "evidence": "GitHub 0.8.1 applied a label to a disposable issue from the local Render runner. A separate read confirmed the label before cleanup."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "llm.classify",
+        "llm.summarize",
+        "llm.extractStrict"
+      ],
+      "evidence": "LLM 0.8.2 used OpenAI gpt-4o-mini to classify a synthetic issue as a bug, summarize the CSV failure and extract the exact issue number, file format and HTTP status."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "slack.openThread",
+        "slack.postMessage",
+        "slack.addReaction",
+        "slack.awaitReaction"
+      ],
+      "evidence": "Slack 0.4.0 ran locally through an authenticated Slack connector. We confirmed both messages and read back the reaction on the thread root. Bot authentication and hosted delivery remain untested."
     }
   ]
 }

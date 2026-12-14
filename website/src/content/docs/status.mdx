@@ -30,6 +30,22 @@ predate the current release.
 
 [Browse live coverage by language](/tasks/)
 
+### Issue triage checks
+
+On December 14, 2026, ten operations passed against real services in both
+TypeScript and Python. We ran each operation separately. Five ran on Render
+and five used the local Render CLI in each language.
+
+| Operations | Runner | Result |
+| --- | --- | --- |
+| [github.listNewIssues](/tasks/github/#github.listNewIssues), [github.getIssue](/tasks/github/#github.getIssue) | Render | One of four listed issues matched by number and URL. |
+| [github.applyLabels](/tasks/github/#github.applyLabels) | Local CLI | A second read confirmed the new label. |
+| [llm.classify](/tasks/llm/#llm.classify), [llm.summarize](/tasks/llm/#llm.summarize), [llm.extractStrict](/tasks/llm/#llm.extractStrict) | Render | OpenAI identified and summarized a synthetic CSV bug and extracted all three expected values. |
+| [slack.openThread](/tasks/slack/#slack.openThread), [slack.postMessage](/tasks/slack/#slack.postMessage), [slack.addReaction](/tasks/slack/#slack.addReaction), [slack.awaitReaction](/tasks/slack/#slack.awaitReaction) | Local CLI | We confirmed two messages and a reaction on the thread root, then removed them. |
+
+Slack used an authenticated connector. Bot authentication, hosted Slack
+delivery and waiting for a delayed reaction remain unverified.
+
 ## Python releases
 
 <PythonReleaseStatus />
