@@ -36,6 +36,33 @@ predate the current release.
 
 <FirstTenProgress />
 
+### Wave 8 checks
+
+On December 14, 2026, both languages completed six Slack and eleven
+Gmail operations on Render Workflows. We used connected accounts through
+a temporary relay, sent mail only to the same mailbox and removed the test
+content afterward. Direct Slack token and Gmail OAuth setup remain untested.
+
+The Slack checks used the updated source in TypeScript (`89d4460`) and
+Python (`71b474a`). The upload result applies to those revisions. Earlier releases used Slack’s retired upload endpoint.
+
+<VerificationReport>
+
+| Operations | Connection | Result |
+| --- | --- | --- |
+| [slack.updateMessage](/tasks/slack/#slack.updateMessage), [slack.listChannelHistory](/tasks/slack/#slack.listChannelHistory) | Connector | Both runners found the edited text under the original timestamp in channel history. |
+| [slack.awaitReply](/tasks/slack/#slack.awaitReply), [slack.getPermalink](/tasks/slack/#slack.getPermalink) | Connector | Each runner matched the reply and parent timestamps. The connector supplied the parent link when the test message was posted. |
+| [slack.scheduleMessage](/tasks/slack/#slack.scheduleMessage) | Connector | Each scheduled message returned an ID. We checked delivery in channel history. |
+| [slack.uploadFile](/tasks/slack/#slack.uploadFile) | Connector | Each runner sent UTF-8 bytes directly to a signed Slack URL. The connector requested the URL and finalized the upload in the test thread. We read back the exact 24 bytes in each thread. |
+| [gmail.send](/tasks/gmail/#gmail.send), [gmail.getMessage](/tasks/gmail/#gmail.getMessage) | Connector | Each runner sent a message to the connected mailbox and read back its subject and body by ID. |
+| [gmail.draft](/tasks/gmail/#gmail.draft) | Connector | Each test draft had a draft ID and stayed unsent. |
+| [gmail.reply](/tasks/gmail/#gmail.reply), [gmail.getThread](/tasks/gmail/#gmail.getThread), [gmail.awaitReply](/tasks/gmail/#gmail.awaitReply) | Connector | Each reply appeared in its original thread. A search for the unique reply text returned the same message ID. |
+| [gmail.forward](/tasks/gmail/#gmail.forward) | Connector | The forwarded message arrived in the same mailbox with the note and original text. |
+| [gmail.createLabel](/tasks/gmail/#gmail.createLabel), [gmail.label](/tasks/gmail/#gmail.label) | Connector | We created a temporary label and found its ID on the test message after applying it. |
+| [gmail.archive](/tasks/gmail/#gmail.archive), [gmail.trash](/tasks/gmail/#gmail.trash) | Connector | The test message lost its inbox label after archiving and gained the trash label after removal. |
+
+</VerificationReport>
+
 ### Wave 7 checks
 
 On December 14, 2026, both languages completed the remaining 11 GitHub
