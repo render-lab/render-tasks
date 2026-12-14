@@ -1,0 +1,152 @@
+---
+import catalog from "../generated/catalog.json";
+import { languages } from "../lib/coverage.js";
+import { taskEvidence } from "../lib/verification.js";
+
+// Connection labels describe the recorded test setups, not the pack's API.
+const selection = [
+  ["http", "HTTP", "Direct"],
+  ["llm", "LLM", "Direct"],
+  ["notion", "Notion", "Connector"],
+  ["render-kv", "Render Key Value", "Direct"],
+  ["render-postgres", "Render Postgres", "Direct"],
+  ["github", "GitHub", "Direct + relay"],
+  ["render", "Render", "Relay"],
+  ["slack", "Slack", "Connector"],
+  ["gmail", "Gmail", "Connector"],
+  ["exa", "Exa", "Direct"],
+] as const;
+
+const rows = selection.map(([slug, name, connection]) => {
+  const pack = catalog.packages.find((entry) => entry.slug === slug);
+  if (!pack) throw new Error(`Missing verification pack: ${slug}`);
+  const total = pack.tasks.length;
+  const tasks = pack.tasks.map(({ registeredName }) => ({
+    registeredName,
+    missing: languages.filter(({ data }) => !taskEvidence(data, registeredName).hosted),
+  }));
+  const counts = languages.map((language) =>
+    tasks.filter((task) => !task.missing.includes(language)).length
+  );
+  const remaining = tasks.filter((task) => task.missing.length);
+  const passed = total - remaining.length;
+  return { slug, name, connection, total, counts, remaining, passed };
+});
+const total = rows.reduce((sum, row) => sum + row.total, 0);
+const passed = rows.reduce((sum, row) => sum + row.passed, 0);
+const complete = rows.filter((row) => row.remaining.length === 0).length;
+---
+
+<p>
+  <strong>{passed} of {total} operations</strong> ({Math.round(100 * passed / total)}%) passed
+  on Render in both languages. All operations passed in {complete} of {rows.length} packs.
+  Expand the counts below to see the {total - passed} remaining operations.
+</p>
+
+<table class="not-content progress-table" aria-label="Hosted verification by pack">
+  <thead>
+    <tr>
+      <th scope="col">Pack</th>
+      {languages.map(({ label }) => <th scope="col">{label}</th>)}
+      <th scope="col">Connection</th>
+      <th scope="col">Remaining</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(({ slug, name, connection, total, counts, remaining, passed }) => (
+      <tr data-complete={!remaining.length ? "yes" : "no"}>
+        <th scope="row">
+          <a href={`/tasks/${slug}/`}>{name}</a>
+          <div class="track" aria-hidden="true">
+            <span style={`width: ${100 * passed / total}%`}></span>
+          </div>
+        </th>
+        {counts.map((count, i) => (
+          <td class="count"><span>{languages[i].label} </span>{count}/{total}</td>
+        ))}
+        <td class="connection">{connection}</td>
+        <td class="gaps">
+          {remaining.length === 0 ? <span>Complete</span> : (
+            <details>
+              <summary>{remaining.length} left</summary>
+              <ul>
+                {remaining.map(({ registeredName, missing }) => (
+                  <li>
+                    <a href={`/tasks/${slug}/#${registeredName}`}>{registeredName}</a>
+                    {missing.length < languages.length && <> ({missing.map((item) => item.label).join(", ")} only)</>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p>
+  Direct checks use the service itself. A relay forwards API calls with
+  credentials kept outside the workflow. A connector uses an existing account
+  connection, so the pack’s own authentication still needs testing.
+</p>
+
+<style>
+  .progress-table {
+    display: table;
+    width: 100%;
+    margin-block: 1.25rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-text);
+  }
+  th, td {
+    padding: 0.75rem 0.25rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+  th { font-weight: 500; }
+  thead th { color: var(--sl-color-gray-2); }
+  th:first-child { width: 26%; }
+  thead th:nth-child(2), thead th:nth-child(3) { width: 16%; }
+  .track {
+    width: min(85%, 10rem);
+    height: 4px;
+    background: var(--sl-color-gray-5);
+    margin-top: 0.4rem;
+  }
+  .track span { display: block; height: 100%; background: #d98b19; }
+  [data-complete="yes"] .track span { background: #159968; }
+  .count span { display: none; }
+  a, summary { color: var(--sl-color-text-accent); text-underline-offset: 0.2em; }
+  a:hover, summary:hover { text-decoration: underline; }
+  summary { cursor: pointer; }
+  ul { padding: 0; list-style: none; margin: 0.5rem 0 0; }
+  li { overflow-wrap: anywhere; padding-block: 0.25rem; }
+  @media (max-width: 46rem) {
+    .progress-table, tbody { display: block; }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      padding-block: 0.9rem;
+      border-bottom: 1px solid var(--sl-color-hairline);
+    }
+    th, td { padding: 0; border: 0; }
+    th:first-child { width: 100%; }
+    .track { width: min(100%, 42vw); }
+    .count span { display: inline; }
+    .count:nth-child(3), .connection { text-align: right; }
+    .connection { grid-column: 2; grid-row: 1; }
+    .gaps { grid-column: 1 / -1; }
+  }
+</style>
