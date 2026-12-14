@@ -25,8 +25,10 @@ describe("shared TypeScript/Python Slack contract", () => {
       const fetchImpl: WebFetchLike = async (url, init) => {
         const response = responses.shift();
         if (!response) throw new Error(`Unexpected request: ${url}`);
-        let body: unknown = init.body;
-        try { body = JSON.parse(init.body); } catch { /* Form-encoded payload. */ }
+        let body: unknown = init.body ?? null;
+        if (init.headers["content-type"]?.startsWith("application/json") && init.body) {
+          body = JSON.parse(init.body);
+        }
         requests.push({ url, method: init.method, headers: init.headers, body });
         return new Response(response.json === undefined ? response.text ?? "" : JSON.stringify(response.json), {
           status: response.status ?? 200,

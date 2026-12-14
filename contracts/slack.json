@@ -241,16 +241,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/conversations.replies",
-          "method": "POST",
+          "url": "https://slack.com/api/conversations.replies?channel=C1&ts=1",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "ts": "1"
-          }
+          "body": null
         }
       ]
     },
@@ -287,16 +283,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/conversations.replies",
-          "method": "POST",
+          "url": "https://slack.com/api/conversations.replies?channel=C1&ts=1",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "ts": "1"
-          }
+          "body": null
         }
       ]
     },
@@ -442,16 +434,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/conversations.history",
-          "method": "POST",
+          "url": "https://slack.com/api/conversations.history?channel=C1&limit=2",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "limit": 2
-          }
+          "body": null
         }
       ]
     },
@@ -486,16 +474,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/chat.getPermalink",
-          "method": "POST",
+          "url": "https://slack.com/api/chat.getPermalink?channel=C1&message_ts=1",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "message_ts": "1"
-          }
+          "body": null
         }
       ]
     },
@@ -518,10 +502,22 @@
       {
         "json": {
           "ok": true,
-          "file": {
-            "id": "F1",
-            "permalink": "https://slack.example/file"
-          }
+          "file_id": "F1",
+          "upload_url": "https://files.slack.com/upload/v1/test"
+        }
+      },
+      {
+        "text": "OK - 8"
+      },
+      {
+        "json": {
+          "ok": true,
+          "files": [
+            {
+              "id": "F1",
+              "permalink": "https://slack.example/file"
+            }
+          ]
         }
       }
     ],
@@ -537,13 +533,39 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/files.upload",
+          "url": "https://slack.com/api/files.getUploadURLExternal",
           "method": "POST",
           "headers": {
             "authorization": "Bearer fixture",
             "content-type": "application/x-www-form-urlencoded; charset=utf-8"
           },
-          "body": "channels=C1&filename=test.txt&content=hello+%C3%A9&title=Test&thread_ts=1"
+          "body": "filename=test.txt&length=8"
+        },
+        {
+          "url": "https://files.slack.com/upload/v1/test",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/octet-stream"
+          },
+          "body": "hello \u00e9"
+        },
+        {
+          "url": "https://slack.com/api/files.completeUploadExternal",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": "Bearer fixture"
+          },
+          "body": {
+            "files": [
+              {
+                "id": "F1",
+                "title": "Test"
+              }
+            ],
+            "channel_id": "C1",
+            "thread_ts": "1"
+          }
         }
       ]
     },
@@ -751,6 +773,138 @@
         "503",
         "unavailable"
       ]
+    }
+  },
+  {
+    "id": "slack.uploadFile.bytes",
+    "task": "slack.uploadFile",
+    "pythonExport": "upload_file",
+    "input": {
+      "channel": "C1",
+      "filename": "test.txt",
+      "content": "hello \u00e9",
+      "title": "Test",
+      "threadTs": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "file_id": "F1",
+          "upload_url": "https://files.slack.com/upload/v1/test"
+        }
+      },
+      {
+        "status": 403
+      }
+    ],
+    "expected": {
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/files.getUploadURLExternal",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/x-www-form-urlencoded; charset=utf-8"
+          },
+          "body": "filename=test.txt&length=8"
+        },
+        {
+          "url": "https://files.slack.com/upload/v1/test",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/octet-stream"
+          },
+          "body": "hello \u00e9"
+        }
+      ],
+      "error": "Slack file upload HTTP 403"
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
+    }
+  },
+  {
+    "id": "slack.uploadFile.completion",
+    "task": "slack.uploadFile",
+    "pythonExport": "upload_file",
+    "input": {
+      "channel": "C1",
+      "filename": "test.txt",
+      "content": "hello \u00e9",
+      "title": "Test",
+      "threadTs": "1"
+    },
+    "responses": [
+      {
+        "json": {
+          "ok": true,
+          "file_id": "F1",
+          "upload_url": "https://files.slack.com/upload/v1/test"
+        }
+      },
+      {
+        "text": "OK - 8"
+      },
+      {
+        "json": {
+          "ok": true,
+          "files": []
+        }
+      }
+    ],
+    "expected": {
+      "retry": {
+        "maxRetries": 4,
+        "waitDurationMs": 1000,
+        "backoffScaling": 2
+      },
+      "requests": [
+        {
+          "url": "https://slack.com/api/files.getUploadURLExternal",
+          "method": "POST",
+          "headers": {
+            "authorization": "Bearer fixture",
+            "content-type": "application/x-www-form-urlencoded; charset=utf-8"
+          },
+          "body": "filename=test.txt&length=8"
+        },
+        {
+          "url": "https://files.slack.com/upload/v1/test",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/octet-stream"
+          },
+          "body": "hello \u00e9"
+        },
+        {
+          "url": "https://slack.com/api/files.completeUploadExternal",
+          "method": "POST",
+          "headers": {
+            "content-type": "application/json; charset=utf-8",
+            "authorization": "Bearer fixture"
+          },
+          "body": {
+            "files": [
+              {
+                "id": "F1",
+                "title": "Test"
+              }
+            ],
+            "channel_id": "C1",
+            "thread_ts": "1"
+          }
+        }
+      ],
+      "error": "Slack did not confirm the uploaded file"
+    },
+    "environment": {
+      "SLACK_BOT_TOKEN": "fixture"
     }
   }
 ]
