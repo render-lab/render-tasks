@@ -33,18 +33,48 @@ predate the current release.
 
 ### First ten packs
 
-As of December 14, 2026, **41 of 132 operations** in these ten packs passed
-on Render in both TypeScript and Python. The other 91 have no recorded live
+As of December 14, 2026, **69 of 132 operations** in these ten packs passed
+on Render in both TypeScript and Python. The other 63 have no recorded live
 check. Each link below opens the operation and its evidence for both languages.
 
-The runner column shows where the task executed. An authenticated relay
-forwarded GitHub label changes and Render management requests using credentials
-held outside the workflow. Slack, Gmail and Notion used authenticated connectors
-through the same relay. These checks verified real effects in each service.
+### Production usage checks
+
+Completed production runs helped us choose 30 operations to test. We ran
+each one separately on Render in both TypeScript and Python with disposable
+data. We also ran `postgres.searchVectors` to check the stored rows. Three
+of the 31 operations belong to Sanity, outside the first ten packs.
+
+OpenAI, Key Value and Postgres used direct connections. A temporary relay
+forwarded GitHub and Sanity requests using credentials held outside the
+workflows. Notion and Gmail used authenticated connectors.
+
+<VerificationReport>
+
+| Operations | Connection | Result |
+| --- | --- | --- |
+| [llm.openCostLedger](/tasks/llm/#llm.openCostLedger), [llm.extract](/tasks/llm/#llm.extract), [llm.embed](/tasks/llm/#llm.embed), [llm.costReport](/tasks/llm/#llm.costReport) | Direct API | OpenAI extracted two expected fields and returned two distinct 1,536-dimensional embeddings. The Key Value ledger counted both calls and returned zero after closure. |
+| [postgres.setupVectorStore](/tasks/render-postgres/#postgres.setupVectorStore), [postgres.upsertVectors](/tasks/render-postgres/#postgres.upsertVectors), [postgres.execute](/tasks/render-postgres/#postgres.execute), [postgres.searchVectors](/tasks/render-postgres/#postgres.searchVectors), [postgres.deleteVectors](/tasks/render-postgres/#postgres.deleteVectors) | Direct SQL | Repeated setup reused the table and index. A parameterized update changed one of three rows. Filtered search returned the two expected IDs. Deleting by ID and metadata left no matches. |
+| [github.getRepository](/tasks/github/#github.getRepository), [github.searchRepositories](/tasks/github/#github.searchRepositories), [github.searchCode](/tasks/github/#github.searchCode) | Relay | Repository and code searches returned matches in the expected repository. |
+| [github.createBranch](/tasks/github/#github.createBranch), [github.commitFile](/tasks/github/#github.commitFile), [github.commitFiles](/tasks/github/#github.commitFiles), [github.getFileContents](/tasks/github/#github.getFileContents), [github.listTree](/tasks/github/#github.listTree) | Relay | Two commits wrote three files to a disposable branch. The file contents and all three paths matched. The relay forwarded tree paths and types. |
+| [github.openPR](/tasks/github/#github.openPR), [github.listPRs](/tasks/github/#github.listPRs), [github.reviewPR](/tasks/github/#github.reviewPR), [github.updateIssue](/tasks/github/#github.updateIssue) | Relay | The draft pull request appeared in the branch listing. GitHub recorded a comment-only review. A separate read confirmed the issue body and closed state. |
+| [notion.listUsers](/tasks/notion/#notion.listUsers) | Connector | A single directory row returned a user ID and type. Names and email addresses were excluded. |
+| [notion.queryDatabase](/tasks/notion/#notion.queryDatabase), [notion.updateProperties](/tasks/notion/#notion.updateProperties), [notion.queryDataSource](/tasks/notion/#notion.queryDataSource) | Connector | A title filter selected one scratch page. A data source query returned its updated property. |
+| [notion.createComment](/tasks/notion/#notion.createComment), [notion.listComments](/tasks/notion/#notion.listComments) | Connector | The comment on a private page appeared in the discussion with the same ID and text. |
+| [gmail.listLabels](/tasks/gmail/#gmail.listLabels) | Connector | The connector returned the INBOX and SENT system labels. This check covered two labels and did not read any messages. |
+| [sanity.createDocument](/tasks/sanity/#sanity.createDocument), [sanity.getDocument](/tasks/sanity/#sanity.getDocument), [sanity.query](/tasks/sanity/#sanity.query) | Relay | A direct lookup and a GROQ query with the raw perspective returned the same unpublished draft by ID. The draft was deleted afterward. |
+
+</VerificationReport>
+
+The GitHub checks used disposable branches, draft pull requests and
+comment-only reviews. Nothing was merged from those branches. The Sanity
+checks used unpublished drafts. The connector checks covered one Notion
+user and two Gmail system labels. Direct authentication and pagination
+remain untested for these connector calls.
 
 ### Issue triage checks
 
-We ran each operation separately in both languages.
+We ran each operation separately in both languages. GitHub label changes
+used an authenticated relay. Slack used an authenticated connector.
 
 <VerificationReport>
 
@@ -64,8 +94,8 @@ uses simulated Slack responses.
 ### Infrastructure checks
 
 On December 14, 2026, 19 operations passed in both TypeScript and Python.
-All 19 ran on Render, including the six operations that managed disposable
-projects and services.
+All 19 ran on Render. An authenticated relay forwarded the six operations
+that managed disposable projects and services.
 
 We repeated native provisioning and binary download checks with fresh
 installs of TypeScript HTTP `0.2.2`, TypeScript Render `0.3.3` and both

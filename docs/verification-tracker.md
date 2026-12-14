@@ -45,6 +45,55 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Production usage checks on December 14, 2026
+
+Wave 5 ran 31 operations on Render Workflows from `dd3c581`. Completed
+production runs identified 30 of these operations. We added `postgres.searchVectors`
+to check the stored rows before and after deletion. Production runs informed
+selection only. The table lists the dedicated verification runs.
+
+OpenAI, Key Value and Postgres used direct connections. A temporary Render
+sandbox relayed GitHub and Sanity requests with credentials held locally.
+The Sanity checks used unpublished drafts and the raw query perspective.
+The Notion and Gmail checks used authenticated connectors. They do not
+establish direct OAuth, integration permissions or complete directory and
+mailbox enumeration. We closed the temporary issues and draft pull requests,
+removed the test branches and cleaned up the scratch data.
+
+| Operation | Pack version | Transport | Successful task runs |
+| --- | --- | --- | --- |
+| `llm.openCostLedger` | 0.8.2 | Direct API | `trn-08t4gdcft2ota58i000bsgl2g` |
+| `llm.extract` | 0.8.2 | Direct API | `trn-08t4gdcft2plfd7bs73aabv8g` |
+| `llm.embed` | 0.8.2 | Direct API | `trn-08t4gdcft2qda58i000bsgl30` |
+| `llm.costReport` | 0.8.2 | Direct API | `trn-08t4gdcft2rc8raq000dpuvv0`, `trn-08t4gdcft2s5a58i000bsgl50` |
+| `postgres.setupVectorStore` | 0.4.2 | Direct SQL | `trn-08t4gdcft1pmensj000af899g`, `trn-08t4gdcft1qfgf9hg00as8n2g` |
+| `postgres.upsertVectors` | 0.4.2 | Direct SQL | `trn-08t4gdcft1r5fd7bs73aabv5g` |
+| `postgres.execute` | 0.4.2 | Direct SQL | `trn-08t4gdcft1ruensj000af89a0`, `trn-08t4gdcft20k8raq000dpuvu0` |
+| `postgres.searchVectors` | 0.4.2 | Direct SQL | `trn-08t4gdcft1skr2ptg00dn9qig`, `trn-08t4gdcft1tk8raq000dpuvtg`, `trn-08t4gdcft1vsr2ptg00dn9qjg` |
+| `postgres.deleteVectors` | 0.4.2 | Direct SQL | `trn-08t4gdcft1ucr2ptg00dn9qj0`, `trn-08t4gdcft1v5fd7bs73aabv60` |
+| `github.getRepository` | 0.8.1 | Relay | `trn-08t4gdcft43cr2ptg00dn9ql0` |
+| `github.searchRepositories` | 0.8.1 | Relay | `trn-08t4gdcft44ta58i000bsgl90` |
+| `github.searchCode` | 0.8.1 | Relay | `trn-08t4gdcft45kr2ptg00dn9qm0` |
+| `github.createBranch` | 0.8.1 | Relay | `trn-08t4gdcft2qta58i000bsgl3g` |
+| `github.commitFile` | 0.8.1 | Relay | `trn-08t4gdcft2tda58i000bsgl5g` |
+| `github.commitFiles` | 0.8.1 | Relay | `trn-08t4gdcft307gf9hg00as8n40` |
+| `github.getFileContents` | 0.8.1 | Relay | `trn-08t4gdcft36mensj000af89cg` |
+| `github.listTree` | 0.8.1 | Relay | `trn-08t4gdcft37fgf9hg00as8n50` |
+| `github.openPR` | 0.8.1 | Relay | `trn-08t4gdcft40uensj000af89dg` |
+| `github.listPRs` | 0.8.1 | Relay | `trn-08t4gdcft42cr2ptg00dn9qkg` |
+| `github.reviewPR` | 0.8.1 | Relay | `trn-08t4gdcft436ensj000af89e0` |
+| `github.updateIssue` | 0.8.1 | Relay | `trn-08t4gdcft325a58i000bsgl80` |
+| `notion.listUsers` | 0.7.1 | Connector | `trn-08t4gdcft4hc8raq000dpv00g` |
+| `notion.queryDatabase` | 0.7.1 | Connector | `trn-08t4gdcft4isr2ptg00dn9qng` |
+| `notion.updateProperties` | 0.7.1 | Connector | `trn-08t4gdcft4ks8raq000dpv010` |
+| `notion.queryDataSource` | 0.7.1 | Connector | `trn-08t4gdcft4ncr2ptg00dn9qo0` |
+| `notion.createComment` | 0.7.1 | Connector | `trn-08t4gdcft54cr2ptg00dn9qqg` |
+| `notion.listComments` | 0.7.1 | Connector | `trn-08t4gdcft56eensj000af89gg` |
+| `gmail.listLabels` | 0.4.1 | Connector | `trn-08t4gdcft4hda58i000bsgl9g` |
+| `sanity.createDocument` | 0.2.1 | Relay | `trn-08t4gdcft506ensj000af89g0` |
+| `sanity.getDocument` | 0.2.1 | Relay | `trn-08t4gdcft51da58i000bsglag` |
+| `sanity.query` | 0.2.1 | Relay | `trn-08t4gdcft52tfd7bs73aabvbg` |
+
 ## Hosted checks on December 14, 2026
 
 20 operations passed on Render Workflows from `5fb4471`. This brings
@@ -251,6 +300,10 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `llm.summarize` | ✅ | ✅ | issue-triage |
 | `llm.extractStrict` | ✅ | ✅ | Hosted task check |
 | `llm.complete` | ✅ | ✅ | deep-research |
+| `llm.costReport` | ✅ | ✅ | Wave 5 on Render |
+| `llm.embed` | ✅ | ✅ | Wave 5 on Render |
+| `llm.extract` | ✅ | ✅ | Wave 5 on Render |
+| `llm.openCostLedger` | ✅ | ✅ | Wave 5 on Render |
 
 ### tasks-github
 | Task | Unit | E2E | Via |
@@ -258,18 +311,25 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `github.listNewIssues` | ✅ | ✅ | issue-triage |
 | `github.getIssue` | ✅ | ✅ | Hosted task check |
 | `github.applyLabels` | ✅ | ✅ | issue-triage (write path; runs only when `DRY_RUN=false`) |
-| `github.openPR` | ✅ | ⬜ | |
-| `github.reviewPR` | ✅ | ⬜ | |
+| `github.openPR` | ✅ | ✅ | Wave 5 on Render |
+| `github.reviewPR` | ✅ | ✅ | Wave 5 on Render |
 | `github.mergeWhenGreen` | ✅ | ⬜ | |
 | `github.dispatchWorkflow` | ✅ | ⬜ | |
-| `github.searchCode` | ✅ | ⬜ | |
-| `github.getRepository` | ✅ | ⬜ | |
+| `github.searchCode` | ✅ | ✅ | Wave 5 on Render |
+| `github.getRepository` | ✅ | ✅ | Wave 5 on Render |
 | `github.ensureOrganizationRepository` | ✅ | ⬜ | |
 | `github.updateRepository` | ✅ | ⬜ | |
 | `github.deleteRepository` | ✅ | ⬜ | |
 | `github.listOrganizationRepositories` | ✅ | ⬜ | |
 | `github.getBranch` | ✅ | ⬜ | |
-| `github.commitFiles` | ✅ | ⬜ | |
+| `github.commitFiles` | ✅ | ✅ | Wave 5 on Render |
+| `github.commitFile` | ✅ | ✅ | Wave 5 on Render |
+| `github.createBranch` | ✅ | ✅ | Wave 5 on Render |
+| `github.getFileContents` | ✅ | ✅ | Wave 5 on Render |
+| `github.listPRs` | ✅ | ✅ | Wave 5 on Render |
+| `github.listTree` | ✅ | ✅ | Wave 5 on Render |
+| `github.searchRepositories` | ✅ | ✅ | Wave 5 on Render |
+| `github.updateIssue` | ✅ | ✅ | Wave 5 on Render |
 
 ### tasks-slack
 | Task | Unit | E2E | Via |
@@ -286,22 +346,24 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | --- | --- | --- | --- |
 | `notion.getPage` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `notion.upsertByProperty` | ✅ | ✅ | Local CLI, connector, Dec 14 |
-| `notion.queryDatabase` | ✅ | ⬜ | (deep-research) |
-| `notion.queryDataSource` | ✅ | ⬜ | |
+| `notion.queryDatabase` | ✅ | ✅ | Wave 5 on Render |
+| `notion.queryDataSource` | ✅ | ✅ | Wave 5 on Render |
 | `notion.upsertPage` | ✅ | ✅ | deep-research |
 | `notion.appendBlock` | ✅ | ⬜ | (deep-research, durable-agent) |
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
-| `notion.createComment` | ✅ | ⬜ | |
-| `notion.listComments` | ✅ | ⬜ | |
+| `notion.createComment` | ✅ | ✅ | Wave 5 on Render |
+| `notion.listComments` | ✅ | ✅ | Wave 5 on Render |
 | `notion.listBlocks` | ✅ | ✅ | Local CLI, connector, Dec 14 |
+| `notion.listUsers` | ✅ | ✅ | Wave 5 on Render |
+| `notion.updateProperties` | ✅ | ✅ | Wave 5 on Render |
 
 ### tasks-sanity
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
-| `sanity.query` | ✅ | ⬜ | (cms-content-enrich) |
-| `sanity.getDocument` | ✅ | ⬜ | (cms-content-enrich) |
+| `sanity.query` | ✅ | ✅ | Wave 5 on Render |
+| `sanity.getDocument` | ✅ | ✅ | Wave 5 on Render |
 | `sanity.getDocuments` | ✅ | ⬜ | |
-| `sanity.createDocument` | ✅ | ⬜ | |
+| `sanity.createDocument` | ✅ | ✅ | Wave 5 on Render |
 | `sanity.patchDocument` | ✅ | ⬜ | (cms-content-enrich) |
 | `sanity.deleteDocument` | ✅ | ⬜ | |
 | `sanity.deleteByQuery` | ✅ | ⬜ | |
@@ -479,6 +541,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `gmail.draft` | ✅ | ⬜ | |
 | `gmail.label` | ✅ | ⬜ | |
 | `gmail.send` | ✅ | ⬜ | |
+| `gmail.listLabels` | ✅ | ✅ | Wave 5 on Render |
 
 ### tasks-gcal
 | Task | Unit | E2E | Via |
@@ -531,10 +594,11 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `postgres.query` | ✅ | ✅ | Render, Dec 14 |
 | `postgres.transaction` | ✅ | ✅ | Render, Dec 14 |
 | `postgres.upsert` | ✅ | ✅ | Render, Dec 14 |
-| `postgres.setupVectorStore` | ✅ | ⬜ | |
-| `postgres.upsertVectors` | ✅ | ⬜ | |
-| `postgres.searchVectors` | ✅ | ⬜ | |
-| `postgres.deleteVectors` | ✅ | ⬜ | |
+| `postgres.setupVectorStore` | ✅ | ✅ | Wave 5 on Render |
+| `postgres.upsertVectors` | ✅ | ✅ | Wave 5 on Render |
+| `postgres.searchVectors` | ✅ | ✅ | Wave 5 on Render |
+| `postgres.deleteVectors` | ✅ | ✅ | Wave 5 on Render |
+| `postgres.execute` | ✅ | ✅ | Wave 5 on Render |
 
 ---
 
