@@ -367,10 +367,109 @@
           "notion.pageToMarkdown"
         ],
         "evidence": "0.1.2 on Render · Connector. Each runner appended one paragraph to a private page. Reading the page as Markdown returned one block with the exact text. The connector did not expose block IDs."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "http.graphql"
+        ],
+        "evidence": "0.1.3 on Render · Direct. A query returned the supplied variable. An invalid field produced a GraphQL error. A 503 triggered a second attempt that succeeded."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "http.webhookVerify"
+        ],
+        "evidence": "0.1.3 on Render · Signed payload. The task accepted a signature from a test endpoint and rejected the same signature after we changed the payload."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.loadSkill"
+        ],
+        "evidence": "0.1.3 on Render · Direct. The task loaded a SKILL.md file over HTTPS and returned its name, description and instructions."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.chat"
+        ],
+        "evidence": "0.1.3 on Render · Direct. OpenAI returned the code from an earlier turn after the task loaded a skill."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.moderate"
+        ],
+        "evidence": "0.1.3 on Render · Direct. OpenAI flagged a promotional message as spam and accepted a meeting reminder."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.rerank"
+        ],
+        "evidence": "0.1.3 on Render · Direct. OpenAI ranked the relevant document first out of three and returned only that document’s index and score."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "llm.translate"
+        ],
+        "evidence": "0.1.3 on Render · Direct. OpenAI translated “Thank you” into French as “Merci”."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "notion.createDatabase",
+          "notion.search",
+          "notion.archivePage"
+        ],
+        "evidence": "0.1.2 on Render · Connector. The task created a private database with a title column. Search found a separate scratch page by title. Archiving moved that page to Trash."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.provisionKeyValue"
+        ],
+        "evidence": "0.1.3 on Render · Relay. Each language created its own Key Value instance. The task retried until the instance became available. A second run returned the same ID."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "kv.incr"
+        ],
+        "evidence": "0.1.2 on Render · Direct. Two concurrent increments returned 1 and 2. Adding 5 returned 7."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "kv.listPush",
+          "kv.listRange"
+        ],
+        "evidence": "0.1.2 on Render · Direct. Three values retained their order. Reading positions 1 through 2 returned the last two values."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "kv.delete"
+        ],
+        "evidence": "0.1.2 on Render · Direct. Deleting two keys returned 2, then 0 on a repeat call. Reading the deleted list returned no values."
       }
     ]
   },
-  "sourceCommit": "c334c6e843e9121dab47c23af5dafca2b5d17983",
+  "sourceCommit": "9072f9facf4a7b1d292e6e0a343d5d1d06a8a232",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {
