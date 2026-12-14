@@ -5,6 +5,7 @@ description: Package availability, limitations, and verification coverage for Re
 
 import { summaries } from "../../lib/coverage.js";
 import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
+import FirstTenProgress from '../../components/FirstTenProgress.astro';
 import VerificationReport from '../../components/VerificationReport.astro';
 import catalog from '../../generated/catalog.json';
 
@@ -33,9 +34,33 @@ predate the current release.
 
 ### First ten packs
 
-As of December 14, 2026, **71 of 132 operations** in these ten packs passed
-on Render in both TypeScript and Python. The other 61 have no recorded live
-check. Each link below opens the operation and its evidence for both languages.
+<FirstTenProgress />
+
+### Wave 6 checks
+
+We ran these operations on Render in both languages on December 14, 2026.
+The HTTP checks used a temporary GraphQL server and a signed test payload.
+The model calls used OpenAI with synthetic inputs. We removed the scratch
+data and temporary resources after verification.
+
+<VerificationReport>
+
+| Operations | Connection | Result |
+| --- | --- | --- |
+| [http.graphql](/tasks/http/#http.graphql) | Direct | A query returned the supplied variable. An invalid field produced a GraphQL error. A 503 triggered a second attempt that succeeded. |
+| [http.webhookVerify](/tasks/http/#http.webhookVerify) | Signed payload | The task accepted a signature from a test endpoint and rejected the same signature after we changed the payload. |
+| [llm.loadSkill](/tasks/llm/#llm.loadSkill) | Direct | The task loaded a SKILL.md file over HTTPS and returned its name, description and instructions. |
+| [llm.chat](/tasks/llm/#llm.chat) | Direct | OpenAI returned the code from an earlier turn after the task loaded a skill. |
+| [llm.moderate](/tasks/llm/#llm.moderate) | Direct | OpenAI flagged a promotional message as spam and accepted a meeting reminder. |
+| [llm.rerank](/tasks/llm/#llm.rerank) | Direct | OpenAI ranked the relevant document first out of three and returned only that document’s index and score. |
+| [llm.translate](/tasks/llm/#llm.translate) | Direct | OpenAI translated “Thank you” into French as “Merci”. |
+| [notion.createDatabase](/tasks/notion/#notion.createDatabase), [notion.search](/tasks/notion/#notion.search), [notion.archivePage](/tasks/notion/#notion.archivePage) | Connector | The task created a private database with a title column. Search found a separate scratch page by title. Archiving moved that page to Trash. |
+| [render.provisionKeyValue](/tasks/render/#render.provisionKeyValue) | Relay | Each language created its own Key Value instance. The task retried until the instance became available. A second run returned the same ID. |
+| [kv.incr](/tasks/render-kv/#kv.incr) | Direct | Two concurrent increments returned 1 and 2. Adding 5 returned 7. |
+| [kv.listPush](/tasks/render-kv/#kv.listPush), [kv.listRange](/tasks/render-kv/#kv.listRange) | Direct | Three values retained their order. Reading positions 1 through 2 returned the last two values. |
+| [kv.delete](/tasks/render-kv/#kv.delete) | Direct | Deleting two keys returned 2, then 0 on a repeat call. Reading the deleted list returned no values. |
+
+</VerificationReport>
 
 ### Production usage checks
 

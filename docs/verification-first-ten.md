@@ -1,9 +1,10 @@
 # First ten packs to verify
 
 December 14, 2026. The first ten packs expose 132 tasks per language.
-[Hosted checks](verification-tracker.md#hosted-checks-on-december-14-2026)
-and [Wave 5](verification-tracker.md#production-usage-checks-on-december-14-2026)
-cover the same 71 operations in each language. The remaining 61 operations
+[Hosted checks](verification-tracker.md#hosted-checks-on-december-14-2026),
+[Wave 5](verification-tracker.md#production-usage-checks-on-december-14-2026)
+and [Wave 6](verification-tracker.md#wave-6-on-december-14-2026)
+cover the same 86 operations in each language. The remaining 46 operations
 per language have no recorded live check. Earlier runs are documented under
 [issue triage](verification-tracker.md#issue-triage-checks-on-december-14-2026),
 [infrastructure](verification-tracker.md#infrastructure-checks-on-december-14-2026)
@@ -26,16 +27,16 @@ checks against the versions used in each public example.
 
 | Pack | Live records (TS / Python) | First scenario and pass condition | Next checks |
 | --- | --- | --- | --- |
-| LLM | 8 / 8 of 13 | With a provider key, classify and summarize one public issue, then use `extractStrict` and validate its schema. | Check malformed output, rate limits and concurrent ledger updates. Cover provider variants separately. |
+| LLM | 13 / 13 of 13 | With a provider key, classify and summarize one public issue, then use `extractStrict` and validate its schema. | Check malformed output, rate limits and concurrent ledger updates. Cover provider variants separately. |
 | GitHub | 15 / 15 of 26 | Read a public issue and repository. Apply a label to a disposable issue and read it back. | Check pagination and permissions. Check branch deletion and merge handling in an isolated repo. |
-| Notion | 12 / 12 of 15 | Share a test data source with an integration. Upsert the same key twice, confirm one page, then read blocks and comments. | Check direct authentication, block IDs, comment pagination and archiving. |
+| Notion | 15 / 15 of 15 | Share a test data source with an integration. Upsert the same key twice, confirm one page, then read blocks and comments. | Check direct authentication, block IDs, comment pagination and search visibility. |
 | Slack | 4 / 4 of 10 | Use a test channel and bot. Post a thread, react, verify acknowledgment in the same thread, and exercise the timeout path. | Test webhook delivery separately. The flow reads reactions inline, so exercise `slack.awaitReaction` as a separate task. |
-| HTTP | 4 / 4 of 6 | Use a controlled endpoint. Follow two pages, poll to completion and verify downloaded bytes. | Check GraphQL errors, retryable failures, size limits and valid and invalid signatures on a signed payload. |
+| HTTP | 6 / 6 of 6 | Use a controlled endpoint. Follow two pages, poll to completion and verify downloaded bytes. | Check response size limits and retry exhaustion. |
 | Render Postgres | 9 / 9 of 9 | In a disposable schema, rerun a migration and upsert, query one row and verify that a failing transaction rolls back. | Check schema migrations under contention and vector dimension errors. |
-| Render Key Value | 5 / 5 of 9 | Use a unique key prefix. Race two lock owners, reject the wrong token and confirm reacquisition after expiry. | Check counter increments, list ordering and deletion. |
+| Render Key Value | 9 / 9 of 9 | Use a unique key prefix. Race two lock owners, reject the wrong token and confirm reacquisition after expiry. | Check list expiry and wrong-type errors. |
 | Exa | 3 / 3 of 12 | Start with the [bounded search](../packages/tasks-exa/test/tasks.live.test.ts). Retrieve a result's contents and inspect citations in an answer. | Exercise agent and Webset completion, cancellation and cleanup with a bounded test budget. |
 | Gmail | 5 / 5 of 16 | Use a test mailbox with a seeded thread. Read it, label it, draft a reply, and verify the draft stays unsent. | Check direct OAuth and multi-message labels. Use controlled recipients and explicit authorization for sends. |
-| Render | 6 / 6 of 16 | In a disposable project, provision a service, resolve the initial deployment, await that ID and inspect diagnostics. | Check scaling, suspension and resumption. Check direct authentication with workspace-scoped credentials. |
+| Render | 7 / 7 of 16 | In a disposable project, provision a service, resolve the initial deployment, await that ID and inspect diagnostics. | Check scaling, suspension, resumption and Postgres provisioning. Check direct authentication with workspace-scoped credentials. |
 
 ## How to interpret the baseline
 
@@ -55,3 +56,8 @@ Postgres operations. It also checked three Sanity operations outside this
 list. We selected 32 operations from successful production runs and used
 `postgres.searchVectors` as an extra readback. The production samples only
 guided selection. The evidence comes from dedicated hosted runs.
+
+Wave 6 added 15 operations. HTTP, Key Value, LLM and Notion joined Postgres
+with hosted evidence for every operation in both languages. Notion used a
+connector. Render provisioning used a relay. See the [progress table](https://render-tasks-website.onrender.com/status/#first-ten-packs)
+for the remaining operations by language.

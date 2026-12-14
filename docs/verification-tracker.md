@@ -45,6 +45,38 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Wave 6 on December 14, 2026
+
+We ran 15 operations on Render Workflows from `b115687`.
+A temporary sandbox served a GraphQL schema, a signed test payload and a
+skill file. The webhook task checked the payload locally within its hosted run.
+The model calls used OpenAI `gpt-4o-mini` with synthetic inputs.
+
+The Notion connector created a private database and searched within a scratch
+page. It confirmed the matching child page went to Trash. These checks do
+not establish direct integration permissions or workspace-wide search.
+An authenticated relay forwarded provisioning calls to Render. The Key Value
+tasks used the new instance directly over the private network. We removed
+the scratch data, credentials, instances, workflows and sandbox afterward.
+
+| Operation | Pack version | Connection | Successful task runs |
+| --- | --- | --- | --- |
+| `http.graphql` | 0.2.2 | Direct | `trn-08t4gdcfugis8raq000dpv0m0`, `trn-08t4gdcfugjkr2ptg00dn9r90`, `trn-08t4gdcfugkc8raq000dpv0n0` |
+| `http.webhookVerify` | 0.2.2 | Signed payload | `trn-08t4gdcfugldfd7bs73aabvn0`, `trn-08t4gdcfugm5a58i000bsglv0` |
+| `llm.loadSkill` | 0.8.2 | Direct | `trn-08t4gdcfugis8raq000dpv0lg` |
+| `llm.chat` | 0.8.2 | Direct | `trn-08t4gdcfugo5fd7bs73aabvng` |
+| `llm.moderate` | 0.8.2 | Direct | `trn-08t4gdcfugos8raq000dpv0o0`, `trn-08t4gdcfugpk8raq000dpv0og` |
+| `llm.rerank` | 0.8.2 | Direct | `trn-08t4gdcfugqc8raq000dpv0p0` |
+| `llm.translate` | 0.8.2 | Direct | `trn-08t4gdcfugr5fd7bs73aabvq0` |
+| `notion.createDatabase` | 0.7.1 | Connector | `trn-08t4gdcfugucr2ptg00dn9ra0` |
+| `notion.search` | 0.7.1 | Connector | `trn-08t4gdcfuh6k8raq000dpv190` |
+| `notion.archivePage` | 0.7.1 | Connector | `trn-08t4gdcfuh8tfd7bs73aabvt0` |
+| `render.provisionKeyValue` | 0.3.3 | Relay | `trn-08t4gdcfugiuensj000af89u0`, `trn-08t4gdcfugok8raq000dpv0ng` |
+| `kv.incr` | 0.3.1 | Direct | `trn-08t4gdcfuifc8raq000dpv19g`, `trn-08t4gdcfuifc8raq000dpv1a0`, `trn-08t4gdcfuigcr2ptg00dn9rc0` |
+| `kv.listPush` | 0.3.1 | Direct | `trn-08t4gdcfuih7gf9hg00as8nkg` |
+| `kv.listRange` | 0.3.1 | Direct | `trn-08t4gdcfuihta58i000bsgm1g`, `trn-08t4gdcfuiik8raq000dpv1ag`, `trn-08t4gdcfuil5fd7bs73aac000` |
+| `kv.delete` | 0.3.1 | Direct | `trn-08t4gdcfuijc8raq000dpv1b0`, `trn-08t4gdcfuikda58i000bsgm20` |
+
 ## Production usage checks on December 14, 2026
 
 Wave 5 ran 33 operations on Render Workflows. We selected 32 from completed
@@ -310,6 +342,11 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `llm.embed` | ✅ | ✅ | Wave 5 on Render |
 | `llm.extract` | ✅ | ✅ | Wave 5 on Render |
 | `llm.openCostLedger` | ✅ | ✅ | Wave 5 on Render |
+| `llm.loadSkill` | ✅ | ✅ | Wave 6 on Render |
+| `llm.chat` | ✅ | ✅ | Wave 6 on Render |
+| `llm.moderate` | ✅ | ✅ | Wave 6 on Render |
+| `llm.rerank` | ✅ | ✅ | Wave 6 on Render |
+| `llm.translate` | ✅ | ✅ | Wave 6 on Render |
 
 ### tasks-github
 | Task | Unit | E2E | Via |
@@ -362,6 +399,9 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `notion.listBlocks` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `notion.listUsers` | ✅ | ✅ | Wave 5 on Render |
 | `notion.updateProperties` | ✅ | ✅ | Wave 5 on Render |
+| `notion.createDatabase` | ✅ | ✅ | Wave 6 on Render |
+| `notion.search` | ✅ | ✅ | Wave 6 on Render |
+| `notion.archivePage` | ✅ | ✅ | Wave 6 on Render |
 
 ### tasks-sanity
 | Task | Unit | E2E | Via |
@@ -437,7 +477,8 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `http.paginate` | ✅ | ✅ | Render, Dec 14 |
 | `http.request` | ✅ | ✅ | Render, Dec 14 |
 | `http.poll` | ✅ | ✅ | Render, Dec 14 |
-| `http.webhookVerify` | ✅ | ⬜ | |
+| `http.webhookVerify` | ✅ | ✅ | Wave 6 on Render |
+| `http.graphql` | ✅ | ✅ | Wave 6 on Render |
 
 ### tasks-email
 | Task | Unit | E2E | Via |
@@ -577,7 +618,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.suspendService` | ✅ | ⬜ | |
 | `render.resumeService` | ✅ | ⬜ | |
 | `render.provisionPostgres` | ✅ | ⬜ | |
-| `render.provisionKeyValue` | ✅ | ⬜ | |
+| `render.provisionKeyValue` | ✅ | ✅ | Wave 6 on Render |
 | `render.createPrivateService` | ✅ | ⬜ | |
 | `render.ensureService` | ✅ | ⬜ | provisioning Phase-1 subtask (ADR-0025) |
 | `render.provisionService` | ✅ | ✅ | Local CLI, Dec 14 |
@@ -592,6 +633,10 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `kv.lock` | ✅ | ✅ | Render, Dec 14 |
 | `kv.set` | ✅ | ✅ | Render, Dec 14 |
 | `kv.unlock` | ✅ | ✅ | Render, Dec 14 |
+| `kv.incr` | ✅ | ✅ | Wave 6 on Render |
+| `kv.listPush` | ✅ | ✅ | Wave 6 on Render |
+| `kv.listRange` | ✅ | ✅ | Wave 6 on Render |
+| `kv.delete` | ✅ | ✅ | Wave 6 on Render |
 
 ### tasks-render-postgres *(first-party data plane — ADR-0015; pgvector ops per ADR-0028)*
 | Task | Unit | E2E | Via |
