@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pythonCommit": "9c42be2382772e6cb0e010ecf3cc975c85c76aae",
+  "pythonCommit": "dd882e375ee29bb13909658fa71bcaac372cefd3",
   "packages": {
     "media-contract": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -103,9 +103,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-http": {
-      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "typescriptCommit": "b0c640f11d865b2e009826fed512977f7bdaeccb",
       "pythonDistribution": "render-lab-tasks-http",
-      "pythonVersion": "0.1.2"
+      "pythonVersion": "0.1.3"
     },
     "tasks-hubspot": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -163,9 +163,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-render": {
-      "typescriptCommit": "6533e0ddf1651006d8f79eef8aac8d80b31cb72c",
+      "typescriptCommit": "b0c640f11d865b2e009826fed512977f7bdaeccb",
       "pythonDistribution": "render-lab-tasks-render",
-      "pythonVersion": "0.1.2"
+      "pythonVersion": "0.1.3"
     },
     "tasks-render-kv": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
