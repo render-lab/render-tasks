@@ -1,3 +1,4 @@
+import { assertInlineByteCount } from "@render-lab/media-contract";
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type HttpDeps } from "./client.js";
 import { HTTP_RETRY } from "./retry.js";
@@ -11,9 +12,6 @@ import type { DownloadInput, DownloadResult } from "./types.js";
  * it (streaming to a future `tasks-storage` is the intended composition). It
  * **throws** on a network error or a `status >= 500` so the durable `HTTP_RETRY`
  * fires.
- *
- * The `HttpPort` exposes only `text()`, so the body is read as a UTF-8 string
- * and re-encoded to base64 — exact for text payloads.
  */
 export async function downloadImpl(
   ctx: TaskContext,
@@ -28,8 +26,11 @@ export async function downloadImpl(
     throw new Error(`http.download GET ${input.url} failed: ${res.status} ${detail}`.trim());
   }
 
-  const text = await res.text();
-  const buf = Buffer.from(text, "utf8");
+  // Older injected text-only ports still work for text payloads.
+  const buf = res.arrayBuffer
+    ? Buffer.from(await res.arrayBuffer())
+    : Buffer.from(await res.text(), "utf8");
+  if (buf.length > 0) assertInlineByteCount(buf.length);
   return {
     url: input.url,
     status: res.status,

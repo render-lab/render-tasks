@@ -727,7 +727,7 @@ describe("renderFetchPort request bodies", () => {
     expect(posts[0]!.body.serviceDetails).not.toHaveProperty("dockerfilePath");
   });
 
-  it("omits Docker envSpecificDetails for a native runtime", async () => {
+  it("nests native commands and region in the service create request", async () => {
     const { fetchImpl, posts } = capturingFetch(dockerServiceResponse);
     const port = renderFetchPort({
       env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" },
@@ -738,12 +738,19 @@ describe("renderFetchPort request bodies", () => {
       type: "web_service",
       name: "web",
       runtime: "node",
+      region: "ohio",
+      buildCommand: "npm ci",
       startCommand: "npm start",
       repo: "https://github.com/x/y",
       branch: "main",
     });
 
-    expect(posts[0]!.body.serviceDetails).not.toHaveProperty("envSpecificDetails");
+    expect(posts[0]!.body.serviceDetails).toEqual({
+      env: "node",
+      region: "ohio",
+      envSpecificDetails: { buildCommand: "npm ci", startCommand: "npm start" },
+    });
+    expect(posts[0]!.body).not.toHaveProperty("region");
   });
 
   it("forwards dockerCommand only when set", async () => {
@@ -1103,6 +1110,30 @@ describe("renderFetchPort ensureService reconcile (find-or-UPDATE existing)", ()
     };
     return { fetchImpl, calls };
   }
+
+  it.each(["npm start", "npm run next"])("preserves unmanaged native build settings for %s", async (startCommand) => {
+    const { fetchImpl, calls } = reconcileFetch({
+      id: "srv",
+      name: "web",
+      type: "web_service",
+      serviceDetails: {
+        env: "node", region: "ohio",
+        envSpecificDetails: { buildCommand: "npm ci", startCommand: "npm start" },
+      },
+    });
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "k", RENDER_OWNER_ID: "tea-1" }, fetchImpl });
+    const result = await port.ensureService({
+      type: "web_service", name: "web", runtime: "node", startCommand, repo: "https://github.com/x/y",
+    });
+    expect(result.service.region).toBe("ohio");
+    const writes = calls.filter((c) => c.method !== "GET");
+    if (startCommand === "npm start") {
+      expect(writes).toEqual([]);
+    } else {
+      expect(writes.map((c) => c.method)).toEqual(["PATCH", "POST"]);
+      expect(writes[0]!.body.serviceDetails.envSpecificDetails).toEqual({ startCommand });
+    }
+  });
 
   const dockerInput = {
     type: "web_service",

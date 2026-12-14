@@ -1,9 +1,10 @@
 # First ten packs to verify
 
 December 14, 2026. The first ten packs expose 132 tasks per language.
-TypeScript has 12 recorded real service checks and Python has 10.
-Five in each language ran on Render. See the [issue triage checks](verification-tracker.md#issue-triage-checks-on-december-14-2026)
-for the ten operations exercised in both languages and the remaining Slack limitations.
+TypeScript has 31 recorded real service checks and Python has 29.
+Eighteen in each language ran on Render. See the [issue triage checks](verification-tracker.md#issue-triage-checks-on-december-14-2026)
+and [infrastructure checks](verification-tracker.md#infrastructure-checks-on-december-14-2026)
+for the 29 operations exercised in both languages and the remaining limitations.
 
 Rebuild the task-by-task report from the current TypeScript catalog and
 the pinned Python snapshot. Omit the pack names for all 47 packs.
@@ -26,12 +27,12 @@ checks against the versions used in each public example.
 | GitHub | 3 / 3 of 26 | Read a public issue and repository. Apply a label to a disposable issue and read it back. | Check pagination and permissions. Use a disposable repo for branch, pull request and cleanup operations. |
 | Notion | 1 / 0 of 15 | Share a test data source with an integration. Upsert the same key twice, confirm one page, then read blocks and comments. | Check nested pagination, Markdown conversion, property updates and archiving. |
 | Slack | 4 / 4 of 10 | Use a test channel and bot. Post a thread, react, verify acknowledgment in the same thread, and exercise the timeout path. | Test webhook delivery separately. The flow reads reactions inline, so exercise `slack.awaitReaction` as a separate task. |
-| HTTP | 0 / 0 of 6 | Use a controlled endpoint. Follow two pages, poll to completion and verify downloaded bytes. | Check GraphQL errors, retryable failures, size limits and valid and invalid signatures on a signed payload. |
-| Render Postgres | 0 / 0 of 9 | In a disposable schema, rerun a migration and upsert, query one row and verify that a failing transaction rolls back. | Run the [vector round trip](../packages/tasks-render-postgres/test/vector.live.test.ts) on pgvector. Verify filtered retrieval and deletion. |
-| Render Key Value | 0 / 0 of 9 | Use a unique key prefix. Race two lock owners, reject the wrong token and confirm reacquisition after expiry. | Check counter increments, list ordering and deletion. |
+| HTTP | 4 / 4 of 6 | Use a controlled endpoint. Follow two pages, poll to completion and verify downloaded bytes. | Check GraphQL errors, retryable failures, size limits and valid and invalid signatures on a signed payload. |
+| Render Postgres | 4 / 4 of 9 | In a disposable schema, rerun a migration and upsert, query one row and verify that a failing transaction rolls back. | Run the [vector round trip](../packages/tasks-render-postgres/test/vector.live.test.ts) on pgvector. Verify filtered retrieval and deletion. |
+| Render Key Value | 5 / 5 of 9 | Use a unique key prefix. Race two lock owners, reject the wrong token and confirm reacquisition after expiry. | Check counter increments, list ordering and deletion. |
 | Exa | 0 / 0 of 12 | Start with the [bounded search](../packages/tasks-exa/test/tasks.live.test.ts). Retrieve a result's contents and inspect citations in an answer. | Exercise agent and Webset completion, cancellation and cleanup with a bounded test budget. |
 | Gmail | 0 / 0 of 16 | Use a test mailbox with a seeded thread. Read it, label it, draft a reply, and verify the draft stays unsent. | Use controlled recipients for send, reply and forwarding. Check thread history, archive and trash. |
-| Render | 0 / 0 of 16 | In a disposable project, provision a service, resolve the initial deployment, await that ID and inspect diagnostics. | Verify repeated provisioning, scaling, suspension and resumption. Remove child resources before deleting the project. |
+| Render | 6 / 6 of 16 | In a disposable project, provision a service, resolve the initial deployment, await that ID and inspect diagnostics. | Check scaling, suspension and resumption. Run provisioning from a hosted runner with scoped credentials. |
 
 ## How to interpret the baseline
 
@@ -40,7 +41,10 @@ and strict extraction. Label writes and four Slack operations passed locally.
 The hosted approval flow still uses simulated Slack responses. TypeScript also
 has historical checks for LLM completion and a Notion page upsert.
 
-Next, test Slack bot credentials and delayed reactions on Render.
+Wave 2 covered HTTP, Postgres and Key Value on Render. The local CLI ran
+the six Render operations against real resources. Repeat the binary download
+and native service checks after releasing the fixes. Next, exercise Notion,
+Exa and Gmail with isolated test data. Slack bot delivery remains open.
 For services with existing application traffic, recover a successful run only
 when the implementation, exercised path and real effect can be established.
 A scheduled invocation or a matching task name alone cannot establish that.

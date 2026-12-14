@@ -103,7 +103,7 @@ function toServiceDTO(s: any): ServiceDTO {
     name: s?.name ?? "",
     type: s?.type ?? "",
     runtime: s?.serviceDetails?.env ?? s?.runtime ?? null,
-    region: s?.region ?? null,
+    region: s?.serviceDetails?.region ?? s?.region ?? null,
     plan: s?.serviceDetails?.plan ?? s?.plan ?? null,
     repositoryUrl: s?.repo ?? s?.repositoryUrl ?? null,
     branch: s?.branch ?? null,
@@ -334,30 +334,27 @@ export function renderFetchPort(
       ? { image: { ownerId: owner(ownerId), imagePath: image } }
       : { repo, branch };
 
-  const serviceDetailsFor = (input: ProvisionServiceInput): Record<string, unknown> => {
+  const serviceDetailsFor = (input: ProvisionServiceInput, creating = false): Record<string, unknown> => {
     const serviceDetails: Record<string, unknown> = {};
     if ("runtime" in input && input.runtime) serviceDetails.env = input.runtime;
     if (input.plan) serviceDetails.plan = input.plan;
-    // A flat serviceDetails.startCommand only applies to NATIVE (git) runtimes.
-    // Docker and image services carry their run command under
-    // envSpecificDetails.dockerCommand (below); Render silently DROPS a flat
-    // startCommand for them. Emitting it anyway is not just dead weight — it can
-    // never round-trip (the live service reports no startCommand), so
-    // ensureService's reconcile sees perpetual drift and redeploys on every poll
-    // (the 50+ redeploy loop). Callers that copy dockerCommand into startCommand
-    // for docker services (a common shim) are handled safely here.
-    const usesDockerCommand =
-      ("runtime" in input && input.runtime === "docker") || ("image" in input && Boolean(input.image));
-    if ("startCommand" in input && input.startCommand && !usesDockerCommand) {
-      serviceDetails.startCommand = input.startCommand;
+    // Native creates require both commands. When reconciling, leave omitted
+    // commands unmanaged so a start-only update preserves an existing build.
+    if (input.type === "static_site") {
+      serviceDetails.buildCommand = input.buildCommand;
+      serviceDetails.publishPath = input.publishPath;
+    } else {
+      if (creating && input.region) serviceDetails.region = input.region;
+      if (input.runtime !== "docker" && input.runtime !== "image" && !("image" in input && input.image)) {
+        const commands: Record<string, string> = {};
+        if (creating || input.buildCommand !== undefined) commands.buildCommand = input.buildCommand ?? "";
+        if (creating || input.startCommand !== undefined) commands.startCommand = input.startCommand ?? "";
+        if (Object.keys(commands).length) serviceDetails.envSpecificDetails = commands;
+      }
     }
-    if (input.buildCommand) serviceDetails.buildCommand = input.buildCommand;
     if (input.preDeployCommand) serviceDetails.preDeployCommand = input.preDeployCommand;
     if (input.type === "web_service" && input.healthCheckPath) {
       serviceDetails.healthCheckPath = input.healthCheckPath;
-    }
-    if (input.type === "static_site") {
-      serviceDetails.publishPath = input.publishPath;
     }
     // For an image-backed service, `env: "image"` is the runtime signal here, but
     // the image object itself is sent as a TOP-LEVEL `image` field on the request
@@ -366,10 +363,7 @@ export function renderFetchPort(
     if ("image" in input && input.image) {
       serviceDetails.env = "image";
     }
-    // Docker (env: "docker") Git build: settings nest under
-    // serviceDetails.envSpecificDetails (the API's dockerDetails shape), not the
-    // flat buildCommand/startCommand path used for native runtimes. The `in`
-    // check narrows away static_site (which has no runtime / docker fields).
+    // Docker uses dockerCommand, even when a caller also passes startCommand.
     if ("runtime" in input && input.runtime === "docker") {
       const dockerDetails: Record<string, unknown> = {};
       if (input.dockerfilePath) dockerDetails.dockerfilePath = input.dockerfilePath;
@@ -574,12 +568,9 @@ export function renderFetchPort(
           ownerId: owner(input.ownerId),
           ...sourceFields("image" in input ? input.image : undefined, input.repo, input.branch, input.ownerId),
           rootDir: input.rootDir,
-          region: input.region,
-          // The Render API expects a "yes"/"no" string here, not a boolean;
-          // sending a boolean fails the POST with 400 "invalid JSON".
           autoDeployTrigger:
             input.autoDeploy === undefined ? undefined : input.autoDeploy ? "commit" : "off",
-          serviceDetails: serviceDetailsFor(input),
+          serviceDetails: serviceDetailsFor(input, true),
           envVars: input.envVars,
           environmentId: input.environmentId,
         },

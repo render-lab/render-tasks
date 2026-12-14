@@ -88,11 +88,10 @@ const { items } = await ctx.run(paginate, {
 
 GETs `url` and returns the response body **base64-encoded** with its
 content-type and byte length. It **throws on a network error or `status >= 500`**
-so `HTTP_RETRY` fires. There is no `tasks-storage` package yet, so the task
-returns the content for a caller to persist; the intended composition is to
-stream the body into a future `tasks-storage` task (e.g. an S3/R2 put). The
-`HttpPort` exposes only `text()`, so the body is read as a UTF-8 string and
-re-encoded — exact for text payloads.
+so `HTTP_RETRY` fires. The default fetch adapter preserves binary data. Custom
+adapters should implement `arrayBuffer()` for binary responses. The legacy
+`text()` fallback is for text only. Downloads above 1 MiB are rejected.
+For larger files, pass a URL to the next task.
 
 ```ts
 const file = await ctx.run(download, { url: "https://example.com/report.csv" });

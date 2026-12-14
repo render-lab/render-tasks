@@ -3,6 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 import { downloadImpl } from "../src/download.js";
 
 describe("downloadImpl", () => {
+  it.each([0, 4, 1_048_576])("preserves %i raw bytes including invalid UTF-8", async (size) => {
+    const bytes = new Uint8Array(size);
+    if (size) bytes.set([0, 1, 128, 255]);
+    const http = { fetch: async () => new Response(bytes) };
+    const result = await downloadImpl(fakeCtx(), { url: "https://x/binary" }, { http });
+    expect(result.bytes).toBe(size);
+    expect(result.base64).toBe(Buffer.from(bytes).toString("base64"));
+  });
+
+  it("rejects oversized inline downloads", async () => {
+    const http = { fetch: async () => new Response(new Uint8Array(1_048_577)) };
+    await expect(downloadImpl(fakeCtx(), { url: "https://x/binary" }, { http })).rejects.toThrow(/inline limit/);
+  });
+
   it("returns the body base64-encoded with content-type and byte length", async () => {
     const fetch = vi.fn(async () => ({
       status: 200,

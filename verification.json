@@ -70,6 +70,81 @@
         "slack.awaitReaction"
       ],
       "evidence": "Slack 0.4.0 ran locally through an authenticated Slack connector. We confirmed both messages and read back the reaction on the thread root. Bot authentication and hosted delivery remain untested."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "http.request",
+        "http.paginate"
+      ],
+      "evidence": "Source b0c640f (tested from source). A query containing a space reached the endpoint intact. Two linked pages returned three items in order."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "http.download"
+      ],
+      "evidence": "Source b0c640f (tested from source). The four downloaded bytes matched the source, including two bytes invalid in UTF-8."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "http.poll"
+      ],
+      "evidence": "Source b0c640f (tested from source). A 202 response triggered a retry. The next attempt matched the ready flag and HTTP 200."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "postgres.migrate",
+        "postgres.upsert",
+        "postgres.query",
+        "postgres.transaction"
+      ],
+      "evidence": "Source d4bb5a4. A repeated migration did nothing. An upsert changed one row. A transaction committed both writes and a forced duplicate key rolled back the preceding update."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "kv.set",
+        "kv.get",
+        "kv.expire"
+      ],
+      "evidence": "Source d4bb5a4. The value read back correctly and disappeared after expiry."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "kv.lock",
+        "kv.unlock"
+      ],
+      "evidence": "Source d4bb5a4. One of two contenders acquired the lock. The wrong token failed to release it. Reacquisition succeeded after expiry."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "render.createProject",
+        "render.provisionService",
+        "render.getService",
+        "render.getDeployDiagnostics"
+      ],
+      "evidence": "Source b0c640f (tested from source). Repeating native Node provisioning reused the project, service and live deploy. Diagnostics returned that deploy and ten log lines."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "render.deleteResource",
+        "render.deleteProject"
+      ],
+      "evidence": "Source b0c640f (tested from source). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
     }
   ]
 }
