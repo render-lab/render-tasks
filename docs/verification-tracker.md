@@ -45,6 +45,41 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Wave 8 on December 14, 2026
+
+We ran 17 operations on Render Workflows from `89d4460`.
+We used the connected accounts through an authenticated relay. The runners
+received only the test data and no account credentials. Gmail recipients were
+restricted to the same mailbox. We checked scheduled Slack delivery and the
+two uploaded files, then removed the test content and stopped the runners.
+
+Slack results refer to the source revision above, which replaces the retired
+upload endpoint. The connector supplied the permalink from the parent post.
+These checks exclude direct bot authentication, Gmail OAuth setup and
+a direct call to Slack's permalink endpoint. We excluded two TypeScript
+channel-history runs because the relay paired text with the wrong timestamp.
+The listed rerun matched the edited message and its timestamp.
+
+| Operation | Pack version | Connection | Successful task runs |
+| --- | --- | --- | --- |
+| `slack.updateMessage` | 0.4.0 | Connector | `trn-08t4gdcfvt6sr2ptg00dn9s10` |
+| `slack.listChannelHistory` | 0.4.0 | Connector | `trn-08t4gdcfvulk8raq000dpv230` |
+| `slack.awaitReply` | 0.4.0 | Connector | `trn-08t4gdcfvtcvgf9hg00as8od0` |
+| `slack.getPermalink` | 0.4.0 | Connector | `trn-08t4gdcfvt9ngf9hg00as8oc0` |
+| `slack.scheduleMessage` | 0.4.0 | Connector | `trn-08t4gdcfvt2sr2ptg00dn9s00` |
+| `slack.uploadFile` | 0.4.0 | Connector | `trn-08t4gdcfvumvgf9hg00as8of0` |
+| `gmail.send` | 0.4.1 | Connector | `trn-08t4gdcfvt6ta58i000bsgmog` |
+| `gmail.getMessage` | 0.4.1 | Connector | `trn-08t4gdcfvtbcr2ptg00dn9s1g` |
+| `gmail.draft` | 0.4.1 | Connector | `trn-08t4gdcfvt4sr2ptg00dn9s0g` |
+| `gmail.reply` | 0.4.1 | Connector | `trn-08t4gdcfvtflfd7bs73aac0m0` |
+| `gmail.getThread` | 0.4.1 | Connector | `trn-08t4gdcfvtk5fd7bs73aac0n0` |
+| `gmail.awaitReply` | 0.4.1 | Connector | `trn-08t4gdcfvtpc8raq000dpv21g` |
+| `gmail.forward` | 0.4.1 | Connector | `trn-08t4gdcfvtrda58i000bsgmqg` |
+| `gmail.createLabel` | 0.4.1 | Connector | `trn-08t4gdcfvt2ta58i000bsgmo0` |
+| `gmail.label` | 0.4.1 | Connector | `trn-08t4gdcfvtdda58i000bsgmpg` |
+| `gmail.archive` | 0.4.1 | Connector | `trn-08t4gdcfvu0mensj000af8akg` |
+| `gmail.trash` | 0.4.1 | Connector | `trn-08t4gdcfvu348raq000dpv22g` |
+
 ## Wave 7 on December 14, 2026
 
 We ran 20 operations on Render Workflows from `0e119f0`.
@@ -419,10 +454,14 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | --- | --- | --- | --- |
 | `slack.postMessage` | ✅ | ✅ | issue-triage |
 | `slack.openThread` | ✅ | ✅ | Local Slack connector |
-| `slack.updateMessage` | ✅ | ⬜ | |
+| `slack.updateMessage` | ✅ | ✅ | Wave 8 on Render |
 | `slack.awaitReaction` | ✅ | ✅ | Local Slack connector |
 | `slack.addReaction` | ✅ | ✅ | Local Slack connector |
-| `slack.uploadFile` | ✅ | ⬜ | |
+| `slack.uploadFile` | ✅ | ✅ | Wave 8 on Render |
+| `slack.listChannelHistory` | ✅ | ✅ | Wave 8 on Render |
+| `slack.awaitReply` | ✅ | ✅ | Wave 8 on Render |
+| `slack.getPermalink` | ✅ | ✅ | Wave 8 on Render |
+| `slack.scheduleMessage` | ✅ | ✅ | Wave 8 on Render |
 
 ### tasks-notion
 | Task | Unit | E2E | Via |
@@ -625,10 +664,18 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `gmail.getFullThread` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `gmail.labelThread` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `gmail.search` | ✅ | ✅ | Local CLI, connector, Dec 14 |
-| `gmail.draft` | ✅ | ⬜ | |
-| `gmail.label` | ✅ | ⬜ | |
-| `gmail.send` | ✅ | ⬜ | |
+| `gmail.draft` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.label` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.send` | ✅ | ✅ | Wave 8 on Render |
 | `gmail.listLabels` | ✅ | ✅ | Wave 5 on Render |
+| `gmail.getMessage` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.reply` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.getThread` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.awaitReply` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.forward` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.createLabel` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.archive` | ✅ | ✅ | Wave 8 on Render |
+| `gmail.trash` | ✅ | ✅ | Wave 8 on Render |
 
 ### tasks-gcal
 | Task | Unit | E2E | Via |

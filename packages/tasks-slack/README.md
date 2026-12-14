@@ -47,6 +47,10 @@ pnpm add @render-lab/tasks-slack @renderinc/sdk
 | `SLACK_BOT_TOKEN`   | required for Web API tasks | Bot token (`xoxb-…`) for the Web API tasks (`openThread`, `updateMessage`, `awaitReaction`, `uploadFile`, `awaitReply`, `addReaction`, `scheduleMessage`, `listChannelHistory`, `getPermalink`). Read lazily on first call; the port throws a clear error if unset. |
 | `SLACK_SIGNING_SECRET` | required for the webhook adapter | Slack app signing secret used by `@render-lab/tasks-slack/webhooks` to verify inbound Events API requests. Read lazily inside `verify()`, never at import. |
 
+Uploads require `files:write`. The client requests a signed URL with the UTF-8
+byte count, posts the bytes without the bot token, then calls
+`files.completeUploadExternal` for the target channel and optional thread.
+
 ## Inbound webhooks
 
 `@render-lab/tasks-slack/webhooks` exports a registration-free adapter for verifying Slack Events API requests in a `@render-lab/triggers` server (see [ADR-0017](../../docs/adr/0017-vendor-packs-own-webhook-adapters.md)). It imports only types plus `node:crypto` — it never registers a task or reads a secret at import.

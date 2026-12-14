@@ -163,7 +163,7 @@ export function webhookPort(
 /** Minimal fetch shape the Web API port uses (JSON responses). */
 export type WebFetchLike = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body: string },
+  init: { method: string; headers: Record<string, string>; body?: string },
 ) => Promise<{
   ok: boolean;
   status: number;
@@ -197,18 +197,26 @@ export function webApiPort(
     return t;
   };
 
-  const callJson = async (
+  const call = async (
     method: string,
-    body: Record<string, unknown>,
+    body: Record<string, unknown> | URLSearchParams,
+    verb: "GET" | "POST" = "POST",
   ): Promise<any> => {
-    const res = await doFetch(`https://slack.com/api/${method}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        authorization: `Bearer ${token()}`,
-      },
-      body: JSON.stringify(body),
-    });
+    const url = `https://slack.com/api/${method}`;
+    const authorization = `Bearer ${token()}`;
+    const form = body instanceof URLSearchParams;
+    const res = verb === "GET"
+      ? await doFetch(`${url}?${body}`, { method: verb, headers: { authorization } })
+      : await doFetch(url, {
+          method: verb,
+          headers: {
+            authorization,
+            "content-type": form
+              ? "application/x-www-form-urlencoded; charset=utf-8"
+              : "application/json; charset=utf-8",
+          },
+          body: form ? body.toString() : JSON.stringify(body),
+        });
     await throwIfNotOk(res, `Slack API ${method}`);
     const data = await res.json();
     if (!data?.ok) {
@@ -219,7 +227,7 @@ export function webApiPort(
 
   return {
     async postMessage(input) {
-      const data = await callJson("chat.postMessage", {
+      const data = await call("chat.postMessage", {
         channel: input.channel,
         text: input.text,
         ...(input.blocks ? { blocks: input.blocks } : {}),
@@ -228,7 +236,7 @@ export function webApiPort(
       return { channel: data.channel, ts: data.ts };
     },
     async postThreaded(input) {
-      const data = await callJson("chat.postMessage", {
+      const data = await call("chat.postMessage", {
         channel: input.channel,
         text: input.text,
         ...(input.threadTs ? { thread_ts: input.threadTs } : {}),
@@ -236,7 +244,7 @@ export function webApiPort(
       return { channel: data.channel, ts: data.ts };
     },
     async update(input) {
-      const data = await callJson("chat.update", {
+      const data = await call("chat.update", {
         channel: input.channel,
         ts: input.ts,
         text: input.text,
@@ -245,7 +253,7 @@ export function webApiPort(
       return { channel: data.channel, ts: data.ts };
     },
     async getReactions(channel, ts) {
-      const data = await callJson("reactions.get", {
+      const data = await call("reactions.get", {
         channel,
         timestamp: ts,
         full: true,
@@ -255,10 +263,11 @@ export function webApiPort(
       return reactions.map((r) => ({ name: r.name, users: r.users ?? [] }));
     },
     async getThreadReplies(channel, threadTs) {
-      const data = await callJson("conversations.replies", {
-        channel,
-        ts: threadTs,
-      });
+      const data = await call(
+        "conversations.replies",
+        new URLSearchParams({ channel, ts: threadTs }),
+        "GET",
+      );
       const messages: Array<{ user?: string; text?: string; ts?: string }> =
         data.messages ?? [];
       // The parent is the first message; return only the actual replies.
@@ -271,7 +280,7 @@ export function webApiPort(
         }));
     },
     async addReaction(input) {
-      await callJson("reactions.add", {
+      await call("reactions.add", {
         channel: input.channel,
         timestamp: input.ts,
         name: input.emoji,
@@ -279,7 +288,7 @@ export function webApiPort(
       return { ok: true };
     },
     async scheduleMessage(input) {
-      const data = await callJson("chat.scheduleMessage", {
+      const data = await call("chat.scheduleMessage", {
         channel: input.channel,
         text: input.text,
         post_at: input.postAt,
@@ -291,10 +300,11 @@ export function webApiPort(
       };
     },
     async getChannelHistory(channel, limit) {
-      const data = await callJson("conversations.history", {
-        channel,
-        ...(limit ? { limit } : {}),
-      });
+      const data = await call(
+        "conversations.history",
+        new URLSearchParams({ channel, ...(limit ? { limit: String(limit) } : {}) }),
+        "GET",
+      );
       const messages: Array<{ ts?: string; user?: string; text?: string }> =
         data.messages ?? [];
       return messages.map((m) => ({
@@ -304,35 +314,39 @@ export function webApiPort(
       }));
     },
     async getPermalink(channel, ts) {
-      const data = await callJson("chat.getPermalink", {
-        channel,
-        message_ts: ts,
-      });
+      const data = await call(
+        "chat.getPermalink",
+        new URLSearchParams({ channel, message_ts: ts }),
+        "GET",
+      );
       return { permalink: data.permalink };
     },
     async uploadFile(input) {
-      const form = new URLSearchParams();
-      form.set("channels", input.channel);
-      form.set("filename", input.filename);
-      form.set("content", input.content);
-      if (input.title) form.set("title", input.title);
-      if (input.threadTs) form.set("thread_ts", input.threadTs);
-      const res = await doFetch("https://slack.com/api/files.upload", {
-        method: "POST",
-        headers: {
-          "content-type": "application/x-www-form-urlencoded; charset=utf-8",
-          authorization: `Bearer ${token()}`,
-        },
-        body: form.toString(),
-      });
-      await throwIfNotOk(res, "Slack API files.upload");
-      const data = await res.json();
-      if (!data?.ok) {
-        throw new Error(
-          `Slack API files.upload error: ${data?.error ?? "unknown"}`,
-        );
+      const { upload_url, file_id } = await call(
+        "files.getUploadURLExternal",
+        new URLSearchParams({
+          filename: input.filename,
+          length: String(new TextEncoder().encode(input.content).length),
+        }),
+      );
+      if (!file_id || !upload_url?.startsWith("https://")) {
+        throw new Error("Slack API returned incomplete upload details");
       }
-      return { fileId: data.file?.id, permalink: data.file?.permalink };
+      // The upload URL is already signed. Never send the bot token here.
+      const upload = await doFetch(upload_url, {
+        method: "POST",
+        headers: { "content-type": "application/octet-stream" },
+        body: input.content,
+      });
+      if (!upload.ok) throw new Error(`Slack file upload HTTP ${upload.status}`);
+      const result = await call("files.completeUploadExternal", {
+        files: [{ id: file_id, ...(input.title ? { title: input.title } : {}) }],
+        channel_id: input.channel,
+        ...(input.threadTs ? { thread_ts: input.threadTs } : {}),
+      });
+      const file = result.files?.[0];
+      if (file?.id !== file_id) throw new Error("Slack did not confirm the uploaded file");
+      return { fileId: file.id, permalink: file.permalink };
     },
   };
 }

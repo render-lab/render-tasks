@@ -127,16 +127,18 @@ test("production usage links show both hosted results and distinguish connection
 
 test("first ten packs list hosted counts and expandable gaps", async ({ page }) => {
   await page.goto("/status/#first-ten-packs");
-  await expect(page.getByText("106 of 132 operations")).toBeVisible();
-  await expect(page.getByText(/26 remaining operations/)).toBeVisible();
+  await expect(page.getByText("123 of 132 operations")).toBeVisible();
+  await expect(page.getByText(/9 remaining operations/)).toBeVisible();
   const table = page.getByRole("table", { name: "Hosted verification by pack" });
   await expect(table.locator("tbody tr")).toHaveCount(10);
-  await expect(table.getByText("Complete", { exact: true })).toHaveCount(7);
+  await expect(table.getByText("Complete", { exact: true })).toHaveCount(9);
   for (const [pack, count, transport] of [
     ["Notion", "15/15", "Connector"],
     ["Render Key Value", "9/9", "Direct"],
     ["Render", "16/16", "Relay"],
     ["GitHub", "26/26", "Direct + relay"],
+    ["Slack", "10/10", "Connector"],
+    ["Gmail", "16/16", "Connector"],
   ]) {
     const row = table.getByRole("row").filter({ has: page.getByRole("link", { name: pack, exact: true }) });
     await expect(row.getByRole("cell").filter({ hasText: count })).toHaveCount(2);
@@ -145,9 +147,9 @@ test("first ten packs list hosted counts and expandable gaps", async ({ page }) 
   const missing = table.locator("details a");
   await expect(missing.first()).toBeHidden();
   for (const toggle of await table.locator("summary").all()) await toggle.click();
-  await expect(table.getByRole("link", { name: "slack.awaitReply" })).toBeVisible();
+  await expect(table.getByRole("link", { name: "exa.awaitAgent" })).toBeVisible();
   const links = await missing.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
-  expect(new Set(links).size).toBe(26);
+  expect(new Set(links).size).toBe(9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     await page.evaluate(() => document.documentElement.clientWidth),
   );
@@ -158,6 +160,7 @@ test("first ten packs list hosted counts and expandable gaps", async ({ page }) 
 for (const [wave, operation, expected] of [
   [6, "http.webhookVerify", 15],
   [7, "github.listOrganizationRepositories", 20],
+  [8, "gmail.awaitReply", 17],
 ] as const) {
   test(`Wave ${wave} links to both hosted results for every newly verified operation`, async ({ page }) => {
     await page.goto(`/status/#wave-${wave}-checks`);

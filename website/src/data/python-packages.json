@@ -563,10 +563,97 @@
           "render.provisionPostgres"
         ],
         "evidence": "0.1.3 on Render · Relay. The database reached available status. Repeating the operation returned the same database ID."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "slack.updateMessage",
+          "slack.listChannelHistory"
+        ],
+        "evidence": "0.1.3 source 71b474a on Render · Connector. Both runners found the edited text under the original timestamp in channel history."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "slack.awaitReply",
+          "slack.getPermalink"
+        ],
+        "evidence": "0.1.3 source 71b474a on Render · Connector. Each runner matched the reply and parent timestamps. The connector supplied the parent link when the test message was posted."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "slack.scheduleMessage"
+        ],
+        "evidence": "0.1.3 source 71b474a on Render · Connector. Each scheduled message returned an ID. We checked delivery in channel history."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "slack.uploadFile"
+        ],
+        "evidence": "0.1.3 source 71b474a on Render · Connector. Each runner sent UTF-8 bytes directly to a signed Slack URL. The connector requested the URL and finalized the upload in the test thread. We read back the exact 24 bytes in each thread."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.send",
+          "gmail.getMessage"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. Each runner sent a message to the connected mailbox and read back its subject and body by ID."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.draft"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. Each test draft had a draft ID and stayed unsent."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.reply",
+          "gmail.getThread",
+          "gmail.awaitReply"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. Each reply appeared in its original thread. A search for the unique reply text returned the same message ID."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.forward"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. The forwarded message arrived in the same mailbox with the note and original text."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.createLabel",
+          "gmail.label"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. We created a temporary label and found its ID on the test message after applying it."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "gmail.archive",
+          "gmail.trash"
+        ],
+        "evidence": "0.1.2 source 71b474a on Render · Connector. The test message lost its inbox label after archiving and gained the trash label after removal."
       }
     ]
   },
-  "sourceCommit": "8ad120629a28ae69170cf2e78a3b2a9669fe40cb",
+  "sourceCommit": "2ae761a763269696ccb060c9893aa1ede6387dfc",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {

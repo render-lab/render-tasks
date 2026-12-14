@@ -347,8 +347,8 @@ describe("webApiPort", () => {
 
     expect(replies).toEqual([{ user: "U1", text: "yes", ts: "1.2" }]);
     expect(fetchImpl).toHaveBeenCalledWith(
-      "https://slack.com/api/conversations.replies",
-      expect.objectContaining({ method: "POST" }),
+      "https://slack.com/api/conversations.replies?channel=C1&ts=1.1",
+      expect.objectContaining({ method: "GET" }),
     );
   });
 
@@ -435,10 +435,8 @@ describe("webApiPort", () => {
       { ts: "1.1", user: "U0", text: "hi" },
     ]);
     expect(fetchImpl).toHaveBeenCalledWith(
-      "https://slack.com/api/conversations.history",
-      expect.objectContaining({
-        body: JSON.stringify({ channel: "C1", limit: 2 }),
-      }),
+      "https://slack.com/api/conversations.history?channel=C1&limit=2",
+      expect.objectContaining({ method: "GET" }),
     );
   });
 
@@ -458,10 +456,8 @@ describe("webApiPort", () => {
 
     expect(res).toEqual({ permalink: "https://slack/archives/C1/p1" });
     expect(fetchImpl).toHaveBeenCalledWith(
-      "https://slack.com/api/chat.getPermalink",
-      expect.objectContaining({
-        body: JSON.stringify({ channel: "C1", message_ts: "1.1" }),
-      }),
+      "https://slack.com/api/chat.getPermalink?channel=C1&message_ts=1.1",
+      expect.objectContaining({ method: "GET" }),
     );
   });
 });

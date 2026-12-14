@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pythonCommit": "dd882e375ee29bb13909658fa71bcaac372cefd3",
+  "pythonCommit": "2ae761a763269696ccb060c9893aa1ede6387dfc",
   "packages": {
     "media-contract": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -213,12 +213,12 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-slack": {
-      "typescriptCommit": "6533e0ddf1651006d8f79eef8aac8d80b31cb72c",
+      "typescriptCommit": "89d4460a6bb871afde5d22bb72ee1b0193e9c151",
       "pythonDistribution": "render-lab-tasks-slack",
       "pythonVersion": "0.1.3",
       "sharedContract": {
         "path": "contracts/slack.json",
-        "sha256": "42770eb7b016494b9957f85451ffcd21a0c4c92480f294e8a116c40bf2bf074b"
+        "sha256": "1c67a7f23205692ae7fed977e4cb2338920b34eb7f166f2b716c5cfee60b1f50"
       }
     },
     "tasks-snowflake": {
