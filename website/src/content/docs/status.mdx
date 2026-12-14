@@ -31,30 +31,40 @@ predate the current release.
 
 [Browse live coverage by language](/tasks/)
 
+### First ten packs
+
+As of December 14, 2026, **41 of 132 operations** in these ten packs passed
+on Render in both TypeScript and Python. The other 91 have no recorded live
+check. Each link below opens the operation and its evidence for both languages.
+
+The runner column shows where the task executed. An authenticated relay
+forwarded GitHub label changes and Render management requests using credentials
+held outside the workflow. Slack, Gmail and Notion used authenticated connectors
+through the same relay. These checks verified real effects in each service.
+
 ### Issue triage checks
 
-On December 14, 2026, ten operations passed against real services in both
-TypeScript and Python. We ran each operation separately. Five ran on Render
-and five used the local Render CLI in each language.
+We ran each operation separately in both languages.
 
 <VerificationReport>
 
 | Operations | Runner | Result |
 | --- | --- | --- |
 | [github.listNewIssues](/tasks/github/#github.listNewIssues), [github.getIssue](/tasks/github/#github.getIssue) | Render | One of four listed issues matched by number and URL. |
-| [github.applyLabels](/tasks/github/#github.applyLabels) | Local CLI | A second read confirmed the new label. |
+| [github.applyLabels](/tasks/github/#github.applyLabels) | Render | A second read confirmed the new label. |
 | [llm.classify](/tasks/llm/#llm.classify), [llm.summarize](/tasks/llm/#llm.summarize), [llm.extractStrict](/tasks/llm/#llm.extractStrict) | Render | OpenAI identified and summarized a synthetic CSV bug and extracted all three expected values. |
-| [slack.openThread](/tasks/slack/#slack.openThread), [slack.postMessage](/tasks/slack/#slack.postMessage), [slack.addReaction](/tasks/slack/#slack.addReaction), [slack.awaitReaction](/tasks/slack/#slack.awaitReaction) | Local CLI | We confirmed two messages and a reaction on the thread root, then removed them. |
+| [slack.openThread](/tasks/slack/#slack.openThread), [slack.postMessage](/tasks/slack/#slack.postMessage), [slack.addReaction](/tasks/slack/#slack.addReaction), [slack.awaitReaction](/tasks/slack/#slack.awaitReaction) | Render | We confirmed two messages and a reaction on the thread root, then removed them. |
 
 </VerificationReport>
 
-Slack used an authenticated connector. Bot authentication, hosted Slack
-delivery and waiting for a delayed reaction remain unverified.
+The Slack check used an existing reaction. Bot authentication and waiting
+for a delayed reaction remain unverified. The separate approval flow still
+uses simulated Slack responses.
 
 ### Infrastructure checks
 
 On December 14, 2026, 19 operations passed in both TypeScript and Python.
-Thirteen ran on Render. The local CLI ran the other six against real Render
+All 19 ran on Render, including the six operations that managed disposable
 projects and services.
 
 We repeated native provisioning and binary download checks with fresh
@@ -69,24 +79,24 @@ returned the four original bytes in both languages.
 | [http.request](/tasks/http/#http.request), [http.paginate](/tasks/http/#http.paginate), [http.download](/tasks/http/#http.download), [http.poll](/tasks/http/#http.poll) | Render | A query arrived intact, two pages returned three items and a binary download preserved all four bytes. Polling retried once after HTTP 202. |
 | [postgres.migrate](/tasks/render-postgres/#postgres.migrate), [postgres.upsert](/tasks/render-postgres/#postgres.upsert), [postgres.query](/tasks/render-postgres/#postgres.query), [postgres.transaction](/tasks/render-postgres/#postgres.transaction) | Render | Repeating the migration made no changes. An upsert updated one row. A duplicate key rolled back a second transaction. |
 | [kv.set](/tasks/render-kv/#kv.set), [kv.get](/tasks/render-kv/#kv.get), [kv.expire](/tasks/render-kv/#kv.expire), [kv.lock](/tasks/render-kv/#kv.lock), [kv.unlock](/tasks/render-kv/#kv.unlock) | Render | The key expired. One of two contenders acquired the lock, the wrong token failed to release it and a new owner acquired it after expiry. |
-| [render.createProject](/tasks/render/#render.createProject), [render.provisionService](/tasks/render/#render.provisionService), [render.getService](/tasks/render/#render.getService), [render.getDeployDiagnostics](/tasks/render/#render.getDeployDiagnostics) | Local CLI | Repeating provisioning reused the same project, Node service and deployment. Diagnostics matched the live deploy ID. |
-| [render.deleteResource](/tasks/render/#render.deleteResource), [render.deleteProject](/tasks/render/#render.deleteProject) | Local CLI | Render rejected deletion while the service existed. Deleting the service first allowed project deletion. Repeating both deletes was safe. |
+| [render.createProject](/tasks/render/#render.createProject), [render.provisionService](/tasks/render/#render.provisionService), [render.getService](/tasks/render/#render.getService), [render.getDeployDiagnostics](/tasks/render/#render.getDeployDiagnostics) | Render | Creating the same project twice returned one ID. Service details and diagnostics matched the live Node deployment. |
+| [render.deleteResource](/tasks/render/#render.deleteResource), [render.deleteProject](/tasks/render/#render.deleteProject) | Render | We deleted the service and then its project. Repeating each delete reported that the resource was already missing. |
 
 </VerificationReport>
 
 ### Research and inbox checks
 
-On December 14, 2026, ten operations passed in each language. Exa ran on
-Render in TypeScript and on the local Render CLI in Python. Gmail and Notion
-ran locally in both languages through authenticated connectors.
+All 12 operations below passed on Render in both languages. We called OpenAI
+and Exa directly and used connectors for the private page and email drafts.
 
 <VerificationReport>
 
 | Operations | Runner | Result |
 | --- | --- | --- |
-| [exa.search](/tasks/exa/#exa.search), [exa.getContents](/tasks/exa/#exa.getContents), [exa.answer](/tasks/exa/#exa.answer) | Render (TS), local (Python) | Each search found the Render Workflows docs. We retrieved 1,400 characters and checked that the answer cited Render among eight sources. |
-| [notion.upsertByProperty](/tasks/notion/#notion.upsertByProperty), [notion.getPage](/tasks/notion/#notion.getPage), [notion.listBlocks](/tasks/notion/#notion.listBlocks) | Local CLI | Repeating an upsert updated a single page in a private database. The page contained the new value and one copy of the paragraph. |
-| [gmail.search](/tasks/gmail/#gmail.search), [gmail.getFullThread](/tasks/gmail/#gmail.getFullThread), [gmail.labelThread](/tasks/gmail/#gmail.labelThread), [gmail.draftReply](/tasks/gmail/#gmail.draftReply) | Local CLI | Each pack found a self-addressed draft, read its body, added and removed a star, and saved an unsent reply in the same thread. |
+| [llm.complete](/tasks/llm/#llm.complete) | Render | OpenAI returned the requested single word for a synthetic prompt. |
+| [exa.search](/tasks/exa/#exa.search), [exa.getContents](/tasks/exa/#exa.getContents), [exa.answer](/tasks/exa/#exa.answer) | Render | Each search found the Render Workflows docs. We retrieved 1,400 characters and checked that the answer cited Render among eight sources. |
+| [notion.upsertByProperty](/tasks/notion/#notion.upsertByProperty), [notion.upsertPage](/tasks/notion/#notion.upsertPage), [notion.getPage](/tasks/notion/#notion.getPage), [notion.listBlocks](/tasks/notion/#notion.listBlocks) | Render | Both upsert operations matched the same private page. The page contained the new value and one copy of the paragraph. |
+| [gmail.search](/tasks/gmail/#gmail.search), [gmail.getFullThread](/tasks/gmail/#gmail.getFullThread), [gmail.labelThread](/tasks/gmail/#gmail.labelThread), [gmail.draftReply](/tasks/gmail/#gmail.draftReply) | Render | Each pack found a self-addressed draft, read its body, added and removed a star, and saved an unsent reply in the same thread. |
 
 </VerificationReport>
 
