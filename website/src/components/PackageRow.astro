@@ -1,4 +1,6 @@
 ---
+import PackVerification from "./PackVerification.astro";
+import { summaries } from "../lib/coverage.js";
 import PythonPackageLinks from "./PythonPackageLinks.astro";
 import { pythonPackage } from "../lib/python-packages.js";
 import type { CatalogPackage } from "../lib/types.js";
@@ -26,6 +28,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
 <article
   class="package-row"
   data-package-row
+  data-live={summaries(entry.tasks).filter((row) => row.live > 0).map((row) => row.label).join(" ")}
   data-search={searchText}
 >
   <div class="package-identity" data-package-identity>
@@ -33,6 +36,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
       <a href={`/tasks/${entry.slug}/`}>{entry.name}</a>
     </h2>
     <p>{entry.description}</p>
+    <PackVerification entry={entry} compact />
     <p class="package-npm">
       <a href={npmUrl} target="_blank" rel="noopener noreferrer">
         View on npm <span aria-hidden="true">↗</span>

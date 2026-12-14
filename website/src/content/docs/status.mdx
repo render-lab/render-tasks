@@ -3,6 +3,7 @@ title: Project Status
 description: Package availability, limitations, and verification coverage for Render Tasks.
 ---
 
+import { summaries } from "../../lib/coverage.js";
 import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
 import catalog from '../../generated/catalog.json';
 
@@ -10,6 +11,40 @@ Render Tasks is an experimental collection of {catalog.packages.length} task pac
 and {catalog.packages.reduce((sum, pack) => sum + pack.tasks.length, 0)} tasks.
 TypeScript packs are published to npm at `0.x` for testing. Task names, inputs,
 outputs, and behavior can change between releases, so pin exact versions.
+
+## Verification
+
+{summaries(catalog.packages.flatMap((pack) => pack.tasks)).map((row) => (
+  <p><strong>{row.label}</strong> · {row.live} of {row.total} tasks have a recorded live check.
+  {" "}{row.hosted} ran against a real service on Render.</p>
+))}
+
+- **Verified** means every task in that language has passed a real service check on Render.
+- **Partially verified** means at least one task reached a real service successfully, with some hosted checks still missing.
+- **Unit tested** means the pack has automated tests and no recorded live success in that language.
+
+A hosted simulation exercises the workflow with fake responses. Only real service
+checks count toward live coverage. Dates show when evidence was recorded.
+Checks cover the operations and configurations shown on each task, and can
+predate the current release.
+
+[Browse live coverage by language](/tasks/)
+
+### Issue triage checks
+
+On December 14, 2026, ten operations passed against real services in both
+TypeScript and Python. We ran each operation separately. Five ran on Render
+and five used the local Render CLI in each language.
+
+| Operations | Runner | Result |
+| --- | --- | --- |
+| [github.listNewIssues](/tasks/github/#github.listNewIssues), [github.getIssue](/tasks/github/#github.getIssue) | Render | One of four listed issues matched by number and URL. |
+| [github.applyLabels](/tasks/github/#github.applyLabels) | Local CLI | A second read confirmed the new label. |
+| [llm.classify](/tasks/llm/#llm.classify), [llm.summarize](/tasks/llm/#llm.summarize), [llm.extractStrict](/tasks/llm/#llm.extractStrict) | Render | OpenAI identified and summarized a synthetic CSV bug and extracted all three expected values. |
+| [slack.openThread](/tasks/slack/#slack.openThread), [slack.postMessage](/tasks/slack/#slack.postMessage), [slack.addReaction](/tasks/slack/#slack.addReaction), [slack.awaitReaction](/tasks/slack/#slack.awaitReaction) | Local CLI | We confirmed two messages and a reaction on the thread root, then removed them. |
+
+Slack used an authenticated connector. Bot authentication, hosted Slack
+delivery and waiting for a delayed reaction remain unverified.
 
 ## Python releases
 
@@ -27,13 +62,9 @@ or protocols. Four supporting packages supply shared mechanisms, media contracts
 triggers, and test utilities without registering tasks.
 
 HTTP and webhook handlers run in a separate trigger service. Cron jobs can dispatch
-scheduled runs. Render Workflows currently accepts outbound connections from tasks
-but does not expose a task HTTP listener, provide native schedules, or support
-workflow services in Blueprints. See the
-[platform limitations](https://render.com/docs/workflows#what-are-the-known-limitations-of-render-workflows)
-for current restrictions.
+scheduled runs. See [Render Workflows](https://render.com/docs/workflows) for deployment options.
 
-## Verification
+## Test records
 
 Unit and contract tests use fakes and need no vendor credentials. They check the
 code's behavior against those fakes and, in the Python repo, captured TypeScript

@@ -8,6 +8,7 @@ export interface PythonPackage {
 }
 
 export interface PythonSnapshot {
+  verification: unknown;
   sourceCommit: string;
   typescriptSourceCommit: string;
   checkedAt: string;

@@ -1,0 +1,45 @@
+---
+import { languages } from "../lib/coverage.js";
+import { taskEvidence } from "../lib/verification.js";
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const results = languages.map(({ label, data }) => ({
+  label,
+  ...taskEvidence(data, name),
+}));
+---
+<div class="not-content my-4 grid gap-2 text-sm" data-task-verification>
+  {results.map(({ label, live, hosted, fixture }) => (
+    <div>
+      <strong>{label}</strong>
+      {live ? (
+        <details>
+          <summary class="cursor-pointer">
+            {hosted ? "Verified on Render" : "Live verified"} · {(hosted ?? live).recordedAt}
+          </summary>
+          <p>{(hosted ?? live).evidence}</p>
+          {hosted && hosted !== live && <p>{live.recordedAt} · {live.evidence}</p>}
+        </details>
+      ) : <span>Unit tested</span>}
+      {fixture && (
+        <details>
+          <summary class="cursor-pointer">Hosted simulation · {fixture.recordedAt}</summary>
+          <p>{fixture.evidence}</p>
+        </details>
+      )}
+    </div>
+  ))}
+</div>
+<style>
+  [data-task-verification] > div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.25rem 0.5rem;
+  }
+  details { grid-column: 2; }
+  details p { margin: 0.25rem 0; max-width: 60ch; }
+</style>

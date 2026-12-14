@@ -20,13 +20,71 @@ until the third:
 > (or its `pnpm test:live` with real creds), confirm the real-world effect, then
 > tick its **E2E** box here in the same PR.
 
+## Recording verification
+
+Record successful checks in **[verification.json](../verification.json)** under `checks`. Use the exact registered
+task names, the UTC date the evidence was recorded (`YYYY-MM-DD`), and a short
+public description of the scenario and observed result. Keep run references and
+test conditions in this tracker. Never include request bodies or credentials.
+
+- `live` means the operation succeeded against the real service.
+- `hosted-live` also confirms execution on a deployed Render workflow.
+- `hosted-fixture` documents orchestration with simulated responses. It adds
+  no live coverage. Record only task calls, excluding inline flow steps.
+
+Group tasks only when the same evidence covers all of them. A console fallback,
+empty write, failed run, or package installation cannot establish live coverage.
+Counts include each task once per language. Dates describe historical evidence,
+without certifying later releases. Remove obsolete names when a task retires
+and keep the historical narrative here.
+
+
+The original issue triage and deep research entries use the dates of the
+tracker commits `a1eaa94` and `526cfed`. The deployment environment was not
+recorded. Keep these classified as `live` until a hosted check is documented.
+The website validates names against the generated catalog at build time.
+For the first ten packs see the [verification plan](verification-first-ten.md).
+
+## Issue triage checks on December 14, 2026
+
+The hosted issue triage entry point ran individual tasks at `f6abe6e` with GitHub
+0.8.1 and LLM 0.8.2. GitHub returned four public issues from microsoft/vscode.
+Fetching #353428 returned the matching number and URL. The local Render CLI
+2.43.0 ran a real label write on a disposable issue. A separate read confirmed
+the label, then we removed it and closed the issue.
+
+OpenAI gpt-4o-mini classified a synthetic regression as a bug and summarized
+the CSV export failure. Strict extraction returned exactly the expected three
+fields and values (issue 42, CSV, HTTP 500). These checks cover separate tasks.
+
+Slack 0.4.0 ran on the local Render CLI. A test transport forwarded the pack’s
+Web API requests through an authenticated Slack connector. We checked both
+message timestamps in channel history, added a reaction to the thread root and
+matched it by emoji and timestamp. We removed both messages and the reaction.
+This covers real Slack effects. It leaves bot authentication, delayed retries
+and hosted delivery untested.
+
+| Task | Runner | Run ID |
+| --- | --- | --- |
+| `github.applyLabels` | Local CLI | `trn-dcfqti7e8m85gf8hld00` |
+| `github.getIssue` | Render | `trn-08t4gdcfqtm5a58i000bsgjv0` |
+| `github.getIssue` | Local CLI | `trn-dcfqtive8m85gf8hld0g` |
+| `github.listNewIssues` | Render | `trn-08t4gdcfqtds8raq000dpuuo0` |
+| `llm.classify` | Render | `trn-08t4gdcfqv9lfd7bs73aabu9g` |
+| `llm.extractStrict` | Render | `trn-08t4gdcfqv9ngf9hg00as8lvg` |
+| `llm.summarize` | Render | `trn-08t4gdcfqv9lfd7bs73aabu90` |
+| `slack.addReaction` | Local CLI | `trn-dcfr0p7e8m8cf4657plg` |
+| `slack.awaitReaction` | Local CLI | `trn-dcfr0s7e8m8cf4657pm0` |
+| `slack.openThread` | Local CLI | `trn-dcfr0jve8m8cf4657pl0` |
+| `slack.postMessage` | Local CLI | `trn-dcfr10fe8m8cf4657pmg` |
+
 ## Hosted approval flow on December 10, 2026
 
 Render run `frn-08t4gdcdcbtdfd7bs73cl41q0` completed with one `slack.openThread` child, two reaction reads, one ten-second sleep and one `slack.postMessage` child. Submitting the same idempotency key returned the original run ID. Slack responses came from a fixture. The local Render runner also completed the same flow.
 
 In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed after its child finished. Its two attempts returned distinct child run IDs.
 
-## Summary
+## Historical summary
 
 - **E2E verified: 9 tasks**, out of 520 across 47 packs — the `examples/issue-triage` path, plus `examples/deep-research` (`scrape.fetch`, `scrape.extract`, `llm.complete`, `notion.upsertPage`).
 - Unit (Tier 1): every task, via 1,760 hermetic tests.
@@ -42,10 +100,9 @@ In task run `trn-08t4gdcdcbu6ensj000eh0l1g`, the parent intentionally failed aft
 >
 > Note: this table still lists the original ~86-task surface. The rest of the 520 source
 > tasks (and the webhook adapters) are unit-tested and dev-server-registered but not
-> enumerated here yet — that is a separate tracker-reconciliation pass. Nothing outside
-> this table has been E2E verified either way.
+> enumerated here yet — that is a separate tracker-reconciliation pass. The dated records above cover additional tasks.
 
-Everything not ticked in **E2E** below is "compiles + unit-tested, not yet run for real."
+The partial tables below preserve the original checks. Use the machine-readable records for current counts.
 
 ---
 
@@ -58,12 +115,14 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | --- | --- | --- | --- |
 | `llm.classify` | ✅ | ✅ | issue-triage |
 | `llm.summarize` | ✅ | ✅ | issue-triage |
+| `llm.extractStrict` | ✅ | ✅ | Hosted task check |
 | `llm.complete` | ✅ | ✅ | deep-research |
 
 ### tasks-github
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
 | `github.listNewIssues` | ✅ | ✅ | issue-triage |
+| `github.getIssue` | ✅ | ✅ | Hosted task check |
 | `github.applyLabels` | ✅ | ✅ | issue-triage (write path; runs only when `DRY_RUN=false`) |
 | `github.openPR` | ✅ | ⬜ | |
 | `github.reviewPR` | ✅ | ⬜ | |
@@ -82,9 +141,10 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
 | `slack.postMessage` | ✅ | ✅ | issue-triage |
-| `slack.openThread` | ✅ | ⬜ | |
+| `slack.openThread` | ✅ | ✅ | Local Slack connector |
 | `slack.updateMessage` | ✅ | ⬜ | |
-| `slack.awaitReaction` | ✅ | ⬜ | (approval-gate) |
+| `slack.awaitReaction` | ✅ | ✅ | Local Slack connector |
+| `slack.addReaction` | ✅ | ✅ | Local Slack connector |
 | `slack.uploadFile` | ✅ | ⬜ | |
 
 ### tasks-notion

@@ -216,7 +216,8 @@ flag it to the user rather than silently deciding either way.
 - Any architectural decision (per the ADR guidance above) is recorded in `docs/adr/`.
 - If you ran a task/example against a real service and saw it work, tick its **E2E**
   box in [`docs/verification-tracker.md`](docs/verification-tracker.md). Unit tests passing
-  is *not* E2E-verified — that tracker is the source of truth for what's actually proven.
+  is *not* E2E-verified. Record the same real checks in `verification.json` for the website.
+  Record hosted simulations separately as `hosted-fixture` (ADR-0033).
 
 
 ## Cross-language changes
