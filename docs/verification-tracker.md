@@ -45,6 +45,58 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Research and inbox checks on December 14, 2026
+
+Ten operations passed from source at `6138b47`. Exa ran on Render.
+Gmail and Notion ran on the local Render CLI. We forwarded the packs' HTTP
+requests through authenticated connectors and checked the results in each
+service. These tests cover the selected operations with connector translation.
+Direct OAuth, Notion integration permissions and hosted connector delivery
+remain untested.
+
+- Exa 0.2.1 ran on Render. A bounded search found the Render Workflows docs, content retrieval returned 1,400 characters and the answer included eight citations, including Render.
+- Notion 0.7.1 used a local connector transport on a private database. Two upserts matched one page. Reading it confirmed the update and one copy of the paragraph. Block IDs and token authentication were outside this check.
+- Gmail 0.4.1 used a local connector transport to find a self-addressed draft and read its thread. The body contained the expected test text.
+- Gmail 0.4.1 used a local connector transport to add and remove a star on a single-message thread and save an unsent reply in that thread. No email was sent.
+
+The Notion transport used a title match and a single paragraph. The connector
+returns Markdown, so the block check covers text and count only. We moved
+the scratch database and parent page to Trash. Gmail used a draft as the seed.
+We verified the star change by reading the label state after each write. We
+confirmed that the reply was a draft on the same thread, moved the drafts to
+Trash and found no matching sent mail.
+
+| Task | Runner | Successful run IDs |
+| --- | --- | --- |
+| `exa.answer` | Render | `trn-08t4gdcfs18sr2ptg00dn9q4g` |
+| `exa.getContents` | Render | `trn-08t4gdcfs185a58i000bsgkfg` |
+| `exa.search` | Render | `trn-08t4gdcfs125a58i000bsgkf0` |
+| `gmail.draftReply` | Local CLI | `trn-dcfs42ve8m8a07ebs6kg` |
+| `gmail.getFullThread` | Local CLI | `trn-dcfs4pve8m8b5ofjeu4g` |
+| `gmail.labelThread` | Local CLI | `trn-dcfs3vfe8m8a07ebs6jg`, `trn-dcfs417e8m8a07ebs6k0` |
+| `gmail.search` | Local CLI | `trn-dcfs4ove8m8b5ofjeu40` |
+| `notion.getPage` | Local CLI | `trn-dcfs3i7e8m8a07ebs6hg` |
+| `notion.listBlocks` | Local CLI | `trn-dcfs3jfe8m8a07ebs6i0` |
+| `notion.upsertByProperty` | Local CLI | `trn-dcfs3cne8m8a07ebs6gg`, `trn-dcfs3fve8m8a07ebs6h0` |
+
+## Published infrastructure packages on December 14, 2026
+
+A clean npm install of HTTP 0.2.2 and Render 0.3.3
+registered 22 tasks together. The local Render CLI provisioned a native
+Node service twice. Both calls returned the same service and live deploy.
+The binary download returned exactly four bytes (`00 01 80 ff`). We deleted
+the service and project, confirmed repeat deletion and checked both were gone.
+
+| Task | Successful local run IDs |
+| --- | --- |
+| `render.createProject` | `trn-dcfs5afe8m8bo498g0ag`, `trn-dcfs5ane8m8bo498g0b0`, `trn-dcfs5lfe8m8c7crduci0`, `trn-dcfs5lne8m8c7crducig` |
+| `render.provisionService` | `trn-dcfs5ave8m8bo498g0bg`, `trn-dcfs5m7e8m8c7crducj0` |
+| `render.getService` | `trn-dcfs5jve8m8bo498g0d0`, `trn-dcfs5mne8m8c7crduckg` |
+| `render.getDeployDiagnostics` | `trn-dcfs5k7e8m8bo498g0dg`, `trn-dcfs5mve8m8c7crducl0` |
+| `http.download` | `trn-dcfs5o7e8m8cagoa09cg` |
+| `render.deleteResource` | `trn-dcfs5pne8m8cbdvqsip0`, `trn-dcfs5pve8m8cbdvqsipg` |
+| `render.deleteProject` | `trn-dcfs5qfe8m8cbdvqsiq0`, `trn-dcfs5qne8m8cbdvqsiqg` |
+
 ## Infrastructure checks on December 14, 2026
 
 Render Workflows ran 13 operations against disposable resources in the playground.
@@ -197,6 +249,8 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 ### tasks-notion
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
+| `notion.getPage` | ✅ | ✅ | Local CLI, connector, Dec 14 |
+| `notion.upsertByProperty` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `notion.queryDatabase` | ✅ | ⬜ | (deep-research) |
 | `notion.queryDataSource` | ✅ | ⬜ | |
 | `notion.upsertPage` | ✅ | ✅ | deep-research |
@@ -204,7 +258,7 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `notion.pageToMarkdown` | ✅ | ⬜ | (deep-research) |
 | `notion.createComment` | ✅ | ⬜ | |
 | `notion.listComments` | ✅ | ⬜ | |
-| `notion.listBlocks` | ✅ | ⬜ | |
+| `notion.listBlocks` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 
 ### tasks-sanity
 | Task | Unit | E2E | Via |
@@ -373,10 +427,20 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `cloudflare.dnsUpsert` | ✅ | ⬜ | |
 | `cloudflare.deployWorker` | ✅ | ⬜ | |
 
+### tasks-exa
+| Task | Unit | E2E | Via |
+| --- | --- | --- | --- |
+| `exa.answer` | ✅ | ✅ | Render, Dec 14 |
+| `exa.getContents` | ✅ | ✅ | Render, Dec 14 |
+| `exa.search` | ✅ | ✅ | Render, Dec 14 |
+
 ### tasks-gmail
 | Task | Unit | E2E | Via |
 | --- | --- | --- | --- |
-| `gmail.search` | ✅ | ⬜ | (meeting-prep) |
+| `gmail.draftReply` | ✅ | ✅ | Local CLI, connector, Dec 14 |
+| `gmail.getFullThread` | ✅ | ✅ | Local CLI, connector, Dec 14 |
+| `gmail.labelThread` | ✅ | ✅ | Local CLI, connector, Dec 14 |
+| `gmail.search` | ✅ | ✅ | Local CLI, connector, Dec 14 |
 | `gmail.draft` | ✅ | ⬜ | |
 | `gmail.label` | ✅ | ⬜ | |
 | `gmail.send` | ✅ | ⬜ | |

@@ -145,6 +145,44 @@
         "render.deleteProject"
       ],
       "evidence": "Source b0c640f (tested from source). Render rejected deletion of a nonempty project. After service removal, project deletion succeeded. Both repeat deletes reported the resource already missing."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "exa.search",
+        "exa.getContents",
+        "exa.answer"
+      ],
+      "evidence": "Exa 0.2.1 ran on Render. A bounded search found the Render Workflows docs, content retrieval returned 1,400 characters and the answer included eight citations, including Render."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "notion.upsertByProperty",
+        "notion.getPage",
+        "notion.listBlocks"
+      ],
+      "evidence": "Notion 0.7.1 used a local connector transport on a private database. Two upserts matched one page. Reading it confirmed the update and one copy of the paragraph. Block IDs and token authentication were outside this check."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "gmail.search",
+        "gmail.getFullThread"
+      ],
+      "evidence": "Gmail 0.4.1 used a local connector transport to find a self-addressed draft and read its thread. The body contained the expected test text."
+    },
+    {
+      "kind": "live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "gmail.labelThread",
+        "gmail.draftReply"
+      ],
+      "evidence": "Gmail 0.4.1 used a local connector transport to add and remove a star on a single-message thread and save an unsent reply in that thread. No email was sent."
     }
   ]
 }
