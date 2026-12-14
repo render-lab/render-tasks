@@ -54,6 +54,13 @@ test("infrastructure results link to the exact operation and runner in both lang
   const links = report.getByRole("link");
   await expect(links).toHaveCount(19);
   await expect(report.getByRole("row").filter({ hasText: "Local CLI" }).getByRole("link")).toHaveCount(6);
+  if ((page.viewportSize()?.width ?? Infinity) <= 640) {
+    const row = report.getByRole("row").filter({ hasText: "http.download" });
+    const result = row.getByRole("cell").last();
+    expect(await result.evaluate((el) => el.clientWidth)).toBeGreaterThan(
+      await row.evaluate((el) => el.clientWidth * 0.9),
+    );
+  }
   const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")!));
   expect(new Set(hrefs).size).toBe(19);
   for (const path of new Set(hrefs.map((href) => href.split("#")[0]!))) {
