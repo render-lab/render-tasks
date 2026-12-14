@@ -183,6 +183,75 @@
         "gmail.draftReply"
       ],
       "evidence": "Gmail 0.4.1 used a local connector transport to add and remove a star on a single-message thread and save an unsent reply in that thread. No email was sent."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "llm.complete"
+      ],
+      "evidence": "0.8.2 on Render · Direct API. OpenAI gpt-4o-mini returned the requested single word."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "github.applyLabels"
+      ],
+      "evidence": "0.8.1 on Render · Authenticated relay. The task added a label to a disposable issue. A separate read confirmed the label before removal."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "render.createProject",
+        "render.provisionService",
+        "render.getService",
+        "render.getDeployDiagnostics"
+      ],
+      "evidence": "0.3.3 on Render · Authenticated relay. Creating a project twice returned the same ID. The service and diagnostics matched the live Node deployment."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "render.deleteResource",
+        "render.deleteProject"
+      ],
+      "evidence": "0.3.3 on Render · Authenticated relay. Deleting the service and then its project succeeded. Both repeat deletes reported the resource was already missing."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "notion.upsertByProperty",
+        "notion.upsertPage",
+        "notion.getPage",
+        "notion.listBlocks"
+      ],
+      "evidence": "0.7.1 on Render · Connector. Both upserts matched one private page. We read back the final value and one paragraph. Block IDs and direct integration access remain untested."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "gmail.search",
+        "gmail.getFullThread",
+        "gmail.labelThread",
+        "gmail.draftReply"
+      ],
+      "evidence": "0.4.1 on Render · Connector. The task pack found and read a self-addressed draft, added and removed a star, then saved an unsent reply on the same thread. Direct OAuth remains untested."
+    },
+    {
+      "kind": "hosted-live",
+      "recordedAt": "2026-12-14",
+      "tasks": [
+        "slack.openThread",
+        "slack.postMessage",
+        "slack.addReaction",
+        "slack.awaitReaction"
+      ],
+      "evidence": "0.4.0 on Render · Connector. Two messages reached the test channel. A reaction on the thread root matched the polling task. Bot authentication and delayed reactions remain untested."
     }
   ]
 }

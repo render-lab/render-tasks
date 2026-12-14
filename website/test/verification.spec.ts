@@ -28,23 +28,23 @@ test("task details distinguish the hosted approval simulation from live delivery
   await expect(page.locator("#verification")).toBeVisible();
 });
 
-test("the issue triage report links to all ten operations and distinguishes local checks", async ({ page }) => {
+test("the issue triage report links to all ten operations and shows hosted results", async ({ page }) => {
   await page.goto("/status/#issue-triage-checks");
   const report = page.getByRole("table").filter({ hasText: "github.listNewIssues" });
   await expect(report.getByRole("link")).toHaveCount(10);
-  await expect(report.getByRole("row").filter({ hasText: "Local CLI" })).toHaveCount(2);
-  await expect(report.getByRole("row").filter({ hasText: "Render" })).toHaveCount(2);
-  await expect(page.getByText(/Slack used an authenticated connector/)).toBeVisible();
-  for (const [pack, name, status] of [
-    ["github", "applyLabels", "Live verified"],
-    ["slack", "awaitReaction", "Live verified"],
-    ["llm", "extractStrict", "Verified on Render"],
+  await expect(page.getByText("41 of 132 operations")).toBeVisible();
+  await expect(report.getByRole("row").filter({ hasText: "Render" })).toHaveCount(4);
+  await expect(page.getByText(/Bot authentication/)).toBeVisible();
+  for (const [pack, name] of [
+    ["github", "applyLabels"],
+    ["slack", "awaitReaction"],
+    ["llm", "extractStrict"],
   ]) {
     await page.goto(`/tasks/${pack}/#${pack}.${name}`);
     const section = page.locator("section").filter({
       has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
     }).last();
-    await expect(section.getByText(`${status} · 2026-12-14`)).toHaveCount(2);
+    await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
   }
 });
 
@@ -53,7 +53,7 @@ test("infrastructure results link to the exact operation and runner in both lang
   const report = page.getByRole("table").filter({ hasText: "http.download" });
   const links = report.getByRole("link");
   await expect(links).toHaveCount(19);
-  await expect(report.getByRole("row").filter({ hasText: "Local CLI" }).getByRole("link")).toHaveCount(6);
+  await expect(report.getByRole("row").filter({ hasText: "Render" }).getByRole("link")).toHaveCount(19);
   if ((page.viewportSize()?.width ?? Infinity) <= 640) {
     const row = report.getByRole("row").filter({ hasText: "http.download" });
     const result = row.getByRole("cell").last();
@@ -70,8 +70,7 @@ test("infrastructure results link to the exact operation and runner in both lang
       const section = page.locator("section").filter({
         has: page.getByRole("heading", { name, exact: true }),
       }).last();
-      const status = name.startsWith("render.") ? "Live verified" : "Verified on Render";
-      await expect(section.getByText(`${status} · 2026-12-14`)).toHaveCount(2);
+      await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
     }
   }
 });
@@ -79,12 +78,13 @@ test("infrastructure results link to the exact operation and runner in both lang
 test("research and inbox checks show the runner for each language", async ({ page }) => {
   await page.goto("/status/#research-and-inbox-checks");
   const report = page.getByRole("table").filter({ hasText: "gmail.draftReply" });
-  await expect(report.getByRole("link")).toHaveCount(10);
-  await expect(report.getByText("Render (TS), local (Python)")).toBeVisible();
+  await expect(report.getByRole("link")).toHaveCount(12);
+  await expect(report.getByRole("cell", { name: "Render", exact: true })).toHaveCount(4);
   await expect(page.getByText(/Direct Gmail OAuth/)).toBeVisible();
   for (const [pack, names] of [
+    ["llm", ["complete"]],
     ["exa", ["search", "getContents", "answer"]],
-    ["notion", ["upsertByProperty", "getPage", "listBlocks"]],
+    ["notion", ["upsertByProperty", "upsertPage", "getPage", "listBlocks"]],
     ["gmail", ["search", "getFullThread", "labelThread", "draftReply"]],
   ] as const) {
     await page.goto(`/tasks/${pack}/`);
@@ -93,11 +93,7 @@ test("research and inbox checks show the runner for each language", async ({ pag
         has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
       }).last();
       const summaries = section.locator("[data-task-verification] summary");
-      const tsStatus = pack === "exa" ? "Verified on Render" : "Live verified";
-      await expect(summaries).toHaveText([
-        `${tsStatus} · 2026-12-14`,
-        "Live verified · 2026-12-14",
-      ]);
+      await expect(summaries).toHaveText(Array(2).fill("Verified on Render · 2026-12-14"));
     }
   }
 });

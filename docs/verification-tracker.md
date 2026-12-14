@@ -45,6 +45,41 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Hosted checks on December 14, 2026
+
+20 operations passed on Render Workflows from `5fb4471`. This brings
+the first ten packs to 41 of 132 operations with hosted evidence per language.
+The other 91 have no live record. The table covers the reruns and new checks.
+
+The LLM task called OpenAI directly. A temporary authenticated relay
+forwarded the GitHub and Render calls with credentials held locally. Slack,
+Gmail and Notion used authenticated connectors through the relay. The
+Notion connector exposed paragraph text and count. Gmail used a single
+self-addressed draft. No email was sent. We removed test data afterward.
+
+| Operation | Transport | Successful task runs |
+| --- | --- | --- |
+| `llm.complete` | Direct API | `trn-08t4gdcfslkla58i000bsgkm0` |
+| `github.applyLabels` | Authenticated relay | `trn-08t4gdcfslskr2ptg00dn9qb0` |
+| `render.createProject` | Authenticated relay | `trn-08t4gdcfslsfgf9hg00as8mrg`, `trn-08t4gdcfsm2sr2ptg00dn9qc0` |
+| `render.provisionService` | Authenticated relay | `trn-08t4gdcfsm3k8raq000dpuvhg` |
+| `render.getService` | Authenticated relay | `trn-08t4gdcfsmitfd7bs73aabut0` |
+| `render.getDeployDiagnostics` | Authenticated relay | `trn-08t4gdcfsmjmensj000af893g` |
+| `render.deleteResource` | Authenticated relay | `trn-08t4gdcfsmos8raq000dpuvk0`, `trn-08t4gdcfsmpngf9hg00as8mtg` |
+| `render.deleteProject` | Authenticated relay | `trn-08t4gdcfsmqda58i000bsgkp0`, `trn-08t4gdcfsmr5a58i000bsgkq0` |
+| `notion.upsertByProperty` | Connector | `trn-08t4gdcfsm1cr2ptg00dn9qbg`, `trn-08t4gdcfsmjvgf9hg00as8ms0` |
+| `notion.upsertPage` | Connector | `trn-08t4gdcfsmofgf9hg00as8msg` |
+| `notion.getPage` | Connector | `trn-08t4gdcfsncdfd7bs73aabuv0` |
+| `notion.listBlocks` | Connector | `trn-08t4gdcfsnhlfd7bs73aabv00` |
+| `gmail.search` | Connector | `trn-08t4gdcfsm1c8raq000dpuvgg` |
+| `gmail.getFullThread` | Connector | `trn-08t4gdcfsmkc8raq000dpuvj0` |
+| `gmail.labelThread` | Connector | `trn-08t4gdcfsmongf9hg00as8mt0`, `trn-08t4gdcfsmt48raq000dpuvkg` |
+| `gmail.draftReply` | Connector | `trn-08t4gdcfsmv5fd7bs73aabuug` |
+| `slack.openThread` | Connector | `trn-08t4gdcfsmomensj000af8940` |
+| `slack.postMessage` | Connector | `trn-08t4gdcfsnetfd7bs73aabuvg` |
+| `slack.addReaction` | Connector | `trn-08t4gdcfsmrtfd7bs73aabuu0` |
+| `slack.awaitReaction` | Connector | `trn-08t4gdcfsn0da58i000bsgkqg` |
+
 ## Research and inbox checks on December 14, 2026
 
 Ten operations passed from source at `6138b47`. Exa ran on Render.
