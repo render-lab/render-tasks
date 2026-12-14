@@ -45,6 +45,42 @@ recorded. Keep these classified as `live` until a hosted check is documented.
 The website validates names against the generated catalog at build time.
 For the first ten packs see the [verification plan](verification-first-ten.md).
 
+## Wave 7 on December 14, 2026
+
+We ran 20 operations on Render Workflows from `0e119f0`.
+A temporary authenticated relay limited writes to disposable resources.
+Credentials stayed outside the deployed workflows. The read checks also
+covered two public repositories, the merged Wave 6 pull request and a live
+playground deployment. Only the test resources received writes.
+
+We dispatched a check on an isolated branch and confirmed its success on
+the exact head before merging it. The relay pinned the merge to that commit.
+Each runner used a private service and a Postgres database in the playground. We removed the test resources afterward.
+These checks do not cover direct authentication or a failed merge check.
+
+| Operation | Pack version | Connection | Successful task runs |
+| --- | --- | --- | --- |
+| `github.listOrganizationRepositories` | 0.8.1 | Relay | `trn-08t4gdcfva2dfd7bs73aac090` |
+| `github.getBranch` | 0.8.1 | Relay | `trn-08t4gdcfva37gf9hg00as8nu0`, `trn-08t4gdcfvcbcr2ptg00dn9rn0` |
+| `github.getPR` | 0.8.1 | Relay | `trn-08t4gdcfva3vgf9hg00as8nv0`, `trn-08t4gdcfvcc7gf9hg00as8o4g` |
+| `github.ensureOrganizationRepository` | 0.8.1 | Relay | `trn-08t4gdcfvbrta58i000bsgmbg`, `trn-08t4gdcfvbungf9hg00as8o1g` |
+| `github.updateRepository` | 0.8.1 | Relay | `trn-08t4gdcfvc4s8raq000dpv1l0` |
+| `github.createIssue` | 0.8.1 | Relay | `trn-08t4gdcfvc5vgf9hg00as8o2g` |
+| `github.commentOnIssue` | 0.8.1 | Relay | `trn-08t4gdcfvc7dfd7bs73aac09g` |
+| `github.dispatchWorkflow` | 0.8.1 | Relay | `trn-08t4gdcfvcdk8raq000dpv1n0` |
+| `github.mergeWhenGreen` | 0.8.1 | Relay | `trn-08t4gdcfvcis8raq000dpv1ng` |
+| `github.deleteBranch` | 0.8.1 | Relay | `trn-08t4gdcfvcndfd7bs73aac0c0` |
+| `github.deleteRepository` | 0.8.1 | Relay | `trn-08t4gdcfvd4c8raq000dpv1rg` |
+| `render.createPrivateService` | 0.3.3 | Relay | `trn-08t4gdcfvbida58i000bsgmb0` |
+| `render.ensureService` | 0.3.3 | Relay | `trn-08t4gdcfvc9fgf9hg00as8o3g` |
+| `render.awaitInitialDeployId` | 0.3.3 | Relay | `trn-08t4gdcfvb6ta58i000bsgma0`, `trn-08t4gdcfvc7vgf9hg00as8o30` |
+| `render.triggerDeploy` | 0.3.3 | Relay | `trn-08t4gdcfvcatfd7bs73aac0a0` |
+| `render.awaitDeploy` | 0.3.3 | Relay | `trn-08t4gdcfvb7ta58i000bsgmag`, `trn-08t4gdcfvcc48raq000dpv1mg` |
+| `render.scaleService` | 0.3.3 | Relay | `trn-08t4gdcfvci5fd7bs73aac0b0`, `trn-08t4gdcfvcitfd7bs73aac0bg` |
+| `render.suspendService` | 0.3.3 | Relay | `trn-08t4gdcfvcjk8raq000dpv1og` |
+| `render.resumeService` | 0.3.3 | Relay | `trn-08t4gdcfvcls8raq000dpv1p0` |
+| `render.provisionPostgres` | 0.3.3 | Relay | `trn-08t4gdcfvbifgf9hg00as8o0g`, `trn-08t4gdcfvc76ensj000af8a8g` |
+
 ## Wave 6 on December 14, 2026
 
 We ran 15 operations on Render Workflows from `b115687`.
@@ -356,15 +392,15 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `github.applyLabels` | ✅ | ✅ | issue-triage (write path; runs only when `DRY_RUN=false`) |
 | `github.openPR` | ✅ | ✅ | Wave 5 on Render |
 | `github.reviewPR` | ✅ | ✅ | Wave 5 on Render |
-| `github.mergeWhenGreen` | ✅ | ⬜ | |
-| `github.dispatchWorkflow` | ✅ | ⬜ | |
+| `github.mergeWhenGreen` | ✅ | ✅ | Wave 7 on Render |
+| `github.dispatchWorkflow` | ✅ | ✅ | Wave 7 on Render |
 | `github.searchCode` | ✅ | ✅ | Wave 5 on Render |
 | `github.getRepository` | ✅ | ✅ | Wave 5 on Render |
-| `github.ensureOrganizationRepository` | ✅ | ⬜ | |
-| `github.updateRepository` | ✅ | ⬜ | |
-| `github.deleteRepository` | ✅ | ⬜ | |
-| `github.listOrganizationRepositories` | ✅ | ⬜ | |
-| `github.getBranch` | ✅ | ⬜ | |
+| `github.ensureOrganizationRepository` | ✅ | ✅ | Wave 7 on Render |
+| `github.updateRepository` | ✅ | ✅ | Wave 7 on Render |
+| `github.deleteRepository` | ✅ | ✅ | Wave 7 on Render |
+| `github.listOrganizationRepositories` | ✅ | ✅ | Wave 7 on Render |
+| `github.getBranch` | ✅ | ✅ | Wave 7 on Render |
 | `github.commitFiles` | ✅ | ✅ | Wave 5 on Render |
 | `github.commitFile` | ✅ | ✅ | Wave 5 on Render |
 | `github.createBranch` | ✅ | ✅ | Wave 5 on Render |
@@ -373,6 +409,10 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `github.listTree` | ✅ | ✅ | Wave 5 on Render |
 | `github.searchRepositories` | ✅ | ✅ | Wave 5 on Render |
 | `github.updateIssue` | ✅ | ✅ | Wave 5 on Render |
+| `github.getPR` | ✅ | ✅ | Wave 7 on Render |
+| `github.createIssue` | ✅ | ✅ | Wave 7 on Render |
+| `github.commentOnIssue` | ✅ | ✅ | Wave 7 on Render |
+| `github.deleteBranch` | ✅ | ✅ | Wave 7 on Render |
 
 ### tasks-slack
 | Task | Unit | E2E | Via |
@@ -611,16 +651,16 @@ Legend per row: **Unit** · **E2E** (blank = not yet). "Via" names the example t
 | `render.createProject` | ✅ | ✅ | Local CLI, Dec 14 |
 | `render.deleteProject` | ✅ | ✅ | Local CLI, Dec 14 |
 | `render.getService` | ✅ | ✅ | Local CLI, Dec 14 |
-| `render.triggerDeploy` | ✅ | ⬜ | |
-| `render.awaitDeploy` | ✅ | ⬜ | |
-| `render.awaitInitialDeployId` | ✅ | ⬜ | |
-| `render.scaleService` | ✅ | ⬜ | |
-| `render.suspendService` | ✅ | ⬜ | |
-| `render.resumeService` | ✅ | ⬜ | |
-| `render.provisionPostgres` | ✅ | ⬜ | |
+| `render.triggerDeploy` | ✅ | ✅ | Wave 7 on Render |
+| `render.awaitDeploy` | ✅ | ✅ | Wave 7 on Render |
+| `render.awaitInitialDeployId` | ✅ | ✅ | Wave 7 on Render |
+| `render.scaleService` | ✅ | ✅ | Wave 7 on Render |
+| `render.suspendService` | ✅ | ✅ | Wave 7 on Render |
+| `render.resumeService` | ✅ | ✅ | Wave 7 on Render |
+| `render.provisionPostgres` | ✅ | ✅ | Wave 7 on Render |
 | `render.provisionKeyValue` | ✅ | ✅ | Wave 6 on Render |
-| `render.createPrivateService` | ✅ | ⬜ | |
-| `render.ensureService` | ✅ | ⬜ | provisioning Phase-1 subtask (ADR-0025) |
+| `render.createPrivateService` | ✅ | ✅ | Wave 7 on Render |
+| `render.ensureService` | ✅ | ✅ | Wave 7 on Render, provisioning Phase-1 subtask (ADR-0025) |
 | `render.provisionService` | ✅ | ✅ | Local CLI, Dec 14 |
 | `render.deleteResource` | ✅ | ✅ | Local CLI, Dec 14 |
 | `render.getDeployDiagnostics` | ✅ | ✅ | Local CLI, Dec 14 |

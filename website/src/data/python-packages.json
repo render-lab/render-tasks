@@ -466,10 +466,107 @@
           "kv.delete"
         ],
         "evidence": "0.1.2 on Render · Direct. Deleting two keys returned 2, then 0 on a repeat call. Reading the deleted list returned no values."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.listOrganizationRepositories",
+          "github.getBranch",
+          "github.getPR"
+        ],
+        "evidence": "0.1.3 on Render · Relay. Each runner listed two public repositories. Its task pack’s main branch matched the tested commit, and the Wave 6 pull request was marked merged."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.ensureOrganizationRepository",
+          "github.updateRepository"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The first call created a private repository. The second returned the same ID without creating a duplicate. A separate read confirmed its updated description."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.createIssue",
+          "github.commentOnIssue"
+        ],
+        "evidence": "0.1.3 on Render · Relay. A new issue had the expected title. GitHub returned the same comment text on readback. We then closed the issue."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.dispatchWorkflow",
+          "github.mergeWhenGreen"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The dispatched Actions workflow passed on the test branch. The merge commit matched the new head of the default branch."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.deleteBranch"
+        ],
+        "evidence": "0.1.3 on Render · Relay. A lookup of the merged branch returned 404 after deletion."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "github.deleteRepository"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The task deleted a private test repository. A separate lookup returned 404."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.createPrivateService",
+          "render.ensureService",
+          "render.awaitInitialDeployId"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The private service went live. Looking it up by name returned the same service and initial deployment IDs."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.triggerDeploy",
+          "render.awaitDeploy"
+        ],
+        "evidence": "0.1.3 on Render · Relay. A fresh deployment received a distinct ID. The task waited for that deployment and a separate read confirmed it was live."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.scaleService"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The service reported two instances after scaling up and one after scaling back down."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.suspendService",
+          "render.resumeService"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The service’s suspension flag changed from suspended to not_suspended after resuming."
+      },
+      {
+        "kind": "hosted-live",
+        "recordedAt": "2026-12-14",
+        "tasks": [
+          "render.provisionPostgres"
+        ],
+        "evidence": "0.1.3 on Render · Relay. The database reached available status. Repeating the operation returned the same database ID."
       }
     ]
   },
-  "sourceCommit": "9072f9facf4a7b1d292e6e0a343d5d1d06a8a232",
+  "sourceCommit": "8ad120629a28ae69170cf2e78a3b2a9669fe40cb",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
   "checkedAt": "2026-12-14",
   "packages": {
