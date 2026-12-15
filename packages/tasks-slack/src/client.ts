@@ -253,11 +253,11 @@ export function webApiPort(
       return { channel: data.channel, ts: data.ts };
     },
     async getReactions(channel, ts) {
-      const data = await call("reactions.get", {
-        channel,
-        timestamp: ts,
-        full: true,
-      });
+      const data = await call(
+        "reactions.get",
+        new URLSearchParams({ channel, timestamp: ts, full: "true" }),
+        "GET",
+      );
       const reactions: Array<{ name: string; users?: string[] }> =
         data.message?.reactions ?? [];
       return reactions.map((r) => ({ name: r.name, users: r.users ?? [] }));
