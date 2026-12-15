@@ -326,6 +326,10 @@ describe("webApiPort", () => {
     const reactions = await port.getReactions("C1", "1.1");
 
     expect(reactions).toEqual([{ name: "white_check_mark", users: ["U1", "U2"] }]);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://slack.com/api/reactions.get?channel=C1&timestamp=1.1&full=true",
+      expect.objectContaining({ method: "GET" }),
+    );
   });
 
   it("maps conversations.replies to replies, excluding the parent", async () => {

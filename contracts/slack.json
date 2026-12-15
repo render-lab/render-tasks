@@ -141,17 +141,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/reactions.get",
-          "method": "POST",
+          "url": "https://slack.com/api/reactions.get?channel=C1&timestamp=1&full=true",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "timestamp": "1",
-            "full": true
-          }
+          "body": null
         }
       ]
     },
@@ -183,17 +178,12 @@
       },
       "requests": [
         {
-          "url": "https://slack.com/api/reactions.get",
-          "method": "POST",
+          "url": "https://slack.com/api/reactions.get?channel=C1&timestamp=1&full=true",
+          "method": "GET",
           "headers": {
-            "authorization": "Bearer fixture",
-            "content-type": "application/json; charset=utf-8"
+            "authorization": "Bearer fixture"
           },
-          "body": {
-            "channel": "C1",
-            "timestamp": "1",
-            "full": true
-          }
+          "body": null
         }
       ]
     },
