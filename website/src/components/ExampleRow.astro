@@ -1,4 +1,5 @@
 ---
+import catalog from "../generated/catalog.json";
 import type { ExampleEntry } from "../lib/examples.js";
 
 interface Props {
@@ -6,14 +7,20 @@ interface Props {
 }
 
 const { example } = Astro.props;
-const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
+const packs = example.packages.map((name) => {
+  const pack = catalog.packages.find((entry) => entry.name === name);
+  if (!pack) throw new Error(`Unknown task pack ${name} in ${example.slug}`);
+  return pack;
+});
+const install = [
+  "pnpm add --save-exact @renderinc/sdk@1.15.0",
+  ...packs.map((pack) => `${pack.name}@${pack.version}`),
+].join(" ");
 ---
 
 <article class="example-row" data-example-row>
   <div class="example-identity" data-example-identity>
-    <h2>
-      <a href={`${repositoryBase}/examples/${example.slug}`}>{example.name}</a>
-    </h2>
+    <h2>{example.name}</h2>
     <p>{example.description}</p>
   </div>
 
@@ -23,19 +30,16 @@ const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
     data-example-packs
   >
     {
-      example.packages.map((name) => (
-        <li data-example-pack>{name.replace("@render-lab/tasks-", "")}</li>
+      packs.map(({ slug }) => (
+        <li data-example-pack><a href={`/tasks/${slug}/`}>{slug}</a></li>
       ))
     }
   </ul>
 
-  <a
-    class="source-link"
-    href={`${repositoryBase}/${example.readmePath}`}
-    data-example-action
-  >
-    Read the example <span aria-hidden="true">↗</span>
-  </a>
+  <details data-example-action>
+    <summary>Install packs</summary>
+    <code>{install}</code>
+  </details>
 </article>
 
 <style>
@@ -57,16 +61,12 @@ const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
     font-size: var(--sl-text-base);
     line-height: 1.35;
     margin: 0;
-  }
-
-  h2 a {
-    color: var(--sl-color-text);
     overflow-wrap: anywhere;
-    text-decoration: none;
   }
 
-  h2 a:hover {
-    text-decoration: underline;
+  .example-packs a {
+    color: var(--sl-color-text);
+    text-underline-offset: 0.15em;
   }
 
   .example-identity p {
@@ -100,10 +100,29 @@ const repositoryBase = "https://github.com/render-lab/render-tasks/tree/main";
     padding: 0.1rem 0.35rem;
   }
 
-  .source-link {
+  details {
+    margin: 0;
+    min-width: 0;
     font-size: var(--sl-text-sm);
+  }
+
+  summary {
+    cursor: pointer;
     font-weight: 500;
+  }
+
+  details[open] {
+    grid-column: 1 / -1;
+  }
+
+  details code {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    background: var(--sl-color-bg-inline-code);
     overflow-wrap: anywhere;
+    white-space: normal;
+    user-select: all;
   }
 
   @media (max-width: 44rem) {

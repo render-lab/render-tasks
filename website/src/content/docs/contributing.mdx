@@ -1,34 +1,24 @@
 ---
-title: Contributing
-description: Add a task or task pack without breaking retries or registration.
+title: Custom tasks
+description: Wrap an existing implementation or define a task for your own workflow.
 ---
 
-These instructions cover the TypeScript repository. For Python, read the
-[sister repo’s contributor guide](https://github.com/render-lab/render-tasks-python/blob/main/AGENTS.md).
+Use the registered task when its defaults fit your workflow. If you need
+different retry behavior or custom validation, import the implementation
+and register it under a new name. Reusing an existing task name can cause
+a registration conflict.
 
-Copy the pack that most resembles what you are adding: `tasks-slack` for a `fetch`-based
-vendor, `tasks-github` for an SDK-backed one, `tasks-llm` for one of the few approved
-capability packs. One task per file, and vendor SDK objects stay behind the
-implementation boundary.
+## Define the task boundary
 
-## Decide the shape first
+Choose a unique name, define JSON inputs and outputs, and decide which
+failures can be retried safely. Keep vendor clients and credentials inside
+the implementation. Read credentials when the task runs.
 
-Default to one pack per product. Capability packs, where several drivers sit behind one
-surface, are a closed list of commodities. Use a vendor pack for a distinct product
-and a capability pack for interchangeable providers.
+## Separate registration from implementation
 
-Then settle four things before writing a task:
-
-1. The package namespace, one per pack.
-2. JSON-serializable input and output types.
-3. Which vendor failures are worth retrying, and which are permanent.
-4. The environment variables, and what happens when they are missing.
-
-## Required exports
-
-Each operation exports a wrapped task and the raw implementation behind it. The
-implementation takes the run context first, then the input, then injected dependencies
-that default to the real ones:
+This TypeScript pattern assumes you have defined the input, result and client
+types. Your workflow calls the registered task. Tests can pass a fake client
+to the implementation.
 
 ```ts
 export async function createThingImpl(
@@ -45,42 +35,11 @@ export const createThing = task(
 );
 ```
 
-A leaf task ignores `ctx`, but it stays in the signature: it is how the implementation
-would dispatch a chained run if it ever needed one.
+Keep the task context as the first argument even if the implementation
+doesn’t need it. Test the implementation with a fake client, then check
+the registered task in a disposable environment. If the task writes to a
+service, also test what happens when the service accepts the write but
+the response never arrives.
 
-## Before opening a pull request
-
-1. Export every new task from the package index. An unexported task never registers.
-2. Add hermetic tests that inject fakes at the vendor port.
-3. Document the install step, the task table, the environment contract, and the retry
-   behavior in the package README.
-4. Run `pnpm -r build && pnpm -r test`.
-5. Record a successful service check in `verification.json` and describe the run in
-   `docs/verification-tracker.md`. Python checks live in `parity.json`. Use
-   `hosted-fixture` for hosted simulations. See [verification levels](/status/#verification).
-
-Read [Build a Task Pack](https://github.com/render-lab/render-tasks/blob/main/docs/build-a-task-pack.md)
-for the full walkthrough, including webhook adapters and the gotchas that break
+Read the [design principles](/principles/) for more on retries and task
 registration.
-
-## Keep the website current
-
-`pnpm website:build` regenerates the TypeScript reference from package exports,
-implementation signatures, and task comments. Edit those sources to fix generated
-reference text; package summaries live in `website/src/data/packageDescriptions.ts`.
-
-After a Python release or a change to Python verification evidence, refresh the checked-in PyPI status from a specific Python
-commit. Use a local checkout while that repository requires organization access:
-
-```sh
-pnpm --filter @render-lab/website sync:python --ref FULL_PYTHON_COMMIT_SHA --repo /path/to/render-tasks-python
-pnpm website:test
-```
-
-The refresh checks all package names against PyPI and writes the snapshot only
-when every lookup succeeds. Normal site builds use that snapshot without network
-access. Review its version changes and verification date before committing.
-
-For features that affect both languages, follow the
-[cross-language synchronization process](https://github.com/render-lab/render-tasks/blob/main/docs/cross-language-sync.md).
-The PR template tracks the sister-repo work, shared fixtures, and verified baselines.

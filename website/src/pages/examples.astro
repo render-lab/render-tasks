@@ -16,10 +16,10 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
 >
   <div class="not-prose">
   <p>
-    These TypeScript examples show the trigger, task calls, and configuration for
-    a complete workflow. Start with the closest example and adapt its inputs and
-    task choices. The <a href="https://github.com/render-lab/render-tasks-python/tree/main/examples">Python
-    repository has separate examples</a> (organization access required).
+    Choose a workflow and open a pack to review its tasks.
+    Expand <strong>Install packs</strong> for a TypeScript install command.
+    The <a href="/quickstart/">issue triage guide</a> shows how to call tasks
+    together. For Python, see <a href="/python/">installation and registration</a>.
   </p>
   <div class="example-directory" data-example-directory>
     {examples.map((example) => <ExampleRow example={example} />)}

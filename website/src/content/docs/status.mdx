@@ -8,8 +8,9 @@ import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
 import FirstTenProgress from '../../components/FirstTenProgress.astro';
 import catalog from '../../generated/catalog.json';
 
-Render Tasks is experimental. The catalog contains {catalog.packages.length} task packs.
-Pin exact versions because task behavior can change between releases.
+Choose from {catalog.packages.length} experimental packs for TypeScript and Python.
+Combine them in a single Render Workflow service. Pin the versions you use
+and check which operations have been tested with your provider.
 
 ## Verification
 
@@ -18,12 +19,14 @@ Pin exact versions because task behavior can change between releases.
   {" "}{row.hosted} passed on Render.</p>
 ))}
 
-A live check calls a real service. Hosted checks run on Render Workflows.
-Simulated responses count toward neither total. [Browse all packs](/tasks/)
-to filter by language and see the date, setup and result for each operation.
-A recorded pass can predate the current release.
+A live check calls a real service. A hosted check runs on Render Workflows.
+These totals exclude simulations. [Browse the catalog](/tasks/) to see each
+operation’s result, test date and connection method. Results can come from
+earlier releases.
 
-### First ten packs
+<span id="first-ten-packs" />
+
+### Hosted coverage by pack
 
 <FirstTenProgress />
 
@@ -34,49 +37,38 @@ A recorded pass can predate the current release.
 - [Scrape](/tasks/scrape/) passed two live TypeScript checks for fetching and
   extracting web content. Neither has a recorded hosted result.
 
-### What remains unverified
+### What to check in your environment
 
-- The Gmail and Notion checks used connected accounts. Direct Gmail OAuth
-  and Notion integration permissions remain unverified.
-- Hosted Slack checks used a connector. Direct bot checks for adding
-  reactions and uploading files were blocked by missing permissions.
-- Exa confirmed the monitor schedule. Scheduled delivery remains untested.
+- **Gmail and Notion.** The hosted checks used connected accounts.
+  Direct Gmail OAuth and direct Notion authentication remain unverified.
+  Check your integration’s page access. The Python and TypeScript Notion packs
+  handle relations and nested page content differently.
+- **Slack.** Hosted checks used a connected account. Direct bot tests
+  couldn’t verify reactions or uploads. Check that your bot has
+  `reactions:write` for adding reactions and `files:write` for uploads.
+- **Exa.** Monitor creation and scheduling passed. Scheduled delivery
+  hasn’t been verified.
 
-The two Notion packs also differ in how they read relations and nested page
-content. A successful operation does not guarantee identical output.
+## Local failure tests
 
-### Local failure tests
+Each language passed 35 local scenarios with simulated services and local
+databases. These results are separate from live coverage.
 
-TypeScript and Python each passed 35 local scenarios with simulated services
-and local databases. These checks are separate from live coverage.
-
-- **Lost responses.** Seven writes made one attempt each after a simulated
-  service accepted the request and dropped the response. Check delivery
-  before manually retrying Gmail sends, replies and forwards, Slack posts
-  and uploads, Notion appends or Render deploys.
-- **[GitHub merges](/tasks/github/#github.mergeWhenGreen).** Empty, incomplete
-  or overlapping checks blocked the merge. The simulated GitHub API rejected
-  a merge after the head commit changed.
+- **Retries.** When the service accepted a write but dropped its response,
+  seven operations made only one attempt. Check delivery before retrying
+  Gmail sends, replies or forwards, Slack posts or uploads, Notion appends
+  and Render deploys.
+- **[GitHub merges](/tasks/github/#github.mergeWhenGreen).** Missing,
+  incomplete or overlapping check results prevented a merge. The simulated
+  API rejected a merge after the commit changed.
 - **[Structured output](/tasks/llm/#llm.extractStrict).** Both packs rejected
   values that violated the requested schema.
-- **[Postgres migrations](/tasks/render-postgres/#postgres.migrate).** Four
-  clients started together. One applied both migrations and three skipped
-  them. A failed batch rolled back in both languages.
+- **[Postgres migrations](/tasks/render-postgres/#postgres.migrate).** When
+  four clients started together, only one applied the migrations. Both
+  languages rolled back a failed batch.
 
 ## Python releases
 
 <PythonReleaseStatus />
 
-Follow the [Python setup guide](/python/) to install a released pack or work from
-the source checkout. The [catalog](/tasks/) links to both implementations and
-labels packages awaiting PyPI publication.
-
-## Current scope
-
-Compose packs within one workflow service. Most packs cover one vendor;
-capability packs such as `tasks-llm` and `tasks-http` cover interchangeable providers
-or protocols. Four supporting packages supply shared mechanisms, media contracts,
-triggers, and test utilities without registering tasks.
-
-HTTP and webhook handlers run in a separate trigger service. Cron jobs can dispatch
-scheduled runs. See [Render Workflows](https://render.com/docs/workflows) for deployment options.
+See the [Python setup guide](/python/) for installation and task registration.

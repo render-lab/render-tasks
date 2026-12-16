@@ -4,25 +4,29 @@ description: Install TypeScript task packs and compose your first workflow.
 tableOfContents: false
 ---
 
-This guide uses TypeScript. For Python, follow the [Python setup guide](/python/).
-Render Tasks is experimental; pin exact versions and expect breaking changes.
-Use Node.js 22.12 or later.
+Build an issue triage workflow with the GitHub and LLM packs. This example
+uses TypeScript and Node.js 22.12 or later. For Python, start with the
+[Python setup guide](/python/).
 
-## Install a pack
+## Install the packs
 
-Install the packs you need plus the SDK they register against:
+From your workflow project, install both packs with the same Render SDK.
+Pin exact versions while the packages are experimental.
 
 ```bash
 pnpm add --save-exact @render-lab/tasks-github@0.9.0 @render-lab/tasks-llm@0.8.3 @renderinc/sdk@1.15.0
 ```
 
-`@renderinc/sdk` is a peer dependency: the packs accept any SDK 1.x and use your app's copy. A second copy of the
-SDK creates a second task registry, and tasks registered in the wrong one never run.
+The packs share your app’s SDK so all tasks register together. If your
+TypeScript project sets `compilerOptions.types`, include `node` and install
+`@types/node` as a development dependency.
 
 ## Compose the tasks
 
-Task packs are called from inside your own task. Each `ctx.run` dispatches a separate
-durable child run carrying that pack's retry policy:
+Each `ctx.run` starts a child run with its own retry policy. This example
+sends issue titles and bodies to your model provider and updates labels
+on GitHub. Start with a test repository and synthetic issues. Model calls
+may incur charges.
 
 ```ts
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
@@ -65,12 +69,10 @@ own `acme.triage`.
 
 ## Set the credentials
 
-Set `LLM_MODEL` to a provider-prefixed model available to your account, and set its
-provider key: `OPENAI_API_KEY` for a direct `openai/` model or `ANTHROPIC_API_KEY`
-for `anthropic/`. Set `GITHUB_TOKEN` for `applyLabels`; public repository reads
-can run without a token. Packs read these variables when a task needs them.
-Each package README lists its full environment contract.
+Set `LLM_MODEL` to a model available to your account. Set `OPENAI_API_KEY`
+for an `openai/` model or `ANTHROPIC_API_KEY` for an `anthropic/` model.
+Use a `GITHUB_TOKEN` that can read issues and apply labels in your test
+repository. Keep credentials out of workflow inputs.
 
-Read a complete [workflow example](/examples/) for the startup script and
-environment setup. For local development and deployment, see the
-[Render Workflows documentation](https://render.com/docs/workflows).
+See the [Render Workflows documentation](https://render.com/docs/workflows)
+for local development and deployment, or [explore other workflows](/examples/).

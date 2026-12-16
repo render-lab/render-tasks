@@ -19,7 +19,6 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const repositoryBase = "https://github.com/render-lab/render-tasks/blob/main";
 const python = pythonPackage(entry.name);
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 ---
@@ -62,7 +61,7 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
       View on npm ↗
     </a>
     <span class="mx-1 text-(--sl-color-gray-4)">·</span>
-    <a href={`${repositoryBase}/${entry.readmePath}`}>Read the package README</a>
+    <a href="/quickstart/">TypeScript setup guide</a>
   </p>
 
   <section class="my-8 border-y border-(--sl-color-hairline-light) py-5" data-python-package>
@@ -76,7 +75,7 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
     ) : (
       <p>Source version {python.sourceVersion} includes {python.taskCount} tasks. This package is not yet on PyPI.</p>
     )}
-    <p class="text-sm">Release status checked {pythonSnapshot.checkedAt}. See the <a href="/python/">Python setup guide</a> for installation, registration, and repository access.</p>
+    <p class="text-sm">Release status checked {pythonSnapshot.checkedAt}. See the <a href="/python/">Python setup guide</a> for installation and task registration.</p>
   </section>
 
   <div class="mb-4 mt-10 flex items-baseline justify-between gap-4">
@@ -115,7 +114,7 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
             </dd>
           </dl>
           <p class="mb-0 mt-4 text-sm">
-            <a href={`${repositoryBase}/${task.sourcePath}`}>View source</a>
+            <a href={`#${task.registeredName}`}>Link to this task</a>
           </p>
         </section>
       ))

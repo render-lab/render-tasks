@@ -5,9 +5,9 @@ description: Install Python releases from PyPI and register them in a Render wor
 
 import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
 
-The Python sister repo implements the same registered task names and JSON field
-names as the TypeScript packs. Python exports use snake_case. Each pack has its own
-`render-lab-*` distribution; check its release status before installing.
+Install Python packs from PyPI. Each distribution uses the
+`render-lab-tasks-*` prefix. Task names match TypeScript, and Python imports
+use snake_case.
 
 <PythonReleaseStatus />
 
@@ -26,7 +26,7 @@ whole workflow and pin each experimental pack separately.
 
 Import wrapped tasks and the pack's `app` from `.tasks`, then combine pack apps
 with `Workflows.from_workflows`. Importing the package root alone registers nothing.
-Save this as `main.py`:
+Save the following example as `main.py`.
 
 ```python
 from render import TaskContext, Workflows
@@ -53,7 +53,7 @@ for a direct `openai/` model or `ANTHROPIC_API_KEY` for `anthropic/`. The
 [LLM package README](https://pypi.org/project/render-lab-tasks-llm/0.1.4/)
 lists the other providers and settings. Credentials are read when the task runs.
 
-Start a local task server with the [Render CLI](https://render.com/docs/cli):
+Start a local task server with the [Render CLI](https://render.com/docs/cli).
 
 ```sh
 render workflows dev -- python main.py
@@ -64,23 +64,8 @@ In another terminal, run `render workflows tasks list --local`. It should list
 [local workflow development](https://render.com/docs/workflows-local-development)
 for triggering a run and inspecting its result.
 
-## Run from source
+## Find another pack
 
-If you have access to the Python repository, install [uv](https://docs.astral.sh/uv/),
-then clone the repo and install the workspace:
-
-```sh
-git clone https://github.com/render-lab/render-tasks-python.git
-cd render-tasks-python
-uv sync --all-packages --locked
-```
-
-Use `uv run` for commands inside that checkout. Its README and examples show how
-to compose several packs. If you do not have repository access, use the published
-PyPI releases listed above.
-
-The task pages on this site show TypeScript types and exports. Follow each pack's
-PyPI link for its Python imports, input types, and documented differences.
-The two implementations have separate
-[verification records](https://github.com/render-lab/render-tasks-python/blob/main/docs/verification-tracker.md);
-a successful install does not establish that a task works against a live vendor.
+Open the [task catalog](/tasks/), choose a pack and follow its PyPI link for
+Python imports, input types and examples. The operation details show
+[verification results](/status/#verification) separately for each language.

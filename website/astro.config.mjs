@@ -38,21 +38,14 @@ export default defineConfig({
         MarkdownContent: "./src/components/ProseContent.astro",
         Sidebar: "./src/components/CollapsibleSidebar.astro",
       },
-      social: [
-        {
-          icon: "github",
-          label: "GitHub",
-          href: "https://github.com/render-lab/render-tasks",
-        },
-      ],
       sidebar: [
         { label: "Quickstart", slug: "quickstart" },
         { label: "Python", slug: "python" },
         { label: "Tasks", link: "/tasks/" },
         { label: "Examples", link: "/examples/" },
         { label: "Principles", link: "/principles/" },
-        { label: "Decisions", link: "/decisions/" },
-        { label: "Contributing", link: "/contributing/" },
+        { label: "Design choices", link: "/decisions/" },
+        { label: "Custom tasks", link: "/contributing/" },
         { label: "Status", link: "/status/" },
       ],
     }),

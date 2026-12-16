@@ -290,6 +290,8 @@ test("example rows stack at 412px without horizontal overflow", async ({
     (packsBox?.y ?? 0) + (packsBox?.height ?? 0),
   );
 
+  await action.locator("summary").click();
+  await expect(action.locator("code")).toBeVisible();
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth,
@@ -318,9 +320,10 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("[data-package-row]").first()).toBeVisible();
     await page.goto("/examples/");
     await expect(page.locator("[data-example-row]").first()).toBeVisible();
-    await expect(
-      page.locator("[data-example-action]").first(),
-    ).toHaveAttribute("href", /github\.com\/render-lab\/render-tasks\/tree\/main/);
+    const action = page.locator("[data-example-action]").first();
+    await action.locator("summary").click();
+    await expect(action.locator("code")).toContainText("pnpm add --save-exact @renderinc/sdk@");
+    await expect(page.locator("[data-example-pack] a").first()).toHaveAttribute("href", /^\/tasks\//);
   });
 });
 
