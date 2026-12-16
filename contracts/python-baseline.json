@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pythonCommit": "043fddbc533b19e9651b129066a95497f4ca6d1b",
+  "pythonCommit": "18bd38409a3908cbeca8c5a2022269a65235aef3",
   "packages": {
     "media-contract": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -88,9 +88,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-github": {
-      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-github",
-      "pythonVersion": "0.1.3"
+      "pythonVersion": "0.1.4"
     },
     "tasks-gitlab": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -98,9 +98,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-gmail": {
-      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-gmail",
-      "pythonVersion": "0.1.2"
+      "pythonVersion": "0.1.3"
     },
     "tasks-http": {
       "typescriptCommit": "b0c640f11d865b2e009826fed512977f7bdaeccb",
@@ -138,14 +138,14 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-llm": {
-      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-llm",
-      "pythonVersion": "0.1.3"
+      "pythonVersion": "0.1.4"
     },
     "tasks-notion": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
       "pythonDistribution": "render-lab-tasks-notion",
-      "pythonVersion": "0.1.2"
+      "pythonVersion": "0.1.3"
     },
     "tasks-pagerduty": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -163,9 +163,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-render": {
-      "typescriptCommit": "b0c640f11d865b2e009826fed512977f7bdaeccb",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-render",
-      "pythonVersion": "0.1.3"
+      "pythonVersion": "0.1.4"
     },
     "tasks-render-kv": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -173,9 +173,9 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-render-postgres": {
-      "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-render-postgres",
-      "pythonVersion": "0.1.2"
+      "pythonVersion": "0.2.0"
     },
     "tasks-replicate": {
       "typescriptCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
@@ -213,12 +213,12 @@
       "pythonVersion": "0.1.2"
     },
     "tasks-slack": {
-      "typescriptCommit": "464c1b246ef7fccb2a35e4dae517f76173f301d3",
+      "typescriptCommit": "ad7fde9074ffe19a2ccca01006a882a2652fe02f",
       "pythonDistribution": "render-lab-tasks-slack",
-      "pythonVersion": "0.1.5",
+      "pythonVersion": "0.1.6",
       "sharedContract": {
         "path": "contracts/slack.json",
-        "sha256": "c21aa67dfbe7dec430413d2a6d25b0d88de81aa868a845ca686eb5bf531ac132"
+        "sha256": "ff50b323dbabd62af83de5f4c388af06b9d38024e9f809e53225f8e6909bceed"
       }
     },
     "tasks-snowflake": {
