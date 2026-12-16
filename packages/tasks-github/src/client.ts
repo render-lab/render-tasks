@@ -506,12 +506,20 @@ export function octokitPort(): GitHubPort {
       const ref = pr.head.sha;
       if (!ref) throw new Error("Missing pull request head SHA");
       const runs: Array<{ status: string; conclusion: string | null }> = [];
+      const seen = new Set<number>();
       let total: number | undefined;
       for (let page = 1; ; page++) {
         const { data } = await get().checks.listForRef({ owner, repo, ref, page, per_page: 100 });
         if (!Number.isSafeInteger(data.total_count)) return { state: "pending", sha: ref };
         total ??= data.total_count;
-        runs.push(...data.check_runs);
+        // Reruns can move page boundaries without changing total_count.
+        for (const run of data.check_runs) {
+          if (!Number.isSafeInteger(run.id) || run.id <= 0 || seen.has(run.id)) {
+            return { state: "pending", sha: ref };
+          }
+          seen.add(run.id);
+          runs.push(run);
+        }
         // Never merge an incomplete or changing set of checks.
         if (total !== data.total_count || runs.length > total) return { state: "pending", sha: ref };
         if (runs.length === total) break;

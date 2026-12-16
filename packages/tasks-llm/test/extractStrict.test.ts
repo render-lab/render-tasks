@@ -45,6 +45,18 @@ describe("extractStrictImpl", () => {
     },
   );
 
+  it.each(['{"n":1e999}', '{"extra":[{"n":-1e999}]}'])(
+    "rejects numeric overflow even in untyped fields (%s)",
+    async (raw) => {
+      const port = deps(async () => ({
+        data: JSON.parse(raw), model: "test", provider: "openai",
+      }));
+      await expect(extractStrictImpl(fakeCtx(), {
+        text: "t", schema: { type: "object", properties: { n: { type: "number" } } },
+      }, port)).rejects.toThrow(/object schema/);
+    },
+  );
+
   it("rejects invalid schemas before calling the provider", async () => {
     const structured = vi.fn();
     await expect(extractStrictImpl(

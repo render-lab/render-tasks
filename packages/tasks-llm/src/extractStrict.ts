@@ -5,6 +5,14 @@ import { finishUsage, resolveLedgerPort } from "./costLedger.js";
 import { LLM_RETRY } from "./retry.js";
 import type { ExtractStrictInput, ExtractStrictResult } from "./types.js";
 
+// A valid JSON exponent can overflow to Infinity in JS and serialize back as null.
+// Check untyped and additional properties as well as schema-defined fields.
+function hasNonfiniteNumber(value: unknown): boolean {
+  if (typeof value === "number") return !Number.isFinite(value);
+  return value !== null && typeof value === "object" &&
+    Object.values(value).some(hasNonfiniteNumber);
+}
+
 /**
  * Raw implementation of llm.extractStrict.
  *
@@ -22,7 +30,7 @@ export async function extractStrictImpl(
     throw new Error("llm.extractStrict requires a synchronous Draft 7 schema");
   }
   // Compile per invocation so unrelated callers can reuse the same schema $id.
-  const validator = new Ajv({ strict: false, validateFormats: false, ownProperties: true });
+  const validator = new Ajv({ strict: false, strictNumbers: true, validateFormats: false, ownProperties: true });
   const validate = validator.compile(input.schema);
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
@@ -50,7 +58,8 @@ export async function extractStrictImpl(
     port: ledgerPort,
   });
 
-  if (!res.data || typeof res.data !== "object" || Array.isArray(res.data) || !validate(res.data)) {
+  if (!res.data || typeof res.data !== "object" || Array.isArray(res.data)
+      || hasNonfiniteNumber(res.data) || !validate(res.data)) {
     throw new Error("llm.extractStrict: tool input does not match the requested object schema");
   }
   return { data: res.data, model: res.model, usage };
