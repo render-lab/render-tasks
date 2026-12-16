@@ -14,6 +14,7 @@
     "test": "vitest run --passWithNoTests --exclude 'test/**'",
     "test:links": "pnpm build && tsx scripts/check-internal-links.ts",
     "test:e2e": "playwright test",
+    "verification:readmes": "tsx scripts/verification-readmes.ts",
     "verification": "pnpm generate && tsx scripts/verification-report.ts",
     "sync:python": "tsx scripts/sync-python-packages.ts"
   },

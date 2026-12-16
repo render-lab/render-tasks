@@ -1,5 +1,7 @@
 ---
 import { summaries } from "../lib/coverage.js";
+import { verificationLevel } from "../lib/verification.js";
+import { notices } from "../lib/notices.js";
 import type { CatalogPackage } from "../lib/types.js";
 
 interface Props {
@@ -9,22 +11,28 @@ interface Props {
 
 const { entry, compact = false } = Astro.props;
 const rows = summaries(entry.tasks);
+const level = verificationLevel(rows);
+const note = notices[entry.slug]?.note;
 ---
 
 <div class:list={["coverage", "not-content", { compact }]} data-verification>
+  <div class="summary">
+    <strong class="result" data-level={level}>{level}</strong>
+    {!compact && <span>Experimental</span>}
+  </div>
   {rows.map((row) => (
-    <div>
+    <div class="counts">
       <strong>{row.label}</strong>
-      <span class="result" data-level={row.status}>{row.status}</span>
       <span>{row.live}/{row.total} live</span>
       {!compact && (
         <span>
-          {row.hosted} on Render
-          {row.lastLive && <> · Last live record <time datetime={row.lastLive}>{row.lastLive}</time></>}
+          {row.hosted}/{row.total} on Render
+          {row.lastLive && <> · Last live check <time datetime={row.lastLive}>{row.lastLive}</time></>}
         </span>
       )}
     </div>
   ))}
+  {!compact && note && <p>{note}</p>}
 </div>
 
 <style>
@@ -36,24 +44,27 @@ const rows = summaries(entry.tasks);
     font-variant-numeric: tabular-nums;
     color: var(--sl-color-gray-2);
   }
-  .compact { font-size: var(--sl-text-xs); }
+  .compact { font-size: var(--sl-text-xs); gap: 0.2rem; }
   .coverage > div {
     margin: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.65rem;
+    gap: 0.2rem 0.75rem;
   }
-  strong { min-width: 5.3em; color: var(--sl-color-text); }
+  .summary span { color: var(--sl-color-gray-3); }
+  .counts strong { min-width: 5.3em; font-weight: 400; }
+  .result { color: var(--sl-color-text); }
   .result::before {
     content: "";
     display: inline-block;
-    width: 0.55em;
-    height: 0.55em;
-    margin-right: 0.4em;
-    vertical-align: 0.08em;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.5em;
+    vertical-align: 0.06em;
     background: var(--sl-color-gray-3);
   }
   .result[data-level="Partially verified"]::before { background: #d98b19; }
-  .result[data-level="Verified"]::before { background: #159968; }
+  .result[data-level="Hosted verified"]::before { background: #159968; }
+  p { margin: 0.25rem 0 0; max-width: 65ch; }
 </style>

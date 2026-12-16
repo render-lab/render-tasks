@@ -1,6 +1,16 @@
 # @render-lab/tasks-exa
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 12/12 operations passed live checks, 12 on Render. Latest 2026-12-14. Results may predate this release.
+> Monitor creation and scheduling passed. Scheduled delivery remains unverified.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/exa/#verification)
+
+**Before running these operations**
+
+- `exa.startAgent`, `exa.createWebset`, `exa.createWebsetMonitor` — Research and scheduled searches can incur recurring charges. Limit results, check the schedule and remove test monitors.
+- `exa.deleteWebset` — Check the Webset ID and export any results you need before deletion.
+<!-- verification:end -->
 
 Durable [Exa](https://exa.ai) tasks for [Render Workflows](https://render.com/docs/workflows).
 

@@ -1,6 +1,14 @@
 # @render-lab/tasks-gcal
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 9 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/gcal/#verification)
+
+**Before running these operations**
+
+- `gcal.createEvent`, `gcal.deleteEvent`, `gcal.quickAdd`, `gcal.respond`, `gcal.updateEvent` — Calendar changes can notify guests. Use a test calendar and check attendees and time zones.
+<!-- verification:end -->
 
 Durable Google Calendar tasks for [Render Workflows](https://render.com/docs/workflows).
 A **brand** package: the task surface follows Google Calendar's own object model.

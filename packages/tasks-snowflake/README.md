@@ -1,6 +1,14 @@
 # @render-lab/tasks-snowflake
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 9 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/snowflake/#verification)
+
+**Before running these operations**
+
+- `snowflake.execute`, `snowflake.executeMany`, `snowflake.insertRows`, `snowflake.query`, `snowflake.submitStatement` — SQL can modify data and consume warehouse credits. Use a restricted role and a test schema with a statement timeout.
+<!-- verification:end -->
 
 Durable [Snowflake SQL API v2](https://docs.snowflake.com/en/developer-guide/sql-api/index)
 tasks for [Render Workflows](https://render.com/docs/workflows).

@@ -1,6 +1,14 @@
 # @render-lab/tasks-langsmith
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/langsmith/#verification)
+
+**Before running these operations**
+
+- `langsmith.upsertExamples`, `langsmith.logExperimentRuns`, `langsmith.startReview` — Datasets and traces can contain private inputs. Remove customer data and verify the destination workspace.
+<!-- verification:end -->
 
 Durable [LangSmith](https://smith.langchain.com) dataset, experiment, comparison, and human-review tasks for [Render Workflows](https://render.com/docs/workflows) — plus a registration-free adapter for signed LangSmith Engine webhooks.
 

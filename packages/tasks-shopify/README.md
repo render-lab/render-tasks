@@ -1,6 +1,15 @@
 # @render-lab/tasks-shopify
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/shopify/#verification)
+
+**Before running these operations**
+
+- `shopify.cancelOrder`, `shopify.fulfillOrder`, `shopify.refundOrder` — These actions can issue refunds or start fulfillment. Use a development store, test orders and a test payment method. Check order history before retrying.
+- `shopify.createProduct`, `shopify.updateProduct`, `shopify.updateInventory` — Product and stock changes can affect the storefront. Test in a development store and check the variant and location.
+<!-- verification:end -->
 
 Durable Shopify tasks for [Render Workflows](https://render.com/docs/workflows).
 

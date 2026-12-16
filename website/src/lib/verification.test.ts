@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverage, taskEvidence, validateVerification, type Verification } from "./verification.js";
+import { coverage, verificationLevel, taskEvidence, validateVerification, type Verification } from "./verification.js";
 
 const check = {
   recordedAt: "2026-09-04",
@@ -27,7 +27,17 @@ describe("verification records", () => {
     const data: Verification = { schemaVersion: 1, checks: [{ ...live, tasks: names }] };
     expect(coverage(data, names).status).toBe("Partially verified");
     data.checks.push({ ...hosted, tasks: names });
-    expect(coverage(data, names).status).toBe("Verified");
+    expect(coverage(data, names).status).toBe("Hosted verified");
+  });
+
+  it("only promotes a combined label when both languages have full hosted coverage", () => {
+    const full = { live: 3, hosted: 3, total: 3 };
+    const local = { ...full, hosted: 0 };
+    const unit = { ...local, live: 0 };
+    expect(verificationLevel([full, full])).toBe("Hosted verified");
+    expect(verificationLevel([full, local])).toBe("Partially verified");
+    expect(verificationLevel([local, unit])).toBe("Partially verified");
+    expect(verificationLevel([unit, unit])).toBe("Unit tested");
   });
 
   it.each([

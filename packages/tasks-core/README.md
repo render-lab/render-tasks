@@ -1,6 +1,10 @@
 # @render-lab/tasks-core
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Supporting package**
+> This library registers no tasks. Pin a version. APIs can change.
+> [How task packs are tested](https://render-tasks-website.onrender.com/status/#verification)
+<!-- verification:end -->
 
 Shared **mechanism** for the Render task packages. This is a plain utility
 library — it defines **no tasks** and never calls `task()`, so it carries no

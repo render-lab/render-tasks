@@ -1,6 +1,14 @@
 # @render-lab/tasks-discord
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 8 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/discord/#verification)
+
+**Before running these operations**
+
+- `discord.createThread`, `discord.createWebhookMessage`, `discord.editMessage`, `discord.postMessage` — Messages can ping real users. Use a private test channel and check mentions before posting.
+<!-- verification:end -->
 
 Durable Discord tasks for [Render Workflows](https://render.com/docs/workflows).
 

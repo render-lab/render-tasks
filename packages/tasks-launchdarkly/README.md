@@ -1,6 +1,14 @@
 # @render-lab/tasks-launchdarkly
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/launchdarkly/#verification)
+
+**Before running these operations**
+
+- `launchdarkly.applyApprovalRequest`, `launchdarkly.scheduleFlagChange`, `launchdarkly.setFlagEnabled`, `launchdarkly.setFlagRollout`, `launchdarkly.addFlagTarget`, `launchdarkly.removeFlagTarget` — Flag changes can affect live users. Check the environment, targeting rules and rollback plan before applying a change.
+<!-- verification:end -->
 
 Durable [LaunchDarkly](https://launchdarkly.com) flag, approval, and scheduled-change tasks for [Render Workflows](https://render.com/docs/workflows).
 

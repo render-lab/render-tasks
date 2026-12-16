@@ -46,6 +46,9 @@ jobs:
       - name: Assert a single @renderinc/sdk copy
         run: node scripts/check-single-sdk.mjs .
 
+      - name: Check verification labels and operation warnings
+        run: pnpm -C website verification:readmes --check
+
       - name: Build
         run: pnpm -r build
 

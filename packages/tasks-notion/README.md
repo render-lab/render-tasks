@@ -1,6 +1,15 @@
 # @render-lab/tasks-notion
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 15/15 operations passed live checks, 15 on Render. Latest 2026-12-14. Results may predate this release.
+> Hosted checks used a connector. Direct Notion authentication remains unverified. Check access to each page.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/notion/#verification)
+
+**Before running these operations**
+
+- `notion.appendBlock`, `notion.archivePage`, `notion.createComment`, `notion.createDatabase`, `notion.updateProperties`, `notion.upsertByProperty`, `notion.upsertPage` — Writes can change shared pages or notify collaborators. Test on a private page and check for an existing write before retrying.
+<!-- verification:end -->
 
 Durable Notion tasks for [Render Workflows](https://render.com/docs/workflows).
 

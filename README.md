@@ -6,6 +6,20 @@ This checkout contains **47 task packs, 520 tasks, and 21 example workflows**. T
 
 > ⚠️ **Experimental.** This repo is a proof of concept, published for testing rather than production. Task names, inputs, outputs, and behavior can change in any release, so pin exact versions.
 
+<!-- verification:start -->
+## TypeScript verification
+
+Hosted verified means every operation passed on Render with a real service. Partially verified means some live checks passed. Unit tested means no live check is recorded. Results may come from earlier versions.
+
+| Coverage | Packs |
+| --- | --- |
+| Hosted verified (10) | [exa](packages/tasks-exa/README.md), [github](packages/tasks-github/README.md), [gmail](packages/tasks-gmail/README.md), [http](packages/tasks-http/README.md), [llm](packages/tasks-llm/README.md), [notion](packages/tasks-notion/README.md), [render-kv](packages/tasks-render-kv/README.md), [render-postgres](packages/tasks-render-postgres/README.md), [render](packages/tasks-render/README.md), [slack](packages/tasks-slack/README.md) |
+| Partially verified (2) | [sanity](packages/tasks-sanity/README.md), [scrape](packages/tasks-scrape/README.md) |
+| Unit tested (35) | [agent](packages/tasks-agent/README.md), [braintrust](packages/tasks-braintrust/README.md), [browserbase](packages/tasks-browserbase/README.md), [cloudflare](packages/tasks-cloudflare/README.md), [cloudinary](packages/tasks-cloudinary/README.md), [contentful](packages/tasks-contentful/README.md), [datadog](packages/tasks-datadog/README.md), [discord](packages/tasks-discord/README.md), [e2b](packages/tasks-e2b/README.md), [elevenlabs](packages/tasks-elevenlabs/README.md), [figma](packages/tasks-figma/README.md), [firecrawl](packages/tasks-firecrawl/README.md), [gcal](packages/tasks-gcal/README.md), [gdrive](packages/tasks-gdrive/README.md), [gitlab](packages/tasks-gitlab/README.md), [hubspot](packages/tasks-hubspot/README.md), [intercom](packages/tasks-intercom/README.md), [jira](packages/tasks-jira/README.md), [langsmith](packages/tasks-langsmith/README.md), [launchdarkly](packages/tasks-launchdarkly/README.md), [linear](packages/tasks-linear/README.md), [pagerduty](packages/tasks-pagerduty/README.md), [pinecone](packages/tasks-pinecone/README.md), [posthog](packages/tasks-posthog/README.md), [replicate](packages/tasks-replicate/README.md), [resend](packages/tasks-resend/README.md), [salesforce](packages/tasks-salesforce/README.md), [sentry](packages/tasks-sentry/README.md), [shopify](packages/tasks-shopify/README.md), [snowflake](packages/tasks-snowflake/README.md), [strapi](packages/tasks-strapi/README.md), [stripe](packages/tasks-stripe/README.md), [twilio](packages/tasks-twilio/README.md), [workos](packages/tasks-workos/README.md), [zendesk](packages/tasks-zendesk/README.md) |
+
+[Compare both languages and review connection limits](https://render-tasks-website.onrender.com/status/#verification)
+<!-- verification:end -->
+
 ## What's in the box
 
 ```

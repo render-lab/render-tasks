@@ -1,6 +1,14 @@
 # @render-lab/tasks-render-kv
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 9/9 operations passed live checks, 9 on Render. Latest 2026-12-14. Results may predate this release.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/render-kv/#verification)
+
+**Before running these operations**
+
+- `kv.delete`, `kv.expire`, `kv.incr`, `kv.listPush`, `kv.set`, `kv.unlock` — Changes can remove data or affect running jobs. Use a test key prefix and check the key and lock owner before retrying.
+<!-- verification:end -->
 
 Durable [Render Key Value](https://render.com/docs/key-value) tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack

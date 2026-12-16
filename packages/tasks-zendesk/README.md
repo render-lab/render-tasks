@@ -1,6 +1,15 @@
 # @render-lab/tasks-zendesk
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 11 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/zendesk/#verification)
+
+**Before running these operations**
+
+- `zendesk.createTicket`, `zendesk.replyToTicket`, `zendesk.startBulkUpdate`, `zendesk.updateTicket` — Ticket updates can notify customers or change many records. Use a sandbox and check recipients and the full list of ticket IDs.
+- `zendesk.incrementalExportTickets` — Ticket exports can contain private customer details. Use a sandbox, limit the export period and restrict access to the results.
+<!-- verification:end -->
 
 Durable [Zendesk](https://developer.zendesk.com/api-reference/) Support tasks for [Render Workflows](https://render.com/docs/workflows).
 

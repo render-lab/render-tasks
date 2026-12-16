@@ -93,3 +93,55 @@ test("each live operation exposes its recorded results in the referenced pack", 
     }
   }
 });
+
+test("hosted highlights and combined coverage filters use both languages", async ({ page }) => {
+  await page.goto("/");
+  const featured = page.locator("[data-hosted-packs] a");
+  await expect(featured).toHaveCount(10);
+  const links = await featured.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  await page.goto("/tasks/");
+  const rows = page.locator("[data-package-row]:visible");
+  const selectLevel = (label: string) => page.locator(`.levels input[value="${label}"] + span`).click();
+  await selectLevel("Hosted verified");
+  await expect(rows).toHaveCount(10);
+  const hosted = await rows.locator("h2 a").evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  expect(hosted.sort()).toEqual(links.sort());
+  await selectLevel("Unit tested");
+  await expect(rows).toHaveCount(35);
+  await selectLevel("Partially verified");
+  await expect(rows).toHaveCount(2);
+  const scrape = rows.filter({ hasText: "tasks-scrape" });
+  await expect(scrape).toContainText("2/7 live");
+  await expect(scrape).toContainText("0/7 live");
+  await page.getByLabel("Live verification").selectOption("Python");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("tasks-sanity");
+  await page.getByLabel("Filter task packs").fill("stripe.refund");
+  await expect(page.locator("[data-no-results]")).toBeVisible();
+  await page.getByLabel("Live verification").selectOption("all");
+  await selectLevel("All");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("tasks-stripe");
+});
+
+test("warnings stay with the affected operations, including hosted writes", async ({ page }) => {
+  for (const [slug, name, warning] of [
+    ["stripe", "stripe.retryCharge", "Stripe test mode"],
+    ["stripe", "stripe.createInvoice", "autoAdvance"],
+    ["twilio", "twilio.sendMessage", "numbers you control"],
+    ["salesforce", "salesforce.submitBulkIngest", "row counts"],
+    ["shopify", "shopify.refundOrder", "development store"],
+    ["github", "github.deleteRepository", "disposable repository"],
+  ]) {
+    await page.goto(`/tasks/${slug}/`);
+    const section = page.getByRole("heading", { name, exact: true }).locator("..");
+    await expect(section.locator("[data-warning]")).toContainText(warning);
+    const precautions = page.locator("[data-precautions]");
+    await precautions.locator("summary").click();
+    await expect(precautions.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${name}`);
+    await expect(precautions).toContainText(warning);
+    await expect(page.locator("[data-verification]")).toContainText("Experimental");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+  await expect(page.locator('[data-warning="github.getIssue"]')).toHaveCount(0);
+});

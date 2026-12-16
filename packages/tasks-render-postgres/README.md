@@ -1,6 +1,14 @@
 # @render-lab/tasks-render-postgres
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 9/9 operations passed live checks, 9 on Render. Latest 2026-12-14. Results may predate this release.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/render-postgres/#verification)
+
+**Before running these operations**
+
+- `postgres.execute`, `postgres.migrate`, `postgres.transaction`, `postgres.deleteVectors`, `postgres.setupVectorStore`, `postgres.upsert`, `postgres.upsertVectors` — SQL and migrations can overwrite data or lock tables. Test against a copy, inspect affected rows and verify backups.
+<!-- verification:end -->
 
 Durable [Render Postgres](https://render.com/docs/postgresql) tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack

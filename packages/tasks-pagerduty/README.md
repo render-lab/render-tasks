@@ -1,6 +1,14 @@
 # @render-lab/tasks-pagerduty
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 9 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/pagerduty/#verification)
+
+**Before running these operations**
+
+- `pagerduty.trigger`, `pagerduty.acknowledge`, `pagerduty.assignIncident`, `pagerduty.resolve`, `pagerduty.snooze` — These actions can page responders or silence alerts. Use a test service and verify the incident and escalation policy.
+<!-- verification:end -->
 
 Durable PagerDuty tasks for [Render Workflows](https://render.com/docs/workflows).
 

@@ -1,6 +1,18 @@
 # @render-lab/tasks-github
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 26/26 operations passed live checks, 26 on Render. Latest 2026-12-14. Results may predate this release.
+> Checks used both direct authentication and a relay. Verify your token’s permissions for the target repository.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/github/#verification)
+
+**Before running these operations**
+
+- `github.deleteRepository`, `github.deleteBranch` — Check the repository owner, name and branch before deletion. Use a disposable repository and keep a backup.
+- `github.commitFile`, `github.commitFiles`, `github.mergeWhenGreen`, `github.dispatchWorkflow`, `github.updateRepository` — These actions can trigger deployments or change repository access. Check the target ref, permissions and required checks first.
+- `github.ensureOrganizationRepository` — Check the organization and set visibility explicitly before creating or reusing a repository. Use a private test repository.
+- `github.commentOnIssue`, `github.createIssue`, `github.openPR`, `github.reviewPR` — Comments and reviews can notify users and disclose private details. Check the repository visibility and mentions before posting.
+<!-- verification:end -->
 
 Durable GitHub tasks for [Render Workflows](https://render.com/docs/workflows).
 
