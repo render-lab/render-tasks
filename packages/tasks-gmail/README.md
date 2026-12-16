@@ -10,6 +10,7 @@
 
 - `gmail.send`, `gmail.reply`, `gmail.forward` — Messages can reach real recipients. Test with your own address, check recipients and attachments, and inspect Sent before retrying an uncertain send.
 - `gmail.trash` — Check the message ID in a test mailbox before moving mail to Trash.
+- `gmail.getFullThread`, `gmail.getMessage`, `gmail.getThread` — Messages can contain personal data. Use a test mailbox and avoid copying sensitive message content into logs.
 <!-- verification:end -->
 
 Durable Gmail tasks for [Render Workflows](https://render.com/docs/workflows).

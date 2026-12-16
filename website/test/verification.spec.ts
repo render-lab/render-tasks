@@ -127,12 +127,13 @@ test("hosted highlights and combined coverage filters use both languages", async
 test("warnings stay with the affected operations, including hosted writes", async ({ page }) => {
   for (const [slug, name, warning] of [
     ["stripe", "stripe.retryCharge", "Stripe test mode"],
+    ["stripe", "stripe.createInvoice", "autoAdvance"],
     ["twilio", "twilio.sendMessage", "numbers you control"],
     ["salesforce", "salesforce.submitBulkIngest", "row counts"],
     ["shopify", "shopify.refundOrder", "development store"],
     ["github", "github.deleteRepository", "disposable repository"],
   ]) {
-    await page.goto(`/tasks/${slug}/#${name}`);
+    await page.goto(`/tasks/${slug}/`);
     const section = page.getByRole("heading", { name, exact: true }).locator("..");
     await expect(section.locator("[data-warning]")).toContainText(warning);
     const precautions = page.locator("[data-precautions]");

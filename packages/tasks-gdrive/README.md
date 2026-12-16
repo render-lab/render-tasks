@@ -8,6 +8,7 @@
 **Before running these operations**
 
 - `gdrive.share`, `gdrive.move`, `gdrive.delete` — Moving, sharing or deleting files can change access for others. Check the file ID, destination and permissions with a test folder.
+- `gdrive.download`, `gdrive.export` — Use test files and restrict access to the destination. Downloaded files can contain private data.
 <!-- verification:end -->
 
 Durable Google Drive tasks for [Render Workflows](https://render.com/docs/workflows).

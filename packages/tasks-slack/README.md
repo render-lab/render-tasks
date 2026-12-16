@@ -9,6 +9,7 @@
 **Before running these operations**
 
 - `slack.postMessage`, `slack.scheduleMessage`, `slack.openThread`, `slack.updateMessage`, `slack.uploadFile` — Messages and files can notify or expose data to channel members. Use a private test channel and check delivery before retrying.
+- `slack.listChannelHistory` — Channel history can contain private conversations. Limit the number of messages and keep their content out of logs.
 <!-- verification:end -->
 
 Durable Slack tasks for [Render Workflows](https://render.com/docs/workflows).

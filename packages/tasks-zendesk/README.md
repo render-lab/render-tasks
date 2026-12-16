@@ -8,6 +8,7 @@
 **Before running these operations**
 
 - `zendesk.createTicket`, `zendesk.replyToTicket`, `zendesk.startBulkUpdate`, `zendesk.updateTicket` — Ticket updates can notify customers or change many records. Use a sandbox and check recipients and the full list of ticket IDs.
+- `zendesk.incrementalExportTickets` — Ticket exports can contain private customer details. Use a sandbox, limit the export period and restrict access to the results.
 <!-- verification:end -->
 
 Durable [Zendesk](https://developer.zendesk.com/api-reference/) Support tasks for [Render Workflows](https://render.com/docs/workflows).

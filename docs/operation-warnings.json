@@ -34,6 +34,12 @@
           "browserbase.getSessionReplay"
         ],
         "text": "Browser actions can submit forms and expose session data. Use a test account and keep credentials out of recordings."
+      },
+      {
+        "tasks": [
+          "browserbase.deleteContext"
+        ],
+        "text": "Deleting a context can discard saved browser state. Check the context ID and use a disposable context."
       }
     ]
   },
@@ -206,6 +212,13 @@
           "gdrive.delete"
         ],
         "text": "Moving, sharing or deleting files can change access for others. Check the file ID, destination and permissions with a test folder."
+      },
+      {
+        "tasks": [
+          "gdrive.download",
+          "gdrive.export"
+        ],
+        "text": "Use test files and restrict access to the destination. Downloaded files can contain private data."
       }
     ]
   },
@@ -227,6 +240,21 @@
           "github.updateRepository"
         ],
         "text": "These actions can trigger deployments or change repository access. Check the target ref, permissions and required checks first."
+      },
+      {
+        "tasks": [
+          "github.ensureOrganizationRepository"
+        ],
+        "text": "Check the organization and set visibility explicitly before creating or reusing a repository. Use a private test repository."
+      },
+      {
+        "tasks": [
+          "github.commentOnIssue",
+          "github.createIssue",
+          "github.openPR",
+          "github.reviewPR"
+        ],
+        "text": "Comments and reviews can notify users and disclose private details. Check the repository visibility and mentions before posting."
       }
     ],
     "note": "Checks used both direct authentication and a relay. Verify your token’s permissions for the target repository."
@@ -239,6 +267,14 @@
           "gitlab.triggerPipeline"
         ],
         "text": "A merge or pipeline can deploy code. Check the project and target ref in a test environment."
+      },
+      {
+        "tasks": [
+          "gitlab.comment",
+          "gitlab.createIssue",
+          "gitlab.createMergeRequest"
+        ],
+        "text": "Check project visibility and mentions before posting. Use a test project to avoid notifying real collaborators."
       }
     ]
   },
@@ -257,6 +293,14 @@
           "gmail.trash"
         ],
         "text": "Check the message ID in a test mailbox before moving mail to Trash."
+      },
+      {
+        "tasks": [
+          "gmail.getFullThread",
+          "gmail.getMessage",
+          "gmail.getThread"
+        ],
+        "text": "Messages can contain personal data. Use a test mailbox and avoid copying sensitive message content into logs."
       }
     ],
     "note": "Hosted checks used a connector. Direct Gmail OAuth remains unverified."
@@ -543,6 +587,13 @@
           "salesforce.upsertRecord"
         ],
         "text": "Bulk ingestion can change or delete customer records. Use a sandbox, export the affected records and verify matching IDs and row counts."
+      },
+      {
+        "tasks": [
+          "salesforce.submitBulkQuery",
+          "salesforce.getBulkResults"
+        ],
+        "text": "Bulk results may include archived or deleted customer data. Query only the fields you need, use sandbox records and restrict access to exported files."
       }
     ]
   },
@@ -616,6 +667,12 @@
           "slack.uploadFile"
         ],
         "text": "Messages and files can notify or expose data to channel members. Use a private test channel and check delivery before retrying."
+      },
+      {
+        "tasks": [
+          "slack.listChannelHistory"
+        ],
+        "text": "Channel history can contain private conversations. Limit the number of messages and keep their content out of logs."
       }
     ],
     "note": "Hosted checks used a connector. Direct bot reactions and uploads remain unverified."
@@ -665,6 +722,18 @@
           "stripe.cancelSubscription"
         ],
         "text": "Refunds move money and cancellation can end customer access. Check the account, amount and target ID in Stripe test mode first."
+      },
+      {
+        "tasks": [
+          "stripe.createInvoice"
+        ],
+        "text": "With autoAdvance enabled, Stripe can finalize an invoice and attempt collection. Use a test customer in Stripe test mode and set autoAdvance to false."
+      },
+      {
+        "tasks": [
+          "stripe.createCustomer"
+        ],
+        "text": "Use Stripe test mode and synthetic contact details. Check for an existing customer before retrying."
       }
     ]
   },
@@ -703,6 +772,12 @@
           "zendesk.updateTicket"
         ],
         "text": "Ticket updates can notify customers or change many records. Use a sandbox and check recipients and the full list of ticket IDs."
+      },
+      {
+        "tasks": [
+          "zendesk.incrementalExportTickets"
+        ],
+        "text": "Ticket exports can contain private customer details. Use a sandbox, limit the export period and restrict access to the results."
       }
     ]
   }

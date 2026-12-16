@@ -31,9 +31,7 @@ for (const { slug, readmePath, tasks } of packages) {
     `> ${summary}`,
     ...(notice.note ? [`> ${notice.note}`] : []),
     `> Pin an exact version. [See results](${site}/tasks/${slug}/#verification)`,
-    "",
-    "**Before running these operations**",
-    "",
+    ...(notice.warnings.length ? ["", "**Before running these operations**", ""] : []),
     ...notice.warnings.map(({ tasks, text }) => {
       for (const name of tasks) {
         if (!names.includes(name)) throw new Error(`Unknown warning target ${name} in ${slug}`);

@@ -8,6 +8,7 @@
 **Before running these operations**
 
 - `browserbase.createSession`, `browserbase.runActions`, `browserbase.uploadFiles`, `browserbase.getSessionReplay` — Browser actions can submit forms and expose session data. Use a test account and keep credentials out of recordings.
+- `browserbase.deleteContext` — Deleting a context can discard saved browser state. Check the context ID and use a disposable context.
 <!-- verification:end -->
 
 Durable [Browserbase](https://browserbase.com) tasks for [Render Workflows](https://render.com/docs/workflows).

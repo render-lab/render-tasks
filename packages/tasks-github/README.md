@@ -10,6 +10,8 @@
 
 - `github.deleteRepository`, `github.deleteBranch` — Check the repository owner, name and branch before deletion. Use a disposable repository and keep a backup.
 - `github.commitFile`, `github.commitFiles`, `github.mergeWhenGreen`, `github.dispatchWorkflow`, `github.updateRepository` — These actions can trigger deployments or change repository access. Check the target ref, permissions and required checks first.
+- `github.ensureOrganizationRepository` — Check the organization and set visibility explicitly before creating or reusing a repository. Use a private test repository.
+- `github.commentOnIssue`, `github.createIssue`, `github.openPR`, `github.reviewPR` — Comments and reviews can notify users and disclose private details. Check the repository visibility and mentions before posting.
 <!-- verification:end -->
 
 Durable GitHub tasks for [Render Workflows](https://render.com/docs/workflows).
