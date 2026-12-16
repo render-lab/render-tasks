@@ -38,9 +38,12 @@ A recorded pass can predate the current release.
 
 - The Gmail and Notion checks used connected accounts. Direct Gmail OAuth
   and Notion integration permissions remain unverified.
-- Direct Slack bot checks passed for messaging and reading threads. The bot
-  lacked the permissions to add reactions and upload files.
+- Hosted Slack checks used a connector. Direct bot checks for adding
+  reactions and uploading files were blocked by missing permissions.
 - Exa confirmed the monitor schedule. Scheduled delivery remains untested.
+
+The two Notion packs also differ in how they read relations and nested page
+content. A successful operation does not guarantee identical output.
 
 ### Local failure tests
 
@@ -52,7 +55,8 @@ and local databases. These checks are separate from live coverage.
   before manually retrying Gmail sends, replies and forwards, Slack posts
   and uploads, Notion appends or Render deploys.
 - **[GitHub merges](/tasks/github/#github.mergeWhenGreen).** Empty, incomplete
-  or overlapping checks blocked the merge. A changed head failed the merge.
+  or overlapping checks blocked the merge. The simulated GitHub API rejected
+  a merge after the head commit changed.
 - **[Structured output](/tasks/llm/#llm.extractStrict).** Both packs rejected
   values that violated the requested schema.
 - **[Postgres migrations](/tasks/render-postgres/#postgres.migrate).** Four
