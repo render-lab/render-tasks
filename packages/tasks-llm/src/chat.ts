@@ -44,10 +44,8 @@ export interface ChatResult {
 /**
  * A request for schema-constrained output.
  *
- * Unlike a chat request, the schema is enforced by the provider's tool-use
- * machinery rather than described in the prompt, so the model cannot return a
- * shape that does not fit. That matters wherever a downstream decision branches
- * on the result.
+ * The schema goes to the provider as a tool definition. The extractStrict
+ * task independently validates the returned arguments.
  */
 export interface StructuredRequest {
   model: string;

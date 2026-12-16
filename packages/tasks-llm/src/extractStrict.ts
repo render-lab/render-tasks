@@ -1,3 +1,4 @@
+import { Ajv } from "ajv";
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { DEFAULT_MODEL, defaultDeps, structured, type LlmDeps } from "./chat.js";
 import { finishUsage, resolveLedgerPort } from "./costLedger.js";
@@ -7,18 +8,22 @@ import type { ExtractStrictInput, ExtractStrictResult } from "./types.js";
 /**
  * Raw implementation of llm.extractStrict.
  *
- * The schema goes to the provider as a forced tool's input schema, so the model
- * cannot return a shape that does not fit. Use this over llm.extract wherever a
- * workflow branches on the result: a malformed or invented field there changes a
- * decision rather than just degrading a summary.
- *
- * Validate the values themselves anyway. A schema constrains shape, not truth.
+ * Ask the provider for a tool call, then validate the tool arguments locally.
+ * Record billed usage even if the returned object violates the caller's schema.
  */
 export async function extractStrictImpl(
   ctx: TaskContext,
   input: ExtractStrictInput,
   deps: LlmDeps = defaultDeps,
 ): Promise<ExtractStrictResult> {
+  const dialect = input.schema.$schema;
+  if (input.schema.$async || (dialect !== undefined && dialect !== "http://json-schema.org/draft-07/schema"
+      && dialect !== "http://json-schema.org/draft-07/schema#")) {
+    throw new Error("llm.extractStrict requires a synchronous Draft 7 schema");
+  }
+  // Compile per invocation so unrelated callers can reuse the same schema $id.
+  const validator = new Ajv({ strict: false, validateFormats: false, ownProperties: true });
+  const validate = validator.compile(input.schema);
   const model = input.model ?? process.env.LLM_MODEL ?? DEFAULT_MODEL;
   const ledgerPort = resolveLedgerPort(input.ledger, deps.costLedger);
   const emit = deps.structured ?? structured;
@@ -45,6 +50,9 @@ export async function extractStrictImpl(
     port: ledgerPort,
   });
 
+  if (!res.data || typeof res.data !== "object" || Array.isArray(res.data) || !validate(res.data)) {
+    throw new Error("llm.extractStrict: tool input does not match the requested object schema");
+  }
   return { data: res.data, model: res.model, usage };
 }
 

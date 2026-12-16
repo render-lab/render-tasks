@@ -313,7 +313,7 @@ export interface ExtractStrictInput {
 }
 
 export interface ExtractStrictResult<T = Record<string, unknown>> {
-  /** The tool input the model produced. Conforms to `schema` by construction. */
+  /** The tool input the model produced. Validated locally against `schema`. */
   data: T;
   model: string;
   usage?: LlmUsage;
