@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import typescript from "../../verification.json" with { type: "json" };
+import python from "../src/data/python-packages.json" with { type: "json" };
+import catalog from "../src/generated/catalog.json" with { type: "json" };
+import { taskEvidence, type Verification } from "../src/lib/verification.js";
 
 test("live coverage filters intersect with search and clear independently", async ({ page }) => {
   await page.goto("/tasks/");
@@ -28,103 +32,6 @@ test("task details distinguish the hosted approval simulation from live delivery
   await expect(page.locator("#verification")).toBeVisible();
 });
 
-test("the issue triage report links to all ten operations and shows hosted results", async ({ page }) => {
-  await page.goto("/status/#issue-triage-checks");
-  const report = page.getByRole("table").filter({ hasText: "github.listNewIssues" });
-  await expect(report.getByRole("link")).toHaveCount(10);
-  await expect(report.getByRole("row").filter({ hasText: "Render" })).toHaveCount(4);
-  await expect(page.getByText(/Bot authentication/)).toBeVisible();
-  for (const [pack, name] of [
-    ["github", "applyLabels"],
-    ["slack", "awaitReaction"],
-    ["llm", "extractStrict"],
-  ]) {
-    await page.goto(`/tasks/${pack}/#${pack}.${name}`);
-    const section = page.locator("section").filter({
-      has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
-    }).last();
-    await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
-  }
-});
-
-test("infrastructure results link to the exact operation and runner in both languages", async ({ page }) => {
-  await page.goto("/status/#infrastructure-checks");
-  const report = page.getByRole("table").filter({ hasText: "http.download" });
-  const links = report.getByRole("link");
-  await expect(links).toHaveCount(19);
-  await expect(report.getByRole("row").filter({ hasText: "Render" }).getByRole("link")).toHaveCount(19);
-  if ((page.viewportSize()?.width ?? Infinity) <= 640) {
-    const row = report.getByRole("row").filter({ hasText: "http.download" });
-    const result = row.getByRole("cell").last();
-    expect(await result.evaluate((el) => el.clientWidth)).toBeGreaterThan(
-      await row.evaluate((el) => el.clientWidth * 0.9),
-    );
-  }
-  const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(19);
-  for (const path of new Set(hrefs.map((href) => href.split("#")[0]!))) {
-    await page.goto(path);
-    for (const link of hrefs.filter((href) => href.startsWith(path + "#"))) {
-      const name = link.split("#")[1]!;
-      const section = page.locator("section").filter({
-        has: page.getByRole("heading", { name, exact: true }),
-      }).last();
-      await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
-    }
-  }
-});
-
-test("research and inbox checks show the runner for each language", async ({ page }) => {
-  await page.goto("/status/#research-and-inbox-checks");
-  const report = page.getByRole("table").filter({ hasText: "gmail.draftReply" });
-  await expect(report.getByRole("link")).toHaveCount(12);
-  await expect(report.getByRole("cell", { name: "Render", exact: true })).toHaveCount(4);
-  await expect(page.getByText(/Direct Gmail OAuth/)).toBeVisible();
-  for (const [pack, names] of [
-    ["llm", ["complete"]],
-    ["exa", ["search", "getContents", "answer"]],
-    ["notion", ["upsertByProperty", "upsertPage", "getPage", "listBlocks"]],
-    ["gmail", ["search", "getFullThread", "labelThread", "draftReply"]],
-  ] as const) {
-    await page.goto(`/tasks/${pack}/`);
-    for (const name of names) {
-      const section = page.locator("section").filter({
-        has: page.getByRole("heading", { name: `${pack}.${name}`, exact: true }),
-      }).last();
-      const summaries = section.locator("[data-task-verification] summary");
-      await expect(summaries).toHaveText(Array(2).fill("Verified on Render · 2026-12-14"));
-    }
-  }
-});
-
-test("production usage links show both hosted results and distinguish connections", async ({ page }) => {
-  await page.goto("/status/#production-usage-checks");
-  const report = page.getByRole("table").filter({ hasText: "postgres.searchVectors" });
-  const links = report.getByRole("link");
-  await expect(links).toHaveCount(33);
-  for (const [operation, transport] of [
-    ["notion.appendBlock", "Connector"],
-    ["notion.pageToMarkdown", "Connector"],
-    ["gmail.listLabels", "Connector"],
-    ["sanity.query", "Relay"],
-    ["postgres.execute", "Direct SQL"],
-    ["llm.embed", "Direct API"],
-  ] as const) {
-    await expect(report.getByRole("row").filter({ hasText: operation })).toContainText(transport);
-  }
-  const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")!));
-  expect(new Set(hrefs).size).toBe(33);
-  for (const path of new Set(hrefs.map((href) => href.split("#")[0]!))) {
-    await page.goto(path);
-    for (const href of hrefs.filter((item) => item.startsWith(path + "#"))) {
-      const section = page.locator("section").filter({
-        has: page.getByRole("heading", { name: href.split("#")[1]!, exact: true }),
-      }).last();
-      await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
-    }
-  }
-});
-
 test("first ten packs show full hosted coverage without empty gap controls", async ({ page }) => {
   await page.goto("/status/#first-ten-packs");
   await expect(page.getByText("132 of 132 operations")).toBeVisible();
@@ -152,27 +59,37 @@ test("first ten packs show full hosted coverage without empty gap controls", asy
   );
 });
 
-for (const [wave, operation, expected] of [
-  [6, "http.webhookVerify", 15],
-  [7, "github.listOrganizationRepositories", 20],
-  [8, "gmail.awaitReply", 17],
-  [9, "exa.startAgent", 9],
-] as const) {
-  test(`Wave ${wave} links to both hosted results for every newly verified operation`, async ({ page }) => {
-    await page.goto(`/status/#wave-${wave}-checks`);
-    const report = page.getByRole("table").filter({ hasText: operation });
-    const hrefs = await report.getByRole("link").evaluateAll((items) =>
-      items.map((item) => item.getAttribute("href")!),
-    );
-    expect(new Set(hrefs).size).toBe(expected);
-    for (const path of new Set(hrefs.map((href) => href.split("#")[0]!))) {
-      await page.goto(path);
-      for (const href of hrefs.filter((item) => item.startsWith(path + "#"))) {
-        const section = page.locator("section").filter({
-          has: page.getByRole("heading", { name: href.split("#")[1]!, exact: true }),
-        }).last();
-        await expect(section.getByText("Verified on Render · 2026-12-14")).toHaveCount(2);
+test("status shows results by pack and separates local checks from hosted checks", async ({ page }) => {
+  await page.goto("/status/");
+  await expect(page.getByRole("heading", { name: /wave \d+/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Local failure tests" })).toBeVisible();
+  await expect(page.getByText(/Direct Gmail OAuth/)).toBeVisible();
+  const versions = page.locator("[data-python-release-status] details");
+  await expect(versions).not.toHaveAttribute("open", "");
+  await versions.locator("summary").click();
+  await expect(versions.getByRole("link").first()).toBeVisible();
+});
+
+test("each live operation exposes its recorded results in the referenced pack", async ({ page }) => {
+  await page.goto("/status/");
+  const table = page.getByRole("table", { name: "Hosted verification by pack" });
+  const links = await table.getByRole("link").evaluateAll((anchors) =>
+    anchors.map((anchor) => anchor.getAttribute("href")!),
+  );
+  for (const path of [...links, "/tasks/sanity/", "/tasks/scrape/"]) {
+    await page.goto(path);
+    for (const operation of catalog.packages.find((p) => path === `/tasks/${p.slug}/`)!.tasks) {
+      const name = operation.registeredName;
+      const section = page.locator("section").filter({
+        has: page.getByRole("heading", { name, exact: true }),
+      }).last();
+      const results = section.locator("[data-task-verification] > div");
+      for (const [index, records] of [typescript, python.verification].entries()) {
+        const { hosted, live } = taskEvidence(records as Verification, name);
+        const expected = hosted ? `Verified on Render · ${hosted.recordedAt}`
+          : live ? `Live verified · ${live.recordedAt}` : "Unit tested";
+        await expect(results.nth(index)).toContainText(expected);
       }
     }
-  });
-}
+  }
+});

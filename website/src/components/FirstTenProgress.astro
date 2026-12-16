@@ -51,7 +51,7 @@ const complete = rows.filter((row) => row.remaining.length === 0).length;
       <th scope="col">Pack</th>
       {languages.map(({ label }) => <th scope="col">{label}</th>)}
       <th scope="col">Connection</th>
-      <th scope="col">Remaining</th>
+      <th scope="col">Result</th>
     </tr>
   </thead>
   <tbody>
@@ -87,9 +87,9 @@ const complete = rows.filter((row) => row.remaining.length === 0).length;
   </tbody>
 </table>
 <p>
-  Direct checks use the service itself. A relay forwards API calls with
-  credentials kept outside the workflow. A connector uses an existing account
-  connection, so the pack’s own authentication still needs testing.
+  Open a pack to see its tested operations. Direct checks call the service
+  from the workflow. A relay keeps credentials outside the workflow.
+  A connector uses an existing account connection.
 </p>
 
 <style>
