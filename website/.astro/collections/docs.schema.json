@@ -454,6 +454,7 @@
                   },
                   {
                     "type": "string",
+                    "format": "starts_with",
                     "pattern": "^<svg.*"
                   }
                 ]
@@ -464,16 +465,10 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "boolean"
-                    }
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
                   ]
                 }
               }

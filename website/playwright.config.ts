@@ -7,8 +7,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
+    // Let Playwright manage the preview process even when Astro detects an agent.
     command:
-      "pnpm build && pnpm exec astro preview --host 127.0.0.1 --port 4322",
+      "pnpm build && pnpm exec astro preview --ignore-lock --host 127.0.0.1 --port 4322",
     port: 4322,
     reuseExistingServer: true,
   },
