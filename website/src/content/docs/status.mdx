@@ -14,6 +14,13 @@ and check which operations have been tested with your provider.
 
 ## Verification
 
+- **Hosted verified** means every operation passed a live check on Render in both languages.
+- **Partially verified** means at least one operation passed a live check, but hosted coverage is incomplete.
+- **Unit tested** means there are no recorded live checks in either language.
+
+The catalog combines both languages. Each package README reports its own language.
+All packs are experimental, including those with full hosted coverage.
+
 {summaries(catalog.packages.flatMap((pack) => pack.tasks)).map((row) => (
   <p><strong>{row.label}</strong> · {row.live} of {row.total} operations passed a live check.
   {" "}{row.hosted} passed on Render.</p>

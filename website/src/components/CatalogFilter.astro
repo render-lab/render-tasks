@@ -1,41 +1,85 @@
 ---
-interface Props {
-  total: number;
-}
+import catalog from "../generated/catalog.json";
+import { packLevel } from "../lib/coverage.js";
+import { levels } from "../lib/verification.js";
 
-const { total } = Astro.props;
+const results = catalog.packages.map((pack) => packLevel(pack.tasks));
+const total = results.length;
 ---
 
-<div class="mb-8 border-t border-(--sl-color-hairline-light) pt-5">
-  <label class="mb-2 block text-sm font-semibold" for="catalog-filter">
-    Filter task packs
-  </label>
-  <input
-    class="w-full border border-(--sl-color-hairline-light) bg-(--sl-color-bg) px-3 py-2.5 text-(--sl-color-text) placeholder:text-(--sl-color-gray-3)"
-    id="catalog-filter"
-    type="search"
-    placeholder="Try Slack, research, or github.openPR"
-    autocomplete="off"
-    aria-describedby="catalog-status"
-  />
-  <label class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-    Live verification
-    <select id="catalog-verification" class="border border-(--sl-color-hairline-light) bg-(--sl-color-bg) px-2 py-1 text-(--sl-color-text)">
-      <option value="all">All packs</option>
-      <option value="TypeScript">Live checks in TypeScript</option>
-      <option value="Python">Live checks in Python</option>
-      <option value="both">Live checks in both languages</option>
-      <option value="none">No live checks recorded</option>
-    </select>
-  </label>
-  <p
-    class="mt-2 text-sm tabular-nums text-(--sl-color-gray-3)"
-    id="catalog-status"
-    aria-live="polite"
-  >
-    {total} {total === 1 ? "pack" : "packs"}
+<div class="not-content mb-4 mt-5">
+  <fieldset class="levels">
+    <legend class="sr-only">Pack verification</legend>
+    {["All", ...levels].map((level) => (
+      <label>
+        <input type="radio" name="coverage" value={level} checked={level === "All"} />
+        <span>{level} <span class="count">{level === "All" ? total : results.filter((r) => r === level).length}</span></span>
+      </label>
+    ))}
+  </fieldset>
+  <div class="filters">
+    <label for="catalog-filter">Filter task packs
+      <input id="catalog-filter" type="search" placeholder="Try Slack, research, or github.openPR"
+        autocomplete="off" aria-describedby="catalog-status" />
+    </label>
+    <label for="catalog-verification">Live verification
+      <select id="catalog-verification">
+        <option value="all">Any language</option>
+        <option value="TypeScript">Live checks in TypeScript</option>
+        <option value="Python">Live checks in Python</option>
+        <option value="both">Live checks in both languages</option>
+        <option value="none">No live checks recorded</option>
+      </select>
+    </label>
+  </div>
+  <p class="mt-2 text-sm tabular-nums text-(--sl-color-gray-3)" id="catalog-status" aria-live="polite">
+    {total} packs
   </p>
 </div>
+
+<style>
+  .levels, .filters {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--sl-text-sm);
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .levels { gap: 0.4rem; margin-block: 1rem; }
+  .levels label, .filters label { margin: 0; }
+  .levels input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .levels label > span {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--sl-color-hairline);
+    cursor: pointer;
+  }
+  .levels input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 3px; }
+  .levels input:checked + span { background: var(--sl-color-text); color: var(--sl-color-bg); }
+  .levels label:hover > span { border-color: var(--sl-color-text); }
+  .count { margin-left: 0.3rem; font-family: var(--font-mono); font-size: 0.9em; }
+  .filters { gap: 0.75rem; }
+  .filters label { flex: 1 1 14rem; min-width: 0; }
+  .filters label:first-child { flex-grow: 2; }
+  .filters input, .filters select {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    height: 2.7rem;
+    font: inherit;
+    border: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-text);
+    background-color: var(--sl-color-bg);
+    padding-inline: 0.7rem;
+  }
+  .filters input::placeholder { color: var(--sl-color-gray-3); }
+  @media (max-width: 34rem) {
+    .levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--sl-text-xs); }
+    .levels label > span { display: flex; justify-content: space-between; padding-inline: 0.45rem; height: 100%; }
+  }
+</style>
 
 <script>
   const verification = document.querySelector<HTMLSelectElement>("#catalog-verification");
@@ -49,9 +93,12 @@ const { total } = Astro.props;
     document.querySelectorAll<HTMLElement>("[data-catalog-group]"),
   );
 
+  const levelInputs = document.querySelectorAll<HTMLInputElement>('input[name="coverage"]');
+  for (const choice of levelInputs) choice.addEventListener("change", filterCatalog);
   function filterCatalog(): void {
     const query = input?.value.trim().toLowerCase() ?? "";
     const filter = verification?.value ?? "all";
+    const level = document.querySelector<HTMLInputElement>('input[name="coverage"]:checked')?.value ?? "All";
     let visible = 0;
 
     for (const card of cards) {
@@ -59,7 +106,8 @@ const { total } = Astro.props;
       const included = filter === "all" || languages.includes(filter)
         || (filter === "both" && languages.length === 2)
         || (filter === "none" && languages.length === 0);
-      const matches = included && (card.dataset.search?.includes(query) ?? false);
+      const matches = included && (level === "All" || card.dataset.level === level)
+        && (card.dataset.search?.includes(query) ?? false);
       card.hidden = !matches;
       if (matches) visible += 1;
     }
@@ -69,6 +117,8 @@ const { total } = Astro.props;
         "[data-package-row]:not([hidden])",
       );
       group.hidden = !hasVisibleRow;
+      const link = document.querySelector<HTMLAnchorElement>(`.category-nav a[href="#${group.id}"]`);
+      if (link) link.hidden = group.hidden;
     }
 
     if (status) {

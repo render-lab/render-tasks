@@ -4,25 +4,21 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { Code } from "astro:components";
 import ExampleRow from "../components/ExampleRow.astro";
 import Hero from "../components/Hero.astro";
-import PackageRow from "../components/PackageRow.astro";
+import { packLevel } from "../lib/coverage.js";
 import catalog from "../generated/catalog.json";
 import { loadExamples } from "../lib/examples.js";
 import type { Catalog } from "../lib/types.js";
 
 const typedCatalog = catalog as Catalog;
 const examples = await loadExamples(resolve(process.cwd(), ".."));
-const featuredSlugs = new Set(["github", "llm", "slack", "exa"]);
 const featuredPackages = typedCatalog.packages.filter((entry) =>
-  featuredSlugs.has(entry.slug),
+  packLevel(entry.tasks) === "Hosted verified",
 );
-const featuredExampleSlugs = new Set([
-  "issue-triage",
-  "deep-research",
-  "browser-code-agent",
-]);
+const featuredNames = new Set(featuredPackages.map((entry) => entry.name));
 const featuredExamples = examples.filter((entry) =>
-  featuredExampleSlugs.has(entry.slug),
-);
+  entry.packages.length && entry.packages.every((name) => featuredNames.has(name)),
+).slice(0, 3);
+const operationCount = featuredPackages.reduce((total, pack) => total + pack.tasks.length, 0);
 const compositionCode = `const issues = await ctx.run(listNewIssues, { repo });
 
 const triaged = await Promise.all(
@@ -79,12 +75,21 @@ await Promise.all(
 
   <section aria-labelledby="packs-title">
     <div class="section-heading">
-      <p class="section-label">Task packs</p>
-      <h2 id="packs-title">Start with one integration.</h2>
+      <p class="section-label">Hosted verified</p>
+      <h2 id="packs-title">{featuredPackages.length} packs tested on Render</h2>
+      <p>All {operationCount} operations passed live checks in TypeScript and Python.{" "}
+        <a href="/status/#verification">See test conditions and limits</a>.</p>
     </div>
-    <div class="package-directory">
-      {featuredPackages.map((entry) => <PackageRow entry={entry} />)}
-    </div>
+    <ul class="package-directory" data-hosted-packs>
+      {featuredPackages.map((entry) => (
+        <li>
+          <a href={`/tasks/${entry.slug}/`}>
+            <span>{entry.name}</span>
+            <span class="task-count">{entry.tasks.length} tasks</span>
+          </a>
+        </li>
+      ))}
+    </ul>
     <p class="section-link"><a href="/tasks/">Browse every task pack</a></p>
   </section>
 
@@ -209,8 +214,34 @@ await Promise.all(
   }
 
   .package-directory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    column-gap: 2rem;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    list-style: none;
+  }
+
+  .package-directory li { margin: 0; min-width: 0; }
+
+  .package-directory a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
     border-bottom: 1px solid var(--sl-color-hairline-light);
-    margin-top: 2rem;
+    padding-block: 0.8rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    font-size: var(--sl-text-sm);
+  }
+
+  .package-directory a:hover span:first-child { text-decoration: underline; }
+  .task-count {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    font-family: var(--font-mono);
+    white-space: nowrap;
   }
 
   .example-directory {

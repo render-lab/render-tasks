@@ -1,5 +1,6 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { notices, warningFor } from "../../lib/notices.js";
 import PackVerification from "../../components/PackVerification.astro";
 import TaskVerification from "../../components/TaskVerification.astro";
 import PythonPackageLinks from "../../components/PythonPackageLinks.astro";
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
+const warnings = notices[entry.slug]?.warnings ?? [];
 const python = pythonPackage(entry.name);
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 ---
@@ -38,7 +40,20 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
   <section class="my-6" aria-labelledby="verification">
     <h2 class="text-xl" id="verification">Verification</h2>
     <PackVerification entry={entry} />
-    <p class="mt-3 text-sm">Live counts cover tasks checked against real services across releases.{' '}<a href="/status/#verification">How we verify tasks</a></p>
+    {warnings.length > 0 && (
+      <details class="mt-3 text-sm" data-precautions>
+        <summary class="cursor-pointer">Precautions for sensitive operations</summary>
+        {warnings.map(({ tasks, text }) => (
+          <div class="operation-warning">
+            <div class="flex flex-wrap gap-x-3 gap-y-1">
+              {tasks.map((name) => <a class="wrap-anywhere" href={`#${name}`}>{name}</a>)}
+            </div>
+            <p>{text}</p>
+          </div>
+        ))}
+      </details>
+    )}
+    <p class="mt-3 text-sm">Live results may predate this release. Pin an exact version and test with your credentials.{' '}<a href="/status/#verification">How we verify tasks</a></p>
   </section>
 
   <dl
@@ -98,6 +113,11 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
           <p class="max-w-3xl text-(--sl-color-gray-2)">
             {task.summary}
           </p>
+          {warningFor.has(task.registeredName) && (
+            <p class="operation-warning" data-warning={task.registeredName}>
+              <strong>Before running</strong> {warningFor.get(task.registeredName)}
+            </p>
+          )}
           <TaskVerification name={task.registeredName} />
           <dl class="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
             <dt class="font-semibold text-(--sl-color-gray-3)">Export</dt>
@@ -122,3 +142,15 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
   </div>
   </div>
 </StarlightPage>
+
+<style>
+  .operation-warning {
+    border-inline-start: 3px solid #d98b19;
+    padding-inline-start: 0.9rem;
+    margin-block: 0.9rem;
+    font-size: var(--sl-text-sm);
+    max-width: 70ch;
+    color: var(--sl-color-gray-2);
+  }
+  .operation-warning strong { display: block; color: var(--sl-color-text); }
+</style>

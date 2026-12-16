@@ -1,6 +1,7 @@
 ---
 import PackVerification from "./PackVerification.astro";
 import { summaries } from "../lib/coverage.js";
+import { verificationLevel } from "../lib/verification.js";
 import PythonPackageLinks from "./PythonPackageLinks.astro";
 import { pythonPackage } from "../lib/python-packages.js";
 import type { CatalogPackage } from "../lib/types.js";
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { entry, category } = Astro.props;
+const rows = summaries(entry.tasks);
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 const searchText = [
   entry.name,
@@ -28,7 +30,8 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
 <article
   class="package-row"
   data-package-row
-  data-live={summaries(entry.tasks).filter((row) => row.live > 0).map((row) => row.label).join(" ")}
+  data-level={verificationLevel(rows)}
+  data-live={rows.filter((row) => row.live > 0).map((row) => row.label).join(" ")}
   data-search={searchText}
 >
   <div class="package-identity" data-package-identity>

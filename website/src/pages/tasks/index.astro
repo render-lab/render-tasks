@@ -52,11 +52,13 @@ const groups = categoryOrder
 >
   <div class="not-prose">
   <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
-    {typedCatalog.packages.length} packs, {taskTotal} tasks. Open one to see the
-    registered names, TypeScript input and output types, and Python package links.
+    {typedCatalog.packages.length} experimental packs, {taskTotal} tasks.
+    Hosted verified means every operation passed on Render in both TypeScript and Python.
   </p>
 
-  <p class="text-sm">Live counts show how many tasks passed a real service check.{' '}<a href="/status/#verification">Verification levels</a> · <a href="/python/">Python setup and release status</a></p>
+  <p class="text-sm">Live counts show how many tasks passed a real service check across releases.{' '}<a href="/status/#verification">Verification levels</a> · <a href="/python/">Python setup and release status</a></p>
+
+  <CatalogFilter />
 
   <nav class="category-nav" aria-label="Task categories">
     {
@@ -68,8 +70,6 @@ const groups = categoryOrder
       ))
     }
   </nav>
-
-  <CatalogFilter total={typedCatalog.packages.length} />
 
   {
     groups.map((group) => (
@@ -94,7 +94,7 @@ const groups = categoryOrder
   >
     <p class="m-0 font-semibold">No task packs match that search.</p>
     <p class="mb-0 mt-1 text-sm text-(--sl-color-gray-3)">
-      Try another search or change the live verification filter.
+      Try another search or clear the verification filters.
     </p>
   </div>
   </div>
@@ -123,6 +123,13 @@ const groups = categoryOrder
     gap: 0.35rem;
     padding: 0.3rem 0.6rem;
     text-decoration: none;
+  }
+
+  .category-nav a[hidden], .category-nav:not(:has(a:not([hidden]))) { display: none; }
+
+  @media (max-width: 46rem) {
+    .category-nav { flex-wrap: nowrap; overflow-x: auto; }
+    .category-nav a { flex-shrink: 0; }
   }
 
   .category-nav a:hover {
