@@ -1,3 +1,4 @@
+import { TaskRegistry } from "@renderinc/sdk/workflows";
 import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { appendBlockImpl } from "../src/appendBlock.js";
@@ -536,3 +537,10 @@ describe("listUsersImpl", () => {
     ]);
   });
 });
+
+it.each(["notion.appendBlock"])(
+  "disables automatic retries for %s",
+  (name) => {
+    expect(TaskRegistry.getInstance().get(name)?.options?.retry?.max_retries).toBe(0);
+  },
+);

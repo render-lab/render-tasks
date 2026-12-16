@@ -177,7 +177,7 @@ export type WebFetchLike = (
  * The token is read lazily on first call (never at import), so pulling in the
  * package for the webhook `postMessage` task does not require a bot token. When
  * the token is unset the port throws a clear error on first use (fail-close per
- * ADR-0007). A `{ ok: false }` response also throws, so the durable retry fires.
+ * ADR-0007). A `{ ok: false }` response also throws, even with HTTP 200.
  */
 export function webApiPort(
   opts: { fetchImpl?: WebFetchLike; env?: NodeJS.ProcessEnv } = {},

@@ -21,7 +21,7 @@ import { postMessage } from "@render-lab/tasks-slack";
 | `slack.listChannelHistory`| `{ channel, limit? }`     | `[{ ts, user, text }]`        | Web API     |
 | `slack.getPermalink` | `{ channel, ts }`              | `{ permalink }`               | Web API     |
 
-`postMessage` posts to a Slack **incoming webhook**. Pass `title`, `context`, and `markdown` to render a Slack-native Block Kit message without writing raw blocks. Pass `blocks` when you need full Block Kit control. Keep `text` as the fallback for notifications, accessibility, and clients that don't render blocks. If `SLACK_WEBHOOK_URL` is unset, the task logs to the console and returns `delivered: false`, so the demo runs end-to-end with zero Slack setup. A non-2xx response throws, so the durable task retry handles transient failures. Set `unfurlLinks: false` to suppress Slack's preview cards for links, and `unfurlMedia: false` to suppress inline images and video. Both are unset by default, which leaves Slack's own unfurling behavior in place.
+`postMessage` posts to a Slack **incoming webhook**. Pass `title`, `context`, and `markdown` to render a Slack-native Block Kit message without writing raw blocks. Pass `blocks` when you need full Block Kit control. Keep `text` as the fallback for notifications, accessibility, and clients that don't render blocks. If `SLACK_WEBHOOK_URL` is unset, the task logs to the console and returns `delivered: false`, so the demo runs end-to-end with zero Slack setup. A non-2xx response throws. Set `unfurlLinks: false` to suppress Slack's preview cards for links, and `unfurlMedia: false` to suppress inline images and video. Both are unset by default, which leaves Slack's own unfurling behavior in place.
 
 > With incoming webhooks the destination channel is fixed by the webhook itself; `channel` is informational (used in the console fallback and echoed back).
 
@@ -81,3 +81,9 @@ await port.post({ text: "hi" });                 // returns false
 ```
 
 Run the tests with `pnpm -C packages/tasks-slack test`.
+
+## Uncertain delivery
+
+`slack.postMessage`, `slack.uploadFile` run with automatic task retries disabled.
+A timeout can occur after the provider accepts a write. Check the destination
+before retrying manually or replaying a parent workflow.

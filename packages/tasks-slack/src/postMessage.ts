@@ -1,7 +1,7 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type SlackDeps } from "./client.js";
 import { renderBlocks } from "./render.js";
-import { SLACK_RETRY } from "./retry.js";
+import { SLACK_NO_RETRY } from "./retry.js";
 import type { PostMessageInput, PostMessageResult } from "./types.js";
 
 /** Raw implementation of slack.postMessage. */
@@ -41,6 +41,6 @@ export async function postMessageImpl(
 /** Post via the Web API (bot token) when a channel is set, else an incoming
  *  webhook (console fallback if neither is configured). */
 export const postMessage = task(
-  { name: "slack.postMessage", retry: SLACK_RETRY },
+  { name: "slack.postMessage", retry: SLACK_NO_RETRY },
   postMessageImpl,
 );

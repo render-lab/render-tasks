@@ -1,7 +1,7 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type NotionDeps } from "./client.js";
 import { chunkBlocks, markdownToBlocks } from "./markdown.js";
-import { NOTION_RETRY } from "./retry.js";
+import { NOTION_NO_RETRY } from "./retry.js";
 import type { AppendBlockInput, AppendBlockResult } from "./types.js";
 
 /**
@@ -23,6 +23,6 @@ export async function appendBlockImpl(
 
 /** Append markdown content to a page as Notion blocks. */
 export const appendBlock = task(
-  { name: "notion.appendBlock", retry: NOTION_RETRY },
+  { name: "notion.appendBlock", retry: NOTION_NO_RETRY },
   appendBlockImpl,
 );

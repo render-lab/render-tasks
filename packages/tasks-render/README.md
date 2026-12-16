@@ -122,9 +122,6 @@ client — no vendor SDK.
 ## Durability notes
 
 - The durable retry re-runs the **whole** task.
-- **`triggerDeploy` is not idempotent** — a retry after a network failure can kick a second
-  deploy. Where exactness matters, trigger once and rely on `awaitDeploy` to wait rather
-  than on the retry to re-fire the trigger.
 - `scaleService`, `suspendService`, `resumeService` set an **absolute** target, so retrying
   is safe.
 - `provisionService` runs the service reconciliation once per parent attempt. Its deploy checks use the service ID.
@@ -133,3 +130,9 @@ client — no vendor SDK.
 - `getDeployDiagnostics` is read-only and bounded. Use the Dashboard, CLI, or
   [Render MCP](https://render.com/docs/mcp-server) for exploratory browsing and unbounded
   log analysis.
+
+## Uncertain delivery
+
+`render.triggerDeploy` runs with automatic task retries disabled.
+A timeout can occur after the provider accepts a write. Check the destination
+before retrying manually or replaying a parent workflow.

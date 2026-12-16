@@ -1,6 +1,6 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, requireWeb, type SlackDeps } from "./client.js";
-import { SLACK_RETRY } from "./retry.js";
+import { SLACK_NO_RETRY } from "./retry.js";
 import type { UploadFileInput, UploadFileResult } from "./types.js";
 
 /** Raw implementation of slack.uploadFile. */
@@ -21,6 +21,6 @@ export async function uploadFileImpl(
 
 /** Upload a text snippet to a channel/thread (Web API). */
 export const uploadFile = task(
-  { name: "slack.uploadFile", retry: SLACK_RETRY },
+  { name: "slack.uploadFile", retry: SLACK_NO_RETRY },
   uploadFileImpl,
 );

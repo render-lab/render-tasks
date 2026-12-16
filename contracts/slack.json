@@ -517,9 +517,9 @@
         "permalink": "https://slack.example/file"
       },
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -591,9 +591,9 @@
         "ts": "1"
       },
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -626,9 +626,9 @@
         "delivered": false
       },
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": []
     }
@@ -656,9 +656,9 @@
         "channel": "C1"
       },
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -698,9 +698,9 @@
     "expected": {
       "error": "Slack API chat.postMessage error: channel_not_found",
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -739,9 +739,9 @@
     ],
     "expected": {
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -790,9 +790,9 @@
     ],
     "expected": {
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {
@@ -850,9 +850,9 @@
     ],
     "expected": {
       "retry": {
-        "maxRetries": 4,
+        "maxRetries": 0,
         "waitDurationMs": 1000,
-        "backoffScaling": 2
+        "backoffScaling": 1
       },
       "requests": [
         {

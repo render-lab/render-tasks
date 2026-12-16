@@ -95,7 +95,7 @@ describe("webhookPort", () => {
     expect(JSON.parse(fetchImpl.mock.calls[1]![1].body)).toEqual({ text: "hi" });
   });
 
-  it("throws on a non-ok response so the durable task retry kicks in", async () => {
+  it("throws on a non-ok webhook response", async () => {
     const fetchImpl = vi.fn(
       async (): Promise<FetchResult> => ({
         ok: false,

@@ -1,3 +1,4 @@
+import { TaskRegistry } from "@renderinc/sdk/workflows";
 import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { searchImpl } from "../src/search.js";
@@ -261,3 +262,10 @@ describe("awaitReplyImpl", () => {
     expect(res).toEqual(message);
   });
 });
+
+it.each(["gmail.send", "gmail.reply", "gmail.forward"])(
+  "disables automatic retries for %s",
+  (name) => {
+    expect(TaskRegistry.getInstance().get(name)?.options?.retry?.max_retries).toBe(0);
+  },
+);

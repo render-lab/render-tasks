@@ -1,3 +1,4 @@
+import { TaskRegistry } from "@renderinc/sdk/workflows";
 import { fakeCtx } from "@render-lab/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { getServiceImpl } from "../src/getService.js";
@@ -80,6 +81,13 @@ describe("getServiceImpl", () => {
 });
 
 describe("triggerDeployImpl", () => {
+  it("does not repeat a deploy on an ambiguous 503", async () => {
+    const fetchImpl = vi.fn(async () => new Response("unavailable", { status: 503 }));
+    const port = renderFetchPort({ env: { RENDER_API_KEY: "test" }, fetchImpl, sleep: async () => {} });
+    await expect(port.triggerDeploy({ serviceId: "srv_1" })).rejects.toThrow(/503/);
+    expect(fetchImpl).toHaveBeenCalledOnce();
+  });
+
   it("returns the created deploy id and status", async () => {
     const triggerDeploy = vi.fn(async () => ({
       id: "dep_1",
@@ -1234,3 +1242,10 @@ describe("renderFetchPort ensureService reconcile (find-or-UPDATE existing)", ()
     expect(res.deployId).toBe("dep_latest");
   });
 });
+
+it.each(["render.triggerDeploy"])(
+  "disables automatic retries for %s",
+  (name) => {
+    expect(TaskRegistry.getInstance().get(name)?.options?.retry?.max_retries).toBe(0);
+  },
+);
