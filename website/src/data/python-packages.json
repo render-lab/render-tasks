@@ -704,9 +704,9 @@
       }
     ]
   },
-  "sourceCommit": "1d91eed2d8a0735bfb1179e153595dcfe7600f97",
+  "sourceCommit": "043fddbc533b19e9651b129066a95497f4ca6d1b",
   "typescriptSourceCommit": "45f9c2d44bd28e01ae9813e0d2ff56ee6c533816",
-  "checkedAt": "2026-12-14",
+  "checkedAt": "2026-12-15",
   "packages": {
     "@render-lab/media-contract": {
       "distribution": "render-lab-media-contract",
@@ -962,8 +962,8 @@
     },
     "@render-lab/tasks-slack": {
       "distribution": "render-lab-tasks-slack",
-      "sourceVersion": "0.1.4",
-      "publishedVersion": "0.1.4",
+      "sourceVersion": "0.1.5",
+      "publishedVersion": "0.1.5",
       "taskCount": 10
     },
     "@render-lab/tasks-snowflake": {
