@@ -69,8 +69,9 @@ own `acme.triage`.
 
 ## Set the credentials
 
-Set `LLM_MODEL` to a model available to your account. Set `OPENAI_API_KEY`
-for an `openai/` model or `ANTHROPIC_API_KEY` for an `anthropic/` model.
+Set `LLM_MODEL` to a provider-prefixed model ID available to your account.
+For example, replace `<model-id>` in `openai/<model-id>` with your model ID
+and set `OPENAI_API_KEY`. For `anthropic/<model-id>`, set `ANTHROPIC_API_KEY`.
 Use a `GITHUB_TOKEN` that can read issues and apply labels in your test
 repository. Keep credentials out of workflow inputs.
 

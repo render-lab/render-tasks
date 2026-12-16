@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { basename, dirname, relative, resolve, sep } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import fg from "fast-glob";
 
 interface ExamplePackageJson {
@@ -13,11 +13,7 @@ export interface ExampleEntry {
   name: string;
   description: string;
   packages: string[];
-  readmePath: string;
-}
-
-function repositoryPath(repoRoot: string, path: string): string {
-  return relative(repoRoot, path).split(sep).join("/");
+  sdkVersion: string;
 }
 
 export async function loadExamples(repoRoot: string): Promise<ExampleEntry[]> {
@@ -33,6 +29,8 @@ export async function loadExamples(repoRoot: string): Promise<ExampleEntry[]> {
         await readFile(packagePath, "utf8"),
       ) as ExamplePackageJson;
       const slug = basename(packageRoot);
+      const sdkVersion = parsed.dependencies?.["@renderinc/sdk"];
+      if (!sdkVersion) throw new Error(`Missing @renderinc/sdk in ${slug}`);
 
       return {
         slug,
@@ -41,7 +39,7 @@ export async function loadExamples(repoRoot: string): Promise<ExampleEntry[]> {
         packages: Object.keys(parsed.dependencies ?? {})
           .filter((name) => name.startsWith("@render-lab/tasks-"))
           .sort(),
-        readmePath: repositoryPath(repoRoot, resolve(packageRoot, "README.md")),
+        sdkVersion,
       };
     }),
   );

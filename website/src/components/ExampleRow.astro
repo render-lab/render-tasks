@@ -13,7 +13,7 @@ const packs = example.packages.map((name) => {
   return pack;
 });
 const install = [
-  "pnpm add --save-exact @renderinc/sdk@1.15.0",
+  `pnpm add --save-exact @renderinc/sdk@${example.sdkVersion}`,
   ...packs.map((pack) => `${pack.name}@${pack.version}`),
 ].join(" ");
 ---

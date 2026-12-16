@@ -20,6 +20,7 @@ async function fixture(): Promise<string> {
         "@render-lab/tasks-github": "workspace:*",
         "@render-lab/tasks-llm": "workspace:*",
         "@render-lab/triggers": "workspace:*",
+        "@renderinc/sdk": "1.2.3",
       },
     }),
   );
@@ -38,7 +39,7 @@ describe("loadExamples", () => {
         name: "issue-triage",
         description: "Triage GitHub issues with durable tasks.",
         packages: ["@render-lab/tasks-github", "@render-lab/tasks-llm"],
-        readmePath: "examples/issue-triage/README.md",
+        sdkVersion: "1.2.3",
       },
     ]);
   });
