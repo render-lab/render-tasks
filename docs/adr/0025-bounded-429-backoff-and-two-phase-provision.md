@@ -6,8 +6,9 @@
 
 ## Context
 
-A template-factory run hammered the Render API `/services` endpoint with 429s every ~17s
-for 13+ minutes; the run never recovered:
+A provisioning workflow received HTTP 429 responses from the Render API
+`/services` endpoint about every 17 seconds for over 13 minutes. The run
+never recovered.
 
 ```
 Render API /services failed: 429 {"error": "rate limit exceeded"}

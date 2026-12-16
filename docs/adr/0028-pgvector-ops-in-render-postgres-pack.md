@@ -11,9 +11,9 @@ already tells — but the first-party postgres pack offered nothing above raw
 `postgres.query`. Every workflow that wants a vector store hand-rolled the same
 things: extension + table + ANN-index DDL (where index type, operator class, and
 dimensions are exactly what people get wrong on day one), vector-literal formatting,
-cosine-search SQL, and upsert plumbing. The shadow-content pipeline is a live
-example: its `RAG_SEARCH_SQL` and its stale, orphaned `documents` table both exist
-because there was no pack surface for this. A planned `tasks-rag` capability pack
+cosine-search SQL, and upsert plumbing. For example, one content pipeline
+maintained its own search query and document table because the pack lacked
+these operations. A planned `tasks-rag` capability pack
 (fetch → chunk → embed → sync) will need these primitives below it, so they must be
 independently useful first.
 
