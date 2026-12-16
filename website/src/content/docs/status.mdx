@@ -6,235 +6,62 @@ description: Package availability, limitations, and verification coverage for Re
 import { summaries } from "../../lib/coverage.js";
 import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
 import FirstTenProgress from '../../components/FirstTenProgress.astro';
-import VerificationReport from '../../components/VerificationReport.astro';
 import catalog from '../../generated/catalog.json';
 
-Render Tasks is an experimental collection of {catalog.packages.length} task packs
-and {catalog.packages.reduce((sum, pack) => sum + pack.tasks.length, 0)} tasks.
-TypeScript packs are published to npm at `0.x` for testing. Task names, inputs,
-outputs, and behavior can change between releases, so pin exact versions.
+Render Tasks is experimental. The catalog contains {catalog.packages.length} task packs.
+Pin exact versions because task behavior can change between releases.
 
 ## Verification
 
 {summaries(catalog.packages.flatMap((pack) => pack.tasks)).map((row) => (
-  <p><strong>{row.label}</strong> · {row.live} of {row.total} tasks have a recorded live check.
-  {" "}{row.hosted} ran against a real service on Render.</p>
+  <p><strong>{row.label}</strong> · {row.live} of {row.total} operations passed a live check.
+  {" "}{row.hosted} passed on Render.</p>
 ))}
 
-- **Verified** means every task in that language has passed a real service check on Render.
-- **Partially verified** means at least one task reached a real service successfully, with some hosted checks still missing.
-- **Unit tested** means the pack has automated tests and no recorded live success in that language.
-
-A hosted simulation exercises the workflow with fake responses. Only real service
-checks count toward live coverage. Dates show when evidence was recorded.
-Checks cover the operations and configurations shown on each task, and can
-predate the current release.
-
-[Browse live coverage by language](/tasks/)
+A live check calls a real service. Hosted checks run on Render Workflows.
+Simulated responses count toward neither total. [Browse all packs](/tasks/)
+to filter by language and see the date, setup and result for each operation.
+A recorded pass can predate the current release.
 
 ### First ten packs
 
 <FirstTenProgress />
 
-### Wave 9 checks
+### Other live results
 
-On December 14, 2026, the TypeScript and Python runners each called Exa
-directly for nine operations. Together with search, contents and answer,
-that covers all 12 Exa operations in both languages. We used public
-documentation queries and removed the test data and runners afterward.
+- [Sanity](/tasks/sanity/) passed three operations on Render in both languages.
+  Creating, reading and querying an unpublished draft returned matching data.
+- [Scrape](/tasks/scrape/) passed two live TypeScript checks for fetching and
+  extracting web content. Neither has a recorded hosted result.
 
-<VerificationReport>
+### What remains unverified
 
-| Operations | Connection | Result |
-| --- | --- | --- |
-| [exa.startAgent](/tasks/exa/#exa.startAgent), [exa.awaitAgent](/tasks/exa/#exa.awaitAgent) | Direct API | The agent completed a public documentation query. A separate read returned the same output text. |
-| [exa.cancelAgent](/tasks/exa/#exa.cancelAgent) | Direct API | Exa confirmed that a second agent changed from running to cancelled. |
-| [exa.createWebset](/tasks/exa/#exa.createWebset), [exa.awaitWebset](/tasks/exa/#exa.awaitWebset) | Direct API | The one-result Webset reached idle with the original ID and external ID. |
-| [exa.listWebsetItems](/tasks/exa/#exa.listWebsetItems) | Direct API | The page contained one item. Its ID and URL matched a separate read. |
-| [exa.createWebsetMonitor](/tasks/exa/#exa.createWebsetMonitor) | Direct API | Exa confirmed the cron schedule, UTC time zone and next run on July 1, 2027. We deleted the monitor before it ran. |
-| [exa.cancelWebset](/tasks/exa/#exa.cancelWebset), [exa.deleteWebset](/tasks/exa/#exa.deleteWebset) | Direct API | A second Webset returned to idle and Exa marked its search canceled. Both Websets returned 404 after deletion. |
+- The Gmail and Notion checks used connected accounts. Direct Gmail OAuth
+  and Notion integration permissions remain unverified.
+- Hosted Slack checks used a connector. Direct bot checks for adding
+  reactions and uploading files were blocked by missing permissions.
+- Exa confirmed the monitor schedule. Scheduled delivery remains untested.
 
-</VerificationReport>
+The two Notion packs also differ in how they read relations and nested page
+content. A successful operation does not guarantee identical output.
 
-### Wave 8 checks
+### Local failure tests
 
-On December 14, 2026, both languages completed six Slack and eleven
-Gmail operations on Render Workflows. We used connected accounts through
-a temporary relay, sent mail only to the same mailbox and removed the test
-content afterward. Direct Slack token and Gmail OAuth setup remain untested.
+TypeScript and Python each passed 35 local scenarios with simulated services
+and local databases. These checks are separate from live coverage.
 
-The Slack checks used the updated source in TypeScript (`89d4460`) and
-Python (`71b474a`). The signed upload fix is available in
-[TypeScript 0.4.1](https://www.npmjs.com/package/@render-lab/tasks-slack/v/0.4.1)
-and [Python 0.1.4](https://pypi.org/project/render-lab-tasks-slack/0.1.4/).
-Earlier releases used Slack’s retired upload endpoint.
-
-<VerificationReport>
-
-| Operations | Connection | Result |
-| --- | --- | --- |
-| [slack.updateMessage](/tasks/slack/#slack.updateMessage), [slack.listChannelHistory](/tasks/slack/#slack.listChannelHistory) | Connector | Both runners found the edited text under the original timestamp in channel history. |
-| [slack.awaitReply](/tasks/slack/#slack.awaitReply), [slack.getPermalink](/tasks/slack/#slack.getPermalink) | Connector | Each runner matched the reply and parent timestamps. The connector supplied the parent link when the test message was posted. |
-| [slack.scheduleMessage](/tasks/slack/#slack.scheduleMessage) | Connector | Each scheduled message returned an ID. We checked delivery in channel history. |
-| [slack.uploadFile](/tasks/slack/#slack.uploadFile) | Connector | Each runner sent UTF-8 bytes directly to a signed Slack URL. The connector requested the URL and finalized the upload in the test thread. We read back the exact 24 bytes in each thread. |
-| [gmail.send](/tasks/gmail/#gmail.send), [gmail.getMessage](/tasks/gmail/#gmail.getMessage) | Connector | Each runner sent a message to the connected mailbox and read back its subject and body by ID. |
-| [gmail.draft](/tasks/gmail/#gmail.draft) | Connector | Each test draft had a draft ID and stayed unsent. |
-| [gmail.reply](/tasks/gmail/#gmail.reply), [gmail.getThread](/tasks/gmail/#gmail.getThread), [gmail.awaitReply](/tasks/gmail/#gmail.awaitReply) | Connector | Each reply appeared in its original thread. A search for the unique reply text returned the same message ID. |
-| [gmail.forward](/tasks/gmail/#gmail.forward) | Connector | The forwarded message arrived in the same mailbox with the note and original text. |
-| [gmail.createLabel](/tasks/gmail/#gmail.createLabel), [gmail.label](/tasks/gmail/#gmail.label) | Connector | We created a temporary label and found its ID on the test message after applying it. |
-| [gmail.archive](/tasks/gmail/#gmail.archive), [gmail.trash](/tasks/gmail/#gmail.trash) | Connector | The test message lost its inbox label after archiving and gained the trash label after removal. |
-
-</VerificationReport>
-
-### Wave 7 checks
-
-On December 14, 2026, both languages completed the remaining 11 GitHub
-and nine Render operations on Render Workflows.
-An authenticated relay forwarded the requests and pinned each test merge to
-the commit that passed CI. We deleted both private repositories, both private
-services and both databases after checking the results.
-
-<VerificationReport>
-
-| Operations | Connection | Result |
-| --- | --- | --- |
-| [github.listOrganizationRepositories](/tasks/github/#github.listOrganizationRepositories), [github.getBranch](/tasks/github/#github.getBranch), [github.getPR](/tasks/github/#github.getPR) | Relay | Each runner listed two public repositories. Its task pack’s main branch matched the tested commit, and the Wave 6 pull request was marked merged. |
-| [github.ensureOrganizationRepository](/tasks/github/#github.ensureOrganizationRepository), [github.updateRepository](/tasks/github/#github.updateRepository) | Relay | The first call created a private repository. The second returned the same ID without creating a duplicate. A separate read confirmed its updated description. |
-| [github.createIssue](/tasks/github/#github.createIssue), [github.commentOnIssue](/tasks/github/#github.commentOnIssue) | Relay | A new issue had the expected title. GitHub returned the same comment text on readback. We then closed the issue. |
-| [github.dispatchWorkflow](/tasks/github/#github.dispatchWorkflow), [github.mergeWhenGreen](/tasks/github/#github.mergeWhenGreen) | Relay | The dispatched Actions workflow passed on the test branch. The merge commit matched the new head of the default branch. |
-| [github.deleteBranch](/tasks/github/#github.deleteBranch) | Relay | A lookup of the merged branch returned 404 after deletion. |
-| [github.deleteRepository](/tasks/github/#github.deleteRepository) | Relay | The task deleted a private test repository. A separate lookup returned 404. |
-| [render.createPrivateService](/tasks/render/#render.createPrivateService), [render.ensureService](/tasks/render/#render.ensureService), [render.awaitInitialDeployId](/tasks/render/#render.awaitInitialDeployId) | Relay | The private service went live. Looking it up by name returned the same service and initial deployment IDs. |
-| [render.triggerDeploy](/tasks/render/#render.triggerDeploy), [render.awaitDeploy](/tasks/render/#render.awaitDeploy) | Relay | A fresh deployment received a distinct ID. The task waited for that deployment and a separate read confirmed it was live. |
-| [render.scaleService](/tasks/render/#render.scaleService) | Relay | The service reported two instances after scaling up and one after scaling back down. |
-| [render.suspendService](/tasks/render/#render.suspendService), [render.resumeService](/tasks/render/#render.resumeService) | Relay | The service’s suspension flag changed from suspended to not_suspended after resuming. |
-| [render.provisionPostgres](/tasks/render/#render.provisionPostgres) | Relay | The database reached available status. Repeating the operation returned the same database ID. |
-
-</VerificationReport>
-
-### Wave 6 checks
-
-We ran these operations on Render in both languages on December 14, 2026.
-The HTTP checks used a temporary GraphQL server and a signed test payload.
-The model calls used OpenAI with synthetic inputs. We removed the scratch
-data and temporary resources after verification.
-
-<VerificationReport>
-
-| Operations | Connection | Result |
-| --- | --- | --- |
-| [http.graphql](/tasks/http/#http.graphql) | Direct | A query returned the supplied variable. An invalid field produced a GraphQL error. A 503 triggered a second attempt that succeeded. |
-| [http.webhookVerify](/tasks/http/#http.webhookVerify) | Signed payload | The task accepted a signature from a test endpoint and rejected the same signature after we changed the payload. |
-| [llm.loadSkill](/tasks/llm/#llm.loadSkill) | Direct | The task loaded a SKILL.md file over HTTPS and returned its name, description and instructions. |
-| [llm.chat](/tasks/llm/#llm.chat) | Direct | OpenAI returned the code from an earlier turn after the task loaded a skill. |
-| [llm.moderate](/tasks/llm/#llm.moderate) | Direct | OpenAI flagged a promotional message as spam and accepted a meeting reminder. |
-| [llm.rerank](/tasks/llm/#llm.rerank) | Direct | OpenAI ranked the relevant document first out of three and returned only that document’s index and score. |
-| [llm.translate](/tasks/llm/#llm.translate) | Direct | OpenAI translated “Thank you” into French as “Merci”. |
-| [notion.createDatabase](/tasks/notion/#notion.createDatabase), [notion.search](/tasks/notion/#notion.search), [notion.archivePage](/tasks/notion/#notion.archivePage) | Connector | The task created a private database with a title column. Search found a separate scratch page by title. Archiving moved that page to Trash. |
-| [render.provisionKeyValue](/tasks/render/#render.provisionKeyValue) | Relay | Each language created its own Key Value instance. The task retried until the instance became available. A second run returned the same ID. |
-| [kv.incr](/tasks/render-kv/#kv.incr) | Direct | Two concurrent increments returned 1 and 2. Adding 5 returned 7. |
-| [kv.listPush](/tasks/render-kv/#kv.listPush), [kv.listRange](/tasks/render-kv/#kv.listRange) | Direct | Three values retained their order. Reading positions 1 through 2 returned the last two values. |
-| [kv.delete](/tasks/render-kv/#kv.delete) | Direct | Deleting two keys returned 2, then 0 on a repeat call. Reading the deleted list returned no values. |
-
-</VerificationReport>
-
-### Production usage checks
-
-Completed production runs helped us choose 32 operations to test. We ran
-each one separately on Render in both TypeScript and Python with disposable
-data. We also ran `postgres.searchVectors` to check the stored rows. Three
-of the 33 operations belong to Sanity, outside the first ten packs.
-
-OpenAI, Key Value and Postgres used direct connections. A temporary relay
-forwarded GitHub and Sanity requests using credentials held outside the
-workflows. Notion and Gmail used authenticated connectors.
-
-<VerificationReport>
-
-| Operations | Connection | Result |
-| --- | --- | --- |
-| [llm.openCostLedger](/tasks/llm/#llm.openCostLedger), [llm.extract](/tasks/llm/#llm.extract), [llm.embed](/tasks/llm/#llm.embed), [llm.costReport](/tasks/llm/#llm.costReport) | Direct API | OpenAI extracted two expected fields and returned two distinct 1,536-dimensional embeddings. The Key Value ledger counted both calls and returned zero after closure. |
-| [postgres.setupVectorStore](/tasks/render-postgres/#postgres.setupVectorStore), [postgres.upsertVectors](/tasks/render-postgres/#postgres.upsertVectors), [postgres.execute](/tasks/render-postgres/#postgres.execute), [postgres.searchVectors](/tasks/render-postgres/#postgres.searchVectors), [postgres.deleteVectors](/tasks/render-postgres/#postgres.deleteVectors) | Direct SQL | Repeated setup reused the table and index. A parameterized update changed one of three rows. Filtered search returned the two expected IDs. Deleting by ID and metadata left no matches. |
-| [github.getRepository](/tasks/github/#github.getRepository), [github.searchRepositories](/tasks/github/#github.searchRepositories), [github.searchCode](/tasks/github/#github.searchCode) | Relay | Repository and code searches returned matches in the expected repository. |
-| [github.createBranch](/tasks/github/#github.createBranch), [github.commitFile](/tasks/github/#github.commitFile), [github.commitFiles](/tasks/github/#github.commitFiles), [github.getFileContents](/tasks/github/#github.getFileContents), [github.listTree](/tasks/github/#github.listTree) | Relay | Two commits wrote three files to a disposable branch. The file contents and all three paths matched. The relay forwarded tree paths and types. |
-| [github.openPR](/tasks/github/#github.openPR), [github.listPRs](/tasks/github/#github.listPRs), [github.reviewPR](/tasks/github/#github.reviewPR), [github.updateIssue](/tasks/github/#github.updateIssue) | Relay | The draft pull request appeared in the branch listing. GitHub recorded a comment-only review. A separate read confirmed the issue body and closed state. |
-| [notion.listUsers](/tasks/notion/#notion.listUsers) | Connector | A single directory row returned a user ID and type. Names and email addresses were excluded. |
-| [notion.queryDatabase](/tasks/notion/#notion.queryDatabase), [notion.updateProperties](/tasks/notion/#notion.updateProperties), [notion.queryDataSource](/tasks/notion/#notion.queryDataSource) | Connector | A title filter selected one scratch page. A data source query returned its updated property. |
-| [notion.createComment](/tasks/notion/#notion.createComment), [notion.listComments](/tasks/notion/#notion.listComments) | Connector | The comment on a private page appeared in the discussion with the same ID and text. |
-| [notion.appendBlock](/tasks/notion/#notion.appendBlock), [notion.pageToMarkdown](/tasks/notion/#notion.pageToMarkdown) | Connector | Each runner appended one paragraph to a private page. Reading the page as Markdown returned one block with the exact text. The connector did not expose block IDs. |
-| [gmail.listLabels](/tasks/gmail/#gmail.listLabels) | Connector | The connector returned the INBOX and SENT system labels. This check covered two labels and did not read any messages. |
-| [sanity.createDocument](/tasks/sanity/#sanity.createDocument), [sanity.getDocument](/tasks/sanity/#sanity.getDocument), [sanity.query](/tasks/sanity/#sanity.query) | Relay | A direct lookup and a GROQ query with the raw perspective returned the same unpublished draft by ID. The draft was deleted afterward. |
-
-</VerificationReport>
-
-The GitHub checks used disposable branches, draft pull requests and
-comment-only reviews. Nothing was merged from those branches. The Sanity
-checks used unpublished drafts. The connector checks covered one Notion
-user and two Gmail system labels. Direct authentication and pagination
-remain untested for these connector calls.
-
-### Issue triage checks
-
-We ran each operation separately in both languages. GitHub label changes
-used an authenticated relay. Slack used an authenticated connector.
-
-<VerificationReport>
-
-| Operations | Runner | Result |
-| --- | --- | --- |
-| [github.listNewIssues](/tasks/github/#github.listNewIssues), [github.getIssue](/tasks/github/#github.getIssue) | Render | One of four listed issues matched by number and URL. |
-| [github.applyLabels](/tasks/github/#github.applyLabels) | Render | A second read confirmed the new label. |
-| [llm.classify](/tasks/llm/#llm.classify), [llm.summarize](/tasks/llm/#llm.summarize), [llm.extractStrict](/tasks/llm/#llm.extractStrict) | Render | OpenAI identified and summarized a synthetic CSV bug and extracted all three expected values. |
-| [slack.openThread](/tasks/slack/#slack.openThread), [slack.postMessage](/tasks/slack/#slack.postMessage), [slack.addReaction](/tasks/slack/#slack.addReaction), [slack.awaitReaction](/tasks/slack/#slack.awaitReaction) | Render | We confirmed two messages and a reaction on the thread root, then removed them. |
-
-</VerificationReport>
-
-The Slack check used an existing reaction. Bot authentication and waiting
-for a delayed reaction remain unverified. The separate approval flow still
-uses simulated Slack responses.
-
-### Infrastructure checks
-
-On December 14, 2026, 19 operations passed in both TypeScript and Python.
-All 19 ran on Render. An authenticated relay forwarded the six operations
-that managed disposable projects and services.
-
-We repeated native provisioning and binary download checks with fresh
-installs of TypeScript HTTP `0.2.2`, TypeScript Render `0.3.3` and both
-Python packs at `0.1.3`. The local CLI reused the same live deployment and
-returned the four original bytes in both languages.
-
-<VerificationReport>
-
-| Operations | Runner | Result |
-| --- | --- | --- |
-| [http.request](/tasks/http/#http.request), [http.paginate](/tasks/http/#http.paginate), [http.download](/tasks/http/#http.download), [http.poll](/tasks/http/#http.poll) | Render | A query arrived intact, two pages returned three items and a binary download preserved all four bytes. Polling retried once after HTTP 202. |
-| [postgres.migrate](/tasks/render-postgres/#postgres.migrate), [postgres.upsert](/tasks/render-postgres/#postgres.upsert), [postgres.query](/tasks/render-postgres/#postgres.query), [postgres.transaction](/tasks/render-postgres/#postgres.transaction) | Render | Repeating the migration made no changes. An upsert updated one row. A duplicate key rolled back a second transaction. |
-| [kv.set](/tasks/render-kv/#kv.set), [kv.get](/tasks/render-kv/#kv.get), [kv.expire](/tasks/render-kv/#kv.expire), [kv.lock](/tasks/render-kv/#kv.lock), [kv.unlock](/tasks/render-kv/#kv.unlock) | Render | The key expired. One of two contenders acquired the lock, the wrong token failed to release it and a new owner acquired it after expiry. |
-| [render.createProject](/tasks/render/#render.createProject), [render.provisionService](/tasks/render/#render.provisionService), [render.getService](/tasks/render/#render.getService), [render.getDeployDiagnostics](/tasks/render/#render.getDeployDiagnostics) | Render | Creating the same project twice returned one ID. Service details and diagnostics matched the live Node deployment. |
-| [render.deleteResource](/tasks/render/#render.deleteResource), [render.deleteProject](/tasks/render/#render.deleteProject) | Render | We deleted the service and then its project. Repeating each delete reported that the resource was already missing. |
-
-</VerificationReport>
-
-### Research and inbox checks
-
-All 12 operations below passed on Render in both languages. We called OpenAI
-and Exa directly and used connectors for the private page and email drafts.
-
-<VerificationReport>
-
-| Operations | Runner | Result |
-| --- | --- | --- |
-| [llm.complete](/tasks/llm/#llm.complete) | Render | OpenAI returned the requested single word for a synthetic prompt. |
-| [exa.search](/tasks/exa/#exa.search), [exa.getContents](/tasks/exa/#exa.getContents), [exa.answer](/tasks/exa/#exa.answer) | Render | Each search found the Render Workflows docs. We retrieved 1,400 characters and checked that the answer cited Render among eight sources. |
-| [notion.upsertByProperty](/tasks/notion/#notion.upsertByProperty), [notion.upsertPage](/tasks/notion/#notion.upsertPage), [notion.getPage](/tasks/notion/#notion.getPage), [notion.listBlocks](/tasks/notion/#notion.listBlocks) | Render | Both upsert operations matched the same private page. The page contained the new value and one copy of the paragraph. |
-| [gmail.search](/tasks/gmail/#gmail.search), [gmail.getFullThread](/tasks/gmail/#gmail.getFullThread), [gmail.labelThread](/tasks/gmail/#gmail.labelThread), [gmail.draftReply](/tasks/gmail/#gmail.draftReply) | Render | Each pack found a self-addressed draft, read its body, added and removed a star, and saved an unsent reply in the same thread. |
-
-</VerificationReport>
-
-We trashed the drafts and scratch database after verification. No email was
-sent. Direct Gmail OAuth, Notion integration permissions and Notion block IDs
-remain unverified.
+- **Lost responses.** Seven writes made one attempt each after a simulated
+  service accepted the request and dropped the response. Check delivery
+  before manually retrying Gmail sends, replies and forwards, Slack posts
+  and uploads, Notion appends or Render deploys.
+- **[GitHub merges](/tasks/github/#github.mergeWhenGreen).** Empty, incomplete
+  or overlapping checks blocked the merge. The simulated GitHub API rejected
+  a merge after the head commit changed.
+- **[Structured output](/tasks/llm/#llm.extractStrict).** Both packs rejected
+  values that violated the requested schema.
+- **[Postgres migrations](/tasks/render-postgres/#postgres.migrate).** Four
+  clients started together. One applied both migrations and three skipped
+  them. A failed batch rolled back in both languages.
 
 ## Python releases
 
@@ -253,21 +80,3 @@ triggers, and test utilities without registering tasks.
 
 HTTP and webhook handlers run in a separate trigger service. Cron jobs can dispatch
 scheduled runs. See [Render Workflows](https://render.com/docs/workflows) for deployment options.
-
-## Test records
-
-Unit and contract tests use fakes and need no vendor credentials. They check the
-code's behavior against those fakes and, in the Python repo, captured TypeScript
-fixtures. Live tests check real credentials, API behavior, and deployed execution.
-Passing the first kind does not establish the second.
-
-Each repo keeps its own record of observed live results:
-
-- [TypeScript verification tracker](https://github.com/render-lab/render-tasks/blob/main/docs/verification-tracker.md)
-- [Python verification tracker](https://github.com/render-lab/render-tasks-python/blob/main/docs/verification-tracker.md)
-
-Many packs still need live testing. Missing vendor credentials and the checks they
-block are tracked in the
-[TypeScript issues](https://github.com/render-lab/render-tasks/issues) and
-[Python issues](https://github.com/render-lab/render-tasks-python/issues).
-Packages are published for testing and carry no support or stability guarantee.

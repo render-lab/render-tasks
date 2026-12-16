@@ -8,7 +8,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "pnpm build && pnpm exec vite preview --host 127.0.0.1 --port 4322 --strictPort",
+      "pnpm build && pnpm exec astro preview --host 127.0.0.1 --port 4322",
     port: 4322,
     reuseExistingServer: true,
   },

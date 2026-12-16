@@ -13,14 +13,14 @@ names as the TypeScript packs. Python exports use snake_case. Each pack has its 
 
 ## Install a published pack
 
-Use Python 3.12 or later. The complete LLM pack is available at 0.1.1:
+With Python 3.12 or later, install the LLM pack and SDK together.
 
 ```sh
-pip install render-lab-tasks-llm==0.1.1
+pip install render-lab-tasks-llm==0.1.4 render==1.14.0
 ```
 
-The pack depends on `render==1.0.1`. Keep that exact SDK version when combining
-packs. Pin each pack too; these are experimental releases.
+The pack supports `render>=1.0.1,<2`. Pin one compatible SDK version for the
+whole workflow and pin each experimental pack separately.
 
 ## Register and call tasks
 
@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
 Pass a provider-prefixed model available to your account. Set `OPENAI_API_KEY`
 for a direct `openai/` model or `ANTHROPIC_API_KEY` for `anthropic/`. The
-[LLM package README](https://pypi.org/project/render-lab-tasks-llm/0.1.1/)
+[LLM package README](https://pypi.org/project/render-lab-tasks-llm/0.1.4/)
 lists the other providers and settings. Credentials are read when the task runs.
 
 Start a local task server with the [Render CLI](https://render.com/docs/cli):
@@ -64,7 +64,7 @@ In another terminal, run `render workflows tasks list --local`. It should list
 [local workflow development](https://render.com/docs/workflows-local-development)
 for triggering a run and inspecting its result.
 
-## Use packs awaiting publication
+## Run from source
 
 If you have access to the Python repository, install [uv](https://docs.astral.sh/uv/),
 then clone the repo and install the workspace:
