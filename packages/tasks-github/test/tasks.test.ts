@@ -79,7 +79,7 @@ function stubPort(overrides: Partial<GitHubPort> = {}): GitHubPort {
       base: "",
     })),
     reviewPR: vi.fn(async () => ({ number: 0, reviewId: 0, event: "COMMENT" })),
-    getPRChecksState: vi.fn(async () => "green" as const),
+    getPRChecksState: vi.fn(async () => ({ state: "green" as const, sha: "checked" })),
     mergePR: vi.fn(async () => ({ number: 0, merged: true, state: "closed" })),
     dispatchWorkflow: vi.fn(async () => ({
       workflowId: "",
@@ -247,7 +247,10 @@ describe("reviewPRImpl", () => {
 
 describe("mergeWhenGreenImpl", () => {
   it("throws (to trigger durable retry) while checks are pending", async () => {
-    const port = { getPRChecksState: vi.fn(async () => "pending"), mergePR: vi.fn() } as any;
+    const port = stubPort({
+      getPRChecksState: async () => ({ state: "pending", sha: "checked" }),
+      mergePR: vi.fn(),
+    });
     await expect(
       mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port }),
     ).rejects.toThrow(/pending/i);
@@ -255,23 +258,26 @@ describe("mergeWhenGreenImpl", () => {
   });
   it("merges when checks are green", async () => {
     const port = {
-      getPRChecksState: vi.fn(async () => "green"),
+      getPRChecksState: vi.fn(async () => ({ state: "green" as const, sha: "checked" })),
       mergePR: vi.fn(async () => ({ number: 7, merged: true, state: "closed", sha: "abc" })),
     } as any;
     const res = await mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port });
     expect(res).toEqual({ number: 7, merged: true, state: "closed", sha: "abc" });
   });
   it("throws on failing checks so a human is alerted (no silent merge)", async () => {
-    const port = { getPRChecksState: vi.fn(async () => "failing"), mergePR: vi.fn() } as any;
+    const port = stubPort({
+      getPRChecksState: async () => ({ state: "failing", sha: "checked" }),
+      mergePR: vi.fn(),
+    });
     await expect(
       mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github: port }),
     ).rejects.toThrow(/failing/i);
   });
   it("defaults the merge method to 'merge'", async () => {
     const mergePR = vi.fn(async () => ({ number: 7, merged: true, state: "closed" }));
-    const github = stubPort({ getPRChecksState: vi.fn(async () => "green" as const), mergePR });
+    const github = stubPort({ mergePR });
     await mergeWhenGreenImpl(fakeCtx(), { repo: "o/r", number: 7 }, { github });
-    expect(mergePR).toHaveBeenCalledWith("o", "r", 7, "merge");
+    expect(mergePR).toHaveBeenCalledWith("o", "r", 7, "merge", "checked");
   });
 });
 
