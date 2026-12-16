@@ -23,7 +23,7 @@
     "@iconify-json/lucide": "^1.2.117",
     "@tailwindcss/vite": "^4.3.2",
     "astro": "~7.3.8",
-    "astro-icon": "^1.1.5",
+    "astro-icon": "^1.2.0",
     "fast-glob": "^3.3.3",
     "tailwindcss": "^4.3.2"
   },
@@ -36,6 +36,6 @@
     "tsx": "^4.23.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.10",
-    "smol-toml": "^1.7.0"
+    "smol-toml": "^1.9.1"
   }
 }
