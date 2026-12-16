@@ -68,7 +68,8 @@ import {
 
 `deleteBranch` is convergent (an already-missing branch returns `alreadyMissing: true`), and `listPRs` filters by head branch — the pair a cleanup flow needs to close a branch's PR and remove the branch. `createBranch` is **find-or-create** (convergent): it resolves the base head (`from`, defaulting to the repository's default branch) and creates the ref; if the branch already exists it returns the existing head with `created: false` instead of throwing, so retries and re-runs never fail on their own earlier success.
 
-`mergeWhenGreen` is a **durable wait**: SDK 1.0 has no native await primitive, so it polls PR check state via throw-to-retry — it throws (`checks pending`) while checks run, which the baked-in `GITHUB_RETRY` re-runs until they resolve. Green → it merges; failing → it throws `checks failing` so a human is alerted instead of the PR silently merging.
+When checks are absent or still running, `mergeWhenGreen` throws `checks pending`.
+A failed check throws `checks failing`. Both errors use the configured task retry policy.
 
 `getFileContents` decodes GitHub's base64 blob to UTF-8. `commitFile` is a **read-modify-write**: pass a `sha` to update a known blob, or omit it and the task looks up the current file's SHA first (creating the file if it doesn't exist) so an update never 409s on a stale/absent SHA.
 
@@ -142,3 +143,13 @@ await listNewIssuesImpl({ repo: "owner/name" }, { github });
 ```
 
 Run the tests with `pnpm -C packages/tasks-github test`.
+
+## Merge checks
+
+`github.mergeWhenGreen` waits for at least one check run or commit status. It reads
+all check pages and sends the checked head SHA with the merge. A changed head
+requires a fresh check. Keep branch protection enabled for required reviews and
+checks that have yet to start.
+
+Custom TypeScript ports must return `{ state, sha }` from `getPRChecksState`
+and enforce the fifth argument to `mergePR` as the expected head SHA.

@@ -3,14 +3,9 @@ import { awaitRetry, type HttpRetryOptions } from "@render-lab/tasks-core";
 
 /**
  * Retry policy for the Render API — covers transient 5xx, rate limits, and
- * network blips on the fire/read verbs (`triggerDeploy`, `scaleService`,
+ * network blips on the retryable verbs (`scaleService`,
  * `suspendService`, `resumeService`, `getService`). Backoff over ~1s, 2s, 4s.
  * Vendor retries are off, so this is the single source of truth (ADR-0005).
- *
- * Note: `triggerDeploy` is NOT idempotent — a retry after a network failure can
- * kick a second deploy. Render coalesces concurrent deploys of the same commit,
- * but where exactness matters, trigger once and use `render.awaitDeploy` (its own
- * task) to wait, rather than relying on this retry to re-fire the trigger.
  */
 export const RENDER_RETRY: Retry = {
   maxRetries: 3,
@@ -31,8 +26,8 @@ export const RENDER_RETRY: Retry = {
  * — it never recovers within a run (the production storm this fixes). Clearing
  * the burst in-process lets the window recover; capping at `maxRetries` keeps it
  * from becoming an unbounded hidden loop, so the durable policy still owns the
- * long tail. Applied client-wide, so `ensureService`, `getDeploy`,
- * `triggerDeploy`, etc. all benefit. Vendor retries stay off (ADR-0005).
+ * long tail. The deploy trigger bypasses this backoff to avoid
+ * repeating an accepted write. Vendor retries stay off (ADR-0005).
  */
 export const RENDER_HTTP_BACKOFF: HttpRetryOptions = {
   maxRetries: 4,
@@ -67,3 +62,10 @@ export const PROVISION_RETRY: Retry = awaitRetry({
 
 /** A parent retry would repeat children that have already completed. */
 export const ORCHESTRATOR_RETRY: Retry = { maxRetries: 0, waitDurationMs: 0 };
+
+/** A lost response can hide an accepted write. Let the caller reconcile it. */
+export const RENDER_NO_RETRY: Retry = {
+  maxRetries: 0,
+  waitDurationMs: 1_000,
+  backoffScaling: 1,
+};

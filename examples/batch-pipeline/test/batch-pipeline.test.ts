@@ -19,7 +19,11 @@ describe("batch-pipeline composition", () => {
     const migrated = await migrateImpl(
       fakeCtx(),
       { migrations: [{ name: "001_documents", sql: "CREATE TABLE IF NOT EXISTS documents ()" }] },
-      { db: { query: dbQuery, batch: dbBatch } },
+      { db: {
+        query: dbQuery,
+        batch: dbBatch,
+        withMigrationLock: (work) => work({ query: dbQuery, batch: dbBatch }),
+      } },
     );
     expect(migrated.applied).toEqual(["001_documents"]);
 

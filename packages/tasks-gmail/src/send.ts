@@ -1,6 +1,6 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
 import { defaultDeps, type GmailDeps } from "./client.js";
-import { GMAIL_RETRY } from "./retry.js";
+import { GMAIL_NO_RETRY } from "./retry.js";
 import type { SendInput, SendResult } from "./types.js";
 
 /** Raw implementation of gmail.send. */
@@ -14,4 +14,4 @@ export async function sendImpl(
 }
 
 /** Send a message (base64url RFC822). */
-export const send = task({ name: "gmail.send", retry: GMAIL_RETRY }, sendImpl);
+export const send = task({ name: "gmail.send", retry: GMAIL_NO_RETRY }, sendImpl);

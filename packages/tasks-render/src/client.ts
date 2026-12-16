@@ -273,7 +273,7 @@ export function renderFetchPort(
     label: "Render API",
     fetchImpl: opts.fetchImpl,
   };
-  const { call: readOnce } = createHttpClient(httpOptions);
+  const { call: callOnce } = createHttpClient(httpOptions);
   const { call } = createHttpClient({
     ...httpOptions,
     // Absorb a rate-limit burst in-process (see RENDER_HTTP_BACKOFF) so a poll's
@@ -391,7 +391,7 @@ export function renderFetchPort(
   };
 
   return {
-    getLatestDeployId: (serviceId) => latestDeployId(serviceId, readOnce),
+    getLatestDeployId: (serviceId) => latestDeployId(serviceId, callOnce),
 
     async getService(serviceId) {
       return toServiceDTO(await call(`/services/${serviceId}`));
@@ -401,7 +401,7 @@ export function renderFetchPort(
       const body: Record<string, unknown> = {};
       if (input.clearCache) body.clearCache = "clear";
       if (input.commitId) body.commitId = input.commitId;
-      const d = await call(`/services/${input.serviceId}/deploys`, {
+      const d = await callOnce(`/services/${input.serviceId}/deploys`, {
         method: "POST",
         body,
       });

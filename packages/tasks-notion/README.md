@@ -137,3 +137,9 @@ that cleanup ran, so a caller can alert on duplicates it did not cause.
 
 Pass `matchType` to suit the column: the default `rich_text` filter will not
 match a `url`, `email`, `number` or `title` property.
+
+## Uncertain delivery
+
+`notion.appendBlock` runs with automatic task retries disabled.
+A timeout can occur after the provider accepts a write. Check the destination
+before retrying manually or replaying a parent workflow. A partial append may have written earlier chunks.

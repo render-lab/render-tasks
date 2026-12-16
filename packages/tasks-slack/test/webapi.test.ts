@@ -297,7 +297,7 @@ describe("webApiPort", () => {
     });
   });
 
-  it("throws on an { ok: false } Web API response so the durable retry fires", async () => {
+  it("throws on an { ok: false } Web API response", async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,
       status: 200,

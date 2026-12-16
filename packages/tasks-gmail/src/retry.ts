@@ -23,3 +23,10 @@ export const AWAIT_REPLY_RETRY: Retry = awaitRetry({
   everyMs: 15_000,
   forMs: 60 * 60 * 1000,
 });
+
+/** A lost response can hide an accepted write. Let the caller reconcile it. */
+export const GMAIL_NO_RETRY: Retry = {
+  maxRetries: 0,
+  waitDurationMs: 1_000,
+  backoffScaling: 1,
+};

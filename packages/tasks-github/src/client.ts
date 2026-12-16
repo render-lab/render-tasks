@@ -64,12 +64,13 @@ export interface GitHubPort {
     owner: string,
     repo: string,
     number: number,
-  ): Promise<ChecksState>;
+  ): Promise<{ state: ChecksState; sha: string }>;
   mergePR(
     owner: string,
     repo: string,
     number: number,
     method: "merge" | "squash" | "rebase",
+    sha: string,
   ): Promise<MergeResult>;
   dispatchWorkflow(
     owner: string,
@@ -393,7 +394,7 @@ export async function collectIssues(
  *
  * A run that hasn't completed → pending; any failing conclusion → failing; a
  * reported commit status of failure/error → failing, pending → pending.
- * Everything else → green. Extracted as a pure function so the merge-gate logic
+ * No checks or statuses → pending. Extracted as a pure function so the merge-gate logic
  * is unit-testable without Octokit. `status.total` guards the common case where
  * the combined-status API reports "pending" simply because no legacy statuses
  * exist (a PR gated only by check runs), which would otherwise never go green.
@@ -402,23 +403,17 @@ export function combineChecksState(
   checkRuns: Array<{ status: string; conclusion: string | null }>,
   status: { state: string; total: number },
 ): ChecksState {
+  if (!Number.isSafeInteger(status.total) || status.total < 0) return "pending";
+  if (!checkRuns.length && status.total === 0) return "pending";
   for (const run of checkRuns) {
     if (run.status !== "completed") return "pending";
   }
   for (const run of checkRuns) {
-    const c = run.conclusion;
-    if (
-      c === "failure" ||
-      c === "timed_out" ||
-      c === "cancelled" ||
-      c === "action_required"
-    ) {
-      return "failing";
-    }
+    if (!["success", "neutral", "skipped"].includes(run.conclusion ?? "")) return "failing";
   }
   if (status.total > 0) {
-    if (status.state === "failure" || status.state === "error") return "failing";
     if (status.state === "pending") return "pending";
+    if (status.state !== "success") return "failing";
   }
   return "green";
 }
@@ -509,27 +504,38 @@ export function octokitPort(): GitHubPort {
         pull_number: number,
       });
       const ref = pr.head.sha;
-      const [checks, combined] = await Promise.all([
-        get().checks.listForRef({ owner, repo, ref, per_page: 100 }),
-        get().repos.getCombinedStatusForRef({ owner, repo, ref }),
-      ]);
-      return combineChecksState(
-        checks.data.check_runs.map((r) => ({
-          status: r.status,
-          conclusion: r.conclusion,
-        })),
-        {
-          state: combined.data.state,
-          total: combined.data.total_count,
-        },
-      );
+      if (!ref) throw new Error("Missing pull request head SHA");
+      const runs: Array<{ status: string; conclusion: string | null }> = [];
+      const seen = new Set<number>();
+      let total: number | undefined;
+      for (let page = 1; ; page++) {
+        const { data } = await get().checks.listForRef({ owner, repo, ref, page, per_page: 100 });
+        if (!Number.isSafeInteger(data.total_count)) return { state: "pending", sha: ref };
+        total ??= data.total_count;
+        // Reruns can move page boundaries without changing total_count.
+        for (const run of data.check_runs) {
+          if (!Number.isSafeInteger(run.id) || run.id <= 0 || seen.has(run.id)) {
+            return { state: "pending", sha: ref };
+          }
+          seen.add(run.id);
+          runs.push(run);
+        }
+        // Never merge an incomplete or changing set of checks.
+        if (total !== data.total_count || runs.length > total) return { state: "pending", sha: ref };
+        if (runs.length === total) break;
+        if (!data.check_runs.length) return { state: "pending", sha: ref };
+      }
+      const { data } = await get().repos.getCombinedStatusForRef({ owner, repo, ref });
+      const state = combineChecksState(runs, { state: data.state, total: data.total_count });
+      return { state, sha: ref };
     },
-    async mergePR(owner, repo, number, method) {
+    async mergePR(owner, repo, number, method, sha) {
       const { data } = await get().pulls.merge({
         owner,
         repo,
         pull_number: number,
         merge_method: method,
+        sha,
       });
       return {
         number,

@@ -129,3 +129,13 @@ await upsertImpl(
 ```
 
 Run the tests with `pnpm -C packages/tasks-render-postgres test`.
+
+## Concurrent migrations
+
+Both language packs take the same transaction-scoped advisory lock before
+creating or reading the migration ledger. Concurrent calls in one database
+wait and recheck the ledger after the prior transaction ends. Keep migration
+SQL inside the supplied transaction and avoid explicit transaction control.
+
+Injected TypeScript migration ports need `withMigrationLock(work)`. Run
+`work` with a port bound to the locked transaction for both queries and batches.

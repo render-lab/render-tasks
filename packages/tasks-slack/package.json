@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-slack",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Durable Slack tasks for Render Workflows: slack.postMessage (incoming webhook, console fallback).",
   "license": "MIT",
   "repository": {

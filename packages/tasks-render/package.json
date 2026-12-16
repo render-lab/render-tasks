@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-render",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Durable Render control-plane tasks for Render Workflows: deploys, provisioning, convergent deletion, diagnostics, and scaling.",
   "license": "MIT",
   "repository": {

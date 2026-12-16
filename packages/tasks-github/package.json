@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-github",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Durable GitHub tasks for Render Workflows: issues, pull requests, workflow dispatch, repository lifecycle, and bounded commits.",
   "license": "MIT",
   "repository": {

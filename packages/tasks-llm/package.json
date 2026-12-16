@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-llm",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete, llm.loadSkill.",
   "license": "MIT",
   "repository": {
@@ -35,6 +35,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
+    "ajv": "^8.20.0",
     "ioredis": "^5.4.0",
     "openai": "^6.45.0"
   },

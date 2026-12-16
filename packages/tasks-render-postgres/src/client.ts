@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import type { JsonRow, Statement } from "./types.js";
 
 /**
@@ -7,6 +7,8 @@ import type { JsonRow, Statement } from "./types.js";
  * method returns JSON-serializable data — never a raw `pg` result object.
  */
 export interface PostgresPort {
+  /** Required by migrate. The callback runs on one locked connection. */
+  withMigrationLock?<T>(work: (db: PostgresPort) => Promise<T>): Promise<T>;
   /** Run one statement and return its rows + affected count. */
   query(sql: string, params?: unknown[]): Promise<{ rows: JsonRow[]; rowCount: number }>;
   /** Run statements in order inside a single transaction (BEGIN/COMMIT, ROLLBACK on error). */
@@ -61,29 +63,47 @@ export function pgPort(opts: { env?: NodeJS.ProcessEnv; pool?: Pool } = {}): Pos
     return pool;
   };
 
+  async function transaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+    const client = await getPool().connect();
+    try {
+      await client.query("BEGIN");
+      const result = await work(client);
+      await client.query("COMMIT");
+      return result;
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function batch(client: PoolClient, statements: Statement[]) {
+    const rowCounts: number[] = [];
+    for (const s of statements) {
+      const res = await client.query(s.sql, s.params);
+      rowCounts.push(res.rowCount ?? 0);
+    }
+    return { rowCounts };
+  }
+
+  async function queryOn(connection: Pool | PoolClient, sql: string, params?: unknown[]) {
+    const res = await connection.query(sql, params);
+    return { rows: res.rows as JsonRow[], rowCount: res.rowCount ?? 0 };
+  }
+
   return {
-    async query(sql, params) {
-      const res = await getPool().query(sql, params);
-      return { rows: res.rows as JsonRow[], rowCount: res.rowCount ?? 0 };
-    },
-    async batch(statements) {
-      const client = await getPool().connect();
-      try {
-        await client.query("BEGIN");
-        const rowCounts: number[] = [];
-        for (const s of statements) {
-          const res = await client.query(s.sql, s.params);
-          rowCounts.push(res.rowCount ?? 0);
-        }
-        await client.query("COMMIT");
-        return { rowCounts };
-      } catch (err) {
-        await client.query("ROLLBACK").catch(() => {});
-        throw err;
-      } finally {
-        client.release();
-      }
-    },
+    query: (sql, params) => queryOn(getPool(), sql, params),
+    batch: (statements) => transaction((client) => batch(client, statements)),
+    withMigrationLock: (work) => transaction(async (client) => {
+      // The Python pack uses the same database-local key, including on first use.
+      await client.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('render-lab'), hashtext('_render_migrations'))");
+      return work({
+        query: (sql, params) => queryOn(client, sql, params),
+        batch: (statements) => batch(client, statements),
+      });
+    }),
   };
 }
 

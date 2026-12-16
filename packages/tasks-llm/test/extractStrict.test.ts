@@ -31,6 +31,40 @@ function deps(
 }
 
 describe("extractStrictImpl", () => {
+  it.each([{}, { n: "7" }, { n: 7, extra: true }, [1]])(
+    "rejects tool arguments outside the schema (%j)",
+    async (data) => {
+      const schema = {
+        type: "object", properties: { n: { type: "integer" } }, required: ["n"], additionalProperties: false,
+      };
+      const port = deps(async () => ({
+        data: data as Record<string, unknown>, model: "test", provider: "openai",
+      }));
+      await expect(extractStrictImpl(fakeCtx(), { text: "t", schema }, port))
+        .rejects.toThrow(/object schema/);
+    },
+  );
+
+  it.each(['{"n":1e999}', '{"extra":[{"n":-1e999}]}'])(
+    "rejects numeric overflow even in untyped fields (%s)",
+    async (raw) => {
+      const port = deps(async () => ({
+        data: JSON.parse(raw), model: "test", provider: "openai",
+      }));
+      await expect(extractStrictImpl(fakeCtx(), {
+        text: "t", schema: { type: "object", properties: { n: { type: "number" } } },
+      }, port)).rejects.toThrow(/object schema/);
+    },
+  );
+
+  it("rejects invalid schemas before calling the provider", async () => {
+    const structured = vi.fn();
+    await expect(extractStrictImpl(
+      fakeCtx(), { text: "t", schema: { type: "invalid" } }, deps(structured),
+    )).rejects.toThrow(/schema/);
+    expect(structured).not.toHaveBeenCalled();
+  });
+
   it("sends the schema to the provider rather than the prompt", async () => {
     const structured = vi.fn(async () => ({
       data: { company: "Acme" },
@@ -71,7 +105,7 @@ describe("extractStrictImpl", () => {
 
   it("instructs the model not to invent values, and appends caller instructions", async () => {
     const structured = vi.fn(async () => ({
-      data: {},
+      data: { company: "Acme" },
       model: "m",
       provider: "anthropic" as const,
     }));
@@ -89,7 +123,7 @@ describe("extractStrictImpl", () => {
 
   it("forces a single tool call, defaulting the tool name", async () => {
     const structured = vi.fn(async () => ({
-      data: {},
+      data: { company: "Acme" },
       model: "m",
       provider: "anthropic" as const,
     }));
@@ -103,7 +137,7 @@ describe("extractStrictImpl", () => {
 
   it("honours an explicit tool name and token budget", async () => {
     const structured = vi.fn(async () => ({
-      data: {},
+      data: { company: "Acme" },
       model: "m",
       provider: "anthropic" as const,
     }));

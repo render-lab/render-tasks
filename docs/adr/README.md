@@ -45,6 +45,7 @@ Consequences. Each ADR states its current status.
 | [0031](0031-sdk-peer-range.md) | `@renderinc/sdk` is a `^1.0.0` peer (never a dependency), built and tested against the latest 1.x; supersedes the exact pin of ADR-0001 and ADR-0029 |
 | [0032](0032-orchestrator-retries.md) | Retry individual operations in task orchestrators |
 | [0033](0033-task-verification.md) | Record verification per task and language |
+| [0034](0034-uncertain-writes.md) | Avoid automatic retries after uncertain writes |
 
 ## Adding an ADR
 

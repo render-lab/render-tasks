@@ -110,3 +110,9 @@ await searchImpl(
 ```
 
 Run the tests with `pnpm -C packages/tasks-gmail test`.
+
+## Uncertain delivery
+
+`gmail.send`, `gmail.reply`, `gmail.forward` run with automatic task retries disabled.
+A timeout can occur after the provider accepts a write. Check the destination
+before retrying manually or replaying a parent workflow.
