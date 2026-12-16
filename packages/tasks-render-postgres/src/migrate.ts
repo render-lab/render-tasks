@@ -1,5 +1,5 @@
 import { task, type TaskContext } from "@renderinc/sdk/workflows";
-import { defaultDeps, type PostgresDeps } from "./client.js";
+import { defaultDeps, type PostgresDeps, type PostgresPort } from "./client.js";
 import { PG_RETRY } from "./retry.js";
 import type { MigrateInput, MigrateResult, Statement } from "./types.js";
 
@@ -19,12 +19,17 @@ export async function migrateImpl(
   input: MigrateInput,
   deps: PostgresDeps = defaultDeps,
 ): Promise<MigrateResult> {
-  await deps.db.query(
+  if (!deps.db.withMigrationLock) throw new Error("postgres.migrate requires withMigrationLock");
+  return deps.db.withMigrationLock((db) => applyPending(db, input));
+}
+
+async function applyPending(db: PostgresPort, input: MigrateInput): Promise<MigrateResult> {
+  await db.query(
     `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} ` +
       `(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`,
   );
 
-  const { rows } = await deps.db.query(`SELECT name FROM ${MIGRATIONS_TABLE}`);
+  const { rows } = await db.query(`SELECT name FROM ${MIGRATIONS_TABLE}`);
   const applied = new Set(rows.map((r) => String(r.name)));
   const pending = input.migrations.filter((m) => !applied.has(m.name));
   if (pending.length === 0) return { applied: [] };
@@ -37,7 +42,7 @@ export async function migrateImpl(
       params: [m.name],
     });
   }
-  await deps.db.batch(statements);
+  await db.batch(statements);
 
   return { applied: pending.map((m) => m.name) };
 }

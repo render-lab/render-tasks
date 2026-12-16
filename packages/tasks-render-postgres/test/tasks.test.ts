@@ -5,7 +5,7 @@ import { executeImpl } from "../src/execute.js";
 import { upsertImpl } from "../src/upsert.js";
 import { transactionImpl } from "../src/transaction.js";
 import { migrateImpl } from "../src/migrate.js";
-import type { PostgresDeps, PostgresPort } from "../src/client.js";
+import { pgPort, type PostgresDeps, type PostgresPort } from "../src/client.js";
 
 /** Build fake deps from a partial port, defaulting unused methods to throwers. */
 function fakeDeps(port: Partial<PostgresPort>): PostgresDeps {
@@ -14,6 +14,7 @@ function fakeDeps(port: Partial<PostgresPort>): PostgresDeps {
   };
   return {
     db: {
+      withMigrationLock: async (work) => work({ query: port.query!, batch: port.batch! }),
       query: port.query ?? (notCalled("query") as any),
       batch: port.batch ?? (notCalled("batch") as any),
     },
@@ -104,6 +105,26 @@ describe("transactionImpl", () => {
 });
 
 describe("migrateImpl", () => {
+  it("locks before creating or reading the ledger and rolls back on the same connection", async () => {
+    const client = {
+      query: vi.fn(async (sql: string) => {
+        if (sql === "broken") throw new Error("bad migration");
+        return { rows: [], rowCount: 0 };
+      }),
+      release: vi.fn(),
+    };
+    const db = pgPort({ pool: { connect: async () => client } as never });
+    await expect(migrateImpl(fakeCtx(), {
+      migrations: [{ name: "test", sql: "broken" }],
+    }, { db })).rejects.toThrow("bad migration");
+    expect(client.query.mock.calls.map(([sql]) => sql)).toEqual([
+      "BEGIN", "SET TRANSACTION ISOLATION LEVEL READ COMMITTED",
+      "SELECT pg_advisory_xact_lock(hashtext('render-lab'), hashtext('_render_migrations'))",
+      expect.stringMatching(/^CREATE TABLE/), "SELECT name FROM _render_migrations", "broken", "ROLLBACK",
+    ]);
+    expect(client.release).toHaveBeenCalledOnce();
+  });
+
   it("applies only pending migrations and records them atomically", async () => {
     const query = vi.fn(async (sql: string) => {
       if (sql.startsWith("SELECT name")) return { rows: [{ name: "001_init" }], rowCount: 1 };
