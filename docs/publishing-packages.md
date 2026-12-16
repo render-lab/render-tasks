@@ -43,7 +43,7 @@ configured:
    The build regenerates the website catalog with the current package versions.
 
 3. Commit the package version and generated catalog changes.
-4. Merge or push the commit to `main`.
+4. Open a pull request and merge it into `main` after the required checks pass.
 5. Open the **Publish npm package** workflow in GitHub Actions.
 6. Select the package and run the workflow.
 7. Approve the `npm-publish` environment deployment if GitHub requests approval.
@@ -76,7 +76,8 @@ if npm rejects configuring trust for a name that does not yet exist.
 2. Add the package name to the `package` options in
    `.github/workflows/publish.yml`.
 3. Confirm the initial version and public package metadata in `package.json`.
-4. Merge or push the package and workflow changes to `main`.
+4. Open a pull request for the package and workflow changes. Merge it into
+   `main` after the required checks pass.
 5. Authenticate interactively with npm:
 
    ```bash
