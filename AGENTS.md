@@ -61,7 +61,7 @@ the shared media handoff shapes ([ADR-0022](docs/adr/0022-bounded-media-handoff.
 ## Commands
 
 ```bash
-pnpm install          # Node.js 22.12 or later and pnpm 10
+pnpm install          # Node.js 22.19 or later and pnpm 10
 pnpm -r build         # build every package (tsc)
 pnpm -r test          # Tier 1: hermetic unit/composition tests — no secrets, no network
 pnpm test:live        # Tier 2: opt-in live integration tests — needs RUN_LIVE=1 + real secrets

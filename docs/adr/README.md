@@ -46,6 +46,7 @@ Consequences. Each ADR states its current status.
 | [0032](0032-orchestrator-retries.md) | Retry individual operations in task orchestrators |
 | [0033](0033-task-verification.md) | Record verification per task and language |
 | [0034](0034-uncertain-writes.md) | Avoid automatic retries after uncertain writes |
+| [0035](0035-node-22-19-baseline.md) | Require Node.js 22.19 or later and test the minimum alongside the Node 24 default |
 
 ## Adding an ADR
 

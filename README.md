@@ -46,7 +46,7 @@ Building a new task pack? [Build a Task Pack](docs/build-a-task-pack.md) puts th
 ## Quickstart
 
 ```bash
-# Node.js 22.12 or later and pnpm 10. Render CLI 2.43.0 for local dev.
+# Node.js 22.19 or later and pnpm 10. Render CLI 2.43.0 for local dev.
 pnpm install
 pnpm -r build      # build the task packages
 pnpm -r test       # 1,760 unit tests, no secrets, no network

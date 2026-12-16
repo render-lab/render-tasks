@@ -1,6 +1,6 @@
 # ADR-0021: Require Node.js 22.12 or Later
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0035](0035-node-22-19-baseline.md)
 - **Date:** 2026-07-13
 - **Deciders:** Raph
 - **Supersedes:** ADR-0019
