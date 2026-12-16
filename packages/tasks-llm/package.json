@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-llm",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Durable, provider-agnostic LLM tasks for Render Workflows: llm.classify, llm.summarize, llm.complete, llm.loadSkill.",
   "license": "MIT",
   "repository": {

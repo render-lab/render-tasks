@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gmail",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Durable Gmail tasks for Render Workflows: gmail.search/draft/label/send.",
   "license": "MIT",
   "repository": {
