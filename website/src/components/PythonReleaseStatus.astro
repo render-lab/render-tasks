@@ -14,14 +14,10 @@ const published = entries.filter(([, entry]) => entry.publishedVersion);
         <li>
           <a href={pythonPackage(name).pypiUrl}>{entry.distribution} {entry.publishedVersion}</a>
           {entry.publishedVersion === entry.sourceVersion
-            ? `: Matches the source version${entry.taskCount ? ` (${entry.taskCount} tasks)` : ""}.`
-            : `: Earlier release; the full port is in source version ${entry.sourceVersion}.`}
+            ? entry.taskCount ? ` · ${entry.taskCount} tasks` : " · Supporting package"
+            : ` · Earlier release. The reference covers ${entry.sourceVersion}.`}
         </li>
       ))}
     </ul>
   </details>
-  <p>
-    The <a href="https://github.com/render-lab/render-tasks-python">Python repository</a>{" "}
-    currently requires GitHub organization access. Published PyPI packages are public.
-  </p>
 </div>

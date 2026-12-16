@@ -1,25 +1,30 @@
 ---
-title: Architectural Decisions
-description: The decisions behind Render Tasks package boundaries and conventions.
-tableOfContents: false
+title: Design choices
+description: How task packs handle retries, shared dependencies and large files.
 ---
 
-Architecture Decision Records explain the package contract and the alternatives
-considered. The records below cover the TypeScript implementation. The Python repo
-keeps [its own ADRs](https://github.com/render-lab/render-tasks-python/tree/main/docs/adr)
-for registration, compatibility differences, and publishing.
+## Why share a single SDK?
 
-- [Shared SDK registry](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0001-sdk-peer-dependency-shared-registry.md)
-- [Namespaced task names](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0002-namespaced-task-names.md)
-- [Serializable task boundaries](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0003-json-serializable-dtos.md)
-- [Wrapped tasks and raw implementations](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0004-export-wrapped-task-and-raw-impl.md)
-- [Retry ownership](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0005-baked-in-retry-vendor-retries-off.md)
-- [Vendor-first package shape](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0013-vendor-first-package-shape.md)
-- [Shared core mechanism](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0014-shared-task-core-mechanism-library.md)
-- [Vendor packs own their webhook adapters](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0017-vendor-packs-own-webhook-adapters.md)
-- [Bounded media handoff](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0022-bounded-media-handoff.md)
-- [Node.js runtime baseline](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0021-node-22-12-baseline.md)
-- [Task context comes first (SDK 1.0)](https://github.com/render-lab/render-tasks/blob/main/docs/adr/0029-sdk-1.0-task-context.md)
+Each TypeScript workflow registers tasks with the SDK loaded by the app.
+Two copies of the SDK can create separate registries. If a task is missing
+from the local task list, check how many copies of `@renderinc/sdk` your
+package manager installed. In Python, combine the pack apps with
+[`Workflows.from_workflows`](/python/#register-and-call-tasks).
 
-The [full ADR index](https://github.com/render-lab/render-tasks/tree/main/docs/adr) has
-the remaining decisions and marks those that have been superseded.
+## Why do some writes run only once?
+
+A service can accept a request even when the response never reaches your
+workflow. Retrying could send a second message or start another deployment.
+For [writes without automatic retries](/status/#local-failure-tests),
+check the destination before resubmitting. A manual rerun can still
+duplicate the effect.
+
+## Why pass files by URL?
+
+Workflow inputs and outputs are JSON. For larger files, pass a URL for
+the source or a signed upload URL for the destination. The inline limit
+is 1 MiB of decoded data. Keep URLs valid long enough for retries and
+limit access to the intended file.
+
+See [custom tasks](/contributing/) to wrap a pack implementation with your
+own validation or retry policy.

@@ -51,7 +51,11 @@ for (const path of ["/python/", "/status/"]) {
   test(`${path} shows verified release status and remains accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("[data-python-release-status]")).toContainText(snapshot.checkedAt);
-    await expect(page.locator("[data-python-release-status]")).toContainText("requires GitHub organization access");
+    const releases = page.locator("[data-python-release-status]");
+    await releases.locator("summary").click();
+    await expect(releases.locator('a[href^="https://pypi.org/"]')).toHaveCount(
+      Object.values(snapshot.packages).filter((entry) => entry.publishedVersion).length,
+    );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

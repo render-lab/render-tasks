@@ -6,6 +6,11 @@ interface Props {
   name: string;
 }
 
+// Keep the original run labels in the evidence files.
+function publicEvidence(text: string) {
+  return text.replace(/\bWave \d+ pull request/g, "test pull request");
+}
+
 const { name } = Astro.props;
 const results = languages.map(({ label, data }) => ({
   label,
@@ -21,14 +26,14 @@ const results = languages.map(({ label, data }) => ({
           <summary class="cursor-pointer">
             {hosted ? "Verified on Render" : "Live verified"} · {(hosted ?? live).recordedAt}
           </summary>
-          <p>{(hosted ?? live).evidence}</p>
-          {hosted && hosted !== live && <p>{live.recordedAt} · {live.evidence}</p>}
+          <p>{publicEvidence((hosted ?? live).evidence)}</p>
+          {hosted && hosted !== live && <p>{live.recordedAt} · {publicEvidence(live.evidence)}</p>}
         </details>
       ) : <span>Unit tested</span>}
       {fixture && (
         <details>
           <summary class="cursor-pointer">Hosted simulation · {fixture.recordedAt}</summary>
-          <p>{fixture.evidence}</p>
+          <p>{publicEvidence(fixture.evidence)}</p>
         </details>
       )}
     </div>

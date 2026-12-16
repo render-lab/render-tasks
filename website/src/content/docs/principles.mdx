@@ -9,54 +9,50 @@ and app registration.
 
 ## Share one task registry
 
-Every TypeScript pack declares `@renderinc/sdk` as a peer dependency that accepts any 1.x
-(`^1.0.0`), never as a regular dependency. Vendor SDKs stay
-regular dependencies, encapsulated inside the task functions. A second physical copy of
-the Render SDK creates a second registry, and tasks in the wrong one fail silently:
-they never appear in `render workflows tasks list`. Python packs require `render>=1.0,<2`
-and combine their apps with `Workflows.from_workflows`.
+TypeScript packs share your workflow’s copy of `@renderinc/sdk` through a
+peer dependency (`^1.0.0`). If you install multiple copies, a task can
+register with a different SDK and disappear from `render workflows tasks list`.
+Python packs require `render>=1.0.1,<2`. Combine their apps with
+`Workflows.from_workflows`.
 
 ## Use namespaced task names
 
-Task names read `namespace.taskName`, such as `github.listNewIssues`. One namespace per
-pack. Names are global strings within a workflow service, so re-registering under an
-existing pack name is a collision. When you extend or eject a task, rename it.
+Each pack has a namespace, such as `github` in `github.listNewIssues`.
+Names must be unique within a workflow service. Give your own tasks
+a separate namespace to avoid conflicts.
 
 ## Keep boundaries serializable
 
-Only JSON-serializable data crosses a task boundary, in and out. Packs map vendor
-objects to plain DTOs in the implementation, so a `Stripe.Invoice` or an Octokit
-response never reaches your workflow. Media normally travels as a URL or a signed
-upload destination. Inline media is capped at 1 MiB of decoded bytes. Buffers and
-streams stay inside the task.
+Tasks accept and return JSON. Each implementation converts provider responses
+into plain data so callers can use them without installing the provider SDK.
+Pass larger files by URL or signed upload destination. Inline media is
+limited to 1 MiB of decoded data.
 
 ## Export the task and its implementation
 
-Each operation exports the wrapped task and a raw implementation (`*Impl` in
-TypeScript, `*_impl` in Python). That gives you
-three ways to change behavior: chain the task from your own and add logic around it,
-register the implementation under your own name and retry policy, or copy the file into
-your repo and own it.
+Use the registered task for the default behavior. To change the retry
+policy or add validation, register the raw implementation (`*Impl` in
+TypeScript, `*_impl` in Python) under your own name. See
+[custom tasks](/contributing/) for an example.
 
 ## Put retries at the task boundary
 
 Each pack defines which operations retry and disables the vendor SDK's automatic
-retries. An operation may make several API requests in one attempt; failures are
-retried at the task boundary. Some writes have zero retries because repeating them
+retries. An operation may make several API requests in one attempt. Retries happen at the task boundary. Some writes have zero retries because repeating them
 could create duplicate resources or messages.
 
 ## Read credentials at first use
 
 Packs read credentials when a task needs them, not during import. GitHub reads of
 public repositories can run unauthenticated. Slack's `postMessage` logs to the
-console when neither a bot token with a channel nor a webhook is configured; other
-Slack operations require credentials.
+console when neither a bot token with a channel nor a webhook is configured.
+Other Slack operations require credentials.
 
-## Keep tests hermetic by default
+## Test locally before using real credentials
 
 Unit tests inject fakes at the vendor interface, so the default suite needs no
 secrets or network. TypeScript live tests run separately with `RUN_LIVE=1`. Python
-live checks also require explicit configuration. Each repository documents the
-checks it has run against real services.
+live checks also require explicit configuration. The [status page](/status/) shows which
+operations have been tested against real services.
 
-Read the [architectural decisions](/decisions/) for the reasoning behind each rule.
+Read the [design choices](/decisions/) for the reasoning behind each rule.
