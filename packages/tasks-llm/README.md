@@ -1,6 +1,14 @@
 # @render-lab/tasks-llm
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 13/13 operations passed live checks, 13 on Render. Latest 2026-12-14. Results may predate this release.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/llm/#verification)
+
+**Before running these operations**
+
+- `llm.chat`, `llm.classify`, `llm.complete`, `llm.embed`, `llm.extract`, `llm.extractStrict`, `llm.moderate`, `llm.rerank`, `llm.summarize`, `llm.translate` — Provider calls can incur charges and send inputs outside your service. Remove private data and set a spending limit.
+<!-- verification:end -->
 
 Durable, provider-agnostic LLM tasks for [Render Workflows](https://render.com/docs/workflows). Import the tasks, call them from your own workflow, get retries and dashboard lineage for free.
 

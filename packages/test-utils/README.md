@@ -1,8 +1,10 @@
 # @render-lab/test-utils
 
-> **Experimental:** proof of concept, published for testing only. Not fully tested or
-> production ready. Exports and behavior can change or break in any release. Pin exact
-> versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Supporting package**
+> This library registers no tasks. Pin a version. APIs can change.
+> [How task packs are tested](https://render-tasks-website.onrender.com/status/#verification)
+<!-- verification:end -->
 
 `TaskContext` fakes for testing Render Workflows tasks. Defines no tasks and pulls in no
 vendor dependencies.

@@ -1,6 +1,14 @@
 # @render-lab/tasks-contentful
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 11 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/contentful/#verification)
+
+**Before running these operations**
+
+- `contentful.publishAsset`, `contentful.publishEntry`, `contentful.unpublishEntry`, `contentful.deleteEntry` — These changes can affect a live site. Verify the space, environment and entry or asset ID in a sandbox first.
+<!-- verification:end -->
 
 Durable [Contentful](https://www.contentful.com) tasks for [Render Workflows](https://render.com/docs/workflows).
 

@@ -1,6 +1,14 @@
 # @render-lab/tasks-gdrive
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 10 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/gdrive/#verification)
+
+**Before running these operations**
+
+- `gdrive.share`, `gdrive.move`, `gdrive.delete` — Moving, sharing or deleting files can change access for others. Check the file ID, destination and permissions with a test folder.
+<!-- verification:end -->
 
 Durable Google Drive tasks for [Render Workflows](https://render.com/docs/workflows).
 

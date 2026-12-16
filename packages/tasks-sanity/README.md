@@ -1,6 +1,15 @@
 # @render-lab/tasks-sanity
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Partially verified · TypeScript**
+> 3/10 operations passed live checks, 3 on Render. Latest 2026-12-14. Results may predate this release.
+> Hosted checks used unpublished drafts. Verify your dataset permissions before editing published content.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/sanity/#verification)
+
+**Before running these operations**
+
+- `sanity.createDocument`, `sanity.deleteAsset`, `sanity.deleteByQuery`, `sanity.deleteDocument`, `sanity.mutate`, `sanity.patchDocument` — Mutations can affect published content. Use a test dataset and preview matching document IDs before deleting or updating data.
+<!-- verification:end -->
 
 Durable [Sanity](https://www.sanity.io) tasks for [Render Workflows](https://render.com/docs/workflows).
 

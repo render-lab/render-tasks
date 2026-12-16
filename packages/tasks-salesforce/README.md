@@ -1,6 +1,14 @@
 # @render-lab/tasks-salesforce
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/salesforce/#verification)
+
+**Before running these operations**
+
+- `salesforce.deleteRecord`, `salesforce.submitBulkIngest`, `salesforce.updateRecord`, `salesforce.upsertRecord` — Bulk ingestion can change or delete customer records. Use a sandbox, export the affected records and verify matching IDs and row counts.
+<!-- verification:end -->
 
 Durable [Salesforce](https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/) REST and Bulk API 2.0 tasks for [Render Workflows](https://render.com/docs/workflows).
 

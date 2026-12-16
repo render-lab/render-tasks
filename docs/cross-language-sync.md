@@ -82,3 +82,11 @@ order and refresh the website's PyPI snapshot after a successful release, using
 the contributor guide's `sync:python` command. Track live vendor verification
 separately. Cross-repo issue creation, paired release automation, and automatic
 website refreshes are not part of this first iteration.
+
+## Maintaining public verification labels
+
+Update the evidence in `verification.json` and run `pnpm -C website verification:readmes` to refresh the generated sections of the root and package READMEs. CI checks the committed output. Keep the two marker comments intact when editing the surrounding text.
+
+Each repository reports its own language. The website combines both and requires hosted live evidence for every operation in both languages before featuring a pack. A simulated response never counts as a live check. Results describe the runs on record and may predate an installed version.
+
+Keep `docs/operation-warnings.json` identical in both repositories. Use registered task names and describe what to confirm before a consequential operation. When adding a pack, include a warnings list, which can be empty after review. Use the optional note for connection limits that apply to the whole pack. Refresh both READMEs and compare the files before merging. Existing registry descriptions change on the next package release.

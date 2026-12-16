@@ -44,13 +44,21 @@ export function taskEvidence(data: Verification, name: string) {
   return { live, hosted, fixture };
 }
 
+export const levels = ["Hosted verified", "Partially verified", "Unit tested"] as const;
+export type Level = (typeof levels)[number];
+
+export function verificationLevel(rows: { live: number; hosted: number; total: number }[]): Level {
+  if (rows.length && rows.every((row) => row.total > 0 && row.hosted === row.total)) {
+    return "Hosted verified";
+  }
+  return rows.some((row) => row.live > 0) ? "Partially verified" : "Unit tested";
+}
+
 export function coverage(data: Verification, names: string[]) {
   const results = names.map((name) => taskEvidence(data, name));
   const live = results.filter((result) => result.live).length;
   const hosted = results.filter((result) => result.hosted).length;
   const lastLive = results.map((result) => result.live?.recordedAt).filter(Boolean).sort().at(-1);
-  let status = "Unit tested";
-  if (live > 0) status = "Partially verified";
-  if (hosted > 0 && hosted === names.length) status = "Verified";
+  const status = verificationLevel([{ live, hosted, total: names.length }]);
   return { status, live, hosted, lastLive, total: names.length };
 }

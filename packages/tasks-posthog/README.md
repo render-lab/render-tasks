@@ -1,6 +1,15 @@
 # @render-lab/tasks-posthog
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/posthog/#verification)
+
+**Before running these operations**
+
+- `posthog.createFeatureFlag`, `posthog.updateFeatureFlag` — Check the project, rollout percentage and audience before changing what users see.
+- `posthog.createExport`, `posthog.identify`, `posthog.groupIdentify`, `posthog.captureBatch` — Exports and identity changes may expose or join customer data. Use synthetic records and verify the destination.
+<!-- verification:end -->
 
 Durable [PostHog](https://posthog.com) tasks for [Render Workflows](https://render.com/docs/workflows):
 event ingestion, feature flag evaluation and management, async HogQL queries,

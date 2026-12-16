@@ -1,0 +1,709 @@
+{
+  "agent": {
+    "warnings": [
+      {
+        "tasks": [
+          "agent.loop",
+          "agent.runTool",
+          "agent.step"
+        ],
+        "text": "A tool can write data or spend money. Allow only the tools the workflow needs and limit the number of steps."
+      }
+    ]
+  },
+  "braintrust": {
+    "warnings": [
+      {
+        "tasks": [
+          "braintrust.deleteDatasetRows",
+          "braintrust.upsertDatasetRows",
+          "braintrust.logExperimentResults",
+          "braintrust.runEval"
+        ],
+        "text": "Use a test dataset and stable row IDs. Check the target dataset and row count before overwriting or deleting examples."
+      }
+    ]
+  },
+  "browserbase": {
+    "warnings": [
+      {
+        "tasks": [
+          "browserbase.createSession",
+          "browserbase.runActions",
+          "browserbase.uploadFiles",
+          "browserbase.getSessionReplay"
+        ],
+        "text": "Browser actions can submit forms and expose session data. Use a test account and keep credentials out of recordings."
+      }
+    ]
+  },
+  "cloudflare": {
+    "warnings": [
+      {
+        "tasks": [
+          "cloudflare.dnsUpsert",
+          "cloudflare.deleteDnsRecord",
+          "cloudflare.deployWorker",
+          "cloudflare.purgeCache",
+          "cloudflare.workersKvPut"
+        ],
+        "text": "DNS and Worker changes can interrupt traffic. Use a test zone and save the current configuration before making changes."
+      }
+    ]
+  },
+  "cloudinary": {
+    "warnings": [
+      {
+        "tasks": [
+          "cloudinary.deleteAsset",
+          "cloudinary.replaceAsset",
+          "cloudinary.renameAsset",
+          "cloudinary.restoreAssets"
+        ],
+        "text": "Confirm the asset ID and keep a recoverable copy before replacing or deleting media."
+      }
+    ]
+  },
+  "contentful": {
+    "warnings": [
+      {
+        "tasks": [
+          "contentful.publishAsset",
+          "contentful.publishEntry",
+          "contentful.unpublishEntry",
+          "contentful.deleteEntry"
+        ],
+        "text": "These changes can affect a live site. Verify the space, environment and entry or asset ID in a sandbox first."
+      }
+    ]
+  },
+  "datadog": {
+    "warnings": [
+      {
+        "tasks": [
+          "datadog.scheduleDowntime",
+          "datadog.cancelDowntime",
+          "datadog.createIncident",
+          "datadog.updateIncident"
+        ],
+        "text": "Downtime can silence alerts and incidents can notify responders. Use a test monitor and confirm the scope and end time."
+      }
+    ]
+  },
+  "discord": {
+    "warnings": [
+      {
+        "tasks": [
+          "discord.createThread",
+          "discord.createWebhookMessage",
+          "discord.editMessage",
+          "discord.postMessage"
+        ],
+        "text": "Messages can ping real users. Use a private test channel and check mentions before posting."
+      }
+    ]
+  },
+  "e2b": {
+    "warnings": [
+      {
+        "tasks": [
+          "e2b.createSandbox",
+          "e2b.runCode",
+          "e2b.runCommand",
+          "e2b.writeFiles",
+          "e2b.resumeSandbox"
+        ],
+        "text": "Code can consume paid runtime and access sandbox secrets. Use disposable sandboxes without production credentials and limit runtime."
+      },
+      {
+        "tasks": [
+          "e2b.killSandbox"
+        ],
+        "text": "Stopping the sandbox can discard work. Check its ID and save any output first."
+      }
+    ]
+  },
+  "elevenlabs": {
+    "warnings": [
+      {
+        "tasks": [
+          "elevenlabs.cloneVoice",
+          "elevenlabs.transformVoice",
+          "elevenlabs.createSpeech"
+        ],
+        "text": "Use only voices and recordings you have permission to use. Check the selected voice and cost before generating audio."
+      },
+      {
+        "tasks": [
+          "elevenlabs.deleteDubbing",
+          "elevenlabs.deleteVoice"
+        ],
+        "text": "Confirm the voice or dubbing ID and save any required exports before deletion."
+      }
+    ]
+  },
+  "exa": {
+    "warnings": [
+      {
+        "tasks": [
+          "exa.startAgent",
+          "exa.createWebset",
+          "exa.createWebsetMonitor"
+        ],
+        "text": "Research and scheduled searches can incur recurring charges. Limit results, check the schedule and remove test monitors."
+      },
+      {
+        "tasks": [
+          "exa.deleteWebset"
+        ],
+        "text": "Check the Webset ID and export any results you need before deletion."
+      }
+    ],
+    "note": "Monitor creation and scheduling passed. Scheduled delivery remains unverified."
+  },
+  "figma": {
+    "warnings": [
+      {
+        "tasks": [
+          "figma.postComment"
+        ],
+        "text": "Comments can notify collaborators. Use a private test file and check mentions."
+      }
+    ]
+  },
+  "firecrawl": {
+    "warnings": [
+      {
+        "tasks": [
+          "firecrawl.startBatchScrape",
+          "firecrawl.startCrawl",
+          "firecrawl.startExtract"
+        ],
+        "text": "Crawls can spend credits across many pages. Limit the URL scope and page count before starting a job."
+      }
+    ]
+  },
+  "gcal": {
+    "warnings": [
+      {
+        "tasks": [
+          "gcal.createEvent",
+          "gcal.deleteEvent",
+          "gcal.quickAdd",
+          "gcal.respond",
+          "gcal.updateEvent"
+        ],
+        "text": "Calendar changes can notify guests. Use a test calendar and check attendees and time zones."
+      }
+    ]
+  },
+  "gdrive": {
+    "warnings": [
+      {
+        "tasks": [
+          "gdrive.share",
+          "gdrive.move",
+          "gdrive.delete"
+        ],
+        "text": "Moving, sharing or deleting files can change access for others. Check the file ID, destination and permissions with a test folder."
+      }
+    ]
+  },
+  "github": {
+    "warnings": [
+      {
+        "tasks": [
+          "github.deleteRepository",
+          "github.deleteBranch"
+        ],
+        "text": "Check the repository owner, name and branch before deletion. Use a disposable repository and keep a backup."
+      },
+      {
+        "tasks": [
+          "github.commitFile",
+          "github.commitFiles",
+          "github.mergeWhenGreen",
+          "github.dispatchWorkflow",
+          "github.updateRepository"
+        ],
+        "text": "These actions can trigger deployments or change repository access. Check the target ref, permissions and required checks first."
+      }
+    ],
+    "note": "Checks used both direct authentication and a relay. Verify your token’s permissions for the target repository."
+  },
+  "gitlab": {
+    "warnings": [
+      {
+        "tasks": [
+          "gitlab.mergeWhenGreen",
+          "gitlab.triggerPipeline"
+        ],
+        "text": "A merge or pipeline can deploy code. Check the project and target ref in a test environment."
+      }
+    ]
+  },
+  "gmail": {
+    "warnings": [
+      {
+        "tasks": [
+          "gmail.send",
+          "gmail.reply",
+          "gmail.forward"
+        ],
+        "text": "Messages can reach real recipients. Test with your own address, check recipients and attachments, and inspect Sent before retrying an uncertain send."
+      },
+      {
+        "tasks": [
+          "gmail.trash"
+        ],
+        "text": "Check the message ID in a test mailbox before moving mail to Trash."
+      }
+    ],
+    "note": "Hosted checks used a connector. Direct Gmail OAuth remains unverified."
+  },
+  "http": {
+    "warnings": [
+      {
+        "tasks": [
+          "http.request",
+          "http.graphql",
+          "http.paginate",
+          "http.poll",
+          "http.download"
+        ],
+        "text": "Use trusted destinations and restrict where credentials can be sent. Check whether a write succeeded before retrying it."
+      }
+    ]
+  },
+  "hubspot": {
+    "warnings": [
+      {
+        "tasks": [
+          "hubspot.addToList",
+          "hubspot.createCompany",
+          "hubspot.createDeal",
+          "hubspot.moveDealStage",
+          "hubspot.updateDeal",
+          "hubspot.upsertContact"
+        ],
+        "text": "CRM writes can trigger customer automations. Use test records and verify the account and matching fields."
+      }
+    ]
+  },
+  "intercom": {
+    "warnings": [
+      {
+        "tasks": [
+          "intercom.reply",
+          "intercom.closeConversation",
+          "intercom.updateContact",
+          "intercom.createTicket"
+        ],
+        "text": "Replies can reach customers and changes can trigger automations. Use a test contact and check the conversation ID."
+      }
+    ]
+  },
+  "jira": {
+    "warnings": [
+      {
+        "tasks": [
+          "jira.addAttachment",
+          "jira.comment",
+          "jira.transition",
+          "jira.updateIssue"
+        ],
+        "text": "Issue updates may notify watchers or expose attachments. Use a test project and check visibility."
+      }
+    ]
+  },
+  "langsmith": {
+    "warnings": [
+      {
+        "tasks": [
+          "langsmith.upsertExamples",
+          "langsmith.logExperimentRuns",
+          "langsmith.startReview"
+        ],
+        "text": "Datasets and traces can contain private inputs. Remove customer data and verify the destination workspace."
+      }
+    ]
+  },
+  "launchdarkly": {
+    "warnings": [
+      {
+        "tasks": [
+          "launchdarkly.applyApprovalRequest",
+          "launchdarkly.scheduleFlagChange",
+          "launchdarkly.setFlagEnabled",
+          "launchdarkly.setFlagRollout",
+          "launchdarkly.addFlagTarget",
+          "launchdarkly.removeFlagTarget"
+        ],
+        "text": "Flag changes can affect live users. Check the environment, targeting rules and rollback plan before applying a change."
+      }
+    ]
+  },
+  "linear": {
+    "warnings": [
+      {
+        "tasks": [
+          "linear.commentOnIssue",
+          "linear.assignIssue",
+          "linear.moveIssue",
+          "linear.setPriority"
+        ],
+        "text": "Changes may notify teammates or start automations. Confirm the workspace and issue ID first."
+      }
+    ]
+  },
+  "llm": {
+    "warnings": [
+      {
+        "tasks": [
+          "llm.chat",
+          "llm.classify",
+          "llm.complete",
+          "llm.embed",
+          "llm.extract",
+          "llm.extractStrict",
+          "llm.moderate",
+          "llm.rerank",
+          "llm.summarize",
+          "llm.translate"
+        ],
+        "text": "Provider calls can incur charges and send inputs outside your service. Remove private data and set a spending limit."
+      }
+    ]
+  },
+  "notion": {
+    "warnings": [
+      {
+        "tasks": [
+          "notion.appendBlock",
+          "notion.archivePage",
+          "notion.createComment",
+          "notion.createDatabase",
+          "notion.updateProperties",
+          "notion.upsertByProperty",
+          "notion.upsertPage"
+        ],
+        "text": "Writes can change shared pages or notify collaborators. Test on a private page and check for an existing write before retrying."
+      }
+    ],
+    "note": "Hosted checks used a connector. Direct Notion authentication remains unverified. Check access to each page."
+  },
+  "pagerduty": {
+    "warnings": [
+      {
+        "tasks": [
+          "pagerduty.trigger",
+          "pagerduty.acknowledge",
+          "pagerduty.assignIncident",
+          "pagerduty.resolve",
+          "pagerduty.snooze"
+        ],
+        "text": "These actions can page responders or silence alerts. Use a test service and verify the incident and escalation policy."
+      }
+    ]
+  },
+  "pinecone": {
+    "warnings": [
+      {
+        "tasks": [
+          "pinecone.deleteIndex",
+          "pinecone.deleteNamespace",
+          "pinecone.deleteVectors"
+        ],
+        "text": "Deletion can remove many vectors at once. Check the exact index, namespace and filters against a backup."
+      },
+      {
+        "tasks": [
+          "pinecone.provisionIndex",
+          "pinecone.startImport",
+          "pinecone.upsertVectors"
+        ],
+        "text": "Index creation and imports can incur costs or replace vectors. Test a small batch in an isolated index."
+      }
+    ]
+  },
+  "posthog": {
+    "warnings": [
+      {
+        "tasks": [
+          "posthog.createFeatureFlag",
+          "posthog.updateFeatureFlag"
+        ],
+        "text": "Check the project, rollout percentage and audience before changing what users see."
+      },
+      {
+        "tasks": [
+          "posthog.createExport",
+          "posthog.identify",
+          "posthog.groupIdentify",
+          "posthog.captureBatch"
+        ],
+        "text": "Exports and identity changes may expose or join customer data. Use synthetic records and verify the destination."
+      }
+    ]
+  },
+  "render-kv": {
+    "warnings": [
+      {
+        "tasks": [
+          "kv.delete",
+          "kv.expire",
+          "kv.incr",
+          "kv.listPush",
+          "kv.set",
+          "kv.unlock"
+        ],
+        "text": "Changes can remove data or affect running jobs. Use a test key prefix and check the key and lock owner before retrying."
+      }
+    ]
+  },
+  "render-postgres": {
+    "warnings": [
+      {
+        "tasks": [
+          "postgres.execute",
+          "postgres.migrate",
+          "postgres.transaction",
+          "postgres.deleteVectors",
+          "postgres.setupVectorStore",
+          "postgres.upsert",
+          "postgres.upsertVectors"
+        ],
+        "text": "SQL and migrations can overwrite data or lock tables. Test against a copy, inspect affected rows and verify backups."
+      }
+    ]
+  },
+  "render": {
+    "warnings": [
+      {
+        "tasks": [
+          "render.deleteProject",
+          "render.deleteResource",
+          "render.suspendService"
+        ],
+        "text": "Deletion or suspension can interrupt live services and remove data. Confirm workspace and resource IDs and check backups first."
+      },
+      {
+        "tasks": [
+          "render.createPrivateService",
+          "render.ensureService",
+          "render.provisionKeyValue",
+          "render.provisionPostgres",
+          "render.provisionService",
+          "render.resumeService",
+          "render.scaleService",
+          "render.triggerDeploy"
+        ],
+        "text": "Deploying or scaling can affect traffic and incur charges. Use a test workspace, check the plan and clean up temporary resources."
+      }
+    ],
+    "note": "Hosted checks used a relay. Verify workspace access and permissions with your own credentials."
+  },
+  "replicate": {
+    "warnings": [
+      {
+        "tasks": [
+          "replicate.createPrediction",
+          "replicate.createTraining",
+          "replicate.uploadFile"
+        ],
+        "text": "Inputs leave your service and compute can incur charges. Use synthetic files and limit the run budget."
+      },
+      {
+        "tasks": [
+          "replicate.deleteFile"
+        ],
+        "text": "Confirm the file ID and save a copy before deletion."
+      }
+    ]
+  },
+  "resend": {
+    "warnings": [
+      {
+        "tasks": [
+          "resend.send",
+          "resend.sendBatch",
+          "resend.sendBroadcast"
+        ],
+        "text": "A broadcast can email an entire audience. Test with one controlled recipient and verify the final audience before sending."
+      }
+    ]
+  },
+  "salesforce": {
+    "warnings": [
+      {
+        "tasks": [
+          "salesforce.deleteRecord",
+          "salesforce.submitBulkIngest",
+          "salesforce.updateRecord",
+          "salesforce.upsertRecord"
+        ],
+        "text": "Bulk ingestion can change or delete customer records. Use a sandbox, export the affected records and verify matching IDs and row counts."
+      }
+    ]
+  },
+  "sanity": {
+    "warnings": [
+      {
+        "tasks": [
+          "sanity.createDocument",
+          "sanity.deleteAsset",
+          "sanity.deleteByQuery",
+          "sanity.deleteDocument",
+          "sanity.mutate",
+          "sanity.patchDocument"
+        ],
+        "text": "Mutations can affect published content. Use a test dataset and preview matching document IDs before deleting or updating data."
+      }
+    ],
+    "note": "Hosted checks used unpublished drafts. Verify your dataset permissions before editing published content."
+  },
+  "scrape": {
+    "warnings": [
+      {
+        "tasks": [
+          "scrape.crawl",
+          "scrape.fetch",
+          "scrape.sitemap"
+        ],
+        "text": "Only fetch trusted URLs. Restrict allowed hosts and bound the crawl before using untrusted input."
+      }
+    ]
+  },
+  "sentry": {
+    "warnings": [
+      {
+        "tasks": [
+          "sentry.ignoreIssue",
+          "sentry.resolveIssue"
+        ],
+        "text": "Ignoring or resolving issues can hide active errors. Check the project and issue before changing triage status."
+      }
+    ]
+  },
+  "shopify": {
+    "warnings": [
+      {
+        "tasks": [
+          "shopify.cancelOrder",
+          "shopify.fulfillOrder",
+          "shopify.refundOrder"
+        ],
+        "text": "These actions can issue refunds or start fulfillment. Use a development store, test orders and a test payment method. Check order history before retrying."
+      },
+      {
+        "tasks": [
+          "shopify.createProduct",
+          "shopify.updateProduct",
+          "shopify.updateInventory"
+        ],
+        "text": "Product and stock changes can affect the storefront. Test in a development store and check the variant and location."
+      }
+    ]
+  },
+  "slack": {
+    "warnings": [
+      {
+        "tasks": [
+          "slack.postMessage",
+          "slack.scheduleMessage",
+          "slack.openThread",
+          "slack.updateMessage",
+          "slack.uploadFile"
+        ],
+        "text": "Messages and files can notify or expose data to channel members. Use a private test channel and check delivery before retrying."
+      }
+    ],
+    "note": "Hosted checks used a connector. Direct bot reactions and uploads remain unverified."
+  },
+  "snowflake": {
+    "warnings": [
+      {
+        "tasks": [
+          "snowflake.execute",
+          "snowflake.executeMany",
+          "snowflake.insertRows",
+          "snowflake.query",
+          "snowflake.submitStatement"
+        ],
+        "text": "SQL can modify data and consume warehouse credits. Use a restricted role and a test schema with a statement timeout."
+      }
+    ]
+  },
+  "strapi": {
+    "warnings": [
+      {
+        "tasks": [
+          "strapi.create",
+          "strapi.delete",
+          "strapi.deleteMedia",
+          "strapi.update",
+          "strapi.upload"
+        ],
+        "text": "Content changes can affect a live site. Test in a separate environment and back up media before deleting it."
+      }
+    ]
+  },
+  "stripe": {
+    "warnings": [
+      {
+        "tasks": [
+          "stripe.retryCharge",
+          "stripe.dunningStep",
+          "stripe.createPaymentIntent",
+          "stripe.createCheckoutSession"
+        ],
+        "text": "These operations can initiate a payment or retry a charge. Use Stripe test mode and test customers. Check the payment status before retrying."
+      },
+      {
+        "tasks": [
+          "stripe.refund",
+          "stripe.cancelSubscription"
+        ],
+        "text": "Refunds move money and cancellation can end customer access. Check the account, amount and target ID in Stripe test mode first."
+      }
+    ]
+  },
+  "twilio": {
+    "warnings": [
+      {
+        "tasks": [
+          "twilio.sendMessage",
+          "twilio.replyToConversation",
+          "twilio.startVerification"
+        ],
+        "text": "Messages and verification requests can reach real phones and incur charges. Restrict tests to numbers you control and check delivery before retrying."
+      }
+    ]
+  },
+  "workos": {
+    "warnings": [
+      {
+        "tasks": [
+          "workos.createInvitation",
+          "workos.revokeInvitation",
+          "workos.createPortalLink",
+          "workos.updateOrganization"
+        ],
+        "text": "Invitations and portal links can grant access. Use a test organization, verify the recipient and keep links private."
+      }
+    ]
+  },
+  "zendesk": {
+    "warnings": [
+      {
+        "tasks": [
+          "zendesk.createTicket",
+          "zendesk.replyToTicket",
+          "zendesk.startBulkUpdate",
+          "zendesk.updateTicket"
+        ],
+        "text": "Ticket updates can notify customers or change many records. Use a sandbox and check recipients and the full list of ticket IDs."
+      }
+    ]
+  }
+}

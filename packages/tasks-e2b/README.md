@@ -1,6 +1,15 @@
 # @render-lab/tasks-e2b
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Unit tested · TypeScript**
+> No live checks recorded for these 12 operations. Unit tests use simulated dependencies.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/e2b/#verification)
+
+**Before running these operations**
+
+- `e2b.createSandbox`, `e2b.runCode`, `e2b.runCommand`, `e2b.writeFiles`, `e2b.resumeSandbox` — Code can consume paid runtime and access sandbox secrets. Use disposable sandboxes without production credentials and limit runtime.
+- `e2b.killSandbox` — Stopping the sandbox can discard work. Check its ID and save any output first.
+<!-- verification:end -->
 
 Durable [E2B](https://e2b.dev) sandbox tasks for [Render Workflows](https://render.com/docs/workflows).
 

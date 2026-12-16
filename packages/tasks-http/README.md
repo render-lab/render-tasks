@@ -1,6 +1,14 @@
 # @render-lab/tasks-http
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 6/6 operations passed live checks, 6 on Render. Latest 2026-12-14. Results may predate this release.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/http/#verification)
+
+**Before running these operations**
+
+- `http.request`, `http.graphql`, `http.paginate`, `http.poll`, `http.download` — Use trusted destinations and restrict where credentials can be sent. Check whether a write succeeded before retrying it.
+<!-- verification:end -->
 
 Durable HTTP tasks for [Render Workflows](https://render.com/docs/workflows). No
 vendor SDK — everything runs on the built-in `fetch`.

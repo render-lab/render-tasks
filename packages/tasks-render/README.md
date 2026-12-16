@@ -1,6 +1,16 @@
 # @render-lab/tasks-render
 
-> ⚠️ **Experimental: proof of concept.** This package is part of the [Render Tasks](https://github.com/render-lab/render-tasks) POC and is published for testing only. It is not fully tested or production ready. Task names, inputs, outputs, and behavior can change or break in any release. Pin exact versions and expect breaking changes.
+<!-- verification:start -->
+> **Experimental · Hosted verified · TypeScript**
+> 16/16 operations passed live checks, 16 on Render. Latest 2026-12-14. Results may predate this release.
+> Hosted checks used a relay. Verify workspace access and permissions with your own credentials.
+> Pin an exact version. [See results](https://render-tasks-website.onrender.com/tasks/render/#verification)
+
+**Before running these operations**
+
+- `render.deleteProject`, `render.deleteResource`, `render.suspendService` — Deletion or suspension can interrupt live services and remove data. Confirm workspace and resource IDs and check backups first.
+- `render.createPrivateService`, `render.ensureService`, `render.provisionKeyValue`, `render.provisionPostgres`, `render.provisionService`, `render.resumeService`, `render.scaleService`, `render.triggerDeploy` — Deploying or scaling can affect traffic and incur charges. Use a test workspace, check the plan and clean up temporary resources.
+<!-- verification:end -->
 
 Durable [Render](https://render.com) **control-plane** tasks for
 [Render Workflows](https://render.com/docs/workflows). A **first-party** pack
