@@ -116,6 +116,41 @@ class DriftTests(unittest.TestCase):
         self.assertEqual(self.statuses()["tasks-slack"], "needs-review")
         self.assertEqual(self.statuses()["tasks-other"], "unchanged")
 
+    def test_report_distinguishes_inputs_without_hiding_drift(self):
+        manifest = "packages/tasks-core/package.json"
+        value = json.loads((self.repo / manifest).read_text())
+        value.update(version="0.2.0", dependencies={"vendor": "^1"}, exports="./index.js")
+        self.write(manifest, json.dumps(value))
+        self.write("packages/tasks-core/test/check.ts", "test()")
+        self.write("packages/tasks-core/src/index.ts", "export const runtime = 2")
+        self.write("pnpm-lock.yaml", "changed")
+        self.write("contracts/notion.json", "[]")
+        self.baseline["packages"]["tasks-slack"]["sharedContract"] = {
+            "path": "contracts/notion.json"
+        }
+        self.commit()
+        data = module.report(self.repo, self.baseline)
+        row = next(p for p in data["packages"] if p["package"] == "tasks-slack")
+        self.assertEqual(row["status"], "needs-review")
+        groups = row["changes"]
+        self.assertEqual(groups["metadata"], [manifest])
+        self.assertEqual(groups["dependencies"], [manifest, "pnpm-lock.yaml"])
+        self.assertEqual(groups["configuration"], [manifest])
+        self.assertEqual(groups["contract"], ["contracts/notion.json"])
+        self.assertEqual(groups["tests"], ["packages/tasks-core/test/check.ts"])
+        self.assertEqual(groups["source"], ["packages/tasks-core/src/index.ts"])
+        self.assertEqual(set(row["files"]), set().union(*groups.values()))
+        self.assertIn("| source | 2 |", module.markdown(data))
+
+    def test_test_helpers_are_not_runtime_changes(self):
+        self.pack("test-utils")
+        self.pack("tasks-slack", {"@render-lab/test-utils": "workspace:*"})
+        self.commit()
+        rows = {r["package"]: r for r in module.report(self.repo, self.baseline)["packages"]}
+        self.assertIn("inventory", rows["test-utils"]["changes"])
+        self.assertIn("packages/test-utils/src/index.ts", rows["tasks-slack"]["changes"]["tests"])
+        self.assertNotIn("source", rows["tasks-slack"]["changes"])
+
     def test_missing_baseline_is_an_error(self):
         self.baseline["packages"]["tasks-core"]["typescriptCommit"] = "b" * 40
         with self.assertRaises(subprocess.CalledProcessError):

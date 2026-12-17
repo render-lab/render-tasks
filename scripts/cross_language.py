@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,6 +72,52 @@ def relevant(path, pack):
     )
 
 
+# Categorize evidence, never infer behavioral equivalence from filenames.
+METADATA_KEYS = {
+    "version", "description", "license", "author", "repository", "homepage",
+    "bugs", "keywords", "contributors", "funding",
+}
+DEPENDENCY_KEYS = {
+    "dependencies", "devDependencies", "peerDependencies", "optionalDependencies",
+    "peerDependenciesMeta", "overrides", "packageManager",
+}
+
+
+def manifest_categories(before, after):
+    keys = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+    categories = set()
+    if keys & DEPENDENCY_KEYS:
+        categories.add("dependencies")
+    if keys & METADATA_KEYS:
+        categories.add("metadata")
+    if keys - DEPENDENCY_KEYS - METADATA_KEYS:
+        categories.add("configuration")
+    return categories or {"metadata"}
+
+
+def categories_for(path, old, current):
+    if path.startswith("contracts/"):
+        return {"contract"}
+    if path == "pnpm-lock.yaml":
+        return {"dependencies"}
+    if path in GLOBAL_INPUTS or path.endswith("/tsconfig.json"):
+        return {"configuration"}
+    _, owner, relative = path.split("/", 2)
+    if relative == "package.json":
+        return manifest_categories(old.get(owner, {}), current.get(owner, {}))
+    if owner == "test-utils" or relative.startswith(("test/", "tests/")):
+        return {"tests"}
+    return {"source"}
+
+
+def group_files(files, old, current):
+    groups = {}
+    for path in files:
+        for category in sorted(categories_for(path, old, current)):
+            groups.setdefault(category, []).append(path)
+    return dict(sorted(groups.items()))
+
+
 def report(repo, baseline, head="HEAD"):
     head = revision(repo, head)
     current = inventory(repo, head)
@@ -84,6 +131,7 @@ def report(repo, baseline, head="HEAD"):
                     "package": pack,
                     "status": "new",
                     "files": [f"packages/{pack}/package.json"],
+                    "changes": {"inventory": [f"packages/{pack}/package.json"]},
                 }
             )
             continue
@@ -117,9 +165,13 @@ def report(repo, baseline, head="HEAD"):
             if files
             else "unchanged"
         )
+        changes = group_files(files, old, current)
+        if status == "removed":
+            changes["inventory"] = [f"packages/{pack}/package.json"]
         rows.append(
             {
                 "package": pack,
+                "changes": changes,
                 "status": status,
                 "typescriptCommit": base,
                 "files": files,
@@ -130,6 +182,7 @@ def report(repo, baseline, head="HEAD"):
 
 def markdown(data):
     changed = [p for p in data["packages"] if p["status"] != "unchanged"]
+    counts = Counter(key for pack in changed for key in pack["changes"])
     lines = [
         "# Cross-language drift report",
         "",
@@ -143,10 +196,23 @@ def markdown(data):
         "It does not prove a behavior change or inspect newer Python commits.",
         "",
     ]
-    for pack in changed:
+    if changed:
+        lines.extend(["| Change category | Packages |", "| --- | ---: |"])
+        for category, count in sorted(counts.items()):
+            lines.append(f"| {category} | {count} |")
+        lines.extend([
+            "",
+            "Counts overlap. Review source, contract and inventory changes first. "
+            "Source includes comments. Dependencies and configuration can also affect behavior.",
+            "",
+        ])
+    priority = {"source", "contract", "inventory"}
+    for pack in sorted(changed, key=lambda row: priority.isdisjoint(row["changes"])):
         lines.extend([f"## {pack['package']} ({pack['status']})", ""])
-        lines.extend(f"- `{path.replace('`', '')}`" for path in pack["files"])
-        lines.append("")
+        for category, paths in pack["changes"].items():
+            lines.append(f"**{category}**")
+            lines.extend(f"- `{path.replace('`', '')}`" for path in paths)
+            lines.append("")
     if not changed:
         lines.append("No relevant changes found since the recorded baselines.")
     return "\n".join(lines) + "\n"

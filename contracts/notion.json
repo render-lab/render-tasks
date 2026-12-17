@@ -1,0 +1,762 @@
+[
+  {
+    "id": "paragraphs and non-rendered blocks across pages",
+    "task": "notion.pageToMarkdown",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children",
+        "response": {
+          "results": [
+            {
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "plain_text": "First"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "plain_text": ""
+                  }
+                ]
+              }
+            },
+            {
+              "type": "child_page",
+              "id": "skip",
+              "has_children": true,
+              "child_page": {
+                "title": "skip"
+              }
+            }
+          ],
+          "has_more": true,
+          "next_cursor": "p2"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children?start_cursor=p2",
+        "response": {
+          "results": [
+            {
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "plain_text": "Second"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "bulleted_list_item",
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "One"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "bulleted_list_item",
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Two"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "plain_text": "Last"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      }
+    ],
+    "expected": {
+      "markdown": "First\n\nSecond\n\n- One\n- Two\n\nLast",
+      "blocks": 7
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  },
+  {
+    "id": "nested lists and paginated table rows",
+    "task": "notion.pageToMarkdown",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "parent",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Parent"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "table",
+              "type": "table",
+              "has_children": true,
+              "table": {
+                "table_width": 1
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/parent/children",
+        "response": {
+          "results": [
+            {
+              "type": "numbered_list_item",
+              "id": "child",
+              "has_children": true,
+              "numbered_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Child"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/child/children",
+        "response": {
+          "results": [
+            {
+              "type": "to_do",
+              "id": "todo",
+              "has_children": true,
+              "to_do": {
+                "rich_text": [
+                  {
+                    "plain_text": "Check"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/todo/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Leaf"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/table/children",
+        "response": {
+          "results": [
+            {
+              "type": "table_row",
+              "table_row": {
+                "cells": [
+                  [
+                    {
+                      "plain_text": "Header"
+                    }
+                  ]
+                ]
+              }
+            }
+          ],
+          "has_more": true,
+          "next_cursor": "more"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/table/children?start_cursor=more",
+        "response": {
+          "results": [
+            {
+              "type": "table_row",
+              "table_row": {
+                "cells": [
+                  [
+                    {
+                      "plain_text": "Value"
+                    }
+                  ]
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      }
+    ],
+    "expected": {
+      "markdown": "- Parent\n  1. Child\n    - [ ] Check\n      - Leaf\n\n| Header |\n| --- |\n| Value |",
+      "blocks": 2
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  },
+  {
+    "id": "stop after eight nested fetches",
+    "task": "notion.pageToMarkdown",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b1",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 0"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b1/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b2",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 1"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b2/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b3",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 2"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b3/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b4",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 3"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b4/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b5",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 4"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b5/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b6",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 5"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b6/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b7",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 6"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b7/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b8",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 7"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/b8/children",
+        "response": {
+          "results": [
+            {
+              "type": "bulleted_list_item",
+              "id": "b9",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Level 8"
+                  }
+                ]
+              }
+            }
+          ],
+          "has_more": false,
+          "next_cursor": null
+        }
+      }
+    ],
+    "expected": {
+      "markdown": "- Level 0\n  - Level 1\n    - Level 2\n      - Level 3\n        - Level 4\n          - Level 5\n            - Level 6\n              - Level 7\n                - Level 8",
+      "blocks": 1
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  },
+  {
+    "id": "literal identifiers",
+    "task": "notion.appendBlock",
+    "input": {
+      "pageId": "root",
+      "markdown": "NOT_ON_PAGE sampled_full_read var__two__ids"
+    },
+    "requests": [
+      {
+        "method": "PATCH",
+        "path": "/v1/blocks/root/children",
+        "body": {
+          "children": [
+            {
+              "object": "block",
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "NOT_ON_PAGE sampled_full_read var__two__ids"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "response": {
+          "results": [
+            {
+              "id": "p"
+            }
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "pageId": "root",
+      "appended": 1
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
+  },
+  {
+    "id": "real emphasis next to identifiers",
+    "task": "notion.appendBlock",
+    "input": {
+      "pageId": "root",
+      "markdown": "_em_ and __bold__ with a_b_c"
+    },
+    "requests": [
+      {
+        "method": "PATCH",
+        "path": "/v1/blocks/root/children",
+        "body": {
+          "children": [
+            {
+              "object": "block",
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "em"
+                    },
+                    "annotations": {
+                      "italic": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": " and "
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "bold"
+                    },
+                    "annotations": {
+                      "bold": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": " with a_b_c"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "response": {
+          "results": [
+            {
+              "id": "p"
+            }
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "pageId": "root",
+      "appended": 1
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
+  },
+  {
+    "id": "skip invalid closing delimiters",
+    "task": "notion.appendBlock",
+    "input": {
+      "pageId": "root",
+      "markdown": "_under_score_ and café_1_2"
+    },
+    "requests": [
+      {
+        "method": "PATCH",
+        "path": "/v1/blocks/root/children",
+        "body": {
+          "children": [
+            {
+              "object": "block",
+              "type": "paragraph",
+              "paragraph": {
+                "rich_text": [
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": "under_score"
+                    },
+                    "annotations": {
+                      "italic": true
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": {
+                      "content": " and café_1_2"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "response": {
+          "results": [
+            {
+              "id": "p"
+            }
+          ]
+        }
+      }
+    ],
+    "expected": {
+      "pageId": "root",
+      "appended": 1
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
+  },
+  {
+    "id": "relation properties expose IDs without fetching related pages",
+    "task": "notion.getPage",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/pages/root",
+        "response": {
+          "id": "root",
+          "properties": {
+            "Related": {
+              "type": "relation",
+              "relation": [
+                {
+                  "id": "a"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            },
+            "Empty": {
+              "type": "relation",
+              "relation": []
+            },
+            "Unknown": {
+              "type": "rollup"
+            }
+          }
+        }
+      }
+    ],
+    "expected": {
+      "id": "root",
+      "url": "",
+      "title": "",
+      "properties": {
+        "Related": [
+          "a",
+          "b"
+        ],
+        "Empty": [],
+        "Unknown": null
+      },
+      "createdTime": "",
+      "lastEditedTime": ""
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  },
+  {
+    "id": "fail the page read when nested content is inaccessible",
+    "task": "notion.pageToMarkdown",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children",
+        "response": {
+          "results": [
+            {
+              "id": "locked",
+              "type": "bulleted_list_item",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Visible"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/locked/children",
+        "status": 403,
+        "response": {
+          "object": "error",
+          "status": 403,
+          "code": "restricted_resource",
+          "message": "Cannot read child"
+        }
+      }
+    ],
+    "error": {
+      "status": 403,
+      "detail": "Cannot read child"
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  }
+]
