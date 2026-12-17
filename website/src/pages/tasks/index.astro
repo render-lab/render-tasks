@@ -45,22 +45,22 @@ const groups = categoryOrder
 
 <StarlightPage
   frontmatter={{
-    title: "Task Catalog",
+    title: "Task packs",
     description: "Browse task packs for Render Workflows.",
     tableOfContents: false,
   }}
 >
   <div class="not-prose">
-  <p class="max-w-2xl text-lg leading-relaxed text-(--sl-color-gray-2)">
-    {typedCatalog.packages.length} experimental packs, {taskTotal} tasks.
-    Hosted verified means every operation passed on Render in both TypeScript and Python.
+  <p class="text-lg">{taskTotal} tasks in {typedCatalog.packages.length} experimental packs for TypeScript and Python.</p>
+  <p class="text-sm">Hosted verified means every task passed on Render in both languages.{' '}
+    <a href="/status/#verification">Verification levels</a>
   </p>
-
-  <p class="text-sm">Live counts show how many tasks passed a real service check across releases.{' '}<a href="/status/#verification">Verification levels</a> · <a href="/python/">Python setup and release status</a></p>
 
   <CatalogFilter />
 
-  <nav class="category-nav" aria-label="Task categories">
+  <details class="category-picker not-content" open>
+    <summary>Jump to category</summary>
+    <nav class="category-nav" aria-label="Task categories">
     {
       groups.map((group) => (
         <a href={`#${group.id}`}>
@@ -69,7 +69,8 @@ const groups = categoryOrder
         </a>
       ))
     }
-  </nav>
+    </nav>
+  </details>
 
   {
     groups.map((group) => (
@@ -101,17 +102,23 @@ const groups = categoryOrder
 </StarlightPage>
 
 <style>
-  .category-nav {
-    background: var(--sl-color-bg);
-    border-bottom: 1px solid var(--sl-color-hairline-light);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    padding-block: 0.75rem;
+  .category-picker {
+    background: var(--bg);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+    padding: .75rem 0;
     position: sticky;
     top: var(--sl-nav-height, 64px);
     z-index: 5;
+  }
+  .category-picker:not(:has(a:not([hidden]))) { display: none; }
+  .category-picker summary { display: none; }
+  .category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0;
   }
 
   .category-nav a {
@@ -128,8 +135,9 @@ const groups = categoryOrder
   .category-nav a[hidden], .category-nav:not(:has(a:not([hidden]))) { display: none; }
 
   @media (max-width: 46rem) {
-    .category-nav { flex-wrap: nowrap; overflow-x: auto; }
-    .category-nav a { flex-shrink: 0; }
+    .category-picker summary { display: list-item; cursor: pointer; font-size: var(--sl-text-sm); }
+    .category-nav { margin-top: 1rem; max-height: 45vh; overflow-y: auto; }
+    .category-nav a { min-height: 2.25rem; }
   }
 
   .category-nav a:hover {
@@ -180,6 +188,19 @@ const groups = categoryOrder
 </style>
 
 <script>
+  const picker = document.querySelector<HTMLDetailsElement>(".category-picker");
+  const compact = matchMedia("(max-width: 46rem)");
+  if (picker) {
+    const sync = () => { picker.open = !compact.matches; };
+    sync();
+    compact.addEventListener("change", sync);
+    picker.addEventListener("click", (event) => {
+      if (compact.matches && event.target instanceof Element && event.target.closest("a")) {
+        picker.open = false;
+      }
+    });
+  }
+
   const links = new Map<string, HTMLAnchorElement>();
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     ".category-nav a",

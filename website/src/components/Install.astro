@@ -1,0 +1,125 @@
+---
+import { Icon } from "astro-icon/components";
+import { pythonPackage } from "../lib/python-packages.js";
+import { installs } from "../lib/install.js";
+import type { Language } from "../lib/sdk.js";
+interface Props {
+  names: string[];
+  language?: Language;
+  showLinks?: boolean;
+}
+const { names, language } = Astro.props;
+const commands = installs(names);
+const pack = Astro.props.showLinks && names.length === 1 ? names[0] : undefined;
+const python = pack ? pythonPackage(pack) : undefined;
+const languages: Language[] = language ? [language] : ["TypeScript", "Python"];
+---
+<div class="installs not-content not-prose">
+  {languages.map((lang) => (
+    <div
+      class="command"
+      data-install={lang}
+      data-python-package={pack && lang === "Python" ? "" : undefined}
+    >
+      <div class="heading">
+        <strong>{lang}</strong>
+        {commands[lang] && <button type="button" aria-label={`Copy ${lang} install command`}>
+          <Icon name="lucide:copy" aria-hidden="true" /><span>Copy</span>
+        </button>}
+      </div>
+      {commands[lang] ? (
+        <code>{commands[lang].split(" ").map((word, i) => <>{i > 0 && " "}<span>{word}</span></>)}</code>
+      ) : (
+        <p>{python ? python.distribution : "A required pack"} {python && python.publishedVersion
+          ? "has an earlier release on PyPI" : "is not yet on PyPI"}. <a href="/status/#package-versions">Check versions</a>.</p>
+      )}
+      {pack && python && (
+        <div class="resources">
+          {lang === "TypeScript" ? (
+            <>
+              <p>Import from <samp>{pack}</samp></p>
+              <a href={`https://www.npmjs.com/package/${pack}`}>npm <Icon name="lucide:arrow-up-right" /></a>
+              <a href="/quickstart/">TypeScript guide</a>
+            </>
+          ) : (
+            <>
+              <p>Import from <samp>{python.module}.tasks</samp></p>
+              {python.pypiUrl && <a href={python.pypiUrl}>PyPI <Icon name="lucide:arrow-up-right" /></a>}
+              <a href="/python/">Python guide</a>
+            </>
+          )}
+        </div>
+      )}
+      <span class="sr-only" role="status"></span>
+    </div>
+  ))}
+</div>
+<script>
+  for (const command of document.querySelectorAll<HTMLElement>("[data-install]")) {
+    const button = command.querySelector("button");
+    const code = command.querySelector("code");
+    const status = command.querySelector('[role="status"]');
+    const label = button?.querySelector("span");
+    if (!button || !code || !status || !label) continue;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy manually";
+      }
+      status.textContent = label.textContent;
+      setTimeout(() => { label.textContent = "Copy"; status.textContent = ""; }, 2400);
+    });
+  }
+</script>
+<style>
+  .installs {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  }
+  .command {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    font-size: var(--sl-text-sm);
+  }
+  .heading, .resources { display: flex; align-items: center; gap: .5rem 1rem; }
+  .heading { padding: .5rem 1rem; justify-content: space-between; }
+  button, .resources a {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button { padding: .375rem 0 .375rem .5rem; }
+  button:hover, .resources a:hover { color: var(--accent-strong); text-decoration: underline; }
+  code, .command > p {
+    display: block;
+    padding: 0 1rem 1rem;
+    margin: 0;
+    background: transparent;
+    font-size: .8125rem;
+    color: var(--text);
+    line-height: 1.65;
+    white-space: normal;
+    user-select: all;
+  }
+  code span { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+  .resources {
+    flex-wrap: wrap;
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    padding: .875rem 1rem;
+  }
+  .resources p { margin: 0; width: 100%; color: var(--text-secondary); }
+  .resources samp { font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
+  .resources a { color: var(--link); }
+</style>

@@ -1,5 +1,6 @@
 ---
-import catalog from "../generated/catalog.json";
+import { packName } from "../lib/pack-name.js";
+import Install from "./Install.astro";
 import type { ExampleEntry } from "../lib/examples.js";
 
 interface Props {
@@ -7,38 +8,35 @@ interface Props {
 }
 
 const { example } = Astro.props;
-const packs = example.packages.map((name) => {
-  const pack = catalog.packages.find((entry) => entry.name === name);
-  if (!pack) throw new Error(`Unknown task pack ${name} in ${example.slug}`);
-  return pack;
-});
-const install = [
-  `pnpm add --save-exact @renderinc/sdk@${example.sdkVersion}`,
-  ...packs.map((pack) => `${pack.name}@${pack.version}`),
-].join(" ");
+const title = example.name.split("-").map((part, index) => {
+  if (["ai", "cms", "crm", "rag"].includes(part)) return part.toUpperCase();
+  if (part === "linear") return "Linear";
+  return index === 0 ? packName(part) : part;
+}).join(" ");
+const packs = example.packages.map((name) => name.replace("@render-lab/tasks-", ""));
 ---
 
 <article class="example-row" data-example-row>
   <div class="example-identity" data-example-identity>
-    <h2>{example.name}</h2>
+    <h2>{title}</h2>
     <p>{example.description}</p>
   </div>
 
   <ul
     class="example-packs"
-    aria-label={`Task packs used by ${example.name}`}
+    aria-label={`Task packs used by ${title}`}
     data-example-packs
   >
     {
-      packs.map(({ slug }) => (
-        <li data-example-pack><a href={`/tasks/${slug}/`}>{slug}</a></li>
+      packs.map((slug) => (
+        <li data-example-pack><a href={`/tasks/${slug}/`}>{packName(slug)}</a></li>
       ))
     }
   </ul>
 
   <details data-example-action>
     <summary>Install packs</summary>
-    <code>{install}</code>
+    <Install names={example.packages} />
   </details>
 </article>
 
@@ -49,6 +47,7 @@ const install = [
     display: grid;
     gap: 1.25rem;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    margin: 0;
     padding: 1.5rem 0;
   }
 
@@ -58,19 +57,20 @@ const install = [
   }
 
   h2 {
-    font-size: var(--sl-text-base);
-    line-height: 1.35;
+    font: 500 1.0625rem/1.35 var(--font-brand);
     margin: 0;
     overflow-wrap: anywhere;
   }
 
   .example-packs a {
     color: var(--sl-color-text);
-    text-underline-offset: 0.15em;
+    text-decoration: none;
   }
 
+  .example-packs a:hover { text-decoration: underline; }
+
   .example-identity p {
-    color: var(--sl-color-gray-3);
+    color: var(--text-secondary);
     font-size: var(--sl-text-sm);
     line-height: 1.55;
     margin: 0.5rem 0 0;
@@ -92,7 +92,7 @@ const install = [
     background: var(--sl-color-bg-inline-code);
     color: var(--sl-color-text);
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--sl-text-xs);
     line-height: 1.4;
     margin: 0;
     max-width: 100%;
@@ -101,6 +101,9 @@ const install = [
   }
 
   details {
+    background: transparent;
+    border: none;
+    padding: 0;
     margin: 0;
     min-width: 0;
     font-size: var(--sl-text-sm);
@@ -113,16 +116,6 @@ const install = [
 
   details[open] {
     grid-column: 1 / -1;
-  }
-
-  details code {
-    display: block;
-    margin-top: 0.5rem;
-    padding: 0.75rem;
-    background: var(--sl-color-bg-inline-code);
-    overflow-wrap: anywhere;
-    white-space: normal;
-    user-select: all;
   }
 
   @media (max-width: 44rem) {

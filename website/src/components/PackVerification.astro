@@ -44,7 +44,17 @@ const note = notices[entry.slug]?.note;
     font-variant-numeric: tabular-nums;
     color: var(--sl-color-gray-2);
   }
-  .compact { font-size: var(--sl-text-xs); gap: 0.2rem; }
+  .compact {
+    grid-template-columns: repeat(2, max-content);
+    gap: .25rem 1rem;
+    font-size: var(--sl-text-xs);
+  }
+  .compact .summary { grid-column: 1 / -1; }
+  .compact .counts { gap: .25rem; }
+  .compact .counts strong { min-width: 0; }
+  @container (max-width: 48rem) {
+    .compact { grid-template-columns: 1fr; }
+  }
   .coverage > div {
     margin: 0;
     display: flex;

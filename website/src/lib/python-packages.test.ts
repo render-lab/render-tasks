@@ -8,6 +8,13 @@ describe("Python package links", () => {
     const catalog = await loadCatalog(resolve(process.cwd(), ".."));
     for (const entry of catalog.packages) {
       const python = pythonPackage(entry.name);
+      expect(Object.keys(python.exports).sort()).toEqual(entry.tasks.map((t) => t.registeredName).sort());
+      for (const signature of Object.values(python.exports)) {
+        expect(signature.symbol).toMatch(/^[a-zA-Z_]\w*$/);
+        expect(signature.input).not.toBe("TaskContext");
+        expect(signature.output).toBeTruthy();
+      }
+      expect(python.module).toMatch(/^render_lab_tasks_\w+$/);
       expect(Number.isInteger(python.taskCount), entry.name).toBe(true);
       expect(python.taskCount, entry.name).toBeGreaterThan(0);
       expect(python.distribution).toBe(entry.name.replace("@render-lab/", "render-lab-"));

@@ -1,5 +1,5 @@
 ---
-title: Project Status
+title: Verification and releases
 description: Package availability, limitations, and verification coverage for Render Tasks.
 ---
 
@@ -74,8 +74,19 @@ databases. These results are separate from live coverage.
   four clients started together, only one applied the migrations. Both
   languages rolled back a failed batch.
 
-## Python releases
+## Package versions
+
+Browse [all task packs](/tasks/) for versioned install commands and links to
+npm and PyPI. Start with the [TypeScript guide](/quickstart/) or the
+[Python guide](/python/).
+
+<details>
+  <summary>View TypeScript task pack versions</summary>
+  <ul>
+    {catalog.packages.map((pack) => (
+      <li><a href={`https://www.npmjs.com/package/${pack.name}/v/${pack.version}`}>{pack.name} {pack.version}</a></li>
+    ))}
+  </ul>
+</details>
 
 <PythonReleaseStatus />
-
-See the [Python setup guide](/python/) for installation and task registration.

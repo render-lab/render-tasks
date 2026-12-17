@@ -28,6 +28,11 @@ for (const pack of parity.packages) {
   for (const name of Object.keys(pack.tasks)) names.add(name);
 }
 validateVerification(parity.verification, names);
+const signatures = JSON.parse(execFileSync("python3", [
+  fileURLToPath(new URL("./python-signatures.py", import.meta.url)),
+  ref,
+  ...(values.repo ? [values.repo] : []),
+], { encoding: "utf8" }));
 const snapshot: PythonSnapshot = {
   verification: parity.verification,
   sourceCommit: ref,
@@ -64,6 +69,14 @@ for (const entry of parity.packages) {
     sourceVersion: project.version,
     publishedVersion: published?.info.version ?? null,
     taskCount: Object.keys(entry.tasks).length,
+    module: entry.pythonImport,
+    exports: Object.fromEntries(Object.entries(entry.tasks).map(([name, task]) => {
+      const symbol = (task as { pythonExport?: string }).pythonExport;
+      if (!symbol || !/^[a-zA-Z_]\w*$/.test(symbol)) throw new Error(`Invalid Python export for ${name}`);
+      const signature = signatures[name];
+      if (signature?.symbol !== symbol) throw new Error(`Python signature mismatch for ${name}`);
+      return [name, signature];
+    })),
   };
 }
 // Write only after every lookup succeeds. Network failures must not mark packs unpublished.

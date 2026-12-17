@@ -39,14 +39,19 @@ export default defineConfig({
         Sidebar: "./src/components/CollapsibleSidebar.astro",
       },
       sidebar: [
-        { label: "Quickstart", slug: "quickstart" },
-        { label: "Python", slug: "python" },
-        { label: "Tasks", link: "/tasks/" },
+        {
+          label: "Getting started",
+          items: [
+            { label: "TypeScript", slug: "quickstart" },
+            { label: "Python", slug: "python" },
+          ],
+        },
+        { label: "Task packs", link: "/tasks/" },
         { label: "Examples", link: "/examples/" },
         { label: "Principles", link: "/principles/" },
         { label: "Design choices", link: "/decisions/" },
         { label: "Custom tasks", link: "/contributing/" },
-        { label: "Status", link: "/status/" },
+        { label: "Verification", link: "/status/" },
       ],
     }),
   ],

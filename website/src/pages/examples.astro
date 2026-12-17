@@ -9,17 +9,15 @@ const examples = await loadExamples(resolve(process.cwd(), ".."));
 
 <StarlightPage
   frontmatter={{
-    title: "Workflow Examples",
+    title: "Workflow examples",
     description: "See how task packs compose into workflows.",
     tableOfContents: false,
   }}
 >
   <div class="not-prose">
   <p>
-    Choose a workflow and open a pack to review its tasks.
-    Expand <strong>Install packs</strong> for a TypeScript install command.
-    The <a href="/quickstart/">issue triage guide</a> shows how to call tasks
-    together. For Python, see <a href="/python/">installation and registration</a>.
+    Explore {examples.length} ways to combine task packs. Each example includes install
+    commands for both languages. For a complete flow, start with <a href="/quickstart/">TypeScript</a> or <a href="/python/">Python</a>.
   </p>
   <div class="example-directory" data-example-directory>
     {examples.map((example) => <ExampleRow example={example} />)}

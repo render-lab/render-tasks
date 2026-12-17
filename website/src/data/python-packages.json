@@ -712,307 +712,3056 @@
       "distribution": "render-lab-media-contract",
       "sourceVersion": "0.1.1",
       "publishedVersion": "0.1.1",
-      "taskCount": 0
+      "taskCount": 0,
+      "module": "render_lab_media_contract",
+      "exports": {}
     },
     "@render-lab/tasks-agent": {
       "distribution": "render-lab-tasks-agent",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 8
+      "taskCount": 8,
+      "module": "render_lab_tasks_agent",
+      "exports": {
+        "agent.compressHistory": {
+          "symbol": "compress_history",
+          "input": "t.CompressHistoryInput",
+          "output": "t.CompressHistoryResult"
+        },
+        "agent.loop": {
+          "symbol": "loop",
+          "input": "LoopInput",
+          "output": "LoopResult"
+        },
+        "agent.memory": {
+          "symbol": "memory",
+          "input": "MemoryInput",
+          "output": "MemoryResult"
+        },
+        "agent.plan": {
+          "symbol": "plan",
+          "input": "t.PlanInput",
+          "output": "t.PlanResult"
+        },
+        "agent.reflect": {
+          "symbol": "reflect",
+          "input": "t.ReflectInput",
+          "output": "t.ReflectResult"
+        },
+        "agent.route": {
+          "symbol": "route",
+          "input": "t.RouteInput",
+          "output": "t.RouteResult"
+        },
+        "agent.runTool": {
+          "symbol": "run_tool",
+          "input": "RunToolInput",
+          "output": "RunToolResult"
+        },
+        "agent.step": {
+          "symbol": "step",
+          "input": "t.StepInput",
+          "output": "t.StepResult"
+        }
+      }
     },
     "@render-lab/tasks-braintrust": {
       "distribution": "render-lab-tasks-braintrust",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_braintrust",
+      "exports": {
+        "braintrust.addFeedback": {
+          "symbol": "add_feedback",
+          "input": "AddFeedbackInput",
+          "output": "AddFeedbackResult"
+        },
+        "braintrust.awaitReview": {
+          "symbol": "await_review",
+          "input": "AwaitReviewInput",
+          "output": "ReviewProgressDTO"
+        },
+        "braintrust.deleteDatasetRows": {
+          "symbol": "delete_dataset_rows",
+          "input": "DeleteDatasetRowsInput",
+          "output": "DeleteDatasetRowsResult"
+        },
+        "braintrust.ensureDataset": {
+          "symbol": "ensure_dataset",
+          "input": "EnsureDatasetInput",
+          "output": "DatasetDTO"
+        },
+        "braintrust.ensureExperiment": {
+          "symbol": "ensure_experiment",
+          "input": "EnsureExperimentInput",
+          "output": "ExperimentDTO"
+        },
+        "braintrust.gateExperiment": {
+          "symbol": "gate_experiment",
+          "input": "GateExperimentInput",
+          "output": "GateExperimentResult"
+        },
+        "braintrust.getReviewProgress": {
+          "symbol": "get_review_progress",
+          "input": "GetReviewProgressInput",
+          "output": "ReviewProgressDTO"
+        },
+        "braintrust.listDatasetRows": {
+          "symbol": "list_dataset_rows",
+          "input": "ListDatasetRowsInput",
+          "output": "ListDatasetRowsResult"
+        },
+        "braintrust.logExperimentResults": {
+          "symbol": "log_experiment_results",
+          "input": "LogExperimentResultsInput",
+          "output": "LogExperimentResultsResult"
+        },
+        "braintrust.runEval": {
+          "symbol": "run_eval",
+          "input": "RunEvalInput",
+          "output": "ExperimentSummaryDTO"
+        },
+        "braintrust.summarizeExperiment": {
+          "symbol": "summarize_experiment",
+          "input": "SummarizeExperimentInput",
+          "output": "ExperimentSummaryDTO"
+        },
+        "braintrust.upsertDatasetRows": {
+          "symbol": "upsert_dataset_rows",
+          "input": "UpsertDatasetRowsInput",
+          "output": "UpsertDatasetRowsResult"
+        }
+      }
     },
     "@render-lab/tasks-browserbase": {
       "distribution": "render-lab-tasks-browserbase",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_browserbase",
+      "exports": {
+        "browserbase.captureScreenshot": {
+          "symbol": "capture_screenshot",
+          "input": "CaptureScreenshotInput",
+          "output": "CaptureScreenshotResult"
+        },
+        "browserbase.closeSession": {
+          "symbol": "close_session",
+          "input": "SessionIdInput",
+          "output": "CloseSessionResult"
+        },
+        "browserbase.createContext": {
+          "symbol": "create_context",
+          "input": "CreateContextInput",
+          "output": "CreateContextResult"
+        },
+        "browserbase.createSession": {
+          "symbol": "create_session",
+          "input": "CreateSessionInput",
+          "output": "CreateSessionResult"
+        },
+        "browserbase.deleteContext": {
+          "symbol": "delete_context",
+          "input": "DeleteContextInput",
+          "output": "DeleteContextResult"
+        },
+        "browserbase.getDownload": {
+          "symbol": "get_download",
+          "input": "GetDownloadInput",
+          "output": "GetDownloadResult"
+        },
+        "browserbase.getSession": {
+          "symbol": "get_session",
+          "input": "SessionIdInput",
+          "output": "SessionDTO"
+        },
+        "browserbase.getSessionLogs": {
+          "symbol": "get_session_logs",
+          "input": "GetSessionLogsInput",
+          "output": "GetSessionLogsResult"
+        },
+        "browserbase.getSessionReplay": {
+          "symbol": "get_session_replay",
+          "input": "GetSessionReplayInput",
+          "output": "GetSessionReplayResult"
+        },
+        "browserbase.listDownloads": {
+          "symbol": "list_downloads",
+          "input": "ListDownloadsInput",
+          "output": "ListDownloadsResult"
+        },
+        "browserbase.runActions": {
+          "symbol": "run_actions",
+          "input": "RunActionsInput",
+          "output": "RunActionsResult"
+        },
+        "browserbase.uploadFiles": {
+          "symbol": "upload_files",
+          "input": "UploadFilesInput",
+          "output": "UploadFilesResult"
+        }
+      }
     },
     "@render-lab/tasks-cloudflare": {
       "distribution": "render-lab-tasks-cloudflare",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 7
+      "taskCount": 7,
+      "module": "render_lab_tasks_cloudflare",
+      "exports": {
+        "cloudflare.deleteDnsRecord": {
+          "symbol": "delete_dns_record",
+          "input": "DeleteDnsRecordInput",
+          "output": "DeleteDnsRecordResult"
+        },
+        "cloudflare.deployWorker": {
+          "symbol": "deploy_worker",
+          "input": "DeployWorkerInput",
+          "output": "DeployWorkerResult"
+        },
+        "cloudflare.dnsUpsert": {
+          "symbol": "dns_upsert",
+          "input": "DnsUpsertInput",
+          "output": "DnsUpsertResult"
+        },
+        "cloudflare.listDnsRecords": {
+          "symbol": "list_dns_records",
+          "input": "ListDnsRecordsInput",
+          "output": "list[DnsRecord]"
+        },
+        "cloudflare.purgeCache": {
+          "symbol": "purge_cache",
+          "input": "PurgeCacheInput",
+          "output": "PurgeCacheResult"
+        },
+        "cloudflare.workersKvGet": {
+          "symbol": "workers_kv_get",
+          "input": "WorkersKvGetInput",
+          "output": "WorkersKvGetResult"
+        },
+        "cloudflare.workersKvPut": {
+          "symbol": "workers_kv_put",
+          "input": "WorkersKvPutInput",
+          "output": "WorkersKvPutResult"
+        }
+      }
     },
     "@render-lab/tasks-cloudinary": {
       "distribution": "render-lab-tasks-cloudinary",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_cloudinary",
+      "exports": {
+        "cloudinary.addTags": {
+          "symbol": "add_tags",
+          "input": "AddTagsInput",
+          "output": "TagAssetsResult"
+        },
+        "cloudinary.deleteAsset": {
+          "symbol": "delete_asset",
+          "input": "DeleteAssetInput",
+          "output": "DeleteAssetResult"
+        },
+        "cloudinary.generateDerivatives": {
+          "symbol": "generate_derivatives",
+          "input": "GenerateDerivativesInput",
+          "output": "GenerateDerivativesResult"
+        },
+        "cloudinary.getAsset": {
+          "symbol": "get_asset",
+          "input": "GetAssetInput",
+          "output": "AssetResult"
+        },
+        "cloudinary.removeTags": {
+          "symbol": "remove_tags",
+          "input": "RemoveTagsInput",
+          "output": "TagAssetsResult"
+        },
+        "cloudinary.renameAsset": {
+          "symbol": "rename_asset",
+          "input": "RenameAssetInput",
+          "output": "RenameAssetResult"
+        },
+        "cloudinary.replaceAsset": {
+          "symbol": "replace_asset",
+          "input": "ReplaceAssetInput",
+          "output": "AssetResult"
+        },
+        "cloudinary.restoreAssets": {
+          "symbol": "restore_assets",
+          "input": "RestoreAssetsInput",
+          "output": "RestoreAssetsResult"
+        },
+        "cloudinary.searchAssets": {
+          "symbol": "search_assets",
+          "input": "SearchAssetsInput",
+          "output": "SearchAssetsResult"
+        },
+        "cloudinary.updateAsset": {
+          "symbol": "update_asset",
+          "input": "UpdateAssetInput",
+          "output": "AssetResult"
+        },
+        "cloudinary.uploadAsset": {
+          "symbol": "upload_asset",
+          "input": "UploadAssetInput",
+          "output": "AssetResult"
+        },
+        "cloudinary.uploadLargeAsset": {
+          "symbol": "upload_large_asset",
+          "input": "UploadLargeAssetInput",
+          "output": "AssetResult"
+        }
+      }
     },
     "@render-lab/tasks-contentful": {
       "distribution": "render-lab-tasks-contentful",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 11
+      "taskCount": 11,
+      "module": "render_lab_tasks_contentful",
+      "exports": {
+        "contentful.createAsset": {
+          "symbol": "create_asset",
+          "input": "CreateAssetInput",
+          "output": "AssetDTO"
+        },
+        "contentful.createEntry": {
+          "symbol": "create_entry",
+          "input": "CreateEntryInput",
+          "output": "EntryDTO"
+        },
+        "contentful.deleteEntry": {
+          "symbol": "delete_entry",
+          "input": "DeleteEntryInput",
+          "output": "DeleteEntryResult"
+        },
+        "contentful.getAssets": {
+          "symbol": "get_assets",
+          "input": "GetAssetsInput",
+          "output": "AssetCollection"
+        },
+        "contentful.getContentTypes": {
+          "symbol": "get_content_types",
+          "input": "GetContentTypesInput",
+          "output": "ContentTypeCollection"
+        },
+        "contentful.getEntries": {
+          "symbol": "get_entries",
+          "input": "GetEntriesInput",
+          "output": "EntryCollection"
+        },
+        "contentful.getEntry": {
+          "symbol": "get_entry",
+          "input": "GetEntryInput",
+          "output": "EntryDTO"
+        },
+        "contentful.publishAsset": {
+          "symbol": "publish_asset",
+          "input": "PublishAssetInput",
+          "output": "AssetDTO"
+        },
+        "contentful.publishEntry": {
+          "symbol": "publish_entry",
+          "input": "PublishEntryInput",
+          "output": "EntryDTO"
+        },
+        "contentful.unpublishEntry": {
+          "symbol": "unpublish_entry",
+          "input": "UnpublishEntryInput",
+          "output": "EntryDTO"
+        },
+        "contentful.updateEntry": {
+          "symbol": "update_entry",
+          "input": "UpdateEntryInput",
+          "output": "EntryDTO"
+        }
+      }
     },
     "@render-lab/tasks-core": {
       "distribution": "render-lab-tasks-core",
       "sourceVersion": "0.1.2",
       "publishedVersion": "0.1.2",
-      "taskCount": 0
+      "taskCount": 0,
+      "module": "render_lab_tasks_core",
+      "exports": {}
     },
     "@render-lab/tasks-datadog": {
       "distribution": "render-lab-tasks-datadog",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_datadog",
+      "exports": {
+        "datadog.awaitMonitorRecovery": {
+          "symbol": "await_monitor_recovery",
+          "input": "AwaitMonitorRecoveryInput",
+          "output": "AwaitMonitorRecoveryResult"
+        },
+        "datadog.cancelDowntime": {
+          "symbol": "cancel_downtime",
+          "input": "CancelDowntimeInput",
+          "output": "CancelDowntimeResult"
+        },
+        "datadog.createIncident": {
+          "symbol": "create_incident",
+          "input": "CreateIncidentInput",
+          "output": "IncidentDTO"
+        },
+        "datadog.createIncidentTodo": {
+          "symbol": "create_incident_todo",
+          "input": "CreateIncidentTodoInput",
+          "output": "IncidentTodoDTO"
+        },
+        "datadog.getIncident": {
+          "symbol": "get_incident",
+          "input": "GetIncidentInput",
+          "output": "IncidentDTO"
+        },
+        "datadog.getMonitor": {
+          "symbol": "get_monitor",
+          "input": "GetMonitorInput",
+          "output": "MonitorDTO"
+        },
+        "datadog.postEvent": {
+          "symbol": "post_event",
+          "input": "PostEventInput",
+          "output": "EventDTO"
+        },
+        "datadog.scheduleDowntime": {
+          "symbol": "schedule_downtime",
+          "input": "ScheduleDowntimeInput",
+          "output": "DowntimeDTO"
+        },
+        "datadog.searchEvents": {
+          "symbol": "search_events",
+          "input": "SearchEventsInput",
+          "output": "EventPage"
+        },
+        "datadog.searchMonitors": {
+          "symbol": "search_monitors",
+          "input": "SearchMonitorsInput",
+          "output": "list[MonitorDTO]"
+        },
+        "datadog.updateIncident": {
+          "symbol": "update_incident",
+          "input": "UpdateIncidentInput",
+          "output": "IncidentDTO"
+        },
+        "datadog.updateIncidentTodo": {
+          "symbol": "update_incident_todo",
+          "input": "UpdateIncidentTodoInput",
+          "output": "IncidentTodoDTO"
+        }
+      }
     },
     "@render-lab/tasks-discord": {
       "distribution": "render-lab-tasks-discord",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 8
+      "taskCount": 8,
+      "module": "render_lab_tasks_discord",
+      "exports": {
+        "discord.addReaction": {
+          "symbol": "add_reaction",
+          "input": "AddReactionInput",
+          "output": "AddReactionResult"
+        },
+        "discord.awaitButton": {
+          "symbol": "await_button",
+          "input": "AwaitButtonInput",
+          "output": "AwaitButtonResult"
+        },
+        "discord.awaitReaction": {
+          "symbol": "await_reaction",
+          "input": "AwaitReactionInput",
+          "output": "AwaitReactionResult"
+        },
+        "discord.createThread": {
+          "symbol": "create_thread",
+          "input": "CreateThreadInput",
+          "output": "ThreadRef"
+        },
+        "discord.createWebhookMessage": {
+          "symbol": "create_webhook_message",
+          "input": "CreateWebhookMessageInput",
+          "output": "CreateWebhookMessageResult"
+        },
+        "discord.editMessage": {
+          "symbol": "edit_message",
+          "input": "EditMessageInput",
+          "output": "EditMessageResult"
+        },
+        "discord.listMessages": {
+          "symbol": "list_messages",
+          "input": "ListMessagesInput",
+          "output": "list[DiscordMessage]"
+        },
+        "discord.postMessage": {
+          "symbol": "post_message",
+          "input": "PostMessageInput",
+          "output": "MessageRef"
+        }
+      }
     },
     "@render-lab/tasks-e2b": {
       "distribution": "render-lab-tasks-e2b",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_e2b",
+      "exports": {
+        "e2b.createSandbox": {
+          "symbol": "create_sandbox",
+          "input": "CreateSandboxInput",
+          "output": "CreateSandboxResult"
+        },
+        "e2b.getSandbox": {
+          "symbol": "get_sandbox",
+          "input": "SandboxIdInput",
+          "output": "SandboxDTO"
+        },
+        "e2b.getSandboxLogs": {
+          "symbol": "get_sandbox_logs",
+          "input": "GetSandboxLogsInput",
+          "output": "GetSandboxLogsResult"
+        },
+        "e2b.getSandboxMetrics": {
+          "symbol": "get_sandbox_metrics",
+          "input": "GetSandboxMetricsInput",
+          "output": "GetSandboxMetricsResult"
+        },
+        "e2b.killSandbox": {
+          "symbol": "kill_sandbox",
+          "input": "SandboxIdInput",
+          "output": "SandboxLifecycleResult"
+        },
+        "e2b.listFiles": {
+          "symbol": "list_files",
+          "input": "ListFilesInput",
+          "output": "ListFilesResult"
+        },
+        "e2b.pauseSandbox": {
+          "symbol": "pause_sandbox",
+          "input": "PauseSandboxInput",
+          "output": "SandboxLifecycleResult"
+        },
+        "e2b.readFile": {
+          "symbol": "read_file",
+          "input": "ReadFileInput",
+          "output": "ReadFileResult"
+        },
+        "e2b.resumeSandbox": {
+          "symbol": "resume_sandbox",
+          "input": "SandboxIdInput",
+          "output": "SandboxLifecycleResult"
+        },
+        "e2b.runCode": {
+          "symbol": "run_code",
+          "input": "RunCodeInput",
+          "output": "RunCodeResult"
+        },
+        "e2b.runCommand": {
+          "symbol": "run_command",
+          "input": "RunCommandInput",
+          "output": "RunCommandResult"
+        },
+        "e2b.writeFiles": {
+          "symbol": "write_files",
+          "input": "WriteFilesInput",
+          "output": "WriteFilesResult"
+        }
+      }
     },
     "@render-lab/tasks-elevenlabs": {
       "distribution": "render-lab-tasks-elevenlabs",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_elevenlabs",
+      "exports": {
+        "elevenlabs.awaitDubbing": {
+          "symbol": "await_dubbing",
+          "input": "AwaitDubbingInput",
+          "output": "AwaitDubbingResult"
+        },
+        "elevenlabs.cloneVoice": {
+          "symbol": "clone_voice",
+          "input": "CloneVoiceInput",
+          "output": "CloneVoiceResult"
+        },
+        "elevenlabs.createDubbing": {
+          "symbol": "create_dubbing",
+          "input": "CreateDubbingInput",
+          "output": "CreateDubbingResult"
+        },
+        "elevenlabs.createSoundEffect": {
+          "symbol": "create_sound_effect",
+          "input": "CreateSoundEffectInput",
+          "output": "CreateSoundEffectResult"
+        },
+        "elevenlabs.createSpeech": {
+          "symbol": "create_speech",
+          "input": "CreateSpeechInput",
+          "output": "CreateSpeechResult"
+        },
+        "elevenlabs.deleteDubbing": {
+          "symbol": "delete_dubbing",
+          "input": "DeleteDubbingInput",
+          "output": "DeleteDubbingResult"
+        },
+        "elevenlabs.deleteVoice": {
+          "symbol": "delete_voice",
+          "input": "DeleteVoiceInput",
+          "output": "DeleteVoiceResult"
+        },
+        "elevenlabs.exportDubbing": {
+          "symbol": "export_dubbing",
+          "input": "ExportDubbingInput",
+          "output": "ExportDubbingResult"
+        },
+        "elevenlabs.getDubbing": {
+          "symbol": "get_dubbing",
+          "input": "GetDubbingInput",
+          "output": "GetDubbingResult"
+        },
+        "elevenlabs.isolateAudio": {
+          "symbol": "isolate_audio",
+          "input": "IsolateAudioInput",
+          "output": "IsolateAudioResult"
+        },
+        "elevenlabs.listVoices": {
+          "symbol": "list_voices",
+          "input": "ListVoicesInput",
+          "output": "ListVoicesResult"
+        },
+        "elevenlabs.transformVoice": {
+          "symbol": "transform_voice",
+          "input": "TransformVoiceInput",
+          "output": "TransformVoiceResult"
+        }
+      }
     },
     "@render-lab/tasks-exa": {
       "distribution": "render-lab-tasks-exa",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_exa",
+      "exports": {
+        "exa.answer": {
+          "symbol": "answer",
+          "input": "AnswerInput",
+          "output": "AnswerResult"
+        },
+        "exa.awaitAgent": {
+          "symbol": "await_agent",
+          "input": "AwaitAgentInput",
+          "output": "AgentResult"
+        },
+        "exa.awaitWebset": {
+          "symbol": "await_webset",
+          "input": "AwaitWebsetInput",
+          "output": "WebsetDTO"
+        },
+        "exa.cancelAgent": {
+          "symbol": "cancel_agent",
+          "input": "CancelAgentInput",
+          "output": "CancelAgentResult"
+        },
+        "exa.cancelWebset": {
+          "symbol": "cancel_webset",
+          "input": "CancelWebsetInput",
+          "output": "CancelWebsetResult"
+        },
+        "exa.createWebset": {
+          "symbol": "create_webset",
+          "input": "CreateWebsetInput",
+          "output": "WebsetDTO"
+        },
+        "exa.createWebsetMonitor": {
+          "symbol": "create_webset_monitor",
+          "input": "CreateWebsetMonitorInput",
+          "output": "WebsetMonitorDTO"
+        },
+        "exa.deleteWebset": {
+          "symbol": "delete_webset",
+          "input": "DeleteWebsetInput",
+          "output": "DeleteWebsetResult"
+        },
+        "exa.getContents": {
+          "symbol": "get_contents",
+          "input": "GetContentsInput",
+          "output": "ContentsResult"
+        },
+        "exa.listWebsetItems": {
+          "symbol": "list_webset_items",
+          "input": "ListWebsetItemsInput",
+          "output": "WebsetItemsPage"
+        },
+        "exa.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "SearchResult"
+        },
+        "exa.startAgent": {
+          "symbol": "start_agent",
+          "input": "StartAgentInput",
+          "output": "AgentRunRef"
+        }
+      }
     },
     "@render-lab/tasks-figma": {
       "distribution": "render-lab-tasks-figma",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 8
+      "taskCount": 8,
+      "module": "render_lab_tasks_figma",
+      "exports": {
+        "figma.exportFrame": {
+          "symbol": "export_frame",
+          "input": "ExportFrameInput",
+          "output": "ExportFrameResult"
+        },
+        "figma.getComponents": {
+          "symbol": "get_components",
+          "input": "GetComponentsInput",
+          "output": "list[FigmaComponent]"
+        },
+        "figma.getFile": {
+          "symbol": "get_file",
+          "input": "GetFileInput",
+          "output": "FigmaFile"
+        },
+        "figma.getFileNodes": {
+          "symbol": "get_file_nodes",
+          "input": "GetFileNodesInput",
+          "output": "GetFileNodesResult"
+        },
+        "figma.getStyles": {
+          "symbol": "get_styles",
+          "input": "GetStylesInput",
+          "output": "list[FigmaStyle]"
+        },
+        "figma.getVersions": {
+          "symbol": "get_versions",
+          "input": "GetVersionsInput",
+          "output": "list[FigmaVersion]"
+        },
+        "figma.listComments": {
+          "symbol": "list_comments",
+          "input": "ListCommentsInput",
+          "output": "list[FigmaComment]"
+        },
+        "figma.postComment": {
+          "symbol": "post_comment",
+          "input": "PostCommentInput",
+          "output": "FigmaComment"
+        }
+      }
     },
     "@render-lab/tasks-firecrawl": {
       "distribution": "render-lab-tasks-firecrawl",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_firecrawl",
+      "exports": {
+        "firecrawl.awaitBatchScrape": {
+          "symbol": "await_batch_scrape",
+          "input": "AwaitJobInput",
+          "output": "FirecrawlJobState"
+        },
+        "firecrawl.awaitCrawl": {
+          "symbol": "await_crawl",
+          "input": "AwaitJobInput",
+          "output": "FirecrawlJobState"
+        },
+        "firecrawl.awaitExtract": {
+          "symbol": "await_extract",
+          "input": "AwaitExtractInput",
+          "output": "ExtractResult"
+        },
+        "firecrawl.cancelBatchScrape": {
+          "symbol": "cancel_batch_scrape",
+          "input": "CancelJobInput",
+          "output": "CancelJobResult"
+        },
+        "firecrawl.cancelCrawl": {
+          "symbol": "cancel_crawl",
+          "input": "CancelJobInput",
+          "output": "CancelJobResult"
+        },
+        "firecrawl.getJobResults": {
+          "symbol": "get_job_results",
+          "input": "GetJobResultsInput",
+          "output": "JobResultsPage"
+        },
+        "firecrawl.map": {
+          "symbol": "map",
+          "input": "MapInput",
+          "output": "MapResult"
+        },
+        "firecrawl.scrape": {
+          "symbol": "scrape",
+          "input": "ScrapeInput",
+          "output": "ScrapeResult"
+        },
+        "firecrawl.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "SearchResult"
+        },
+        "firecrawl.startBatchScrape": {
+          "symbol": "start_batch_scrape",
+          "input": "StartBatchScrapeInput",
+          "output": "FirecrawlJobRef"
+        },
+        "firecrawl.startCrawl": {
+          "symbol": "start_crawl",
+          "input": "StartCrawlInput",
+          "output": "FirecrawlJobRef"
+        },
+        "firecrawl.startExtract": {
+          "symbol": "start_extract",
+          "input": "StartExtractInput",
+          "output": "ExtractJobRef"
+        }
+      }
     },
     "@render-lab/tasks-gcal": {
       "distribution": "render-lab-tasks-gcal",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_gcal",
+      "exports": {
+        "gcal.createEvent": {
+          "symbol": "create_event",
+          "input": "CreateEventInput",
+          "output": "CalEvent"
+        },
+        "gcal.deleteEvent": {
+          "symbol": "delete_event",
+          "input": "DeleteEventInput",
+          "output": "DeleteEventResult"
+        },
+        "gcal.findFreeBusy": {
+          "symbol": "find_free_busy",
+          "input": "FindFreeBusyInput",
+          "output": "list[FreeBusyCalendar]"
+        },
+        "gcal.getEvent": {
+          "symbol": "get_event",
+          "input": "GetEventInput",
+          "output": "CalEvent"
+        },
+        "gcal.listEvents": {
+          "symbol": "list_events",
+          "input": "ListEventsInput",
+          "output": "list[CalEvent]"
+        },
+        "gcal.quickAdd": {
+          "symbol": "quick_add",
+          "input": "QuickAddInput",
+          "output": "CalEvent"
+        },
+        "gcal.respond": {
+          "symbol": "respond",
+          "input": "RespondInput",
+          "output": "RespondResult"
+        },
+        "gcal.suggestTime": {
+          "symbol": "suggest_time",
+          "input": "SuggestTimeInput",
+          "output": "SuggestTimeResult"
+        },
+        "gcal.updateEvent": {
+          "symbol": "update_event",
+          "input": "UpdateEventInput",
+          "output": "CalEvent"
+        }
+      }
     },
     "@render-lab/tasks-gdrive": {
       "distribution": "render-lab-tasks-gdrive",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_gdrive",
+      "exports": {
+        "gdrive.copy": {
+          "symbol": "copy",
+          "input": "CopyInput",
+          "output": "DriveFile"
+        },
+        "gdrive.createFolder": {
+          "symbol": "create_folder",
+          "input": "CreateFolderInput",
+          "output": "DriveFile"
+        },
+        "gdrive.delete": {
+          "symbol": "delete",
+          "input": "DeleteInput",
+          "output": "DeleteResult"
+        },
+        "gdrive.download": {
+          "symbol": "download",
+          "input": "DownloadInput",
+          "output": "DownloadResult"
+        },
+        "gdrive.export": {
+          "symbol": "export",
+          "input": "ExportInput",
+          "output": "ExportResult"
+        },
+        "gdrive.getFile": {
+          "symbol": "get_file",
+          "input": "GetFileInput",
+          "output": "DriveFile"
+        },
+        "gdrive.move": {
+          "symbol": "move",
+          "input": "MoveInput",
+          "output": "DriveFile"
+        },
+        "gdrive.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "list[DriveFile]"
+        },
+        "gdrive.share": {
+          "symbol": "share",
+          "input": "ShareInput",
+          "output": "ShareResult"
+        },
+        "gdrive.upload": {
+          "symbol": "upload",
+          "input": "UploadInput",
+          "output": "UploadResult"
+        }
+      }
     },
     "@render-lab/tasks-github": {
       "distribution": "render-lab-tasks-github",
       "sourceVersion": "0.1.5",
       "publishedVersion": "0.1.5",
-      "taskCount": 26
+      "taskCount": 26,
+      "module": "render_lab_tasks_github",
+      "exports": {
+        "github.applyLabels": {
+          "symbol": "apply_labels",
+          "input": "ApplyLabelsInput",
+          "output": "ApplyLabelsResult"
+        },
+        "github.commentOnIssue": {
+          "symbol": "comment_on_issue",
+          "input": "CommentOnIssueInput",
+          "output": "CommentResult"
+        },
+        "github.commitFile": {
+          "symbol": "commit_file",
+          "input": "CommitFileInput",
+          "output": "CommitFileResult"
+        },
+        "github.commitFiles": {
+          "symbol": "commit_files",
+          "input": "CommitFilesInput",
+          "output": "CommitFilesResult"
+        },
+        "github.createBranch": {
+          "symbol": "create_branch",
+          "input": "CreateBranchInput",
+          "output": "CreateBranchResult"
+        },
+        "github.createIssue": {
+          "symbol": "create_issue",
+          "input": "CreateIssueInput",
+          "output": "IssueDTO"
+        },
+        "github.deleteBranch": {
+          "symbol": "delete_branch",
+          "input": "DeleteBranchInput",
+          "output": "DeleteBranchResult"
+        },
+        "github.deleteRepository": {
+          "symbol": "delete_repository",
+          "input": "DeleteRepositoryInput",
+          "output": "DeleteRepositoryResult"
+        },
+        "github.dispatchWorkflow": {
+          "symbol": "dispatch_workflow",
+          "input": "DispatchWorkflowInput",
+          "output": "DispatchResult"
+        },
+        "github.ensureOrganizationRepository": {
+          "symbol": "ensure_organization_repository",
+          "input": "EnsureOrganizationRepositoryInput",
+          "output": "EnsureOrganizationRepositoryResult"
+        },
+        "github.getBranch": {
+          "symbol": "get_branch",
+          "input": "GetBranchInput",
+          "output": "GetBranchResult"
+        },
+        "github.getFileContents": {
+          "symbol": "get_file_contents",
+          "input": "GetFileContentsInput",
+          "output": "FileContentsDTO"
+        },
+        "github.getIssue": {
+          "symbol": "get_issue",
+          "input": "GetIssueInput",
+          "output": "IssueDTO"
+        },
+        "github.getPR": {
+          "symbol": "get_pr",
+          "input": "GetPRInput",
+          "output": "PullRequestDetailDTO"
+        },
+        "github.getRepository": {
+          "symbol": "get_repository",
+          "input": "GetRepositoryInput",
+          "output": "GetRepositoryResult"
+        },
+        "github.listNewIssues": {
+          "symbol": "list_new_issues",
+          "input": "ListNewIssuesInput",
+          "output": "list[IssueDTO]"
+        },
+        "github.listOrganizationRepositories": {
+          "symbol": "list_organization_repositories",
+          "input": "ListOrganizationRepositoriesInput",
+          "output": "ListOrganizationRepositoriesResult"
+        },
+        "github.listPRs": {
+          "symbol": "list_prs",
+          "input": "ListPRsInput",
+          "output": "list[PullRequestDTO]"
+        },
+        "github.listTree": {
+          "symbol": "list_tree",
+          "input": "ListTreeInput",
+          "output": "ListTreeResult"
+        },
+        "github.mergeWhenGreen": {
+          "symbol": "merge_when_green",
+          "input": "MergeWhenGreenInput",
+          "output": "MergeResult"
+        },
+        "github.openPR": {
+          "symbol": "open_pr",
+          "input": "OpenPRInput",
+          "output": "PullRequestDTO"
+        },
+        "github.reviewPR": {
+          "symbol": "review_pr",
+          "input": "ReviewPRInput",
+          "output": "ReviewResult"
+        },
+        "github.searchCode": {
+          "symbol": "search_code",
+          "input": "SearchCodeInput",
+          "output": "list[CodeHitDTO]"
+        },
+        "github.searchRepositories": {
+          "symbol": "search_repositories",
+          "input": "SearchRepositoriesInput",
+          "output": "list[RepositoryDTO]"
+        },
+        "github.updateIssue": {
+          "symbol": "update_issue",
+          "input": "UpdateIssueInput",
+          "output": "IssueDTO"
+        },
+        "github.updateRepository": {
+          "symbol": "update_repository",
+          "input": "UpdateRepositoryInput",
+          "output": "UpdateRepositoryResult"
+        }
+      }
     },
     "@render-lab/tasks-gitlab": {
       "distribution": "render-lab-tasks-gitlab",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_gitlab",
+      "exports": {
+        "gitlab.closeIssue": {
+          "symbol": "close_issue",
+          "input": "CloseIssueInput",
+          "output": "CloseIssueResult"
+        },
+        "gitlab.comment": {
+          "symbol": "comment",
+          "input": "CommentInput",
+          "output": "CommentResult"
+        },
+        "gitlab.createIssue": {
+          "symbol": "create_issue",
+          "input": "CreateIssueInput",
+          "output": "CreateIssueResult"
+        },
+        "gitlab.createMergeRequest": {
+          "symbol": "create_merge_request",
+          "input": "CreateMergeRequestInput",
+          "output": "MergeRequest"
+        },
+        "gitlab.getIssue": {
+          "symbol": "get_issue",
+          "input": "GetIssueInput",
+          "output": "Issue"
+        },
+        "gitlab.getMergeRequest": {
+          "symbol": "get_merge_request",
+          "input": "GetMergeRequestInput",
+          "output": "MergeRequest"
+        },
+        "gitlab.getPipelineStatus": {
+          "symbol": "get_pipeline_status",
+          "input": "GetPipelineStatusInput",
+          "output": "Pipeline"
+        },
+        "gitlab.listMergeRequests": {
+          "symbol": "list_merge_requests",
+          "input": "ListMergeRequestsInput",
+          "output": "list[MergeRequest]"
+        },
+        "gitlab.mergeWhenGreen": {
+          "symbol": "merge_when_green",
+          "input": "MergeWhenGreenInput",
+          "output": "MergeResult"
+        },
+        "gitlab.triggerPipeline": {
+          "symbol": "trigger_pipeline",
+          "input": "TriggerPipelineInput",
+          "output": "Pipeline"
+        }
+      }
     },
     "@render-lab/tasks-gmail": {
       "distribution": "render-lab-tasks-gmail",
       "sourceVersion": "0.1.4",
       "publishedVersion": "0.1.4",
-      "taskCount": 16
+      "taskCount": 16,
+      "module": "render_lab_tasks_gmail",
+      "exports": {
+        "gmail.archive": {
+          "symbol": "archive",
+          "input": "ArchiveInput",
+          "output": "ArchiveResult"
+        },
+        "gmail.awaitReply": {
+          "symbol": "await_reply",
+          "input": "AwaitReplyInput",
+          "output": "GmailMessage"
+        },
+        "gmail.createLabel": {
+          "symbol": "create_label",
+          "input": "CreateLabelInput",
+          "output": "CreateLabelResult"
+        },
+        "gmail.draft": {
+          "symbol": "draft",
+          "input": "DraftInput",
+          "output": "DraftResult"
+        },
+        "gmail.draftReply": {
+          "symbol": "draft_reply",
+          "input": "DraftReplyInput",
+          "output": "DraftReplyResult"
+        },
+        "gmail.forward": {
+          "symbol": "forward",
+          "input": "ForwardInput",
+          "output": "ThreadReplyResult"
+        },
+        "gmail.getFullThread": {
+          "symbol": "get_full_thread",
+          "input": "GetFullThreadInput",
+          "output": "GmailFullThread"
+        },
+        "gmail.getMessage": {
+          "symbol": "get_message",
+          "input": "GetMessageInput",
+          "output": "GmailFullMessage"
+        },
+        "gmail.getThread": {
+          "symbol": "get_thread",
+          "input": "GetThreadInput",
+          "output": "GmailThread"
+        },
+        "gmail.label": {
+          "symbol": "label",
+          "input": "LabelInput",
+          "output": "LabelResult"
+        },
+        "gmail.labelThread": {
+          "symbol": "label_thread",
+          "input": "LabelThreadInput",
+          "output": "LabelThreadResult"
+        },
+        "gmail.listLabels": {
+          "symbol": "list_labels",
+          "input": "None",
+          "output": "ListLabelsResult"
+        },
+        "gmail.reply": {
+          "symbol": "reply",
+          "input": "ReplyInput",
+          "output": "ThreadReplyResult"
+        },
+        "gmail.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "list[GmailMessage]"
+        },
+        "gmail.send": {
+          "symbol": "send",
+          "input": "SendInput",
+          "output": "SendResult"
+        },
+        "gmail.trash": {
+          "symbol": "trash",
+          "input": "TrashInput",
+          "output": "TrashResult"
+        }
+      }
     },
     "@render-lab/tasks-http": {
       "distribution": "render-lab-tasks-http",
       "sourceVersion": "0.1.4",
       "publishedVersion": "0.1.4",
-      "taskCount": 6
+      "taskCount": 6,
+      "module": "render_lab_tasks_http",
+      "exports": {
+        "http.download": {
+          "symbol": "download",
+          "input": "DownloadInput",
+          "output": "DownloadResult"
+        },
+        "http.graphql": {
+          "symbol": "graphql",
+          "input": "GraphqlInput",
+          "output": "GraphqlResult"
+        },
+        "http.paginate": {
+          "symbol": "paginate",
+          "input": "PaginateInput",
+          "output": "PaginateResult"
+        },
+        "http.poll": {
+          "symbol": "poll",
+          "input": "PollInput",
+          "output": "PollResult"
+        },
+        "http.request": {
+          "symbol": "request",
+          "input": "RequestInput",
+          "output": "RequestResult"
+        },
+        "http.webhookVerify": {
+          "symbol": "webhook_verify",
+          "input": "WebhookVerifyInput",
+          "output": "WebhookVerifyResult"
+        }
+      }
     },
     "@render-lab/tasks-hubspot": {
       "distribution": "render-lab-tasks-hubspot",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_hubspot",
+      "exports": {
+        "hubspot.addToList": {
+          "symbol": "add_to_list",
+          "input": "AddToListInput",
+          "output": "AddToListResult"
+        },
+        "hubspot.createCompany": {
+          "symbol": "create_company",
+          "input": "CreateCompanyInput",
+          "output": "CreateCompanyResult"
+        },
+        "hubspot.createDeal": {
+          "symbol": "create_deal",
+          "input": "CreateDealInput",
+          "output": "CreateDealResult"
+        },
+        "hubspot.createTask": {
+          "symbol": "create_task",
+          "input": "CreateTaskInput",
+          "output": "CreateTaskResult"
+        },
+        "hubspot.getContact": {
+          "symbol": "get_contact",
+          "input": "GetContactInput",
+          "output": "GetContactResult"
+        },
+        "hubspot.logActivity": {
+          "symbol": "log_activity",
+          "input": "LogActivityInput",
+          "output": "LogActivityResult"
+        },
+        "hubspot.moveDealStage": {
+          "symbol": "move_deal_stage",
+          "input": "MoveDealStageInput",
+          "output": "MoveDealStageResult"
+        },
+        "hubspot.searchContacts": {
+          "symbol": "search_contacts",
+          "input": "SearchContactsInput",
+          "output": "SearchContactsResult"
+        },
+        "hubspot.updateDeal": {
+          "symbol": "update_deal",
+          "input": "UpdateDealInput",
+          "output": "UpdateDealResult"
+        },
+        "hubspot.upsertContact": {
+          "symbol": "upsert_contact",
+          "input": "UpsertContactInput",
+          "output": "UpsertContactResult"
+        }
+      }
     },
     "@render-lab/tasks-intercom": {
       "distribution": "render-lab-tasks-intercom",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_intercom",
+      "exports": {
+        "intercom.addNote": {
+          "symbol": "add_note",
+          "input": "AddNoteInput",
+          "output": "AddNoteResult"
+        },
+        "intercom.assignConversation": {
+          "symbol": "assign_conversation",
+          "input": "AssignConversationInput",
+          "output": "Conversation"
+        },
+        "intercom.closeConversation": {
+          "symbol": "close_conversation",
+          "input": "CloseConversationInput",
+          "output": "Conversation"
+        },
+        "intercom.createTicket": {
+          "symbol": "create_ticket",
+          "input": "CreateTicketInput",
+          "output": "CreateTicketResult"
+        },
+        "intercom.getContact": {
+          "symbol": "get_contact",
+          "input": "GetContactInput",
+          "output": "Contact"
+        },
+        "intercom.getConversation": {
+          "symbol": "get_conversation",
+          "input": "GetConversationInput",
+          "output": "Conversation"
+        },
+        "intercom.reply": {
+          "symbol": "reply",
+          "input": "ReplyInput",
+          "output": "ReplyResult"
+        },
+        "intercom.searchConversations": {
+          "symbol": "search_conversations",
+          "input": "SearchConversationsInput",
+          "output": "list[Conversation]"
+        },
+        "intercom.tagUser": {
+          "symbol": "tag_user",
+          "input": "TagUserInput",
+          "output": "TagUserResult"
+        },
+        "intercom.updateContact": {
+          "symbol": "update_contact",
+          "input": "UpdateContactInput",
+          "output": "Contact"
+        }
+      }
     },
     "@render-lab/tasks-jira": {
       "distribution": "render-lab-tasks-jira",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_jira",
+      "exports": {
+        "jira.addAttachment": {
+          "symbol": "add_attachment",
+          "input": "AddAttachmentInput",
+          "output": "AddAttachmentResult"
+        },
+        "jira.assignIssue": {
+          "symbol": "assign_issue",
+          "input": "AssignIssueInput",
+          "output": "AssignIssueResult"
+        },
+        "jira.comment": {
+          "symbol": "comment",
+          "input": "CommentInput",
+          "output": "CommentResult"
+        },
+        "jira.createIssue": {
+          "symbol": "create_issue",
+          "input": "CreateIssueInput",
+          "output": "CreateIssueResult"
+        },
+        "jira.getIssue": {
+          "symbol": "get_issue",
+          "input": "GetIssueInput",
+          "output": "JiraIssueDetail"
+        },
+        "jira.jql": {
+          "symbol": "jql",
+          "input": "JqlInput",
+          "output": "list[JiraIssue]"
+        },
+        "jira.linkIssues": {
+          "symbol": "link_issues",
+          "input": "LinkIssuesInput",
+          "output": "LinkIssuesResult"
+        },
+        "jira.listTransitions": {
+          "symbol": "list_transitions",
+          "input": "ListTransitionsInput",
+          "output": "list[JiraTransition]"
+        },
+        "jira.transition": {
+          "symbol": "transition",
+          "input": "TransitionInput",
+          "output": "TransitionResult"
+        },
+        "jira.updateIssue": {
+          "symbol": "update_issue",
+          "input": "UpdateIssueInput",
+          "output": "UpdateIssueResult"
+        }
+      }
     },
     "@render-lab/tasks-langsmith": {
       "distribution": "render-lab-tasks-langsmith",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_langsmith",
+      "exports": {
+        "langsmith.addFeedback": {
+          "symbol": "add_feedback",
+          "input": "AddFeedbackInput",
+          "output": "AddFeedbackResult"
+        },
+        "langsmith.awaitReview": {
+          "symbol": "await_review",
+          "input": "AwaitReviewInput",
+          "output": "ReviewProgressDTO"
+        },
+        "langsmith.closeExperiment": {
+          "symbol": "close_experiment",
+          "input": "CloseExperimentInput",
+          "output": "CloseExperimentResult"
+        },
+        "langsmith.createComparison": {
+          "symbol": "create_comparison",
+          "input": "CreateComparisonInput",
+          "output": "ComparisonDTO"
+        },
+        "langsmith.ensureDataset": {
+          "symbol": "ensure_dataset",
+          "input": "EnsureDatasetInput",
+          "output": "DatasetDTO"
+        },
+        "langsmith.ensureExperiment": {
+          "symbol": "ensure_experiment",
+          "input": "EnsureExperimentInput",
+          "output": "ExperimentDTO"
+        },
+        "langsmith.gateExperiment": {
+          "symbol": "gate_experiment",
+          "input": "GateExperimentInput",
+          "output": "GateExperimentResult"
+        },
+        "langsmith.getExperimentStats": {
+          "symbol": "get_experiment_stats",
+          "input": "GetExperimentStatsInput",
+          "output": "ExperimentStatsDTO"
+        },
+        "langsmith.listExamples": {
+          "symbol": "list_examples",
+          "input": "ListExamplesInput",
+          "output": "ListExamplesResult"
+        },
+        "langsmith.logExperimentRuns": {
+          "symbol": "log_experiment_runs",
+          "input": "LogExperimentRunsInput",
+          "output": "LogExperimentRunsResult"
+        },
+        "langsmith.startReview": {
+          "symbol": "start_review",
+          "input": "StartReviewInput",
+          "output": "StartReviewResult"
+        },
+        "langsmith.upsertExamples": {
+          "symbol": "upsert_examples",
+          "input": "UpsertExamplesInput",
+          "output": "UpsertExamplesResult"
+        }
+      }
     },
     "@render-lab/tasks-launchdarkly": {
       "distribution": "render-lab-tasks-launchdarkly",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_launchdarkly",
+      "exports": {
+        "launchdarkly.addFlagTarget": {
+          "symbol": "add_flag_target",
+          "input": "AddFlagTargetInput",
+          "output": "FeatureFlagDTO"
+        },
+        "launchdarkly.applyApprovalRequest": {
+          "symbol": "apply_approval_request",
+          "input": "ApplyApprovalRequestInput",
+          "output": "ApplyApprovalRequestResult"
+        },
+        "launchdarkly.awaitApproval": {
+          "symbol": "await_approval",
+          "input": "AwaitApprovalInput",
+          "output": "AwaitApprovalResult"
+        },
+        "launchdarkly.createApprovalRequest": {
+          "symbol": "create_approval_request",
+          "input": "CreateApprovalRequestInput",
+          "output": "ApprovalRequestDTO"
+        },
+        "launchdarkly.createFlag": {
+          "symbol": "create_flag",
+          "input": "CreateFlagInput",
+          "output": "FeatureFlagDTO"
+        },
+        "launchdarkly.getApprovalRequest": {
+          "symbol": "get_approval_request",
+          "input": "GetApprovalRequestInput",
+          "output": "ApprovalRequestDTO"
+        },
+        "launchdarkly.getFlag": {
+          "symbol": "get_flag",
+          "input": "GetFlagInput",
+          "output": "FeatureFlagDTO"
+        },
+        "launchdarkly.removeFlagTarget": {
+          "symbol": "remove_flag_target",
+          "input": "RemoveFlagTargetInput",
+          "output": "FeatureFlagDTO"
+        },
+        "launchdarkly.reviewApprovalRequest": {
+          "symbol": "review_approval_request",
+          "input": "ReviewApprovalRequestInput",
+          "output": "ApprovalRequestDTO"
+        },
+        "launchdarkly.scheduleFlagChange": {
+          "symbol": "schedule_flag_change",
+          "input": "ScheduleFlagChangeInput",
+          "output": "ScheduledChangeDTO"
+        },
+        "launchdarkly.setFlagEnabled": {
+          "symbol": "set_flag_enabled",
+          "input": "SetFlagEnabledInput",
+          "output": "FeatureFlagDTO"
+        },
+        "launchdarkly.setFlagRollout": {
+          "symbol": "set_flag_rollout",
+          "input": "SetFlagRolloutInput",
+          "output": "FeatureFlagDTO"
+        }
+      }
     },
     "@render-lab/tasks-linear": {
       "distribution": "render-lab-tasks-linear",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_linear",
+      "exports": {
+        "linear.addLabel": {
+          "symbol": "add_label",
+          "input": "AddLabelInput",
+          "output": "IssueDetail"
+        },
+        "linear.assignIssue": {
+          "symbol": "assign_issue",
+          "input": "AssignIssueInput",
+          "output": "IssueDetail"
+        },
+        "linear.commentOnIssue": {
+          "symbol": "comment_on_issue",
+          "input": "CommentInput",
+          "output": "CommentResult"
+        },
+        "linear.createIssue": {
+          "symbol": "create_issue",
+          "input": "CreateIssueInput",
+          "output": "IssueRef"
+        },
+        "linear.createProject": {
+          "symbol": "create_project",
+          "input": "CreateProjectInput",
+          "output": "ProjectRef"
+        },
+        "linear.getIssue": {
+          "symbol": "get_issue",
+          "input": "GetIssueInput",
+          "output": "IssueDetail"
+        },
+        "linear.linkPR": {
+          "symbol": "link_pr",
+          "input": "LinkPRInput",
+          "output": "LinkPRResult"
+        },
+        "linear.listCycleIssues": {
+          "symbol": "list_cycle_issues",
+          "input": "ListCycleIssuesInput",
+          "output": "list[IssueRef]"
+        },
+        "linear.listTeams": {
+          "symbol": "list_teams",
+          "input": "ListTeamsInput",
+          "output": "list[TeamRef]"
+        },
+        "linear.moveIssue": {
+          "symbol": "move_issue",
+          "input": "MoveIssueInput",
+          "output": "IssueRef"
+        },
+        "linear.searchIssues": {
+          "symbol": "search_issues",
+          "input": "SearchIssuesInput",
+          "output": "list[IssueDetail]"
+        },
+        "linear.setPriority": {
+          "symbol": "set_priority",
+          "input": "SetPriorityInput",
+          "output": "IssueDetail"
+        }
+      }
     },
     "@render-lab/tasks-llm": {
       "distribution": "render-lab-tasks-llm",
       "sourceVersion": "0.1.5",
       "publishedVersion": "0.1.5",
-      "taskCount": 13
+      "taskCount": 13,
+      "module": "render_lab_tasks_llm",
+      "exports": {
+        "llm.chat": {
+          "symbol": "chat_turn",
+          "input": "ChatTurnInput",
+          "output": "ChatTurnResult"
+        },
+        "llm.classify": {
+          "symbol": "classify",
+          "input": "ClassifyInput",
+          "output": "ClassifyResult"
+        },
+        "llm.complete": {
+          "symbol": "complete",
+          "input": "CompleteInput",
+          "output": "CompleteResult"
+        },
+        "llm.costReport": {
+          "symbol": "cost_report",
+          "input": "CostReportInput",
+          "output": "CostReportResult"
+        },
+        "llm.embed": {
+          "symbol": "embed",
+          "input": "EmbedInput",
+          "output": "EmbedResult"
+        },
+        "llm.extract": {
+          "symbol": "extract",
+          "input": "ExtractInput",
+          "output": "ExtractResult"
+        },
+        "llm.extractStrict": {
+          "symbol": "extract_strict",
+          "input": "ExtractStrictInput",
+          "output": "ExtractStrictResult"
+        },
+        "llm.loadSkill": {
+          "symbol": "load_skill",
+          "input": "LoadSkillInput",
+          "output": "Skill"
+        },
+        "llm.moderate": {
+          "symbol": "moderate",
+          "input": "ModerateInput",
+          "output": "ModerateResult"
+        },
+        "llm.openCostLedger": {
+          "symbol": "open_cost_ledger",
+          "input": "None",
+          "output": "CostLedger"
+        },
+        "llm.rerank": {
+          "symbol": "rerank",
+          "input": "RerankInput",
+          "output": "RerankResult"
+        },
+        "llm.summarize": {
+          "symbol": "summarize",
+          "input": "SummarizeInput",
+          "output": "SummarizeResult"
+        },
+        "llm.translate": {
+          "symbol": "translate",
+          "input": "TranslateInput",
+          "output": "TranslateResult"
+        }
+      }
     },
     "@render-lab/tasks-notion": {
       "distribution": "render-lab-tasks-notion",
       "sourceVersion": "0.1.4",
       "publishedVersion": "0.1.4",
-      "taskCount": 15
+      "taskCount": 15,
+      "module": "render_lab_tasks_notion",
+      "exports": {
+        "notion.appendBlock": {
+          "symbol": "append_block",
+          "input": "AppendBlockInput",
+          "output": "AppendBlockResult"
+        },
+        "notion.archivePage": {
+          "symbol": "archive_page",
+          "input": "ArchivePageInput",
+          "output": "ArchivePageResult"
+        },
+        "notion.createComment": {
+          "symbol": "create_comment",
+          "input": "CreateCommentInput",
+          "output": "CommentDTO"
+        },
+        "notion.createDatabase": {
+          "symbol": "create_database",
+          "input": "CreateDatabaseInput",
+          "output": "CreateDatabaseResult"
+        },
+        "notion.getPage": {
+          "symbol": "get_page",
+          "input": "GetPageInput",
+          "output": "PageDTO"
+        },
+        "notion.listBlocks": {
+          "symbol": "list_blocks",
+          "input": "ListBlocksInput",
+          "output": "ListBlocksResult"
+        },
+        "notion.listComments": {
+          "symbol": "list_comments",
+          "input": "ListCommentsInput",
+          "output": "ListCommentsResult"
+        },
+        "notion.listUsers": {
+          "symbol": "list_users",
+          "input": "ListUsersInput",
+          "output": "list[UserDTO]"
+        },
+        "notion.pageToMarkdown": {
+          "symbol": "page_to_markdown",
+          "input": "PageToMarkdownInput",
+          "output": "PageToMarkdownResult"
+        },
+        "notion.queryDatabase": {
+          "symbol": "query_database",
+          "input": "QueryDatabaseInput",
+          "output": "list[PageDTO]"
+        },
+        "notion.queryDataSource": {
+          "symbol": "query_data_source",
+          "input": "QueryDataSourceInput",
+          "output": "QueryDataSourceResult"
+        },
+        "notion.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "list[SearchResultDTO]"
+        },
+        "notion.updateProperties": {
+          "symbol": "update_properties",
+          "input": "UpdatePropertiesInput",
+          "output": "PageDTO"
+        },
+        "notion.upsertByProperty": {
+          "symbol": "upsert_by_property",
+          "input": "UpsertByPropertyInput",
+          "output": "UpsertByPropertyResult"
+        },
+        "notion.upsertPage": {
+          "symbol": "upsert_page",
+          "input": "UpsertPageInput",
+          "output": "PageDTO"
+        }
+      }
     },
     "@render-lab/tasks-pagerduty": {
       "distribution": "render-lab-tasks-pagerduty",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_pagerduty",
+      "exports": {
+        "pagerduty.acknowledge": {
+          "symbol": "acknowledge",
+          "input": "AckInput",
+          "output": "EventResult"
+        },
+        "pagerduty.addNote": {
+          "symbol": "add_note",
+          "input": "AddNoteInput",
+          "output": "AddNoteResult"
+        },
+        "pagerduty.assignIncident": {
+          "symbol": "assign_incident",
+          "input": "AssignIncidentInput",
+          "output": "Incident"
+        },
+        "pagerduty.getIncident": {
+          "symbol": "get_incident",
+          "input": "GetIncidentInput",
+          "output": "Incident"
+        },
+        "pagerduty.listIncidents": {
+          "symbol": "list_incidents",
+          "input": "ListIncidentsInput",
+          "output": "list[Incident]"
+        },
+        "pagerduty.listOnCall": {
+          "symbol": "list_on_call",
+          "input": "ListOnCallInput",
+          "output": "list[OnCall]"
+        },
+        "pagerduty.resolve": {
+          "symbol": "resolve",
+          "input": "ResolveInput",
+          "output": "EventResult"
+        },
+        "pagerduty.snooze": {
+          "symbol": "snooze",
+          "input": "SnoozeInput",
+          "output": "Incident"
+        },
+        "pagerduty.trigger": {
+          "symbol": "trigger",
+          "input": "TriggerInput",
+          "output": "EventResult"
+        }
+      }
     },
     "@render-lab/tasks-pinecone": {
       "distribution": "render-lab-tasks-pinecone",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_pinecone",
+      "exports": {
+        "pinecone.awaitImport": {
+          "symbol": "await_import",
+          "input": "AwaitImportInput",
+          "output": "ImportDTO"
+        },
+        "pinecone.cancelImport": {
+          "symbol": "cancel_import",
+          "input": "CancelImportInput",
+          "output": "CancelImportResult"
+        },
+        "pinecone.createNamespace": {
+          "symbol": "create_namespace",
+          "input": "CreateNamespaceInput",
+          "output": "NamespaceDTO"
+        },
+        "pinecone.deleteIndex": {
+          "symbol": "delete_index",
+          "input": "DeleteIndexInput",
+          "output": "DeleteIndexResult"
+        },
+        "pinecone.deleteNamespace": {
+          "symbol": "delete_namespace",
+          "input": "DeleteNamespaceInput",
+          "output": "DeleteNamespaceResult"
+        },
+        "pinecone.deleteVectors": {
+          "symbol": "delete_vectors",
+          "input": "DeleteVectorsInput",
+          "output": "DeleteVectorsResult"
+        },
+        "pinecone.fetchVectors": {
+          "symbol": "fetch_vectors",
+          "input": "FetchVectorsInput",
+          "output": "FetchVectorsResult"
+        },
+        "pinecone.listNamespaces": {
+          "symbol": "list_namespaces",
+          "input": "ListNamespacesInput",
+          "output": "ListNamespacesResult"
+        },
+        "pinecone.provisionIndex": {
+          "symbol": "provision_index",
+          "input": "ProvisionIndexInput",
+          "output": "IndexDTO"
+        },
+        "pinecone.search": {
+          "symbol": "search",
+          "input": "SearchInput",
+          "output": "SearchResult"
+        },
+        "pinecone.startImport": {
+          "symbol": "start_import",
+          "input": "StartImportInput",
+          "output": "ImportDTO"
+        },
+        "pinecone.upsertVectors": {
+          "symbol": "upsert_vectors",
+          "input": "UpsertVectorsInput",
+          "output": "UpsertVectorsResult"
+        }
+      }
     },
     "@render-lab/tasks-posthog": {
       "distribution": "render-lab-tasks-posthog",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_posthog",
+      "exports": {
+        "posthog.awaitExport": {
+          "symbol": "await_export",
+          "input": "AwaitExportInput",
+          "output": "ExportResultDTO"
+        },
+        "posthog.awaitQuery": {
+          "symbol": "await_query",
+          "input": "AwaitQueryInput",
+          "output": "QueryResultDTO"
+        },
+        "posthog.capture": {
+          "symbol": "capture",
+          "input": "CaptureInput",
+          "output": "IngestionResult"
+        },
+        "posthog.captureBatch": {
+          "symbol": "capture_batch",
+          "input": "CaptureBatchInput",
+          "output": "IngestionResult"
+        },
+        "posthog.createAnnotation": {
+          "symbol": "create_annotation",
+          "input": "CreateAnnotationInput",
+          "output": "AnnotationDTO"
+        },
+        "posthog.createExport": {
+          "symbol": "create_export",
+          "input": "CreateExportInput",
+          "output": "ExportRunDTO"
+        },
+        "posthog.createFeatureFlag": {
+          "symbol": "create_feature_flag",
+          "input": "CreateFeatureFlagInput",
+          "output": "FeatureFlagDTO"
+        },
+        "posthog.evaluateFlags": {
+          "symbol": "evaluate_flags",
+          "input": "EvaluateFlagsInput",
+          "output": "EvaluateFlagsResult"
+        },
+        "posthog.groupIdentify": {
+          "symbol": "group_identify",
+          "input": "GroupIdentifyInput",
+          "output": "IngestionResult"
+        },
+        "posthog.identify": {
+          "symbol": "identify",
+          "input": "IdentifyInput",
+          "output": "IngestionResult"
+        },
+        "posthog.runQuery": {
+          "symbol": "run_query",
+          "input": "RunQueryInput",
+          "output": "QueryRunDTO"
+        },
+        "posthog.updateFeatureFlag": {
+          "symbol": "update_feature_flag",
+          "input": "UpdateFeatureFlagInput",
+          "output": "FeatureFlagDTO"
+        }
+      }
     },
     "@render-lab/tasks-render": {
       "distribution": "render-lab-tasks-render",
       "sourceVersion": "0.1.5",
       "publishedVersion": "0.1.5",
-      "taskCount": 16
+      "taskCount": 16,
+      "module": "render_lab_tasks_render",
+      "exports": {
+        "render.awaitDeploy": {
+          "symbol": "await_deploy",
+          "input": "AwaitDeployInput",
+          "output": "AwaitDeployResult"
+        },
+        "render.awaitInitialDeployId": {
+          "symbol": "await_initial_deploy_id",
+          "input": "GetServiceInput",
+          "output": "str"
+        },
+        "render.createPrivateService": {
+          "symbol": "create_private_service",
+          "input": "CreatePrivateServiceInput",
+          "output": "CreatePrivateServiceResult"
+        },
+        "render.createProject": {
+          "symbol": "create_project",
+          "input": "CreateProjectInput",
+          "output": "CreateProjectResult"
+        },
+        "render.deleteProject": {
+          "symbol": "delete_project",
+          "input": "DeleteProjectInput",
+          "output": "DeleteProjectResult"
+        },
+        "render.deleteResource": {
+          "symbol": "delete_resource",
+          "input": "DeleteResourceInput",
+          "output": "DeleteResourceResult"
+        },
+        "render.ensureService": {
+          "symbol": "ensure_service",
+          "input": "ProvisionServiceInput",
+          "output": "EnsureServiceResult"
+        },
+        "render.getDeployDiagnostics": {
+          "symbol": "get_deploy_diagnostics",
+          "input": "GetDeployDiagnosticsInput",
+          "output": "DeployDiagnosticsResult"
+        },
+        "render.getService": {
+          "symbol": "get_service",
+          "input": "GetServiceInput",
+          "output": "ServiceDTO"
+        },
+        "render.provisionKeyValue": {
+          "symbol": "provision_key_value",
+          "input": "ProvisionKeyValueInput",
+          "output": "KeyValueDTO"
+        },
+        "render.provisionPostgres": {
+          "symbol": "provision_postgres",
+          "input": "ProvisionPostgresInput",
+          "output": "PostgresDTO"
+        },
+        "render.provisionService": {
+          "symbol": "provision_service",
+          "input": "ProvisionServiceInput",
+          "output": "ProvisionServiceResult"
+        },
+        "render.resumeService": {
+          "symbol": "resume_service",
+          "input": "ResumeServiceInput",
+          "output": "ResumeServiceResult"
+        },
+        "render.scaleService": {
+          "symbol": "scale_service",
+          "input": "ScaleServiceInput",
+          "output": "ScaleServiceResult"
+        },
+        "render.suspendService": {
+          "symbol": "suspend_service",
+          "input": "SuspendServiceInput",
+          "output": "SuspendServiceResult"
+        },
+        "render.triggerDeploy": {
+          "symbol": "trigger_deploy",
+          "input": "TriggerDeployInput",
+          "output": "TriggerDeployResult"
+        }
+      }
     },
     "@render-lab/tasks-render-kv": {
       "distribution": "render-lab-tasks-render-kv",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_render_kv",
+      "exports": {
+        "kv.delete": {
+          "symbol": "delete",
+          "input": "DeleteInput",
+          "output": "DeleteResult"
+        },
+        "kv.expire": {
+          "symbol": "expire",
+          "input": "ExpireInput",
+          "output": "ExpireResult"
+        },
+        "kv.get": {
+          "symbol": "get",
+          "input": "GetInput",
+          "output": "GetResult"
+        },
+        "kv.incr": {
+          "symbol": "incr",
+          "input": "IncrInput",
+          "output": "IncrResult"
+        },
+        "kv.listPush": {
+          "symbol": "list_push",
+          "input": "ListPushInput",
+          "output": "ListPushResult"
+        },
+        "kv.listRange": {
+          "symbol": "list_range",
+          "input": "ListRangeInput",
+          "output": "ListRangeResult"
+        },
+        "kv.lock": {
+          "symbol": "lock",
+          "input": "LockInput",
+          "output": "LockResult"
+        },
+        "kv.set": {
+          "symbol": "set",
+          "input": "SetInput",
+          "output": "SetResult"
+        },
+        "kv.unlock": {
+          "symbol": "unlock",
+          "input": "UnlockInput",
+          "output": "UnlockResult"
+        }
+      }
     },
     "@render-lab/tasks-render-postgres": {
       "distribution": "render-lab-tasks-render-postgres",
       "sourceVersion": "0.2.1",
       "publishedVersion": "0.2.1",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_render_postgres",
+      "exports": {
+        "postgres.deleteVectors": {
+          "symbol": "delete_vectors",
+          "input": "DeleteVectorsInput",
+          "output": "DeleteVectorsResult"
+        },
+        "postgres.execute": {
+          "symbol": "execute",
+          "input": "ExecuteInput",
+          "output": "ExecuteResult"
+        },
+        "postgres.migrate": {
+          "symbol": "migrate",
+          "input": "MigrateInput",
+          "output": "MigrateResult"
+        },
+        "postgres.query": {
+          "symbol": "query",
+          "input": "QueryInput",
+          "output": "QueryResult"
+        },
+        "postgres.searchVectors": {
+          "symbol": "search_vectors",
+          "input": "SearchVectorsInput",
+          "output": "SearchVectorsResult"
+        },
+        "postgres.setupVectorStore": {
+          "symbol": "setup_vector_store",
+          "input": "SetupVectorStoreInput",
+          "output": "SetupVectorStoreResult"
+        },
+        "postgres.transaction": {
+          "symbol": "transaction",
+          "input": "TransactionInput",
+          "output": "TransactionResult"
+        },
+        "postgres.upsert": {
+          "symbol": "upsert",
+          "input": "UpsertInput",
+          "output": "UpsertResult"
+        },
+        "postgres.upsertVectors": {
+          "symbol": "upsert_vectors",
+          "input": "UpsertVectorsInput",
+          "output": "UpsertVectorsResult"
+        }
+      }
     },
     "@render-lab/tasks-replicate": {
       "distribution": "render-lab-tasks-replicate",
       "sourceVersion": "0.1.2",
       "publishedVersion": "0.1.2",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_replicate",
+      "exports": {
+        "replicate.awaitPrediction": {
+          "symbol": "await_prediction",
+          "input": "AwaitPredictionInput",
+          "output": "AwaitPredictionResult"
+        },
+        "replicate.awaitTraining": {
+          "symbol": "await_training",
+          "input": "AwaitTrainingInput",
+          "output": "AwaitTrainingResult"
+        },
+        "replicate.cancelPrediction": {
+          "symbol": "cancel_prediction",
+          "input": "CancelPredictionInput",
+          "output": "CancelPredictionResult"
+        },
+        "replicate.cancelTraining": {
+          "symbol": "cancel_training",
+          "input": "CancelTrainingInput",
+          "output": "CancelTrainingResult"
+        },
+        "replicate.createPrediction": {
+          "symbol": "create_prediction",
+          "input": "CreatePredictionInput",
+          "output": "CreatePredictionResult"
+        },
+        "replicate.createTraining": {
+          "symbol": "create_training",
+          "input": "CreateTrainingInput",
+          "output": "CreateTrainingResult"
+        },
+        "replicate.deleteFile": {
+          "symbol": "delete_file",
+          "input": "DeleteFileInput",
+          "output": "DeleteFileResult"
+        },
+        "replicate.getFile": {
+          "symbol": "get_file",
+          "input": "GetFileInput",
+          "output": "GetFileResult"
+        },
+        "replicate.getModel": {
+          "symbol": "get_model",
+          "input": "GetModelInput",
+          "output": "GetModelResult"
+        },
+        "replicate.getPrediction": {
+          "symbol": "get_prediction",
+          "input": "GetPredictionInput",
+          "output": "GetPredictionResult"
+        },
+        "replicate.getTraining": {
+          "symbol": "get_training",
+          "input": "GetTrainingInput",
+          "output": "GetTrainingResult"
+        },
+        "replicate.uploadFile": {
+          "symbol": "upload_file",
+          "input": "UploadFileInput",
+          "output": "UploadFileResult"
+        }
+      }
     },
     "@render-lab/tasks-resend": {
       "distribution": "render-lab-tasks-resend",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_resend",
+      "exports": {
+        "resend.addContact": {
+          "symbol": "add_contact",
+          "input": "AddContactInput",
+          "output": "ContactResult"
+        },
+        "resend.awaitReply": {
+          "symbol": "await_reply",
+          "input": "AwaitReplyInput",
+          "output": "AwaitReplyResult"
+        },
+        "resend.createBroadcast": {
+          "symbol": "create_broadcast",
+          "input": "CreateBroadcastInput",
+          "output": "BroadcastResult"
+        },
+        "resend.getDeliveryStatus": {
+          "symbol": "get_delivery_status",
+          "input": "DeliveryStatusInput",
+          "output": "DeliveryStatusResult"
+        },
+        "resend.listAudiences": {
+          "symbol": "list_audiences",
+          "input": "ListAudiencesInput",
+          "output": "list[AudienceDTO]"
+        },
+        "resend.send": {
+          "symbol": "send",
+          "input": "SendInput",
+          "output": "SendResult"
+        },
+        "resend.sendBatch": {
+          "symbol": "send_batch",
+          "input": "SendBatchInput",
+          "output": "SendBatchResult"
+        },
+        "resend.sendBroadcast": {
+          "symbol": "send_broadcast",
+          "input": "SendBroadcastInput",
+          "output": "BroadcastResult"
+        },
+        "resend.template": {
+          "symbol": "template",
+          "input": "TemplateInput",
+          "output": "TemplateResult"
+        },
+        "resend.verifyWebhook": {
+          "symbol": "verify_webhook",
+          "input": "VerifyWebhookInput",
+          "output": "VerifyWebhookResult"
+        }
+      }
     },
     "@render-lab/tasks-salesforce": {
       "distribution": "render-lab-tasks-salesforce",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_salesforce",
+      "exports": {
+        "salesforce.awaitBulkJob": {
+          "symbol": "await_bulk_job",
+          "input": "AwaitBulkJobInput",
+          "output": "BulkJob"
+        },
+        "salesforce.cancelBulkJob": {
+          "symbol": "cancel_bulk_job",
+          "input": "CancelBulkJobInput",
+          "output": "CancelBulkJobResult"
+        },
+        "salesforce.createRecord": {
+          "symbol": "create_record",
+          "input": "CreateRecordInput",
+          "output": "RecordMutationResult"
+        },
+        "salesforce.deleteRecord": {
+          "symbol": "delete_record",
+          "input": "DeleteRecordInput",
+          "output": "DeleteRecordResult"
+        },
+        "salesforce.getBulkJob": {
+          "symbol": "get_bulk_job",
+          "input": "GetBulkJobInput",
+          "output": "BulkJob"
+        },
+        "salesforce.getBulkResults": {
+          "symbol": "get_bulk_results",
+          "input": "GetBulkResultsInput",
+          "output": "BulkResults"
+        },
+        "salesforce.getRecord": {
+          "symbol": "get_record",
+          "input": "GetRecordInput",
+          "output": "SalesforceRecord"
+        },
+        "salesforce.queryRecords": {
+          "symbol": "query_records",
+          "input": "QueryRecordsInput",
+          "output": "QueryRecordsResult"
+        },
+        "salesforce.submitBulkIngest": {
+          "symbol": "submit_bulk_ingest",
+          "input": "SubmitBulkIngestInput",
+          "output": "BulkJobRef"
+        },
+        "salesforce.submitBulkQuery": {
+          "symbol": "submit_bulk_query",
+          "input": "SubmitBulkQueryInput",
+          "output": "BulkJobRef"
+        },
+        "salesforce.updateRecord": {
+          "symbol": "update_record",
+          "input": "UpdateRecordInput",
+          "output": "UpdateRecordResult"
+        },
+        "salesforce.upsertRecord": {
+          "symbol": "upsert_record",
+          "input": "UpsertRecordInput",
+          "output": "RecordMutationResult"
+        }
+      }
     },
     "@render-lab/tasks-sanity": {
       "distribution": "render-lab-tasks-sanity",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_sanity",
+      "exports": {
+        "sanity.createDocument": {
+          "symbol": "create_document",
+          "input": "CreateDocumentInput",
+          "output": "SanityDocument"
+        },
+        "sanity.deleteAsset": {
+          "symbol": "delete_asset",
+          "input": "DeleteAssetInput",
+          "output": "DeleteResult"
+        },
+        "sanity.deleteByQuery": {
+          "symbol": "delete_by_query",
+          "input": "DeleteByQueryInput",
+          "output": "DeleteResult"
+        },
+        "sanity.deleteDocument": {
+          "symbol": "delete_document",
+          "input": "DeleteDocumentInput",
+          "output": "DeleteResult"
+        },
+        "sanity.getDocument": {
+          "symbol": "get_document",
+          "input": "GetDocumentInput",
+          "output": "SanityDocument | None"
+        },
+        "sanity.getDocuments": {
+          "symbol": "get_documents",
+          "input": "GetDocumentsInput",
+          "output": "GetDocumentsResult"
+        },
+        "sanity.mutate": {
+          "symbol": "mutate",
+          "input": "MutateInput",
+          "output": "MutateResult"
+        },
+        "sanity.patchDocument": {
+          "symbol": "patch_document",
+          "input": "PatchDocumentInput",
+          "output": "SanityDocument"
+        },
+        "sanity.query": {
+          "symbol": "query",
+          "input": "QueryInput",
+          "output": "QueryResult"
+        },
+        "sanity.uploadAsset": {
+          "symbol": "upload_asset",
+          "input": "UploadAssetInput",
+          "output": "AssetDTO"
+        }
+      }
     },
     "@render-lab/tasks-scrape": {
       "distribution": "render-lab-tasks-scrape",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 7
+      "taskCount": 7,
+      "module": "render_lab_tasks_scrape",
+      "exports": {
+        "scrape.crawl": {
+          "symbol": "crawl",
+          "input": "CrawlInput",
+          "output": "CrawlResult"
+        },
+        "scrape.extract": {
+          "symbol": "extract",
+          "input": "ExtractInput",
+          "output": "ExtractResult"
+        },
+        "scrape.extractLinks": {
+          "symbol": "extract_links",
+          "input": "FetchInput",
+          "output": "LinksResult"
+        },
+        "scrape.extractMetadata": {
+          "symbol": "extract_metadata",
+          "input": "FetchInput",
+          "output": "MetadataResult"
+        },
+        "scrape.fetch": {
+          "symbol": "fetch",
+          "input": "FetchInput",
+          "output": "FetchResult"
+        },
+        "scrape.sitemap": {
+          "symbol": "sitemap",
+          "input": "FetchInput",
+          "output": "SitemapResult"
+        },
+        "scrape.toMarkdown": {
+          "symbol": "to_markdown",
+          "input": "FetchInput",
+          "output": "ToMarkdownResult"
+        }
+      }
     },
     "@render-lab/tasks-sentry": {
       "distribution": "render-lab-tasks-sentry",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_sentry",
+      "exports": {
+        "sentry.addComment": {
+          "symbol": "add_comment",
+          "input": "AddCommentInput",
+          "output": "CommentResult"
+        },
+        "sentry.assignIssue": {
+          "symbol": "assign_issue",
+          "input": "AssignIssueInput",
+          "output": "AssignResult"
+        },
+        "sentry.getIssue": {
+          "symbol": "get_issue",
+          "input": "GetIssueInput",
+          "output": "SentryIssue"
+        },
+        "sentry.getLatestEvent": {
+          "symbol": "get_latest_event",
+          "input": "GetLatestEventInput",
+          "output": "SentryEvent"
+        },
+        "sentry.ignoreIssue": {
+          "symbol": "ignore_issue",
+          "input": "IgnoreIssueInput",
+          "output": "SentryIssue"
+        },
+        "sentry.listEvents": {
+          "symbol": "list_events",
+          "input": "ListEventsInput",
+          "output": "list[SentryEvent]"
+        },
+        "sentry.listNewErrors": {
+          "symbol": "list_new_errors",
+          "input": "ListNewErrorsInput",
+          "output": "list[SentryIssue]"
+        },
+        "sentry.listProjects": {
+          "symbol": "list_projects",
+          "input": "ListProjectsInput",
+          "output": "list[SentryProject]"
+        },
+        "sentry.resolveIssue": {
+          "symbol": "resolve_issue",
+          "input": "ResolveIssueInput",
+          "output": "ResolveResult"
+        }
+      }
     },
     "@render-lab/tasks-shopify": {
       "distribution": "render-lab-tasks-shopify",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_shopify",
+      "exports": {
+        "shopify.cancelOrder": {
+          "symbol": "cancel_order",
+          "input": "CancelOrderInput",
+          "output": "Order"
+        },
+        "shopify.createProduct": {
+          "symbol": "create_product",
+          "input": "CreateProductInput",
+          "output": "Product"
+        },
+        "shopify.fulfillOrder": {
+          "symbol": "fulfill_order",
+          "input": "FulfillOrderInput",
+          "output": "FulfillResult"
+        },
+        "shopify.getCustomer": {
+          "symbol": "get_customer",
+          "input": "GetCustomerInput",
+          "output": "Customer"
+        },
+        "shopify.getOrder": {
+          "symbol": "get_order",
+          "input": "GetOrderInput",
+          "output": "Order"
+        },
+        "shopify.getProduct": {
+          "symbol": "get_product",
+          "input": "GetProductInput",
+          "output": "Product"
+        },
+        "shopify.listOrders": {
+          "symbol": "list_orders",
+          "input": "ListOrdersInput",
+          "output": "list[Order]"
+        },
+        "shopify.listProducts": {
+          "symbol": "list_products",
+          "input": "ListProductsInput",
+          "output": "list[Product]"
+        },
+        "shopify.refundOrder": {
+          "symbol": "refund_order",
+          "input": "RefundOrderInput",
+          "output": "RefundResult"
+        },
+        "shopify.searchCustomers": {
+          "symbol": "search_customers",
+          "input": "SearchCustomersInput",
+          "output": "list[Customer]"
+        },
+        "shopify.updateInventory": {
+          "symbol": "update_inventory",
+          "input": "UpdateInventoryInput",
+          "output": "UpdateInventoryResult"
+        },
+        "shopify.updateProduct": {
+          "symbol": "update_product",
+          "input": "UpdateProductInput",
+          "output": "Product"
+        }
+      }
     },
     "@render-lab/tasks-slack": {
       "distribution": "render-lab-tasks-slack",
       "sourceVersion": "0.1.7",
       "publishedVersion": "0.1.7",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_slack",
+      "exports": {
+        "slack.addReaction": {
+          "symbol": "add_reaction",
+          "input": "AddReactionInput",
+          "output": "AddReactionResult"
+        },
+        "slack.awaitReaction": {
+          "symbol": "await_reaction",
+          "input": "AwaitReactionInput",
+          "output": "ReactionResult"
+        },
+        "slack.awaitReply": {
+          "symbol": "await_reply",
+          "input": "AwaitReplyInput",
+          "output": "ReplyResult"
+        },
+        "slack.getPermalink": {
+          "symbol": "get_permalink",
+          "input": "GetPermalinkInput",
+          "output": "PermalinkResult"
+        },
+        "slack.listChannelHistory": {
+          "symbol": "list_channel_history",
+          "input": "ListChannelHistoryInput",
+          "output": "list[ChannelMessage]"
+        },
+        "slack.openThread": {
+          "symbol": "open_thread",
+          "input": "OpenThreadInput",
+          "output": "ThreadRef"
+        },
+        "slack.postMessage": {
+          "symbol": "post_message",
+          "input": "PostMessageInput",
+          "output": "PostMessageResult"
+        },
+        "slack.scheduleMessage": {
+          "symbol": "schedule_message",
+          "input": "ScheduleMessageInput",
+          "output": "ScheduleMessageResult"
+        },
+        "slack.updateMessage": {
+          "symbol": "update_message",
+          "input": "UpdateMessageInput",
+          "output": "ThreadRef"
+        },
+        "slack.uploadFile": {
+          "symbol": "upload_file",
+          "input": "UploadFileInput",
+          "output": "UploadFileResult"
+        }
+      }
     },
     "@render-lab/tasks-snowflake": {
       "distribution": "render-lab-tasks-snowflake",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 9
+      "taskCount": 9,
+      "module": "render_lab_tasks_snowflake",
+      "exports": {
+        "snowflake.awaitStatement": {
+          "symbol": "await_statement",
+          "input": "AwaitStatementInput",
+          "output": "StatementStatusResult"
+        },
+        "snowflake.cancelStatement": {
+          "symbol": "cancel_statement",
+          "input": "CancelStatementInput",
+          "output": "CancelStatementResult"
+        },
+        "snowflake.execute": {
+          "symbol": "execute",
+          "input": "ExecuteInput",
+          "output": "ExecuteResult"
+        },
+        "snowflake.executeMany": {
+          "symbol": "execute_many",
+          "input": "ExecuteManyInput",
+          "output": "ExecuteManyResult"
+        },
+        "snowflake.getStatementResults": {
+          "symbol": "get_statement_results",
+          "input": "GetStatementResultsInput",
+          "output": "StatementResult"
+        },
+        "snowflake.getStatementStatus": {
+          "symbol": "get_statement_status",
+          "input": "GetStatementStatusInput",
+          "output": "StatementStatusResult"
+        },
+        "snowflake.insertRows": {
+          "symbol": "insert_rows",
+          "input": "InsertRowsInput",
+          "output": "InsertRowsResult"
+        },
+        "snowflake.query": {
+          "symbol": "query",
+          "input": "QueryInput",
+          "output": "StatementResult"
+        },
+        "snowflake.submitStatement": {
+          "symbol": "submit_statement",
+          "input": "SubmitStatementInput",
+          "output": "StatementRef"
+        }
+      }
     },
     "@render-lab/tasks-strapi": {
       "distribution": "render-lab-tasks-strapi",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 8
+      "taskCount": 8,
+      "module": "render_lab_tasks_strapi",
+      "exports": {
+        "strapi.create": {
+          "symbol": "create",
+          "input": "CreateInput",
+          "output": "WriteResult"
+        },
+        "strapi.delete": {
+          "symbol": "delete",
+          "input": "DeleteInput",
+          "output": "DeleteResult"
+        },
+        "strapi.deleteMedia": {
+          "symbol": "delete_media",
+          "input": "DeleteMediaInput",
+          "output": "MediaFile"
+        },
+        "strapi.find": {
+          "symbol": "find",
+          "input": "FindInput",
+          "output": "FindResult"
+        },
+        "strapi.findMedia": {
+          "symbol": "find_media",
+          "input": "FindMediaInput",
+          "output": "list[MediaFile]"
+        },
+        "strapi.findOne": {
+          "symbol": "find_one",
+          "input": "FindOneInput",
+          "output": "FindOneResult"
+        },
+        "strapi.update": {
+          "symbol": "update",
+          "input": "UpdateInput",
+          "output": "WriteResult"
+        },
+        "strapi.upload": {
+          "symbol": "upload",
+          "input": "UploadInput",
+          "output": "list[MediaFile]"
+        }
+      }
     },
     "@render-lab/tasks-stripe": {
       "distribution": "render-lab-tasks-stripe",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_stripe",
+      "exports": {
+        "stripe.cancelSubscription": {
+          "symbol": "cancel_subscription",
+          "input": "CancelSubscriptionInput",
+          "output": "SubscriptionDTO"
+        },
+        "stripe.createCheckoutSession": {
+          "symbol": "create_checkout_session",
+          "input": "CreateCheckoutSessionInput",
+          "output": "CheckoutSessionDTO"
+        },
+        "stripe.createCustomer": {
+          "symbol": "create_customer",
+          "input": "CreateCustomerInput",
+          "output": "CustomerDTO"
+        },
+        "stripe.createInvoice": {
+          "symbol": "create_invoice",
+          "input": "CreateInvoiceInput",
+          "output": "InvoiceDTO"
+        },
+        "stripe.createPaymentIntent": {
+          "symbol": "create_payment_intent",
+          "input": "CreatePaymentIntentInput",
+          "output": "PaymentIntentDTO"
+        },
+        "stripe.dunningStep": {
+          "symbol": "dunning_step",
+          "input": "DunningStepInput",
+          "output": "DunningStepResult"
+        },
+        "stripe.getCustomer": {
+          "symbol": "get_customer",
+          "input": "GetCustomerInput",
+          "output": "CustomerDTO"
+        },
+        "stripe.getFailedInvoice": {
+          "symbol": "get_failed_invoice",
+          "input": "GetFailedInvoiceInput",
+          "output": "InvoiceDTO"
+        },
+        "stripe.listSubscriptions": {
+          "symbol": "list_subscriptions",
+          "input": "ListSubscriptionsInput",
+          "output": "list[SubscriptionDTO]"
+        },
+        "stripe.refund": {
+          "symbol": "refund",
+          "input": "RefundInput",
+          "output": "RefundResult"
+        },
+        "stripe.retryCharge": {
+          "symbol": "retry_charge",
+          "input": "RetryChargeInput",
+          "output": "RetryChargeResult"
+        },
+        "stripe.verifyWebhook": {
+          "symbol": "verify_webhook",
+          "input": "VerifyWebhookInput",
+          "output": "WebhookEventDTO"
+        }
+      }
     },
     "@render-lab/tasks-twilio": {
       "distribution": "render-lab-tasks-twilio",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 10
+      "taskCount": 10,
+      "module": "render_lab_tasks_twilio",
+      "exports": {
+        "twilio.awaitMessageDelivery": {
+          "symbol": "await_message_delivery",
+          "input": "AwaitMessageDeliveryInput",
+          "output": "TwilioMessage"
+        },
+        "twilio.cancelScheduledMessage": {
+          "symbol": "cancel_scheduled_message",
+          "input": "CancelScheduledMessageInput",
+          "output": "CancelScheduledMessageResult"
+        },
+        "twilio.checkVerification": {
+          "symbol": "check_verification",
+          "input": "CheckVerificationInput",
+          "output": "Verification"
+        },
+        "twilio.getMessage": {
+          "symbol": "get_message",
+          "input": "GetMessageInput",
+          "output": "TwilioMessage"
+        },
+        "twilio.listConversationMessages": {
+          "symbol": "list_conversation_messages",
+          "input": "ListConversationMessagesInput",
+          "output": "ConversationMessagePage"
+        },
+        "twilio.listMessages": {
+          "symbol": "list_messages",
+          "input": "ListMessagesInput",
+          "output": "MessagePage"
+        },
+        "twilio.replyToConversation": {
+          "symbol": "reply_to_conversation",
+          "input": "ReplyToConversationInput",
+          "output": "ConversationMessage"
+        },
+        "twilio.sendMessage": {
+          "symbol": "send_message",
+          "input": "SendMessageInput",
+          "output": "TwilioMessage"
+        },
+        "twilio.startVerification": {
+          "symbol": "start_verification",
+          "input": "StartVerificationInput",
+          "output": "Verification"
+        },
+        "twilio.verifyWebhook": {
+          "symbol": "verify_webhook",
+          "input": "VerifyWebhookInput",
+          "output": "VerifyWebhookResult"
+        }
+      }
     },
     "@render-lab/tasks-workos": {
       "distribution": "render-lab-tasks-workos",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 12
+      "taskCount": 12,
+      "module": "render_lab_tasks_workos",
+      "exports": {
+        "workos.awaitEvent": {
+          "symbol": "await_event",
+          "input": "AwaitEventInput",
+          "output": "AwaitEventResult"
+        },
+        "workos.createInvitation": {
+          "symbol": "create_invitation",
+          "input": "CreateInvitationInput",
+          "output": "InvitationDTO"
+        },
+        "workos.createOrganization": {
+          "symbol": "create_organization",
+          "input": "CreateOrganizationInput",
+          "output": "OrganizationDTO"
+        },
+        "workos.createPortalLink": {
+          "symbol": "create_portal_link",
+          "input": "CreatePortalLinkInput",
+          "output": "PortalLinkDTO"
+        },
+        "workos.getDirectoryUser": {
+          "symbol": "get_directory_user",
+          "input": "GetDirectoryUserInput",
+          "output": "DirectoryUserDTO"
+        },
+        "workos.listDirectories": {
+          "symbol": "list_directories",
+          "input": "ListDirectoriesInput",
+          "output": "Page[DirectoryDTO]"
+        },
+        "workos.listDirectoryGroups": {
+          "symbol": "list_directory_groups",
+          "input": "ListDirectoryGroupsInput",
+          "output": "Page[DirectoryGroupDTO]"
+        },
+        "workos.listDirectoryUsers": {
+          "symbol": "list_directory_users",
+          "input": "ListDirectoryUsersInput",
+          "output": "Page[DirectoryUserDTO]"
+        },
+        "workos.listEvents": {
+          "symbol": "list_events",
+          "input": "ListEventsInput",
+          "output": "Page[WorkOSEventDTO]"
+        },
+        "workos.listGroupUsers": {
+          "symbol": "list_group_users",
+          "input": "ListGroupUsersInput",
+          "output": "Page[DirectoryUserDTO]"
+        },
+        "workos.revokeInvitation": {
+          "symbol": "revoke_invitation",
+          "input": "RevokeInvitationInput",
+          "output": "RevokeInvitationResult"
+        },
+        "workos.updateOrganization": {
+          "symbol": "update_organization",
+          "input": "UpdateOrganizationInput",
+          "output": "OrganizationDTO"
+        }
+      }
     },
     "@render-lab/tasks-zendesk": {
       "distribution": "render-lab-tasks-zendesk",
       "sourceVersion": "0.1.3",
       "publishedVersion": "0.1.3",
-      "taskCount": 11
+      "taskCount": 11,
+      "module": "render_lab_tasks_zendesk",
+      "exports": {
+        "zendesk.awaitJob": {
+          "symbol": "await_job",
+          "input": "AwaitJobInput",
+          "output": "ZendeskJob"
+        },
+        "zendesk.createTicket": {
+          "symbol": "create_ticket",
+          "input": "CreateTicketInput",
+          "output": "CreateTicketResult"
+        },
+        "zendesk.getJobStatus": {
+          "symbol": "get_job_status",
+          "input": "GetJobStatusInput",
+          "output": "ZendeskJob"
+        },
+        "zendesk.getTicket": {
+          "symbol": "get_ticket",
+          "input": "GetTicketInput",
+          "output": "ZendeskTicket"
+        },
+        "zendesk.incrementalExportTickets": {
+          "symbol": "incremental_export_tickets",
+          "input": "IncrementalExportTicketsInput",
+          "output": "IncrementalTicketPage"
+        },
+        "zendesk.listTicketComments": {
+          "symbol": "list_ticket_comments",
+          "input": "ListTicketCommentsInput",
+          "output": "CommentPage"
+        },
+        "zendesk.replyToTicket": {
+          "symbol": "reply_to_ticket",
+          "input": "ReplyToTicketInput",
+          "output": "ReplyToTicketResult"
+        },
+        "zendesk.searchTickets": {
+          "symbol": "search_tickets",
+          "input": "SearchTicketsInput",
+          "output": "TicketPage"
+        },
+        "zendesk.startBulkUpdate": {
+          "symbol": "start_bulk_update",
+          "input": "StartBulkUpdateInput",
+          "output": "ZendeskJobRef"
+        },
+        "zendesk.updateTicket": {
+          "symbol": "update_ticket",
+          "input": "UpdateTicketInput",
+          "output": "UpdateTicketResult"
+        },
+        "zendesk.verifyWebhook": {
+          "symbol": "verify_webhook",
+          "input": "VerifyWebhookInput",
+          "output": "VerifyWebhookResult"
+        }
+      }
     },
     "@render-lab/test-utils": {
       "distribution": "render-lab-test-utils",
       "sourceVersion": "0.1.2",
       "publishedVersion": "0.1.2",
-      "taskCount": 0
+      "taskCount": 0,
+      "module": "render_lab_test_utils",
+      "exports": {}
     },
     "@render-lab/triggers": {
       "distribution": "render-lab-triggers",
       "sourceVersion": "0.1.2",
       "publishedVersion": "0.1.2",
-      "taskCount": 0
+      "taskCount": 0,
+      "module": "render_lab_triggers",
+      "exports": {}
     }
   }
 }
