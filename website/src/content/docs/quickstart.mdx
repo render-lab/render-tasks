@@ -5,6 +5,8 @@ tableOfContents: false
 ---
 
 import Install from '../../components/Install.astro';
+import TriageCredentials from '../../components/TriageCredentials.mdx';
+import TriagePreview from '../../components/TriagePreview.mdx';
 
 Build a flow that suggests labels for up to three open GitHub issues.
 It leaves GitHub unchanged by default. See the same flow in the [Python quickstart](/python/).
@@ -57,15 +59,7 @@ export const triage = flow(
 
 ## Set the credentials
 
-Use a test repository with synthetic issues. Even in preview mode, this flow
-sends **issue titles** to your model provider and can incur charges.
-Set these environment variables in the shell that starts the worker.
-Keep secrets out of source code and run inputs.
-
-- Set `GITHUB_TOKEN` to a token with read access to issues in that repository.
-- Set `LLM_MODEL` to a model available to your account, such as
-  `openai/<model-id>` with `OPENAI_API_KEY` or `anthropic/<model-id>` with
-  `ANTHROPIC_API_KEY`.
+<TriageCredentials />
 
 ## Run locally
 
@@ -75,18 +69,4 @@ Start the local worker with the [Render CLI](https://render.com/docs/cli).
 render workflows dev -- pnpm exec tsx main.ts
 ```
 
-In another terminal, confirm that `acme.triage` is registered. Replace
-`OWNER/REPO` with your test repository and preview the suggestions.
-
-```bash
-render workflows flows list --local
-render workflows start acme.triage --local --input='["OWNER/REPO"]'
-```
-
-To apply labels, first review the suggestions, create the `bug` and `question`
-labels, and grant issue write access. Passing `true` as a second argument
-(`["OWNER/REPO", true]`) **runs classification again** and applies the new
-results. Issues and model suggestions can change between runs.
-
-Learn more about [flows and tasks](https://render.com/docs/workflows-defining)
-or [explore workflow examples](/examples/).
+<TriagePreview />

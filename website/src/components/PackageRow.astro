@@ -21,7 +21,12 @@ const searchText = [
   python.distribution,
   entry.description,
   category ?? "",
-  ...entry.tasks.flatMap((task) => [task.registeredName, task.summary]),
+  ...entry.tasks.flatMap((task) => [
+    task.registeredName,
+    task.exportName,
+    python.exports[task.registeredName].symbol,
+    task.summary,
+  ]),
 ]
   .join(" ")
   .toLowerCase();

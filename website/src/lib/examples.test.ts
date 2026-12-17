@@ -39,7 +39,6 @@ describe("loadExamples", () => {
         name: "issue-triage",
         description: "Triage GitHub issues with durable tasks.",
         packages: ["@render-lab/tasks-github", "@render-lab/tasks-llm"],
-        sdkVersion: "1.2.3",
       },
     ]);
   });

@@ -1,0 +1,15 @@
+In another terminal, confirm that `acme.triage` is registered. Replace
+`OWNER/REPO` with your test repository and preview the suggestions.
+
+```bash
+render workflows flows list --local
+render workflows start acme.triage --local --input='["OWNER/REPO"]'
+```
+
+To apply labels, first review the suggestions, create the `bug` and `question`
+labels, and grant issue write access. Passing `true` as a second argument
+(`["OWNER/REPO", true]`) **runs classification again** and applies the new
+results. Issues and model suggestions can change between runs.
+
+Learn more about [flows and tasks](https://render.com/docs/workflows-defining)
+or [explore workflow examples](/examples/).

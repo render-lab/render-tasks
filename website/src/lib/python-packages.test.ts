@@ -13,6 +13,8 @@ describe("Python package links", () => {
         expect(signature.symbol).toMatch(/^[a-zA-Z_]\w*$/);
         expect(signature.input).not.toBe("TaskContext");
         expect(signature.output).toBeTruthy();
+        expect(signature.input).not.toMatch(/^t\./);
+        expect(signature.output).not.toMatch(/^t\./);
       }
       expect(python.module).toMatch(/^render_lab_tasks_\w+$/);
       expect(Number.isInteger(python.taskCount), entry.name).toBe(true);

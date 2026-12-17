@@ -725,8 +725,8 @@
       "exports": {
         "agent.compressHistory": {
           "symbol": "compress_history",
-          "input": "t.CompressHistoryInput",
-          "output": "t.CompressHistoryResult"
+          "input": "CompressHistoryInput",
+          "output": "CompressHistoryResult"
         },
         "agent.loop": {
           "symbol": "loop",
@@ -740,18 +740,18 @@
         },
         "agent.plan": {
           "symbol": "plan",
-          "input": "t.PlanInput",
-          "output": "t.PlanResult"
+          "input": "PlanInput",
+          "output": "PlanResult"
         },
         "agent.reflect": {
           "symbol": "reflect",
-          "input": "t.ReflectInput",
-          "output": "t.ReflectResult"
+          "input": "ReflectInput",
+          "output": "ReflectResult"
         },
         "agent.route": {
           "symbol": "route",
-          "input": "t.RouteInput",
-          "output": "t.RouteResult"
+          "input": "RouteInput",
+          "output": "RouteResult"
         },
         "agent.runTool": {
           "symbol": "run_tool",
@@ -760,8 +760,8 @@
         },
         "agent.step": {
           "symbol": "step",
-          "input": "t.StepInput",
-          "output": "t.StepResult"
+          "input": "StepInput",
+          "output": "StepResult"
         }
       }
     },

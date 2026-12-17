@@ -18,6 +18,16 @@ test("the homepage offers both quickstarts and matching examples", async ({ page
   }
 });
 
+test("catalog search finds the same pack by either language's export", async ({ page }) => {
+  await page.goto("/tasks/");
+  for (const name of ["listNewIssues", "list_new_issues", "applyLabels", "apply_labels"]) {
+    await page.getByLabel("Filter task packs").fill(name);
+    const rows = page.locator("[data-package-row]:visible");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator("h2 a")).toHaveAttribute("href", "/tasks/github/");
+  }
+});
+
 test("mobile category navigation wraps and closes after selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tasks/");

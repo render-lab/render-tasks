@@ -8,6 +8,14 @@ import tarfile
 import urllib.request
 
 
+def public_type(annotation, local_types):
+    # A pack may use "from . import types as t" in its implementation.
+    if isinstance(annotation, ast.Attribute) and isinstance(annotation.value, ast.Name):
+        if annotation.value.id in local_types:
+            return annotation.attr
+    return ast.unparse(annotation)
+
+
 def signatures(stream):
     result = {}
     with tarfile.open(fileobj=stream, mode="r|*") as archive:
@@ -15,6 +23,13 @@ def signatures(stream):
             if not member.isfile() or "/src/" not in member.name or not member.name.endswith(".py"):
                 continue
             tree = ast.parse(archive.extractfile(member).read(), filename=member.name)
+            local_types = {
+                alias.asname or alias.name
+                for stmt in tree.body
+                if isinstance(stmt, ast.ImportFrom) and stmt.level == 1 and stmt.module is None
+                for alias in stmt.names
+                if alias.name == "types"
+            }
             for fn in tree.body:
                 if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     continue
@@ -27,8 +42,8 @@ def signatures(stream):
                     args = fn.args.args[1:]  # Exclude TaskContext.
                     result[name] = {
                         "symbol": fn.name,
-                        "input": ", ".join(ast.unparse(arg.annotation) for arg in args) or "None",
-                        "output": ast.unparse(fn.returns),
+                        "input": ", ".join(public_type(arg.annotation, local_types) for arg in args) or "None",
+                        "output": public_type(fn.returns, local_types),
                     }
     return result
 
