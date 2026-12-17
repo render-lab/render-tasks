@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-sanity",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Sanity tasks for Render Workflows: sanity.query/getDocument/createDocument/patchDocument/mutate/uploadAsset.",
   "license": "MIT",
   "repository": {

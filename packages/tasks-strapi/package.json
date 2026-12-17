@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-strapi",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Strapi tasks for Render Workflows: strapi.find/findOne/create/update/delete/upload.",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-intercom",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Intercom tasks for Render Workflows: intercom.getConversation/reply/tagUser/createTicket.",
   "license": "MIT",
   "repository": {

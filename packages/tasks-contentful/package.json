@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-contentful",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Contentful tasks for Render Workflows: contentful.getEntries/createEntry/updateEntry/publishEntry/createAsset.",
   "license": "MIT",
   "repository": {

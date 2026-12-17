@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-linear",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Durable Linear tasks for Render Workflows: linear.createIssue/moveIssue/commentOnIssue/listCycleIssues/linkPR.",
   "license": "MIT",
   "repository": {
