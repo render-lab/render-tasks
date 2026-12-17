@@ -48,13 +48,27 @@ earlier releases.
 
 - **Gmail and Notion.** The hosted checks used connected accounts.
   Direct Gmail OAuth and direct Notion authentication remain unverified.
-  Check your integration’s page access. The Python and TypeScript Notion packs
-  handle relations and nested page content differently.
+  Give your Notion integration access to the page and its nested content.
 - **Slack.** Hosted checks used a connected account. Direct bot tests
   couldn’t verify reactions or uploads. Check that your bot has
   `reactions:write` for adding reactions and `files:write` for uploads.
 - **Exa.** Monitor creation and scheduling passed. Scheduled delivery
   hasn’t been verified.
+
+## Notion compatibility
+
+[Python 0.2.0](https://pypi.org/project/render-lab-tasks-notion/0.2.0/) and
+[TypeScript 0.7.3](https://www.npmjs.com/package/@render-lab/tasks-notion/v/0.7.3)
+passed the same eight tests with simulated Notion responses.
+
+- [`notion.pageToMarkdown`](/tasks/notion/#notion.pageToMarkdown) preserves paragraph breaks
+  and follows nested lists and table rows up to eight levels deep. A denied
+  child request fails the read so you can detect missing content.
+- [`notion.appendBlock`](/tasks/notion/#notion.appendBlock) keeps identifiers like
+  `NOT_ON_PAGE` intact while preserving emphasis.
+- [`notion.getPage`](/tasks/notion/#notion.getPage) returns the related page IDs
+  included in the response. An empty relation returns `[]`. Earlier Python
+  versions returned `None`.
 
 ## Local failure tests
 

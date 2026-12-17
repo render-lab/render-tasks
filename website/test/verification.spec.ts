@@ -145,3 +145,12 @@ test("warnings stay with the affected operations, including hosted writes", asyn
   }
   await expect(page.locator('[data-warning="github.getIssue"]')).toHaveCount(0);
 });
+
+test("Notion links to the simulated checks and keeps direct access limits visible", async ({ page }) => {
+  await page.goto("/tasks/notion/");
+  await page.getByRole("link", { name: "shared Notion test results" }).click();
+  await expect(page).toHaveURL(/\/status\/#notion-compatibility$/);
+  await expect(page.getByText(/same eight tests with simulated Notion responses/)).toBeVisible();
+  await expect(page.getByText(/direct Notion authentication remain unverified/)).toBeVisible();
+  await expect(page.getByText("NOT_ON_PAGE", { exact: true })).toBeVisible();
+});

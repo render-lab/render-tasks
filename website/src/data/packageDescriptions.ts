@@ -52,7 +52,7 @@ export const packageDescriptions: Readonly<Record<string, string>> = {
   llm:
     "Classify, summarize, generate, extract, translate, moderate, and rank text across model providers.",
   notion:
-    "Query databases, create or update pages, append content, and convert pages to Markdown.",
+    "Query databases, read related page IDs, update pages, and convert nested lists and tables to Markdown.",
   pagerduty:
     "Trigger, acknowledge, resolve, and annotate incidents in automated response workflows.",
   pinecone:
