@@ -5,6 +5,8 @@ export interface PythonPackage {
   sourceVersion: string;
   publishedVersion: string | null;
   taskCount: number;
+  module: string;
+  exports: Record<string, { symbol: string; input: string; output: string }>;
 }
 
 export interface PythonSnapshot {

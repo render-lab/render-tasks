@@ -4,8 +4,17 @@ description: The rules that keep Render task packs composable and replaceable.
 ---
 
 Task packs share conventions for registration, data, retries, and credentials.
-The examples below use TypeScript. The [Python guide](/python/) covers its imports
-and app registration.
+Try the same flow in [TypeScript](/quickstart/) or [Python](/python/).
+
+## Choose a flow or task
+
+Use a flow to orchestrate work with `ctx.invoke`. Render can suspend the flow
+while it waits. Keep the sequence of calls deterministic so it can replay.
+Put network requests in registered tasks or steps. Inside a task, use
+`ctx.run` to call another task. The parent task stays active while it waits.
+
+See [Defining flows and tasks](https://render.com/docs/workflows-defining)
+for parallel execution and replay rules.
 
 ## Share one task registry
 

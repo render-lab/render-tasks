@@ -2,8 +2,12 @@
 import { languages } from "../lib/coverage.js";
 import { taskEvidence } from "../lib/verification.js";
 
+import type { CatalogTask } from "../lib/types.js";
+import type { PythonPackage } from "../lib/python-packages.js";
+
 interface Props {
-  name: string;
+  task: CatalogTask;
+  python: PythonPackage["exports"][string];
 }
 
 // Keep the original run labels in the evidence files.
@@ -11,16 +15,24 @@ function publicEvidence(text: string) {
   return text.replace(/\bWave \d+ pull request/g, "test pull request");
 }
 
-const { name } = Astro.props;
+const { task, python } = Astro.props;
 const results = languages.map(({ label, data }) => ({
   label,
-  ...taskEvidence(data, name),
+  signature: label === "Python"
+    ? python
+    : { symbol: task.exportName, input: task.inputType, output: task.outputType },
+  ...taskEvidence(data, task.registeredName),
 }));
 ---
-<div class="not-content my-4 grid gap-2 text-sm" data-task-verification>
-  {results.map(({ label, live, hosted, fixture }) => (
+<div class="not-content signatures" data-task-verification>
+  {results.map(({ label, live, hosted, fixture, signature }) => (
     <div>
-      <strong>{label}</strong>
+      <h4>{label}</h4>
+      <dl>
+        <dt>Export</dt><dd><code>{signature.symbol}</code></dd>
+        <dt>Input</dt><dd><code>{signature.input}</code></dd>
+        <dt>Output</dt><dd><code>{signature.output}</code></dd>
+      </dl>
       {live ? (
         <details>
           <summary class="cursor-pointer">
@@ -40,11 +52,28 @@ const results = languages.map(({ label, data }) => ({
   ))}
 </div>
 <style>
-  [data-task-verification] > div {
+  .signatures {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: 0.25rem 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
   }
-  details { grid-column: 2; }
-  details p { margin: 0.25rem 0; max-width: 60ch; }
+  .signatures > div, h4, dt, dd { margin: 0; }
+  h4 { font-size: inherit; font-weight: 500; }
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .375rem 1rem;
+    margin: .5rem 0 .75rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--border);
+  }
+  dt { color: var(--text-faint); font-weight: 400; }
+  code { font: .8125rem/1.5 var(--font-mono); color: var(--text); }
+  details, span { color: var(--text-secondary); }
+  details { margin-top: .25rem; }
+  summary:hover { color: var(--accent-strong); }
+  details p { margin: .5rem 0; }
 </style>

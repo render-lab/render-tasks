@@ -1,71 +1,78 @@
 ---
-title: Python Task Packs
-description: Install Python releases from PyPI and register them in a Render workflow.
+title: Python quickstart
+description: Build a Render flow that suggests GitHub issue labels with Python.
+tableOfContents: false
 ---
 
-import PythonReleaseStatus from '../../components/PythonReleaseStatus.astro';
+import Install from '../../components/Install.astro';
+import TriageCredentials from '../../components/TriageCredentials.mdx';
+import TriagePreview from '../../components/TriagePreview.mdx';
 
-Install Python packs from PyPI. Each distribution uses the
-`render-lab-tasks-*` prefix. Task names match TypeScript, and Python imports
-use snake_case.
+Build a flow that suggests labels for up to three open GitHub issues.
+It leaves GitHub unchanged by default. See the same flow in the [TypeScript quickstart](/quickstart/).
 
-<PythonReleaseStatus />
+## Install the packs
 
-## Install a published pack
+Use Python 3.12 or later. Activate your project's virtual environment,
+then install the packs and SDK together.
 
-With Python 3.12 or later, install the LLM pack and SDK together.
+<Install names={["@render-lab/tasks-github", "@render-lab/tasks-llm"]} language="Python" />
 
-```sh
-pip install render-lab-tasks-llm==0.1.5 render==1.14.0
-```
-
-The pack supports `render>=1.0.1,<2`. Pin one compatible SDK version for the
-whole workflow and pin each experimental pack separately.
+Import each pack’s `.tasks` module, then combine the apps with
+`Workflows.from_workflows` so they share a registry.
 
 ## Register and call tasks
 
-Import wrapped tasks and the pack's `app` from `.tasks`, then combine pack apps
-with `Workflows.from_workflows`. Importing the package root alone registers nothing.
-Save the following example as `main.py`.
+Save this as `main.py`. Pass the input directly to `ctx.invoke`. Await each call before starting the next.
+Each task runs separately with its own retry policy. Render can suspend
+the flow while it waits and replay completed calls from their recorded results.
 
 ```python
-from render import TaskContext, Workflows
+from render import FlowContext, Workflows
+from render_lab_tasks_github.tasks import app as github_app
+from render_lab_tasks_github.tasks import apply_labels, list_new_issues
+from render_lab_tasks_github.types import ApplyLabelsInput
 from render_lab_tasks_llm.tasks import app as llm_app
-from render_lab_tasks_llm.tasks import summarize
+from render_lab_tasks_llm.tasks import classify
 
-app = Workflows.from_workflows(llm_app)
+app = Workflows.from_workflows(github_app, llm_app)
 
 
-@app.task(name="acme.summarizeText")
-async def summarize_text(ctx: TaskContext, input: dict) -> dict:
-    return await ctx.run(
-        summarize,
-        {"text": input["text"], "model": input["model"], "maxWords": 80},
-    )
+@app.flow(name="acme.triage")
+async def triage(
+    ctx: FlowContext, repo: str, write: bool = False
+) -> list[ApplyLabelsInput]:
+    issues = await ctx.invoke(list_new_issues, {"repo": repo, "limit": 3})
+    suggestions: list[ApplyLabelsInput] = []
+
+    for issue in issues:
+        result = await ctx.invoke(classify, {
+            "text": issue["title"],
+            "labels": [{"name": "bug"}, {"name": "question"}],
+        })
+        change: ApplyLabelsInput = {
+            "repo": repo, "issueNumber": issue["number"], "labels": result["labels"]
+        }
+        suggestions.append(change)
+        if write is True and change["labels"]:
+            await ctx.invoke(apply_labels, change)
+    return suggestions
 
 
 if __name__ == "__main__":
     app.start()
 ```
 
-Pass a provider-prefixed model available to your account. Set `OPENAI_API_KEY`
-for a direct `openai/` model or `ANTHROPIC_API_KEY` for `anthropic/`. The
-[LLM package README](https://pypi.org/project/render-lab-tasks-llm/0.1.5/)
-lists the other providers and settings. Credentials are read when the task runs.
+## Set the credentials
 
-Start a local task server with the [Render CLI](https://render.com/docs/cli).
+<TriageCredentials />
 
-```sh
+## Run locally
+
+Start the local worker with the [Render CLI](https://render.com/docs/cli).
+
+```bash
 render workflows dev -- python main.py
 ```
 
-In another terminal, run `render workflows tasks list --local`. It should list
-`acme.summarizeText` and the 13 LLM tasks. See
-[local workflow development](https://render.com/docs/workflows-local-development)
-for triggering a run and inspecting its result.
-
-## Find another pack
-
-Open the [task catalog](/tasks/), choose a pack and follow its PyPI link for
-Python imports, input types and examples. The operation details show
-[verification results](/status/#verification) separately for each language.
+<TriagePreview />

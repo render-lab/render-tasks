@@ -1,9 +1,10 @@
 ---
+import { packName } from "../../lib/pack-name.js";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { notices, warningFor } from "../../lib/notices.js";
 import PackVerification from "../../components/PackVerification.astro";
 import TaskVerification from "../../components/TaskVerification.astro";
-import PythonPackageLinks from "../../components/PythonPackageLinks.astro";
+import Install from "../../components/Install.astro";
 import { pythonPackage, pythonSnapshot } from "../../lib/python-packages.js";
 import catalog from "../../generated/catalog.json";
 import type { Catalog, CatalogPackage } from "../../lib/types.js";
@@ -22,12 +23,11 @@ interface Props {
 const { entry } = Astro.props;
 const warnings = notices[entry.slug]?.warnings ?? [];
 const python = pythonPackage(entry.name);
-const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 ---
 
 <StarlightPage
   frontmatter={{
-    title: entry.name,
+    title: `${packName(entry.slug)} task pack`,
     description: entry.description,
     tableOfContents: false,
   }}
@@ -56,45 +56,14 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
     <p class="mt-3 text-sm">Live results may predate this release. Pin an exact version and test with your credentials.{' '}<a href="/status/#verification">How we verify tasks</a></p>
   </section>
 
-  <dl
-    class="my-7 grid border-y border-(--sl-color-hairline-light) py-4 text-sm sm:grid-cols-[max-content_1fr_max-content_1fr] sm:gap-x-4"
-  >
-    <dt class="font-semibold text-(--sl-color-gray-3)">npm package</dt>
-    <dd class="m-0 min-w-0">
-      <a href={npmUrl} target="_blank" rel="noopener noreferrer">
-        <code class="wrap-break-word">{entry.name}</code>
-      </a>
-    </dd>
-    <dt class="mt-3 font-semibold text-(--sl-color-gray-3) sm:mt-0">
-      Source version
-    </dt>
-    <dd class="m-0"><code>{entry.version}</code></dd>
-  </dl>
-
-  <p>
-    <a href={npmUrl} target="_blank" rel="noopener noreferrer">
-      View on npm ↗
-    </a>
-    <span class="mx-1 text-(--sl-color-gray-4)">·</span>
-    <a href="/quickstart/">TypeScript setup guide</a>
-  </p>
-
-  <section class="my-8 border-y border-(--sl-color-hairline-light) py-5" data-python-package>
-    <h2 class="mt-0 text-xl">Python package</h2>
-    <p><code class="wrap-break-word">{python.distribution}</code></p>
-    <p><PythonPackageLinks name={entry.name} /></p>
-    {python.publishedVersion === python.sourceVersion ? (
-      <p>PyPI version {python.publishedVersion} includes all {python.taskCount} tasks in the Python port.</p>
-    ) : python.publishedVersion ? (
-      <p>PyPI version {python.publishedVersion} is an earlier release. Source version {python.sourceVersion} includes the full {python.taskCount}-task port.</p>
-    ) : (
-      <p>Source version {python.sourceVersion} includes {python.taskCount} tasks. This package is not yet on PyPI.</p>
-    )}
-    <p class="text-sm">Release status checked {pythonSnapshot.checkedAt}. See the <a href="/python/">Python setup guide</a> for installation and task registration.</p>
+  <section class="my-8 border-y border-(--sl-color-hairline-light) py-5" aria-labelledby="install">
+    <h2 class="mt-0 text-xl" id="install">Install</h2>
+    <Install names={[entry.name]} showLinks />
+    <p class="mt-3 text-sm"><a href="/status/#package-versions">Package versions</a> · PyPI checked {pythonSnapshot.checkedAt}</p>
   </section>
 
   <div class="mb-4 mt-10 flex items-baseline justify-between gap-4">
-    <h2 class="m-0" id="tasks">TypeScript task reference</h2>
+    <h2 class="m-0" id="tasks">Task reference</h2>
     <span class="text-sm tabular-nums text-(--sl-color-gray-3)">
       {entry.tasks.length} {entry.tasks.length === 1 ? "task" : "tasks"}
     </span>
@@ -108,7 +77,7 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
             class="mt-0 scroll-mt-24 font-mono text-base font-semibold"
             id={task.registeredName}
           >
-            {task.registeredName}
+            <a class="permalink" href={`#${task.registeredName}`}>{task.registeredName}<span aria-hidden="true"> #</span></a>
           </h3>
           <p class="max-w-3xl text-(--sl-color-gray-2)">
             {task.summary}
@@ -118,24 +87,7 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
               <strong>Before running</strong> {warningFor.get(task.registeredName)}
             </p>
           )}
-          <TaskVerification name={task.registeredName} />
-          <dl class="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-            <dt class="font-semibold text-(--sl-color-gray-3)">Export</dt>
-            <dd class="m-0 min-w-0">
-              <code class="wrap-break-word">{task.exportName}</code>
-            </dd>
-            <dt class="font-semibold text-(--sl-color-gray-3)">Input</dt>
-            <dd class="m-0 min-w-0">
-              <code class="wrap-break-word">{task.inputType}</code>
-            </dd>
-            <dt class="font-semibold text-(--sl-color-gray-3)">Output</dt>
-            <dd class="m-0 min-w-0">
-              <code class="wrap-break-word">{task.outputType}</code>
-            </dd>
-          </dl>
-          <p class="mb-0 mt-4 text-sm">
-            <a href={`#${task.registeredName}`}>Link to this task</a>
-          </p>
+          <TaskVerification task={task} python={python.exports[task.registeredName]} />
         </section>
       ))
     }
@@ -144,6 +96,14 @@ const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 </StarlightPage>
 
 <style>
+  .permalink {
+    font: 500 1rem/1.5 var(--font-mono);
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .permalink span { color: var(--text-faint); }
+  .permalink:hover, .permalink:hover span { color: var(--accent-strong); }
   .operation-warning {
     border-inline-start: 3px solid #d98b19;
     padding-inline-start: 0.9rem;

@@ -1,105 +1,81 @@
-<section class="hero">
-  <p class="eyebrow">Experimental task packs</p>
+---
+import { Icon } from "astro-icon/components";
+import catalog from "../generated/catalog.json";
+
+const total = catalog.packages.reduce((sum, pack) => sum + pack.tasks.length, 0);
+---
+<section class="hero not-content">
+  <p class="eyebrow">Experimental · {catalog.packages.length} packs · {total} tasks</p>
   <h1>Install a task.<br /><em>Skip the boilerplate.</em></h1>
   <p class="summary">
-    Use TypeScript or Python to call services from Render Workflows. Each task you
-    call with <code>ctx.run</code> gets its own run and retry policy. Inspect each
-    run in the Render Dashboard.
+    Connect GitHub, Slack, and other services to Render Workflows.
+    Inspect each task run in the Dashboard and see how it handles retries.
   </p>
   <div class="actions">
-    <a class="primary-action" href="/quickstart/">Start building</a>
+    <a class="primary-action" href="/quickstart/" aria-label="TypeScript quickstart">
+      <span>TypeScript<span class="suffix"> quickstart</span></span>
+      <Icon name="lucide:arrow-right" aria-hidden="true" />
+    </a>
+    <a class="primary-action" href="/python/" aria-label="Python quickstart">
+      <span>Python<span class="suffix"> quickstart</span></span>
+      <Icon name="lucide:arrow-right" aria-hidden="true" />
+    </a>
     <a class="secondary-action" href="/tasks/">Browse tasks</a>
   </div>
 </section>
-
 <style>
-  .hero {
-    max-width: 48rem;
-    padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 6vw, 4.5rem);
-  }
-
-  /* Mono overline: Medium, ~2% tracking, neutral — never purple (brand §3). */
+  .hero { color: var(--text); padding-block: clamp(1rem, 3vw, 2rem) clamp(2rem, 4vw, 3rem); }
   .eyebrow {
     color: var(--text-overline);
-    font-family: var(--font-mono);
-    font-size: var(--sl-text-xs);
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    margin: 0 0 1.25rem;
+    font: 500 var(--sl-text-xs)/1.5 var(--font-mono);
+    letter-spacing: .02em;
+    margin: 0 0 1rem;
     text-transform: uppercase;
   }
-
-  /* Display Light at size is the Render signature — never bold a big heading. */
   h1 {
     font-family: var(--font-brand);
-    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-size: clamp(2rem, 8.5cqw, 4.5rem);
     font-weight: 300;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    letter-spacing: -.03em;
+    line-height: 1.02;
     margin: 0;
-    max-width: 14ch;
   }
-
-  /*
-   * The one accent phrase on the page. Heading emphasis is a marketing device
-   * for the single most pertinent headline, not a per-section habit (brand §7).
-   */
-  h1 em {
-    color: var(--accent-display);
-    font-style: normal;
-  }
-
+  h1 em { color: var(--accent-display); font-style: normal; }
   .summary {
-    color: var(--sl-color-gray-2);
+    color: var(--text-secondary);
     font-size: var(--sl-text-lg);
-    line-height: 1.6;
-    margin: 1.75rem 0 0;
-    max-width: 40rem;
+    line-height: 1.55;
+    margin: 1.25rem 0 0;
+    max-width: 39rem;
+    text-wrap: pretty;
   }
-
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    margin-top: 1.5rem;
+    width: fit-content;
   }
-
-  /* Buttons read at the same weight as the links beside them (brand §3). */
   .actions a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-weight: 400;
-    padding: 0.7rem 1rem;
+    gap: 1rem;
+    min-height: 3rem;
+    padding: .5rem 1rem;
     text-decoration: none;
-    transition:
-      background-color var(--brand-duration-ui) var(--brand-ease),
-      border-color var(--brand-duration-ui) var(--brand-ease),
-      color var(--brand-duration-ui) var(--brand-ease);
   }
-
-  /*
-   * Primary is neutral at rest and turns purple only on hover — the button does
-   * not shout solid-purple by default (brand §2).
-   */
-  .primary-action {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .primary-action:hover {
-    background: var(--accent);
-    color: #ffffff;
-  }
-
-  .secondary-action {
-    border: 1px solid var(--text);
-    color: var(--text);
-  }
-
-  /*
-   * Hover steps to --accent-strong, the legible foreground purple. Purple-600
-   * as small text on a dark ground is too low-contrast (brand §2).
-   */
-  .secondary-action:hover {
-    border-color: var(--accent-strong);
-    color: var(--accent-strong);
+  .primary-action { background: var(--text); color: var(--bg); }
+  .primary-action:hover { background: var(--accent); color: white; }
+  .secondary-action { color: var(--text); }
+  .secondary-action:hover { color: var(--accent-strong); text-decoration: underline; }
+  @container (max-width: 38rem) {
+    .actions { width: 100%; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .suffix { display: none; }
+    .actions a { gap: .5rem; padding: .5rem .75rem; }
+    .actions .secondary-action { grid-column: 1/-1; justify-self: center; min-height: 2.5rem; }
+    h1 { font-size: clamp(2rem, 11cqw, 3.5rem); }
+    .summary { font-size: var(--sl-text-base); }
   }
 </style>

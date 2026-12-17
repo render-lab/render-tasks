@@ -1,8 +1,8 @@
 ---
+import { packName } from "../lib/pack-name.js";
 import PackVerification from "./PackVerification.astro";
 import { summaries } from "../lib/coverage.js";
 import { verificationLevel } from "../lib/verification.js";
-import PythonPackageLinks from "./PythonPackageLinks.astro";
 import { pythonPackage } from "../lib/python-packages.js";
 import type { CatalogPackage } from "../lib/types.js";
 
@@ -13,13 +13,20 @@ interface Props {
 
 const { entry, category } = Astro.props;
 const rows = summaries(entry.tasks);
+const python = pythonPackage(entry.name);
 const npmUrl = `https://www.npmjs.com/package/${entry.name}`;
 const searchText = [
+  packName(entry.slug),
   entry.name,
-  pythonPackage(entry.name).distribution,
+  python.distribution,
   entry.description,
   category ?? "",
-  ...entry.tasks.flatMap((task) => [task.registeredName, task.summary]),
+  ...entry.tasks.flatMap((task) => [
+    task.registeredName,
+    task.exportName,
+    python.exports[task.registeredName].symbol,
+    task.summary,
+  ]),
 ]
   .join(" ")
   .toLowerCase();
@@ -36,16 +43,16 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
 >
   <div class="package-identity" data-package-identity>
     <h2>
-      <a href={`/tasks/${entry.slug}/`}>{entry.name}</a>
+      <a href={`/tasks/${entry.slug}/`}>{packName(entry.slug)}</a>
     </h2>
     <p>{entry.description}</p>
     <PackVerification entry={entry} compact />
-    <p class="package-npm">
-      <a href={npmUrl} target="_blank" rel="noopener noreferrer">
-        View on npm <span aria-hidden="true">↗</span>
+    <p class="package-registries">
+      <a href={npmUrl}>
+        npm · {entry.name}
       </a>
-      <span aria-hidden="true"> · </span>
-      <PythonPackageLinks name={entry.name} />
+      {python.pypiUrl ? <a href={python.pypiUrl}>PyPI · {python.distribution}</a> : <span>PyPI pending</span>}
+      {python.publishedVersion && python.publishedVersion !== python.sourceVersion && <span>Earlier Python release</span>}
     </p>
   </div>
 
@@ -57,14 +64,14 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
     {
       visibleTasks.map((task) => (
         <li>
-          {task.registeredName}
+          <a href={`/tasks/${entry.slug}/#${task.registeredName}`}>{task.registeredName}</a>
         </li>
       ))
     }
     {
       remainingTaskCount > 0 && (
         <li class="remaining-tasks">
-          +{remainingTaskCount} more
+          <a href={`/tasks/${entry.slug}/#tasks`}>+{remainingTaskCount} more</a>
         </li>
       )
     }
@@ -82,6 +89,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
     display: grid;
     gap: 1.25rem;
     grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.5fr) auto;
+    margin: 0;
     padding: 1.5rem 0;
   }
 
@@ -95,8 +103,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
   }
 
   h2 {
-    font-size: var(--sl-text-base);
-    line-height: 1.35;
+    font: 500 1.0625rem/1.35 var(--font-brand);
     margin: 0;
   }
 
@@ -111,22 +118,26 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
   }
 
   .package-identity p {
-    color: var(--sl-color-gray-3);
+    color: var(--text-secondary);
     font-size: var(--sl-text-sm);
     line-height: 1.55;
     margin: 0.5rem 0 0;
   }
 
-  .package-npm {
+  .package-registries {
+    display: grid;
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
     font-size: var(--sl-text-xs);
   }
 
-  .package-npm :global(a) {
-    color: var(--sl-color-text-accent);
+  .package-registries :global(a) {
+    color: var(--text-secondary);
     text-decoration: none;
   }
 
-  .package-npm :global(a:hover) {
+  .package-registries :global(a:hover) {
+    color: var(--accent-strong);
     text-decoration: underline;
   }
 
@@ -141,11 +152,14 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
     padding: 0;
   }
 
+  .task-preview a { color: var(--text); text-decoration: none; }
+  .task-preview a:hover { color: var(--accent-strong); text-decoration: underline; }
+
   .task-preview li {
     background: var(--sl-color-bg-inline-code);
     color: var(--sl-color-text);
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--sl-text-xs);
     line-height: 1.4;
     margin: 0;
     max-width: 100%;
@@ -155,7 +169,7 @@ const remainingTaskCount = entry.tasks.length - visibleTasks.length;
 
   .task-preview .remaining-tasks {
     background: transparent;
-    color: var(--sl-color-gray-3);
+    color: var(--text-secondary);
   }
 
   .task-count {

@@ -66,8 +66,14 @@ registration.
 implementation signatures, and task comments. Edit those sources to fix generated
 reference text; package summaries live in `website/src/data/packageDescriptions.ts`.
 
-After a Python release or a change to Python verification evidence, refresh the checked-in PyPI status from a specific Python
-commit. Use a local checkout while that repository requires organization access:
+The website pins its tested SDK versions in `website/src/lib/sdk.ts`. Check the
+quickstarts and example dependencies against the published packs before changing
+those pins.
+
+After a Python release or a verification change, refresh the PyPI snapshot from
+a specific Python commit. The sync uses Python 3.12+ to read the registered
+task annotations without importing the packs. It checks export names against
+`parity.json`. Use a local checkout while the repository requires organization access.
 
 ```sh
 pnpm --filter @render-lab/website sync:python --ref FULL_PYTHON_COMMIT_SHA --repo /path/to/render-tasks-python

@@ -16,9 +16,11 @@ the implementation. Read credentials when the task runs.
 
 ## Separate registration from implementation
 
-This TypeScript pattern assumes you have defined the input, result and client
-types. Your workflow calls the registered task. Tests can pass a fake client
-to the implementation.
+These patterns assume you have defined your client, types and retry policy.
+Your workflow calls the registered task. Tests can pass a fake client to the
+implementation.
+
+### TypeScript
 
 ```ts
 export async function createThingImpl(
@@ -33,6 +35,25 @@ export const createThing = task(
   { name: "vendor.createThing", retry: VENDOR_RETRY },
   createThingImpl,
 );
+```
+
+### Python
+
+```python
+async def create_thing_impl(
+    ctx: TaskContext,
+    data: CreateThingInput,
+    *,
+    client: ThingClient | None = None,
+) -> CreateThingResult:
+    if client is None:
+        client = default_client()
+    return await client.create(data)
+
+
+@app.task(name="vendor.createThing", retry=VENDOR_RETRY)
+async def create_thing(ctx: TaskContext, data: CreateThingInput) -> CreateThingResult:
+    return await create_thing_impl(ctx, data)
 ```
 
 Keep the task context as the first argument even if the implementation

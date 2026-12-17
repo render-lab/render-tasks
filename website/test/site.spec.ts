@@ -264,7 +264,7 @@ test("example rows stack at 412px without horizontal overflow", async ({
   await page.goto("/examples/");
 
   const row = page.locator("[data-example-row]").filter({
-    hasText: "ai-media-pipeline",
+    hasText: "AI media pipeline",
   });
   const identity = row.locator("[data-example-identity]");
   const packs = row.locator("[data-example-packs]");
@@ -291,7 +291,7 @@ test("example rows stack at 412px without horizontal overflow", async ({
   );
 
   await action.locator("summary").click();
-  await expect(action.locator("code")).toBeVisible();
+  await expect(action.locator('[data-install="TypeScript"] code')).toBeVisible();
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth,
@@ -322,7 +322,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("[data-example-row]").first()).toBeVisible();
     const action = page.locator("[data-example-action]").first();
     await action.locator("summary").click();
-    await expect(action.locator("code")).toContainText("pnpm add --save-exact @renderinc/sdk@");
+    await expect(action.locator('[data-install="TypeScript"] code')).toContainText("pnpm add --save-exact @renderinc/sdk@");
     await expect(page.locator("[data-example-pack] a").first()).toHaveAttribute("href", /^\/tasks\//);
   });
 });

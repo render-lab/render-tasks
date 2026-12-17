@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { basename, dirname, resolve } from "node:path";
+import { basename, dirname } from "node:path";
 import fg from "fast-glob";
 
 interface ExamplePackageJson {
@@ -13,7 +13,6 @@ export interface ExampleEntry {
   name: string;
   description: string;
   packages: string[];
-  sdkVersion: string;
 }
 
 export async function loadExamples(repoRoot: string): Promise<ExampleEntry[]> {
@@ -39,7 +38,6 @@ export async function loadExamples(repoRoot: string): Promise<ExampleEntry[]> {
         packages: Object.keys(parsed.dependencies ?? {})
           .filter((name) => name.startsWith("@render-lab/tasks-"))
           .sort(),
-        sdkVersion,
       };
     }),
   );

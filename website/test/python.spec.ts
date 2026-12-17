@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { packName } from "../src/lib/pack-name.js";
 import snapshot from "../src/data/python-packages.json" with { type: "json" };
 
 const packs = Object.entries(snapshot.packages).filter(([name]) =>
@@ -9,8 +10,8 @@ const packs = Object.entries(snapshot.packages).filter(([name]) =>
 test("every catalog pack links to Python without inventing unpublished PyPI pages", async ({ page }) => {
   await page.goto("/tasks/");
   for (const [name, info] of packs) {
-    const row = page.locator("[data-package-row]").filter({ has: page.getByRole("heading", { name, exact: true }) });
-    await expect(row.locator("[data-python-links]")).toBeVisible();
+    const row = page.locator("[data-package-row]").filter({ has: page.getByRole("heading", { name: packName(name.replace("@render-lab/tasks-", "")), exact: true }) });
+    await expect(row.locator("a[href^='https://www.npmjs.com/']")).toBeVisible();
     await expect(row.getByRole("link", { name: "Python source", exact: true })).toHaveCount(0);
     const pypi = row.locator('a[href^="https://pypi.org/"]');
     if (info.publishedVersion) {
@@ -41,13 +42,14 @@ for (const [state, match] of [
     await page.goto(`/tasks/${name.replace("@render-lab/tasks-", "")}/`);
     const section = page.locator("[data-python-package]");
     await expect(section).toContainText(info.distribution);
-    await expect(section).toContainText(state === "pending" ? "not yet on PyPI" : state === "earlier" ? "earlier release" : "includes all");
-    await expect(page.getByRole("heading", { name: "TypeScript task reference" })).toBeVisible();
+    await expect(section).toContainText(state === "pending" ? "not yet on PyPI" : state === "earlier" ? "earlier release" : info.module + ".tasks");
+    await expect(page.getByRole("heading", { name: "Task reference" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Python", level: 4 })).toHaveCount(info.taskCount);
     await expect(page.locator("dd").filter({ hasText: /^TaskContext$/ })).toHaveCount(0);
   });
 }
 
-for (const path of ["/python/", "/status/"]) {
+for (const path of ["/status/"]) {
   test(`${path} shows verified release status and remains accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("[data-python-release-status]")).toContainText(snapshot.checkedAt);

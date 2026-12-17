@@ -1,79 +1,72 @@
 ---
-title: Quickstart
-description: Install TypeScript task packs and compose your first workflow.
+title: TypeScript quickstart
+description: Build a Render flow that suggests GitHub issue labels with TypeScript.
 tableOfContents: false
 ---
 
-Build an issue triage workflow with the GitHub and LLM packs. This example
-uses TypeScript and Node.js 22.19 or later. For Python, start with the
-[Python setup guide](/python/).
+import Install from '../../components/Install.astro';
+import TriageCredentials from '../../components/TriageCredentials.mdx';
+import TriagePreview from '../../components/TriagePreview.mdx';
+
+Build a flow that suggests labels for up to three open GitHub issues.
+It leaves GitHub unchanged by default. See the same flow in the [Python quickstart](/python/).
 
 ## Install the packs
 
-From your workflow project, install both packs with the same Render SDK.
-Pin exact versions while the packages are experimental.
+Use Node.js 22.19 or later, pnpm and a TypeScript project. Node.js 24 is
+the default for these examples. Install the packs and one shared SDK.
+
+<Install names={["@render-lab/tasks-github", "@render-lab/tasks-llm"]} language="TypeScript" />
+
+Install the TypeScript runner for local development.
 
 ```bash
-pnpm add --save-exact @render-lab/tasks-github@0.9.1 @render-lab/tasks-llm@0.8.4 @renderinc/sdk@1.15.0
+pnpm add -D tsx @types/node
 ```
-
-The packs share your app’s SDK so all tasks register together. If your
-TypeScript project sets `compilerOptions.types`, include `node` and install
-`@types/node` as a development dependency.
 
 ## Compose the tasks
 
-Each `ctx.run` starts a child run with its own retry policy. This example
-sends issue titles and bodies to your model provider and updates labels
-on GitHub. Start with a test repository and synthetic issues. Model calls
-may incur charges.
+Save this as `main.ts`. Pass an array of arguments to each `ctx.invoke` call.
+Each task runs separately with its own retry policy. Render can suspend
+the flow while it waits and replay completed calls from their recorded results.
 
 ```ts
-import { task, type TaskContext } from "@renderinc/sdk/workflows";
+import { flow, type FlowContext } from "@renderinc/sdk/workflows";
 import { applyLabels, listNewIssues } from "@render-lab/tasks-github";
 import { classify } from "@render-lab/tasks-llm";
 
-export const triage = task(
+export const triage = flow(
   { name: "acme.triage" },
-  async function triage(ctx: TaskContext, input: { repo: string }) {
-    const issues = await ctx.run(listNewIssues, { repo: input.repo, limit: 20 });
+  async function triage(ctx: FlowContext, repo: string, write = false) {
+    const issues = await ctx.invoke(listNewIssues, [{ repo, limit: 3 }]);
+    const suggestions = [];
 
-    // One child run per issue, each retried on its own.
-    const classifications = await Promise.all(
-      issues.map((issue) =>
-        ctx.run(classify, {
-          text: `${issue.title}\n\n${issue.body}`,
-          labels: [{ name: "bug" }, { name: "feature" }, { name: "question" }],
-        }),
-      ),
-    );
-
-    await Promise.all(
-      issues.map((issue, i) =>
-        ctx.run(applyLabels, {
-          repo: input.repo,
-          issueNumber: issue.number,
-          labels: classifications[i].labels,
-        }),
-      ),
-    );
-
-    return { issuesProcessed: issues.length };
+    for (const issue of issues) {
+      const { labels } = await ctx.invoke(classify, [{
+        text: issue.title,
+        labels: [{ name: "bug" }, { name: "question" }],
+      }]);
+      const change = { repo, issueNumber: issue.number, labels };
+      suggestions.push(change);
+      if (write === true && labels.length > 0) {
+        await ctx.invoke(applyLabels, [change]);
+      }
+    }
+    return suggestions;
   },
 );
 ```
 
-After you start a local task server that imports this module,
-`render workflows tasks list --local` shows `github.listNewIssues`, `llm.classify`, and `github.applyLabels` alongside your
-own `acme.triage`.
-
 ## Set the credentials
 
-Set `LLM_MODEL` to a provider-prefixed model ID available to your account.
-For example, replace `<model-id>` in `openai/<model-id>` with your model ID
-and set `OPENAI_API_KEY`. For `anthropic/<model-id>`, set `ANTHROPIC_API_KEY`.
-Use a `GITHUB_TOKEN` that can read issues and apply labels in your test
-repository. Keep credentials out of workflow inputs.
+<TriageCredentials />
 
-See the [Render Workflows documentation](https://render.com/docs/workflows)
-for local development and deployment, or [explore other workflows](/examples/).
+## Run locally
+
+Start the local worker with the [Render CLI](https://render.com/docs/cli).
+
+```bash
+render workflows dev -- pnpm exec tsx main.ts
+```
+
+<TriagePreview />

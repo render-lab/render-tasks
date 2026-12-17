@@ -1,4 +1,5 @@
 ---
+import { packName } from "../lib/pack-name.js";
 import { resolve } from "node:path";
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { Code } from "astro:components";
@@ -19,21 +20,34 @@ const featuredExamples = examples.filter((entry) =>
   entry.packages.length && entry.packages.every((name) => featuredNames.has(name)),
 ).slice(0, 3);
 const operationCount = featuredPackages.reduce((total, pack) => total + pack.tasks.length, 0);
-const compositionCode = `const issues = await ctx.run(listNewIssues, { repo });
-
-const triaged = await Promise.all(
-  issues.map((issue) => ctx.run(classify, { text: issue.body, labels })),
-);
-
-await Promise.all(
-  issues.map((issue, i) =>
-    ctx.run(applyLabels, {
-      repo,
-      issueNumber: issue.number,
-      labels: triaged[i].labels,
-    }),
-  ),
-);`;
+const snippets = [
+  {
+    label: "TypeScript", lang: "ts", guide: "/quickstart/",
+    code: `const result = await ctx.invoke(
+  classify,
+  [{
+    text: issue.title,
+    labels: [
+      { name: "bug" },
+      { name: "question" },
+    ],
+  }],
+);`,
+  },
+  {
+    label: "Python", lang: "python", guide: "/python/",
+    code: `result = await ctx.invoke(
+    classify,
+    {
+        "text": issue["title"],
+        "labels": [
+            {"name": "bug"},
+            {"name": "question"},
+        ],
+    },
+)`,
+  },
+] as const;
 ---
 
 <StarlightPage
@@ -47,35 +61,29 @@ await Promise.all(
   <div class="landing not-prose">
   <Hero />
 
-  <section class="composition" aria-labelledby="composition-title">
+  <section class="composition not-content" aria-labelledby="composition-title">
     <div class="section-heading">
-      <p class="section-label">Composition</p>
-      <h2 id="composition-title">Read issues, classify them, apply labels.</h2>
+      <p class="section-label">Flow example</p>
+      <h2 id="composition-title">Triage a GitHub issue</h2>
+      <p>Call <code>llm.classify</code> from a flow to suggest a label based on the issue title.</p>
     </div>
     <div class="composition-grid">
-      <div
-        class="composition-code"
-        role="region"
-        aria-label="Issue-triage workflow composition"
-        tabindex="0"
-      >
-        <Code code={compositionCode} lang="ts" theme="github-dark" />
-      </div>
-      <div class="durability-note">
-        <p class="run-label">Independent child runs</p>
-        <p>
-          Every <code>ctx.run</code> dispatches its own durable child run, so the
-          example starts a classification run and a labeling run for each issue.
-          Each uses its pack’s retry policy. The Render dashboard shows these
-          runs beneath their parent.
-        </p>
-      </div>
+      {snippets.map(({ label, lang, guide, code }) => (
+        <div class="snippet">
+          <div class="snippet-header">
+            <strong>{label}</strong>
+            <a href={guide} aria-label={`Full ${label} example`}>Full example <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="composition-code" role="region" aria-label={`${label} classification example`} tabindex="0">
+            <Code code={code} lang={lang} theme="github-dark" />
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 
   <section aria-labelledby="packs-title">
     <div class="section-heading">
-      <p class="section-label">Hosted verified</p>
       <h2 id="packs-title">{featuredPackages.length} packs tested on Render</h2>
       <p>All {operationCount} operations passed live checks in TypeScript and Python.{" "}
         <a href="/status/#verification">See test conditions and limits</a>.</p>
@@ -84,7 +92,7 @@ await Promise.all(
       {featuredPackages.map((entry) => (
         <li>
           <a href={`/tasks/${entry.slug}/`}>
-            <span>{entry.name}</span>
+            <span>{packName(entry.slug)}</span>
             <span class="task-count">{entry.tasks.length} tasks</span>
           </a>
         </li>
@@ -95,8 +103,7 @@ await Promise.all(
 
   <section aria-labelledby="examples-title">
     <div class="section-heading">
-      <p class="section-label">Examples</p>
-      <h2 id="examples-title">Explore ways to combine packs.</h2>
+      <h2 id="examples-title">Workflow examples</h2>
     </div>
     <div class="example-directory" data-example-directory>
       {featuredExamples.map((example) => <ExampleRow example={example} />)}
@@ -104,14 +111,6 @@ await Promise.all(
     <p class="section-link"><a href="/examples/">View every example</a></p>
   </section>
 
-  <aside class="project-status" aria-labelledby="status-title">
-    <p class="section-label">Project status</p>
-    <h2 id="status-title">Experimental packages for Render Workflows.</h2>
-    <p>
-      Install TypeScript packs from npm or <a href="/python/">Python packs from PyPI</a>. Pin exact versions and check what has been <a href="/status/#verification">verified against a real service</a>
-      before you rely on a task.
-    </p>
-  </aside>
   </div>
 </StarlightPage>
 
@@ -144,8 +143,7 @@ await Promise.all(
   }
 
   /* Mono overlines are neutral, Medium, ~2% tracking (brand §3). */
-  .section-label,
-  .run-label {
+  .section-label {
     color: var(--text-overline);
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
@@ -157,7 +155,7 @@ await Promise.all(
 
   h2 {
     font-family: var(--font-brand);
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-size: clamp(1.65rem, 4vw, 2rem);
     font-weight: 300;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -165,12 +163,12 @@ await Promise.all(
   }
 
   .composition-grid {
-    --composition-pad: clamp(1.25rem, 4vw, 2rem);
+    --composition-pad: 1rem;
     align-items: stretch;
     display: grid;
-    gap: 2rem;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    margin-top: 2rem;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    margin-top: 1.5rem;
   }
 
   .composition-code {
@@ -185,33 +183,27 @@ await Promise.all(
     border: 0;
     border-radius: 0;
     flex: 1;
-    font-size: clamp(0.75rem, 1.75vw, 0.95rem);
-    line-height: 1.65;
+    font-size: .8125rem;
+    line-height: 1.5;
     margin: 0;
     min-width: max-content;
     padding: var(--composition-pad);
   }
 
-  .durability-note {
-    border-left: 1px solid var(--sl-color-hairline-light);
+  .snippet { margin: 0; min-width: 0; }
+  .section-heading p:last-child { color: var(--text-secondary); margin-top: .75rem; }
+  .snippet-header {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin: 0;
-    min-width: 0;
-    padding-block: var(--composition-pad);
-    padding-left: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: .625rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    font-size: var(--sl-text-sm);
   }
-
-  .durability-note .run-label {
-    margin: 0;
-  }
-
-  .durability-note p:last-child {
-    color: var(--sl-color-gray-2);
-    line-height: 1.65;
-    margin: 0;
-  }
+  .snippet-header a { color: var(--text-secondary); text-decoration: none; }
+  .snippet-header a:hover { color: var(--accent-strong); text-decoration: underline; }
 
   .package-directory {
     display: grid;
@@ -257,32 +249,4 @@ await Promise.all(
     font-weight: 400;
   }
 
-  .project-status {
-    border-block: 1px solid var(--sl-color-hairline-light);
-    margin-block: 1.5rem 5rem;
-    padding-block: 2.5rem;
-  }
-
-  .project-status h2 {
-    font-size: var(--sl-text-xl);
-  }
-
-  .project-status > p:last-child {
-    color: var(--sl-color-gray-2);
-    line-height: 1.65;
-    margin: 1rem 0 0;
-    max-width: 44rem;
-  }
-
-  @media (max-width: 50rem) {
-    .composition-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .durability-note {
-      border-left: 0;
-      border-top: 1px solid var(--sl-color-hairline-light);
-      padding: var(--composition-pad) 0 0;
-    }
-  }
 </style>
