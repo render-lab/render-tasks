@@ -11,7 +11,12 @@ Every TypeScript PR and merge to main runs the cross-language workflow. Its summ
 and `cross-language-drift` artifact list changes since each package's recorded
 Python baseline. Shared core, media, trigger, and test-utility dependencies are
 followed transitively. Lockfile and workspace configuration changes flag all packs.
-README-only changes are excluded; source comments can still require review.
+README-only changes are excluded. The summary counts packages by category. The
+JSON report keeps the original file list and adds a `changes` map for each package.
+A manifest can change both metadata and dependencies. Entry points, other unknown
+manifest keys and workspace settings count as configuration. Test helpers and
+test files appear under tests. Source includes comments, so inspect the diff
+before deciding a port is needed. All categories still count for `--fail-on-drift`.
 
 Run the same check locally from this repository:
 
@@ -56,6 +61,11 @@ Slack calls. These tests do not establish live Slack API compatibility.
 5. In the Slack entry of Python's `parity.json`, record the checked TypeScript
    commit as `typescriptCommit` and the fixture path/hash as `sharedContract`.
    Commit those together with the Python change.
+
+Notion follows the same process with `contracts/notion.json` and
+`tests/test_notion_shared_contract.py`. Its shared cases cover nested and paginated
+reads, depth limits, Markdown writes and relation IDs. Run
+`pnpm --filter @render-lab/tasks-notion test` for the TypeScript side.
 
 Use the same pattern for the next pack. The existing batch fixtures remain useful
 historical evidence until that pack has a shared runner in both repos.
