@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-hubspot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable HubSpot tasks for Render Workflows: hubspot.upsertContact/logActivity/createDeal.",
   "license": "MIT",
   "repository": {

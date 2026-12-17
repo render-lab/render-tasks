@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-resend",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Resend email tasks for Render Workflows: resend.send, resend.template, resend.awaitReply (Resend via fetch, console fallback).",
   "license": "MIT",
   "repository": {

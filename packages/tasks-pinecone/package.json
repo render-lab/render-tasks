@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-pinecone",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Pinecone vector and import tasks for Render Workflows.",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-exa",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Durable Exa tasks for Render Workflows.",
   "license": "MIT",
   "repository": {

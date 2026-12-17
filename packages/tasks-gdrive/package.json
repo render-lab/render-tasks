@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-gdrive",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Durable Google Drive tasks for Render Workflows: gdrive.upload/search/export.",
   "license": "MIT",
   "repository": {

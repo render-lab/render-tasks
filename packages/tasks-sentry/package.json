@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-sentry",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Durable Sentry tasks for Render Workflows: sentry.listNewErrors/getIssue/resolveIssue/assignIssue.",
   "license": "MIT",
   "repository": {

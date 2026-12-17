@@ -1,6 +1,6 @@
 {
   "name": "@render-lab/tasks-scrape",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Durable web-scrape tasks for Render Workflows: scrape.fetch, scrape.extract.",
   "license": "MIT",
   "repository": {
