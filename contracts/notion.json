@@ -98,7 +98,12 @@
     "expected": {
       "markdown": "First\n\nSecond\n\n- One\n- Two\n\nLast",
       "blocks": 7
-    }
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
   },
   {
     "id": "nested lists and paginated table rows",
@@ -249,7 +254,12 @@
     "expected": {
       "markdown": "- Parent\n  1. Child\n    - [ ] Check\n      - Leaf\n\n| Header |\n| --- |\n| Value |",
       "blocks": 2
-    }
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
   },
   {
     "id": "stop after eight nested fetches",
@@ -460,7 +470,12 @@
     "expected": {
       "markdown": "- Level 0\n  - Level 1\n    - Level 2\n      - Level 3\n        - Level 4\n          - Level 5\n            - Level 6\n              - Level 7\n                - Level 8",
       "blocks": 1
-    }
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
   },
   {
     "id": "literal identifiers",
@@ -503,7 +518,12 @@
     "expected": {
       "pageId": "root",
       "appended": 1
-    }
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
   },
   {
     "id": "real emphasis next to identifiers",
@@ -570,7 +590,12 @@
     "expected": {
       "pageId": "root",
       "appended": 1
-    }
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
   },
   {
     "id": "skip invalid closing delimiters",
@@ -622,7 +647,12 @@
     "expected": {
       "pageId": "root",
       "appended": 1
-    }
+    },
+    "retry": [
+      0,
+      1000,
+      1
+    ]
   },
   {
     "id": "relation properties expose IDs without fetching related pages",
@@ -673,6 +703,60 @@
       },
       "createdTime": "",
       "lastEditedTime": ""
-    }
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
+  },
+  {
+    "id": "fail the page read when nested content is inaccessible",
+    "task": "notion.pageToMarkdown",
+    "input": {
+      "pageId": "root"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/blocks/root/children",
+        "response": {
+          "results": [
+            {
+              "id": "locked",
+              "type": "bulleted_list_item",
+              "has_children": true,
+              "bulleted_list_item": {
+                "rich_text": [
+                  {
+                    "plain_text": "Visible"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/blocks/locked/children",
+        "status": 403,
+        "response": {
+          "object": "error",
+          "status": 403,
+          "code": "restricted_resource",
+          "message": "Cannot read child"
+        }
+      }
+    ],
+    "error": {
+      "status": 403,
+      "detail": "Cannot read child"
+    },
+    "retry": [
+      4,
+      1000,
+      2
+    ]
   }
 ]
