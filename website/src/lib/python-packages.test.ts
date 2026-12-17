@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { packageSourceUrl } from "./repositories.js";
 import { loadCatalog } from "./catalog.js";
 import { pythonPackage, pythonSnapshot } from "./python-packages.js";
 
@@ -20,7 +21,12 @@ describe("Python package links", () => {
       expect(Number.isInteger(python.taskCount), entry.name).toBe(true);
       expect(python.taskCount, entry.name).toBeGreaterThan(0);
       expect(python.distribution).toBe(entry.name.replace("@render-lab/", "render-lab-"));
-      expect(python.sourceUrl).toBe(`https://github.com/render-lab/render-tasks-python/tree/main/packages/tasks-${entry.slug}`);
+      expect(packageSourceUrl("TypeScript", entry.name)).toBe(
+        `https://github.com/render-lab/render-tasks/tree/main/packages/tasks-${entry.slug}`,
+      );
+      expect(packageSourceUrl("Python", entry.name)).toBe(
+        `https://github.com/render-lab/render-tasks-python/tree/main/packages/tasks-${entry.slug}`,
+      );
       expect(python.pypiUrl).toBe(python.publishedVersion
         ? `https://pypi.org/project/${python.distribution}/${python.publishedVersion}/`
         : null);

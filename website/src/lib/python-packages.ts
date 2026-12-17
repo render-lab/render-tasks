@@ -18,14 +18,12 @@ export interface PythonSnapshot {
 }
 
 export const pythonSnapshot: PythonSnapshot = snapshot;
-export const pythonRepository = "https://github.com/render-lab/render-tasks-python";
 
 export function pythonPackage(name: string) {
   const entry = pythonSnapshot.packages[name];
   if (!entry) throw new Error(`Missing Python package mapping for ${name}; run sync:python`);
   return {
     ...entry,
-    sourceUrl: `${pythonRepository}/tree/main/packages/${name.replace("@render-lab/", "")}`,
     pypiUrl: entry.publishedVersion
       ? `https://pypi.org/project/${entry.distribution}/${entry.publishedVersion}/`
       : null,

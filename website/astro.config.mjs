@@ -2,6 +2,7 @@ import starlight from "@astrojs/starlight";
 import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { repositories } from "./src/lib/repositories.ts";
 
 export default defineConfig({
   integrations: [
@@ -52,6 +53,13 @@ export default defineConfig({
         { label: "Design choices", link: "/decisions/" },
         { label: "Custom tasks", link: "/contributing/" },
         { label: "Verification", link: "/status/" },
+        {
+          label: "GitHub",
+          items: Object.entries(repositories).map(([language, link]) => ({
+            label: `${language} repository`,
+            link,
+          })),
+        },
       ],
     }),
   ],
