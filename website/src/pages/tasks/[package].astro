@@ -40,6 +40,12 @@ const python = pythonPackage(entry.name);
   <section class="my-6" aria-labelledby="verification">
     <h2 class="text-xl" id="verification">Verification</h2>
     <PackVerification entry={entry} />
+    {entry.slug === "notion" && (
+      <p class="mt-3 text-sm">
+        Python 0.2.0 adds relation IDs and reads nested lists and tables.
+        See the <a href="/status/#notion-compatibility">shared Notion test results</a>.
+      </p>
+    )}
     {warnings.length > 0 && (
       <details class="mt-3 text-sm" data-precautions>
         <summary class="cursor-pointer">Precautions for sensitive operations</summary>
