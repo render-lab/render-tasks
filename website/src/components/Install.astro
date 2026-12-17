@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { pythonPackage } from "../lib/python-packages.js";
+import { packageSourceUrl } from "../lib/repositories.js";
 import { installs } from "../lib/install.js";
 import type { Language } from "../lib/sdk.js";
 interface Props {
@@ -39,15 +40,17 @@ const languages: Language[] = language ? [language] : ["TypeScript", "Python"];
             <>
               <p>Import from <samp>{pack}</samp></p>
               <a href={`https://www.npmjs.com/package/${pack}`}>npm <Icon name="lucide:arrow-up-right" /></a>
-              <a href="/quickstart/">TypeScript guide</a>
             </>
           ) : (
             <>
               <p>Import from <samp>{python.module}.tasks</samp></p>
               {python.pypiUrl && <a href={python.pypiUrl}>PyPI <Icon name="lucide:arrow-up-right" /></a>}
-              <a href="/python/">Python guide</a>
             </>
           )}
+          <a href={packageSourceUrl(lang, pack)} aria-label={`${lang} source on GitHub`}>
+            GitHub <Icon name="lucide:arrow-up-right" />
+          </a>
+          <a href={lang === "TypeScript" ? "/quickstart/" : "/python/"}>{lang} guide</a>
         </div>
       )}
       <span class="sr-only" role="status"></span>

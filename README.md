@@ -1,5 +1,7 @@
 # Render Tasks
 
+[TypeScript quickstart](https://render-tasks-website.onrender.com/quickstart/) · [Task catalog](https://render-tasks-website.onrender.com/tasks/) · **[Python repository](https://github.com/render-lab/render-tasks-python)**
+
 **The workflow stdlib.** Namespaced, versioned durable tasks that any [Render Workflow](https://render.com/docs/workflows) can import and call. Turn "write a workflow" into "assemble a workflow."
 
 This checkout contains **47 task packs, 520 tasks, and 21 example workflows**. The packages are available on npm under `@render-lab/*` at `0.x`.

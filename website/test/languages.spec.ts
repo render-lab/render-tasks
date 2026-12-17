@@ -18,6 +18,31 @@ test("the homepage offers both quickstarts and matching examples", async ({ page
   }
 });
 
+test("GitHub navigation and package links lead to the matching repository", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.locator("starlight-menu-button button");
+  if (await menu.isVisible()) await menu.click();
+  const sidebar = page.locator("#starlight__sidebar");
+  const repos = {
+    TypeScript: "https://github.com/render-lab/render-tasks",
+    Python: "https://github.com/render-lab/render-tasks-python",
+  };
+  for (const [language, repo] of Object.entries(repos)) {
+    const link = sidebar.getByRole("link", { name: language + " repository" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", repo);
+  }
+
+  await page.goto("/tasks/render-postgres/");
+  for (const [language, repo] of Object.entries(repos)) {
+    const install = page.locator(`[data-install="${language}"]`);
+    const source = install.getByRole("link", { name: language + " source on GitHub" });
+    await expect(source).toBeVisible();
+    await expect(source).toHaveAttribute("href", repo + "/tree/main/packages/tasks-render-postgres");
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("catalog search finds the same pack by either language's export", async ({ page }) => {
   await page.goto("/tasks/");
   for (const name of ["listNewIssues", "list_new_issues", "applyLabels", "apply_labels"]) {
