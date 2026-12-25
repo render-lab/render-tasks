@@ -34,7 +34,7 @@
     "@renderinc/sdk": "^1.0.0"
   },
   "dependencies": {
-    "@notionhq/client": "^5.23.1"
+    "@notionhq/client": "^5.35.2"
   },
   "devDependencies": {
     "@renderinc/sdk": "1.15.0",

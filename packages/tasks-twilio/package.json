@@ -47,7 +47,7 @@
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*",
     "@types/jsonwebtoken": "^9.0.10",
-    "twilio": "^6.0.2"
+    "twilio": "^6.4.1"
   },
   "devDependencies": {
     "@render-lab/test-utils": "workspace:*",
