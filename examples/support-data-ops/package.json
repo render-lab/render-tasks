@@ -20,7 +20,7 @@
     "@render-lab/tasks-twilio": "workspace:*",
     "@render-lab/tasks-zendesk": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.15.0"
+    "@renderinc/sdk": "1.18.0"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
