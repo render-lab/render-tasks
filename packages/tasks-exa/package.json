@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@render-lab/tasks-core": "workspace:*",
-    "exa-js": "^2.30.0"
+    "exa-js": "^2.31.0"
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",
