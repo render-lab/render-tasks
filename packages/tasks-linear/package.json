@@ -36,7 +36,7 @@
     "test:live": "vitest run"
   },
   "dependencies": {
-    "@linear/sdk": "^40.0.0"
+    "@linear/sdk": "^104.3.0"
   },
   "peerDependencies": {
     "@renderinc/sdk": "^1.0.0",
