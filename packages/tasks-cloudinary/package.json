@@ -47,11 +47,11 @@
   "dependencies": {
     "@render-lab/media-contract": "workspace:*",
     "@render-lab/tasks-core": "workspace:*",
-    "cloudinary": "^2.10.0"
+    "cloudinary": "^2.12.1"
   },
   "devDependencies": {
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.15.0",
+    "@renderinc/sdk": "1.18.0",
     "@types/node": "^26.1.1",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10",

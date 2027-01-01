@@ -32,14 +32,14 @@
     "test:live": "vitest run"
   },
   "dependencies": {
-    "pg": "^8.13.0",
-    "@types/pg": "^8.11.0"
+    "pg": "^8.23.1",
+    "@types/pg": "^8.23.1"
   },
   "peerDependencies": {
     "@renderinc/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@renderinc/sdk": "1.15.0",
+    "@renderinc/sdk": "1.18.0",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.0",
