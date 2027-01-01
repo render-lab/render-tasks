@@ -18,7 +18,7 @@
     "@render-lab/tasks-resend": "workspace:*",
     "@render-lab/tasks-slack": "workspace:*",
     "@render-lab/triggers": "workspace:*",
-    "@renderinc/sdk": "1.15.0"
+    "@renderinc/sdk": "1.18.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
